@@ -714,8 +714,6 @@
     <string name="FilterNoChatsToForwardInfo">No hay chats a los que reenviar en esta carpeta.</string>
     <string name="FilterNew">Nueva carpeta</string>
     <string name="FilterNoChats">Sin chats</string>
-    <string name="FilterContact">Contacto</string>
-    <string name="FilterNonContact">No es contacto</string>
     <string name="FilterNameHint">Nombre de la carpeta</string>
     <string name="FilterDeleteAlert">¿Quieres eliminar esta carpeta? Tus chats no se eliminarán.</string>
     <string name="FilterDeleteAlertLinks">¿Quieres eliminar esta carpeta? Esto también desactivará todos los enlaces de invitación creados para compartir esta carpeta.</string>

@@ -9,22 +9,16 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
-import android.graphics.drawable.Drawable;
-import android.text.SpannableString;
-import android.text.SpannableStringBuilder;
-import android.text.Spanned;
 import android.view.Gravity;
 import android.view.View;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.FrameLayout;
 
-import androidx.annotation.NonNull;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.Emoji;
 import org.telegram.messenger.LocaleController;
-import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
@@ -35,24 +29,17 @@ import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.AvatarDrawable;
 import org.telegram.ui.Components.BackupImageView;
 import org.telegram.ui.Components.CheckBox2;
-import org.telegram.ui.Components.ColoredImageSpan;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.RadioButton;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 
 // LoogriGram: this was the sheet where a story's audience, comments and
 // screenshots were chosen before posting or editing. Stories are not posted
-// here; what is left is the privacy model the viewer and the story cells
-// read, and the user row UniversalAdapter lists.
+// here; what is left is the user row UniversalAdapter lists. The privacy
+// model the story viewer read (StoryPrivacy, with its Everyone, Contacts,
+// Close Friends and Selected Contacts types) and the row's setType for those
+// outlived the viewer; they went with the contacts (2026-12-06).
 public class StoryPrivacyBottomSheet {
-
-    public static final int TYPE_CLOSE_FRIENDS = 1;
-    public static final int TYPE_CONTACTS = 2;
-    public static final int TYPE_SELECTED_CONTACTS = 3;
-    public static final int TYPE_EVERYONE = 4;
-    public static final int TYPE_AS_MESSAGE = 5;
 
     public static class UserCell extends FrameLayout {
 
@@ -134,10 +121,6 @@ public class StoryPrivacyBottomSheet {
                 checkBox.setVisibility(View.GONE);
             }
             setWillNotDraw(!(needDivider || (!needCheck && sendAs)));
-        }
-
-        public void setRedCheckbox(boolean red) {
-            checkBox.setColor(red ? Theme.key_color_red : Theme.key_dialogRoundCheckBox, Theme.key_checkboxDisabled, Theme.key_dialogRoundCheckBoxCheck);
         }
 
         public void setChecked(boolean checked, boolean animated) {
@@ -266,81 +249,6 @@ public class StoryPrivacyBottomSheet {
             setCheckboxAlpha(participants_count > 200 ? .3f : 1f, false);
         }
 
-        private CharSequence withArrow(CharSequence text) {
-            SpannableString arrow = new SpannableString(">");
-            Drawable arrowDrawable = getContext().getResources().getDrawable(R.drawable.attach_arrow_right);
-            ColoredImageSpan span = new ColoredImageSpan(arrowDrawable, ColoredImageSpan.ALIGN_CENTER);
-            arrowDrawable.setBounds(0, dp(1), dp(11), dp(1 + 11));
-            arrow.setSpan(span, 0, arrow.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            SpannableStringBuilder finalText = new SpannableStringBuilder();
-            finalText.append(text).append(" ").append(arrow);
-            return finalText;
-        }
-
-        public void setType(int type, int count, TLRPC.User singleUser) {
-            if (type == TYPE_EVERYONE) {
-                titleTextView.setText(getString(R.string.StoryPrivacyOptionEveryone));
-                if (count == 1 && singleUser != null) {
-                    CharSequence text = LocaleController.formatString(R.string.StoryPrivacyOptionExcludePerson, UserObject.getUserName(singleUser));
-                    text = Emoji.replaceEmoji(text, subtitleTextView.getPaint().getFontMetricsInt(), false);
-                    setSubtitle(withArrow(text));
-                } else if (count > 0) {
-                    setSubtitle(withArrow(LocaleController.formatPluralString("StoryPrivacyOptionExcludePeople", count)));
-                } else {
-                    setSubtitle(withArrow(getString(R.string.StoryPrivacyOptionContactsDetail)));
-                }
-                subtitleTextView.setTextColor(Theme.getColor(Theme.key_dialogTextBlue2, resourcesProvider));
-                avatarDrawable.setAvatarType(AvatarDrawable.AVATAR_TYPE_FILTER_CHANNELS);
-                avatarDrawable.setColor(0xFF16A5F2, 0xFF1180F7);
-            } else if (type == TYPE_CONTACTS) {
-                titleTextView.setText(getString(R.string.StoryPrivacyOptionContacts));
-                if (count == 1 && singleUser != null) {
-                    CharSequence text = LocaleController.formatString(R.string.StoryPrivacyOptionExcludePerson, UserObject.getUserName(singleUser));
-                    text = Emoji.replaceEmoji(text, subtitleTextView.getPaint().getFontMetricsInt(), false);
-                    setSubtitle(withArrow(text));
-                } else if (count > 0) {
-                    setSubtitle(withArrow(LocaleController.formatPluralString("StoryPrivacyOptionExcludePeople", count)));
-                } else {
-                    setSubtitle(withArrow(getString(R.string.StoryPrivacyOptionContactsDetail)));
-                }
-                subtitleTextView.setTextColor(Theme.getColor(Theme.key_dialogTextBlue2, resourcesProvider));
-                avatarDrawable.setAvatarType(AvatarDrawable.AVATAR_TYPE_FILTER_CONTACTS);
-                avatarDrawable.setColor(0xFFC468F2, 0xFF965CFA);
-            } else if (type == TYPE_CLOSE_FRIENDS) {
-                titleTextView.setText(getString(R.string.StoryPrivacyOptionCloseFriends));
-                if (count == 1 && singleUser != null) {
-                    CharSequence text = UserObject.getUserName(singleUser);
-                    text = Emoji.replaceEmoji(text, subtitleTextView.getPaint().getFontMetricsInt(), false);
-                    setSubtitle(withArrow(text));
-                } else if (count > 0) {
-                    setSubtitle(withArrow(LocaleController.formatPluralString("StoryPrivacyOptionPeople", count)));
-                } else {
-                    setSubtitle(withArrow(getString(R.string.StoryPrivacyOptionCloseFriendsDetail)));
-                }
-                subtitleTextView.setTextColor(Theme.getColor(Theme.key_dialogTextBlue2, resourcesProvider));
-                avatarDrawable.setAvatarType(AvatarDrawable.AVATAR_TYPE_CLOSE_FRIENDS);
-                avatarDrawable.setColor(0xFF88D93A, 0xFF2DB63B);
-            } else if (type == TYPE_SELECTED_CONTACTS) {
-                titleTextView.setText(getString(R.string.StoryPrivacyOptionSelectedContacts));
-                if (count == 1 && singleUser != null) {
-                    CharSequence text = UserObject.getUserName(singleUser);
-                    text = Emoji.replaceEmoji(text, subtitleTextView.getPaint().getFontMetricsInt(), false);
-                    setSubtitle(withArrow(text));
-                } else if (count > 0) {
-                    setSubtitle(withArrow(LocaleController.formatPluralString("StoryPrivacyOptionPeople", count)));
-                } else {
-                    setSubtitle(withArrow(getString(R.string.StoryPrivacyOptionSelectedContactsDetail)));
-                }
-                subtitleTextView.setTextColor(Theme.getColor(Theme.key_dialogTextBlue2, resourcesProvider));
-                avatarDrawable.setAvatarType(AvatarDrawable.AVATAR_TYPE_FILTER_GROUPS);
-                avatarDrawable.setColor(0xFFFFB743, 0xFFF68E34);
-            }
-            checkBox.setVisibility(View.GONE);
-            radioButton.setVisibility(needCheck ? View.VISIBLE : View.GONE);
-            imageView.setImageDrawable(avatarDrawable);
-            imageView.setRoundRadius(dp(20));
-        }
-
         private void setSubtitle(CharSequence text) {
             if (text == null) {
                 titleTextView.setTranslationY(0);
@@ -418,406 +326,6 @@ public class StoryPrivacyBottomSheet {
                     info.setClassName(checkboxVisible ? "android.widget.CheckBox" : "android.widget.RadioButton");
                 }
             } catch (Exception ignored) {}
-        }
-    }
-
-    public static class StoryPrivacy {
-        public final int type;
-
-        public final ArrayList<TLRPC.InputPrivacyRule> rules = new ArrayList<>();
-        public final ArrayList<Long> selectedUserIds = new ArrayList<>();
-        public final HashMap<Long, ArrayList<Long>> selectedUserIdsByGroup = new HashMap();
-        public final ArrayList<TLRPC.InputUser> selectedInputUsers = new ArrayList<>();
-        public final ArrayList<Long> sendToUsers = new ArrayList<>();
-
-        public StoryPrivacy(int currentAccount, ArrayList<TLRPC.PrivacyRule> rules) {
-            TLRPC.TL_privacyValueAllowUsers allowUsers;
-            if (containsRule(rules, TLRPC.TL_privacyValueAllowAll.class) != null) {
-                type = TYPE_EVERYONE;
-                this.rules.add(new TLRPC.TL_inputPrivacyValueAllowAll());
-
-                TLRPC.TL_privacyValueDisallowUsers disallowUsers = containsRule(rules, TLRPC.TL_privacyValueDisallowUsers.class);
-                if (disallowUsers != null) {
-                    final TLRPC.TL_inputPrivacyValueDisallowUsers rule = new TLRPC.TL_inputPrivacyValueDisallowUsers();
-                    final MessagesController messagesController = MessagesController.getInstance(currentAccount);
-                    for (int i = 0; i < disallowUsers.users.size(); ++i) {
-                        long userId = disallowUsers.users.get(i);
-                        TLRPC.InputUser inputUser = messagesController.getInputUser(userId);
-                        if (!(inputUser instanceof TLRPC.TL_inputUserEmpty)) {
-                            rule.users.add(inputUser);
-                            selectedUserIds.add(userId);
-                            selectedInputUsers.add(inputUser);
-                        }
-                    }
-                    this.rules.add(rule);
-                }
-            } else if (containsRule(rules, TLRPC.TL_privacyValueAllowCloseFriends.class) != null) {
-                type = TYPE_CLOSE_FRIENDS;
-                this.rules.add(new TLRPC.TL_inputPrivacyValueAllowCloseFriends());
-            } else if ((allowUsers = containsRule(rules, TLRPC.TL_privacyValueAllowUsers.class)) != null) {
-                type = TYPE_SELECTED_CONTACTS;
-
-                final TLRPC.TL_inputPrivacyValueAllowUsers rule = new TLRPC.TL_inputPrivacyValueAllowUsers();
-                final MessagesController messagesController = MessagesController.getInstance(currentAccount);
-                for (int i = 0; i < allowUsers.users.size(); ++i) {
-                    long userId = allowUsers.users.get(i);
-                    TLRPC.InputUser inputUser = messagesController.getInputUser(userId);
-                    if (inputUser != null && !(inputUser instanceof TLRPC.TL_inputUserEmpty)) {
-                        rule.users.add(inputUser);
-                        selectedUserIds.add(userId);
-                        selectedInputUsers.add(inputUser);
-                    }
-                }
-                this.rules.add(rule);
-            } else if (containsRule(rules, TLRPC.TL_privacyValueAllowContacts.class) != null) {
-                type = TYPE_CONTACTS;
-                this.rules.add(new TLRPC.TL_inputPrivacyValueAllowContacts());
-
-                TLRPC.TL_privacyValueDisallowUsers disallowUsers = containsRule(rules, TLRPC.TL_privacyValueDisallowUsers.class);
-                if (disallowUsers != null) {
-                    final TLRPC.TL_inputPrivacyValueDisallowUsers rule = new TLRPC.TL_inputPrivacyValueDisallowUsers();
-                    final MessagesController messagesController = MessagesController.getInstance(currentAccount);
-                    for (int i = 0; i < disallowUsers.users.size(); ++i) {
-                        long userId = disallowUsers.users.get(i);
-                        TLRPC.InputUser inputUser = messagesController.getInputUser(userId);
-                        if (!(inputUser instanceof TLRPC.TL_inputUserEmpty)) {
-                            rule.users.add(inputUser);
-                            selectedUserIds.add(userId);
-                            selectedInputUsers.add(inputUser);
-                        }
-                    }
-                    this.rules.add(rule);
-                }
-            } else {
-                type = TYPE_EVERYONE;
-            }
-        }
-
-        public StoryPrivacy(ArrayList<TLRPC.InputPrivacyRule> rules) {
-            this.rules.addAll(rules);
-            TLRPC.TL_inputPrivacyValueAllowUsers allowUsers;
-            if (containsInputRule(rules, TLRPC.TL_inputPrivacyValueAllowAll.class) != null) {
-                type = TYPE_EVERYONE;
-                TLRPC.TL_inputPrivacyValueDisallowUsers disallowUsers = containsInputRule(rules, TLRPC.TL_inputPrivacyValueDisallowUsers.class);
-                if (disallowUsers != null) {
-                    for (int i = 0; i < disallowUsers.users.size(); ++i) {
-                        TLRPC.InputUser inputUser = disallowUsers.users.get(i);
-                        if (inputUser != null) {
-                            selectedUserIds.add(inputUser.user_id);
-                            selectedInputUsers.add(inputUser);
-                        }
-                    }
-                }
-            } else if (containsInputRule(rules, TLRPC.TL_inputPrivacyValueAllowCloseFriends.class) != null) {
-                type = TYPE_CLOSE_FRIENDS;
-            } else if ((allowUsers = containsInputRule(rules, TLRPC.TL_inputPrivacyValueAllowUsers.class)) != null) {
-                type = TYPE_SELECTED_CONTACTS;
-                for (int i = 0; i < allowUsers.users.size(); ++i) {
-                    TLRPC.InputUser inputUser = allowUsers.users.get(i);
-                    if (inputUser != null) {
-                        selectedUserIds.add(inputUser.user_id);
-                        selectedInputUsers.add(inputUser);
-                    }
-                }
-            } else if (containsInputRule(rules, TLRPC.TL_inputPrivacyValueAllowContacts.class) != null) {
-                type = TYPE_CONTACTS;
-                TLRPC.TL_inputPrivacyValueDisallowUsers disallowUsers = containsInputRule(rules, TLRPC.TL_inputPrivacyValueDisallowUsers.class);
-                if (disallowUsers != null) {
-                    for (int i = 0; i < disallowUsers.users.size(); ++i) {
-                        TLRPC.InputUser inputUser = disallowUsers.users.get(i);
-                        if (inputUser != null) {
-                            selectedUserIds.add(inputUser.user_id);
-                            selectedInputUsers.add(inputUser);
-                        }
-                    }
-                }
-            } else {
-                type = TYPE_EVERYONE;
-            }
-        }
-
-        private <T> T containsRule(ArrayList<TLRPC.PrivacyRule> rules, Class<T> clazz) {
-            for (int i = 0; i < rules.size(); ++i) {
-                TLRPC.PrivacyRule rule = rules.get(i);
-                if (clazz.isInstance(rule)) {
-                    return (T) rule;
-                }
-            }
-            return null;
-        }
-
-        private <T> T containsInputRule(ArrayList<TLRPC.InputPrivacyRule> rules, Class<T> clazz) {
-            for (int i = 0; i < rules.size(); ++i) {
-                TLRPC.InputPrivacyRule rule = rules.get(i);
-                if (clazz.isInstance(rule)) {
-                    return (T) rule;
-                }
-            }
-            return null;
-        }
-
-        public StoryPrivacy() {
-            this.type = TYPE_EVERYONE;
-            this.rules.add(new TLRPC.TL_inputPrivacyValueAllowAll());
-        }
-
-        public StoryPrivacy(int type, int currentAccount, ArrayList<Long> userIds) {
-            this.type = type;
-            if (type == TYPE_EVERYONE) {
-                this.rules.add(new TLRPC.TL_inputPrivacyValueAllowAll());
-                if (currentAccount >= 0 && userIds != null && !userIds.isEmpty()) {
-                    final TLRPC.TL_inputPrivacyValueDisallowUsers rule = new TLRPC.TL_inputPrivacyValueDisallowUsers();
-                    for (int i = 0; i < userIds.size(); ++i) {
-                        long userId = userIds.get(i);
-                        selectedUserIds.add(userId);
-                        TLRPC.InputUser user = MessagesController.getInstance(currentAccount).getInputUser(userId);
-                        if (user != null && !(user instanceof TLRPC.TL_inputUserEmpty)) {
-                            rule.users.add(user);
-                            selectedInputUsers.add(user);
-                        }
-                    }
-                    this.rules.add(rule);
-                }
-            } else if (type == TYPE_CLOSE_FRIENDS) {
-                this.rules.add(new TLRPC.TL_inputPrivacyValueAllowCloseFriends());
-            } else if (type == TYPE_CONTACTS) {
-                this.rules.add(new TLRPC.TL_inputPrivacyValueAllowContacts());
-                if (currentAccount >= 0 && userIds != null && !userIds.isEmpty()) {
-                    final TLRPC.TL_inputPrivacyValueDisallowUsers rule = new TLRPC.TL_inputPrivacyValueDisallowUsers();
-                    for (int i = 0; i < userIds.size(); ++i) {
-                        long userId = userIds.get(i);
-                        selectedUserIds.add(userId);
-                        TLRPC.InputUser user = MessagesController.getInstance(currentAccount).getInputUser(userId);
-                        if (user != null && !(user instanceof TLRPC.TL_inputUserEmpty)) {
-                            rule.users.add(user);
-                            selectedInputUsers.add(user);
-                        }
-                    }
-                    this.rules.add(rule);
-                }
-            } else if (type == TYPE_SELECTED_CONTACTS) {
-                final TLRPC.TL_inputPrivacyValueAllowUsers rule = new TLRPC.TL_inputPrivacyValueAllowUsers();
-                if (currentAccount >= 0 && userIds != null && !userIds.isEmpty()) {
-                    for (int i = 0; i < userIds.size(); ++i) {
-                        long userId = userIds.get(i);
-                        selectedUserIds.add(userId);
-                        TLRPC.InputUser user = MessagesController.getInstance(currentAccount).getInputUser(userId);
-                        if (user != null && !(user instanceof TLRPC.TL_inputUserEmpty)) {
-                            rule.users.add(user);
-                            selectedInputUsers.add(user);
-                        }
-                    }
-                }
-                this.rules.add(rule);
-            } else if (type == TYPE_AS_MESSAGE) {
-                if (userIds != null) {
-                    this.sendToUsers.addAll(userIds);
-                }
-            }
-        }
-
-        public StoryPrivacy(int type, ArrayList<TLRPC.InputUser> inputUserIds, int a) {
-            this.type = type;
-            if (type == TYPE_EVERYONE) {
-                this.rules.add(new TLRPC.TL_inputPrivacyValueAllowAll());
-                if (inputUserIds != null && !inputUserIds.isEmpty()) {
-                    final TLRPC.TL_inputPrivacyValueDisallowUsers rule = new TLRPC.TL_inputPrivacyValueDisallowUsers();
-                    for (int i = 0; i < inputUserIds.size(); ++i) {
-                        TLRPC.InputUser user = inputUserIds.get(i);
-                        if (user != null) {
-                            rule.users.add(user);
-                            selectedUserIds.add(user.user_id);
-                            selectedInputUsers.add(user);
-                        }
-                    }
-                    this.rules.add(rule);
-                }
-            } else if (type == TYPE_CLOSE_FRIENDS) {
-                this.rules.add(new TLRPC.TL_inputPrivacyValueAllowCloseFriends());
-            } else if (type == TYPE_CONTACTS) {
-                this.rules.add(new TLRPC.TL_inputPrivacyValueAllowContacts());
-                if (inputUserIds != null && !inputUserIds.isEmpty()) {
-                    final TLRPC.TL_inputPrivacyValueDisallowUsers rule = new TLRPC.TL_inputPrivacyValueDisallowUsers();
-                    for (int i = 0; i < inputUserIds.size(); ++i) {
-                        TLRPC.InputUser user = inputUserIds.get(i);
-                        if (user != null) {
-                            rule.users.add(user);
-                            selectedUserIds.add(user.user_id);
-                            selectedInputUsers.add(user);
-                        }
-                    }
-                    this.rules.add(rule);
-                }
-            } else if (type == TYPE_SELECTED_CONTACTS) {
-                final TLRPC.TL_inputPrivacyValueAllowUsers rule = new TLRPC.TL_inputPrivacyValueAllowUsers();
-                if (inputUserIds != null && !inputUserIds.isEmpty()) {
-                    for (int i = 0; i < inputUserIds.size(); ++i) {
-                        TLRPC.InputUser user = inputUserIds.get(i);
-                        if (user != null) {
-                            rule.users.add(user);
-                            selectedUserIds.add(user.user_id);
-                            selectedInputUsers.add(user);
-                        }
-                    }
-                }
-                this.rules.add(rule);
-            } else if (type == TYPE_AS_MESSAGE) {
-                if (inputUserIds != null) {
-                    for (int i = 0; i < inputUserIds.size(); ++i) {
-                        TLRPC.InputUser user = inputUserIds.get(i);
-                        if (user != null) {
-                            this.sendToUsers.add(user.user_id);
-                        }
-                    }
-                }
-            }
-        }
-
-        public boolean isShare() {
-            return type == TYPE_AS_MESSAGE;
-        }
-
-        public boolean isNone() {
-            return sendToUsers.isEmpty() && rules.isEmpty();
-        }
-
-        public boolean isCloseFriends() {
-            return type == TYPE_CLOSE_FRIENDS;
-        }
-
-        @NonNull
-        @Override
-        public String toString() {
-            if (!sendToUsers.isEmpty()) {
-                return LocaleController.formatPluralString("StoryPrivacyRecipients", sendToUsers.size());
-            }
-            if (rules.isEmpty()) {
-                return getString(R.string.StoryPrivacyNone);
-            }
-            TLRPC.InputPrivacyRule rule1 = rules.get(0);
-            if (type == TYPE_EVERYONE) {
-                TLRPC.InputPrivacyRule rule2 = rules.size() >= 2 ? rules.get(1) : null;
-                if (rule2 instanceof TLRPC.TL_inputPrivacyValueDisallowUsers) {
-                    final int usersCount = ((TLRPC.TL_inputPrivacyValueDisallowUsers) rule2).users.size();
-                    if (usersCount > 0) {
-                        return LocaleController.formatPluralString("StoryPrivacyEveryoneExclude", usersCount);
-                    }
-                }
-                return getString(R.string.StoryPrivacyEveryone);
-            } else if (type == TYPE_CLOSE_FRIENDS) {
-                return getString(R.string.StoryPrivacyCloseFriends);
-            } else if (type == TYPE_SELECTED_CONTACTS && rule1 instanceof TLRPC.TL_inputPrivacyValueAllowUsers) {
-                final int usersCount = ((TLRPC.TL_inputPrivacyValueAllowUsers) rule1).users.size();
-                return LocaleController.formatPluralString("StoryPrivacyContacts", usersCount);
-            } else if (type == TYPE_CONTACTS) {
-                TLRPC.InputPrivacyRule rule2 = rules.size() >= 2 ? rules.get(1) : null;
-                if (rule2 instanceof TLRPC.TL_inputPrivacyValueDisallowUsers) {
-                    final int usersCount = ((TLRPC.TL_inputPrivacyValueDisallowUsers) rule2).users.size();
-                    if (usersCount > 0) {
-                        return LocaleController.formatPluralString("StoryPrivacyContactsExclude", usersCount);
-                    } else {
-                        return getString(R.string.StoryPrivacyAllContacts);
-                    }
-                } else {
-                    return getString(R.string.StoryPrivacyAllContacts);
-                }
-            } else if (type == 0) {
-                if (rule1 instanceof TLRPC.TL_inputPrivacyValueAllowUsers) {
-                    final int usersCount = ((TLRPC.TL_inputPrivacyValueAllowUsers) rule1).users.size();
-                    if (usersCount <= 0) {
-                        return getString(R.string.StoryPrivacyNone);
-                    } else {
-                        return LocaleController.formatPluralString("StoryPrivacyContacts", usersCount);
-                    }
-                } else {
-                    return getString(R.string.StoryPrivacyNone);
-                }
-            }
-            return getString(R.string.StoryPrivacyNone);
-        }
-
-        public ArrayList<TLRPC.PrivacyRule> toValue() {
-            ArrayList<TLRPC.PrivacyRule> result = new ArrayList<>();
-            for (int i = 0; i < rules.size(); ++i) {
-                TLRPC.InputPrivacyRule inputPrivacyRule = rules.get(i);
-                if (inputPrivacyRule instanceof TLRPC.TL_inputPrivacyValueAllowAll) {
-                    result.add(new TLRPC.TL_privacyValueAllowAll());
-                } else if (inputPrivacyRule instanceof TLRPC.TL_inputPrivacyValueAllowCloseFriends) {
-                    result.add(new TLRPC.TL_privacyValueAllowCloseFriends());
-                } else if (inputPrivacyRule instanceof TLRPC.TL_inputPrivacyValueAllowContacts) {
-                    result.add(new TLRPC.TL_privacyValueAllowContacts());
-                } else if (inputPrivacyRule instanceof TLRPC.TL_inputPrivacyValueDisallowUsers) {
-                    TLRPC.TL_inputPrivacyValueDisallowUsers inputRule = (TLRPC.TL_inputPrivacyValueDisallowUsers) inputPrivacyRule;
-                    TLRPC.TL_privacyValueDisallowUsers rule = new TLRPC.TL_privacyValueDisallowUsers();
-                    for (int j = 0; j < inputRule.users.size(); ++j) {
-                        rule.users.add(inputRule.users.get(j).user_id);
-                    }
-                    result.add(rule);
-                } else if (inputPrivacyRule instanceof TLRPC.TL_inputPrivacyValueAllowUsers) {
-                    TLRPC.TL_inputPrivacyValueAllowUsers inputRule = (TLRPC.TL_inputPrivacyValueAllowUsers) inputPrivacyRule;
-                    TLRPC.TL_privacyValueAllowUsers rule = new TLRPC.TL_privacyValueAllowUsers();
-                    for (int j = 0; j < inputRule.users.size(); ++j) {
-                        rule.users.add(inputRule.users.get(j).user_id);
-                    }
-                    result.add(rule);
-                }
-            }
-            return result;
-        }
-
-        public static ArrayList<TLRPC.PrivacyRule> toOutput(ArrayList<TLRPC.InputPrivacyRule> rules) {
-            final ArrayList<TLRPC.PrivacyRule> arr = new ArrayList<>();
-            for (int i = 0; i < rules.size(); ++i) {
-                TLRPC.InputPrivacyRule rule = rules.get(i);
-                if (rule == null) {
-                    continue;
-                }
-                if (rule instanceof TLRPC.TL_inputPrivacyValueAllowAll) {
-                    arr.add(new TLRPC.TL_privacyValueAllowAll());
-                } else if (rule instanceof TLRPC.TL_inputPrivacyValueAllowCloseFriends) {
-                    arr.add(new TLRPC.TL_privacyValueAllowCloseFriends());
-                } else if (rule instanceof TLRPC.TL_inputPrivacyValueAllowContacts) {
-                    arr.add(new TLRPC.TL_privacyValueAllowContacts());
-                } else if (rule instanceof TLRPC.TL_inputPrivacyValueDisallowUsers) {
-                    TLRPC.TL_inputPrivacyValueDisallowUsers rule2 = (TLRPC.TL_inputPrivacyValueDisallowUsers) rule;
-                    TLRPC.TL_privacyValueDisallowUsers outputRule = new TLRPC.TL_privacyValueDisallowUsers();
-                    for (int j = 0; j < rule2.users.size(); ++j) {
-                        outputRule.users.add(rule2.users.get(j).user_id);
-                    }
-                    arr.add(outputRule);
-                } else if (rule instanceof TLRPC.TL_inputPrivacyValueAllowUsers) {
-                    TLRPC.TL_inputPrivacyValueAllowUsers rule2 = (TLRPC.TL_inputPrivacyValueAllowUsers) rule;
-                    TLRPC.TL_privacyValueAllowUsers outputRule = new TLRPC.TL_privacyValueAllowUsers();
-                    for (int j = 0; j < rule2.users.size(); ++j) {
-                        outputRule.users.add(rule2.users.get(j).user_id);
-                    }
-                    arr.add(outputRule);
-                }
-            }
-            return arr;
-        }
-
-        public boolean containsUser(TLRPC.User user) {
-            if (user == null) {
-                return false;
-            }
-            if (type == TYPE_EVERYONE) {
-                return !selectedUserIds.contains(user.id);
-            } else if (type == TYPE_CONTACTS) {
-                return !selectedUserIds.contains(user.id) && user.contact;
-            } else if (type == TYPE_CLOSE_FRIENDS) {
-                return user.close_friend;
-            } else if (type == TYPE_SELECTED_CONTACTS) {
-                if (selectedUserIds.contains(user.id)) {
-                    return true;
-                }
-                for (ArrayList<Long> userIds : selectedUserIdsByGroup.values()) {
-                    if (userIds.contains(user.id)) {
-                        return true;
-                    }
-                }
-            }
-            return false;
         }
     }
 }

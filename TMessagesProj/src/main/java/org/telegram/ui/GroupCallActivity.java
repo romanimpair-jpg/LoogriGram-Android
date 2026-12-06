@@ -1281,7 +1281,9 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
                             } catch (Exception ignore) {}
                             if (DialogObject.isUserDialog(justJoinedId)) {
                                 TLRPC.User user = accountInstance.getMessagesController().getUser(justJoinedId);
-                                if (user != null && (call.call.participants_count < 250 || UserObject.isContact(user) || user.verified || hasInDialogs)) {
+                                // LoogriGram: no contacts (2026-12-06). A contact joining
+                                // a big call was announced too.
+                                if (user != null && (call.call.participants_count < 250 || user.verified || hasInDialogs)) {
                                     getUndoView().showWithAction(0, UndoView.ACTION_VOIP_USER_JOINED, user, currentChat, null, null);
                                 }
                             } else {

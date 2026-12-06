@@ -698,8 +698,6 @@
     <string name="FilterNoChatsToForwardInfo">Keine Chats in diesem Ordner, an die du weiterleiten kannst.</string>
     <string name="FilterNew">Neuer Ordner</string>
     <string name="FilterNoChats">Keine Chats</string>
-    <string name="FilterContact">Kontakt</string>
-    <string name="FilterNonContact">Nicht-Kontakt</string>
     <string name="FilterNameHint">Ordnername</string>
     <string name="FilterDeleteAlert">Wirklich diesen Ordner entfernen? Deine Chats werden nicht gelöscht.</string>
     <string name="FilterDeleteAlertLinks">Bist du sicher, dass du diesen Ordner löschen willst? Dadurch werden auch alle Einladungslinks deaktiviert, die zur Freigabe des Ordners erstellt wurden.</string>

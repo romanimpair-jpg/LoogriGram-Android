@@ -12,7 +12,6 @@ import org.telegram.tgnet.TLParseException;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.Vector;
 import org.telegram.tgnet.tl.TL_stats.TL_statsPercentValue;
-import org.telegram.ui.Stories.recorder.StoryPrivacyBottomSheet;
 
 import java.util.ArrayList;
 
@@ -1392,7 +1391,6 @@ public class TL_stories {
         public String translatedLng; //custom
         public boolean translated; //custom
         public TLRPC.TL_textWithEntities translatedText; //custom
-        public StoryPrivacyBottomSheet.StoryPrivacy parsedPrivacy; //custom
 
         public static StoryItem TLdeserialize(InputSerializedData stream, int constructor, boolean exception) {
             StoryItem result = null;

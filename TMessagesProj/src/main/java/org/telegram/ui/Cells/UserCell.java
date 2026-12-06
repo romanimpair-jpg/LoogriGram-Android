@@ -746,10 +746,11 @@ public class UserCell extends FrameLayout implements NotificationCenter.Notifica
                     status = "@" + username;
                 } else if (user.bot) {
                     status = getString(R.string.Bot);
-                } else if (user.contact) {
-                    status = getString(R.string.FilterContact);
                 } else {
-                    status = getString(R.string.FilterNonContact);
+                    // LoogriGram: no contacts (2026-12-06). This said
+                    // "Contact" or "Non-Contact"; null shows when they were
+                    // last seen.
+                    status = null;
                 }
                 setData(user, null, status, 0, divider);
             }

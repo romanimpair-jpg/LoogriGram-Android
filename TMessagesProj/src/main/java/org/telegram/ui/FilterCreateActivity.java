@@ -1596,10 +1596,11 @@ public class FilterCreateActivity extends BaseFragment {
                             String status;
                             if (user.bot) {
                                 status = LocaleController.getString(R.string.Bot);
-                            } else if (user.contact) {
-                                status = LocaleController.getString(R.string.FilterContact);
                             } else {
-                                status = LocaleController.getString(R.string.FilterNonContact);
+                                // LoogriGram: no contacts (2026-12-06). This
+                                // said "Contact" or "Non-Contact"; null shows
+                                // when they were last seen.
+                                status = null;
                             }
                             userCell.setData(user, null, status, 0, divider);
                         }
