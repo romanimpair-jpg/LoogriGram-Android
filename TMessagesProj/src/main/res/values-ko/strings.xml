@@ -260,7 +260,6 @@
     <string name="NotificationActionPinnedMusicUser">%1$s님이 오디오 파일을 고정했습니다</string>
     <string name="SecretChatName">텔레그램</string>
     <!--contacts view-->
-    <string name="SelectContact">연락처 선택</string>
     <string name="ShareContactTitle">연락처 공유</string>
     <string name="AddContactPhonebookTitle">연락처 추가</string>
     <string name="NoContacts">연락처 없음</string>
@@ -289,8 +288,6 @@
     <string name="InviteToTelegram">텔레그램으로 초대</string>
     <string name="UpdateContactsTitle">연락처를 업데이트할까요?</string>
     <string name="UpdateContactsMessage">텔레그램이 아직 동기화되지 않은 여러 연락처를 찾아냈습니다. 연락처를 동기화하시겠습니까? 본인의 기기, SIM 카드와 Google 계정을 사용하는 중이라면 \'확인\'을 누르십시오.</string>
-    <string name="SortedByName">이름순으로 정렬</string>
-    <string name="SortedByLastSeen">마지막 접속순으로 정렬</string>
     <!--settings view-->
     <string name="ResetNotificationsText">모든 알림 설정이 기본으로 설정되었습니다</string>
     <string name="ResetNotificationsAlertTitle">모든 알림 초기화</string>
@@ -351,8 +348,6 @@
     <string name="BlockedUsers">차단된 사용자</string>
     <string name="BlockedUsersInfo">차단된 사용자는 회원님에게 연락하거나 그룹에 초대를 할 수 없습니다. 그들은 회원님의 프로필 사진, 스토리, 온라인 상태 및 마지막 접속 시간을 볼 수 없습니다.</string>
     <string name="BlockUserMultiTitle">사용자 차단</string>
-    <string name="BlockUserChatsTitle">대화방</string>
-    <string name="BlockUserContactsTitle">연락처</string>
     <string name="LogOut">로그아웃</string>
     <string name="NoSound">무음</string>
     <string name="Default">기본</string>

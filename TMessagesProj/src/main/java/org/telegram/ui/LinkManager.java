@@ -194,9 +194,7 @@ public class LinkManager {
                 return true;
             }
 
-            final Bundle args = new Bundle();
-            args.putBoolean("destroyAfterSelect", true);
-            presentFragment(new ContactsActivity(args));
+            presentFragment(new ContactsActivity(new Bundle()));
             return true;
         }
 

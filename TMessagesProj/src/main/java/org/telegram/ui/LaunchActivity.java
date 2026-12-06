@@ -2919,9 +2919,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                 }
                 pushOpened = true;
             } else if (open_new_dialog != 0) {
-                Bundle args = new Bundle();
-                args.putBoolean("destroyAfterSelect", true);
-                getActionBarLayout().presentFragment(new INavigationLayout.NavigationParams(new ContactsActivity(args)).setNoAnimation(true));
+                getActionBarLayout().presentFragment(new INavigationLayout.NavigationParams(new ContactsActivity(new Bundle())).setNoAnimation(true));
                 if (AndroidUtilities.isTablet()) {
                     actionBarLayout.rebuildFragments(INavigationLayout.REBUILD_FLAG_REBUILD_LAST);
                     rightActionBarLayout.rebuildFragments(INavigationLayout.REBUILD_FLAG_REBUILD_LAST);
@@ -2929,7 +2927,6 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                 pushOpened = true;
             } else if (callSearchQuery != null) {
                 final Bundle args = new Bundle();
-                args.putBoolean("destroyAfterSelect", true);
                 args.putBoolean("returnAsResult", true);
                 args.putBoolean("onlyUsers", true);
                 args.putBoolean("allowSelf", false);

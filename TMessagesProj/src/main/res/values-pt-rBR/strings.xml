@@ -247,7 +247,6 @@
     <string name="NotificationActionPinnedMusicUser">%1$s fixou um arquivo de áudio</string>
     <string name="SecretChatName">Telegram</string>
     <!--contacts view-->
-    <string name="SelectContact">Selecione um Contato</string>
     <string name="ShareContactTitle">Compartilhar Contato</string>
     <string name="AddContactPhonebookTitle">Adicionar Contato</string>
     <string name="NoContacts">Ainda não há contatos.</string>
@@ -276,8 +275,6 @@
     <string name="InviteToTelegram">CONVIDAR PARA O TELEGRAM</string>
     <string name="UpdateContactsTitle">Atualizar contatos?</string>
     <string name="UpdateContactsMessage">O Telegram detectou muitos contatos não sincronizados, deseja sincronizá-los agora? Escolha \'OK\' se você está usando seu próprio celular, cartão SIM e conta do Google.</string>
-    <string name="SortedByName">Listado por Nome</string>
-    <string name="SortedByLastSeen">Listado por Visto por Último</string>
     <!--settings view-->
     <string name="ResetNotificationsText">Todas as configurações de notificação foram redefinidas</string>
     <string name="ResetNotificationsAlertTitle">Redefinir todas as notificações</string>
@@ -338,8 +335,6 @@
     <string name="BlockedUsers">Usuários Bloqueados</string>
     <string name="BlockedUsersInfo">Os usuários bloqueados não podem te enviar mensagens ou adicionar a grupos. Eles não verão suas fotos de perfil, stories, seu online e nem o visto pela última vez.</string>
     <string name="BlockUserMultiTitle">Bloquear Usuário</string>
-    <string name="BlockUserChatsTitle">CHATS</string>
-    <string name="BlockUserContactsTitle">CONTATOS</string>
     <string name="LogOut">Sair</string>
     <string name="NoSound">Sem som</string>
     <string name="Default">Padrão</string>

@@ -19,12 +19,14 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.telegram.PhoneFormat.PhoneFormat;
+import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
+import org.telegram.messenger.UserObject;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.AlertDialog;
@@ -198,7 +200,22 @@ public class PrivacyUsersActivity extends BaseFragment implements NotificationCe
                 alert.redPositive();
             } else if (position == blockUserRow) {
                 if (currentType == TYPE_BLOCKED) {
-                    presentFragment(new DialogOrContactPickerActivity());
+                    // LoogriGram: no contacts (2026-12-06). This opened
+                    // DialogOrContactPickerActivity, a Chats tab and a Contacts
+                    // tab; the chats are what is left, as on desktop.
+                    Bundle args = new Bundle();
+                    args.putBoolean("onlySelect", true);
+                    args.putBoolean("checkCanWrite", false);
+                    args.putBoolean("resetDelegate", false);
+                    args.putInt("dialogsType", DialogsActivity.DIALOGS_TYPE_BLOCK);
+                    DialogsActivity fragment = new DialogsActivity(args);
+                    fragment.setDelegate((picker, dids, message, param, notify, scheduleDate, scheduleRepeatPeriod, topicsFragment) -> {
+                        if (!dids.isEmpty() && DialogObject.isUserDialog(dids.get(0).dialogId)) {
+                            showBlockAlert(picker, getMessagesController().getUser(dids.get(0).dialogId));
+                        }
+                        return true;
+                    });
+                    presentFragment(fragment);
                 } else {
                     Bundle args = new Bundle();
                     args.putBoolean(isAlwaysShare ? "isAlwaysShare" : "isNeverShare", true);
@@ -348,6 +365,28 @@ public class PrivacyUsersActivity extends BaseFragment implements NotificationCe
         if (listViewAdapter != null) {
             listViewAdapter.notifyDataSetChanged();
         }
+    }
+
+    private void showBlockAlert(DialogsActivity picker, TLRPC.User user) {
+        if (user == null || picker.getParentActivity() == null) {
+            return;
+        }
+        AlertDialog.Builder builder = new AlertDialog.Builder(picker.getParentActivity());
+        builder.setTitle(LocaleController.getString(R.string.BlockUser));
+        builder.setMessage(AndroidUtilities.replaceTags(LocaleController.formatString("AreYouSureBlockContact2", R.string.AreYouSureBlockContact2, UserObject.getUserName(user))));
+        builder.setPositiveButton(LocaleController.getString(R.string.BlockContact), (dialogInterface, i) -> {
+            if (MessagesController.isSupportUser(user)) {
+                AlertsCreator.showSimpleToast(picker, LocaleController.getString(R.string.ErrorOccurred));
+            } else {
+                getMessagesController().blockPeer(user.id);
+                AlertsCreator.showSimpleToast(picker, LocaleController.getString(R.string.UserBlocked));
+            }
+            picker.finishFragment();
+        });
+        builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
+        AlertDialog dialog = builder.create();
+        picker.showDialog(dialog);
+        dialog.redPositive();
     }
 
     @Override

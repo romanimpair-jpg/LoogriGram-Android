@@ -358,8 +358,6 @@
     <string name="BlockedUsers">Utenti bloccati</string>
     <string name="BlockedUsersInfo">Gli utenti bloccati non possono inviarti messaggi o aggiungerti ai gruppi. Non vedranno le tue foto del profilo, le storie, lo stato in linea e l\'ultimo accesso.</string>
     <string name="BlockUserMultiTitle">Blocca utente</string>
-    <string name="BlockUserChatsTitle">CHAT</string>
-    <string name="BlockUserContactsTitle">CONTATTI</string>
     <string name="LogOut">Esci</string>
     <string name="NoSound">Nessun suono</string>
     <string name="Default">Default</string>

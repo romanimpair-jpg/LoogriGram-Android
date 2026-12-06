@@ -3181,6 +3181,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 actionBar.setTitle(getString(R.string.QuoteTo));
             } else if (initialDialogsType == DIALOGS_TYPE_FORWARD && selectAlertString == null) {
                 actionBar.setTitle(getString(R.string.ForwardTo));
+            } else if (initialDialogsType == DIALOGS_TYPE_BLOCK) {
+                // LoogriGram: the block picker was DialogOrContactPickerActivity's
+                // Chats tab, under this title; its Contacts tab went with
+                // contacts (2026-12-06).
+                actionBar.setTitle(getString(R.string.BlockUserMultiTitle));
             } else if (initialDialogsType == DIALOGS_TYPE_WIDGET) {
                 actionBar.setTitle(getString(R.string.SelectChats));
             } else if (initialDialogsType == DIALOGS_TYPE_START_ATTACH_BOT) {
@@ -8860,11 +8865,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         return viewPages[0].listView;
     }
 
-    protected RecyclerListView getSearchListView() {
-        createSearchViewPager();
-        return searchViewPager != null ? searchViewPager.searchListView : null;
-    }
-
     public void createUndoView() {
         if (undoView[0] != null) {
             return;
@@ -11749,9 +11749,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     }
 
     private void openWriteContacts() {
-        Bundle args = new Bundle();
-        args.putBoolean("destroyAfterSelect", true);
-        presentFragment(new ContactsActivity(args));
+        presentFragment(new ContactsActivity(new Bundle()));
     }
 
     private void checkEmailConfig() {

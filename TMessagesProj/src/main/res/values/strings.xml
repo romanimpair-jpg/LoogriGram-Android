@@ -225,11 +225,6 @@
     <string name="AccAutoDeleteTimer">Auto-delete timer</string>
     <string name="HistoryClearedUndo">History cleared.</string>
     <string name="ChatsDeletedUndo">Chats deleted.</string>
-    <string name="DeleteContactTitle">Delete contact</string>
-    <string name="DeleteContactSubtitle">Are you sure you want to delete this contact?</string>
-    <string name="DeleteContactsTitle_one">Delete %d contact</string>
-    <string name="DeleteContactsTitle_other">Delete %d contacts</string>
-    <string name="DeleteContactsSubtitle">Are you sure you want to delete these contacts?</string>
     <string name="ContactsDeletedUndo_one">%d contact deleted.</string>
     <string name="ContactsDeletedUndo_other">%d contacts deleted.</string>
     <string name="ChatsMute">Mute</string>
@@ -278,7 +273,6 @@
     <string name="SearchMessages">Messages</string>
     <string name="SearchMessagesIn">Messages in %s</string>
     <string name="Search">Search</string>
-    <string name="SearchContacts">Search Contacts</string>
     <string name="SearchPeopleByUsername">Search people by username</string>
     <string name="SearchChats">Search Chats</string>
     <string name="SearchTopics">Search Topics</string>
@@ -1804,7 +1798,6 @@
     <string name="NotificationActionMissedCallConferenceOther_other">You missed a call from %2$s and %1$d others</string>
     <string name="SecretChatName">LoogriGram</string>
     <!--contacts view-->
-    <string name="SelectContact">Select Contact</string>
     <string name="ShareContactTitle">Share Contact</string>
     <string name="AddContactPhonebookTitle">Add Contact</string>
     <string name="NoContacts">No contacts yet</string>
@@ -1834,12 +1827,8 @@
     <string name="ShareTelegram2">Share Telegram</string>
     <string name="UpdateContactsTitle">Update contacts?</string>
     <string name="UpdateContactsMessage">Telegram has detected many unsynced contacts, would you like to sync them now? Choose \'OK\' if you\'re using your own device, SIM card and Google account.</string>
-    <string name="SortedByName">Sorted by name</string>
-    <string name="SortedByLastSeen">Sorted by last seen time</string>
     <string name="NoContactsYet2Invite">Invite Friends ></string>
 
-    <string name="NoContactsYet3">Add Contacts</string>
-    <string name="NoContactsYet3Sub">You have no contacts on Telegram yet. How about adding them?</string>
 
     <string name="Gift2AvailabilitySold_other">%d sold</string>
     <string name="Gift2AvailabilityLeft_other">%d left</string>
@@ -1940,7 +1929,6 @@
     <string name="ContactUrl">URL</string>
     <string name="ContactNote">Note</string>
     <string name="CreateNewContact">Create New Contact</string>
-    <string name="NewContact">New Contact</string>
     <string name="AddToExistingContact">Add to Existing Contact</string>
     <string name="UserBio">Bio</string>
     <string name="UserBioDetail">Add a few words about yourself</string>
@@ -2293,8 +2281,6 @@
     <string name="BlockedUsers">Blocked Users</string>
     <string name="BlockedUsersInfo">Blocked users will not be able to contact you and will not see your Last Seen time.</string>
     <string name="BlockUserMultiTitle">Block User</string>
-    <string name="BlockUserChatsTitle">CHATS</string>
-    <string name="BlockUserContactsTitle">CONTACTS</string>
     <string name="LogOut">Log out</string>
     <string name="NoSound">No sound</string>
     <string name="Default">Default</string>

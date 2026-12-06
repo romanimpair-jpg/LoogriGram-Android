@@ -301,7 +301,6 @@ public class SharedConfig {
     public static boolean pauseMusicOnMedia = false;
     public static boolean noiseSupression;
     public static boolean debugWebView;
-    public static boolean sortContactsByName;
     public static boolean sortFilesByName;
     public static boolean shuffleMusic;
     public static boolean playOrderReversed;
@@ -449,7 +448,6 @@ public class SharedConfig {
                 editor.putInt("lastLocalId", lastLocalId);
                 editor.putString("passportConfigJson", passportConfigJson);
                 editor.putInt("passportConfigHash", passportConfigHash);
-                editor.putBoolean("sortContactsByName", sortContactsByName);
                 editor.putBoolean("sortFilesByName", sortFilesByName);
                 editor.putInt("textSelectionHintShows", textSelectionHintShows);
                 editor.putInt("scheduledOrNoSoundHintShows", scheduledOrNoSoundHintShows);
@@ -621,7 +619,6 @@ public class SharedConfig {
             streamMkv = preferences.getBoolean("streamMkv", false);
             overrideDevicePerformanceClass = preferences.getInt("overrideDevicePerformanceClass", -1);
             devicePerformanceClass = preferences.getInt("devicePerformanceClass", -1);
-            sortContactsByName = preferences.getBoolean("sortContactsByName", false);
             sortFilesByName = preferences.getBoolean("sortFilesByName", false);
             noSoundHintShowed = preferences.getBoolean("noSoundHintShowed", false);
             directShareHash = preferences.getString("directShareHash2", null);
@@ -1262,14 +1259,6 @@ public class SharedConfig {
         SharedPreferences preferences = MessagesController.getGlobalMainSettings();
         SharedPreferences.Editor editor = preferences.edit();
         editor.putBoolean("streamMedia", streamMedia);
-        editor.apply();
-    }
-
-    public static void toggleSortContactsByName() {
-        sortContactsByName = !sortContactsByName;
-        SharedPreferences preferences = MessagesController.getGlobalMainSettings();
-        SharedPreferences.Editor editor = preferences.edit();
-        editor.putBoolean("sortContactsByName", sortContactsByName);
         editor.apply();
     }
 

@@ -322,8 +322,6 @@
     <string name="BlockedUsers">المستخدمون المحظورون</string>
     <string name="BlockedUsersInfo">لن يتمكن المستخدمون المحظورون من مراسلتك أو إضافتك إلى مجموعات. لن يروا صور ملفك الشخصي وقصصك وحالة اتصالك وآخر ظهور لك.</string>
     <string name="BlockUserMultiTitle">حظر المستخدم</string>
-    <string name="BlockUserChatsTitle">المحادثات</string>
-    <string name="BlockUserContactsTitle">جهات الاتصال</string>
     <string name="LogOut">تسجيل الخروج</string>
     <string name="NoSound">بلا صوت</string>
     <string name="Default">الافتراضي</string>

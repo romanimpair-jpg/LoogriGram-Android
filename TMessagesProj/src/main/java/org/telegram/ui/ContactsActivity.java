@@ -44,9 +44,7 @@ import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.FrameLayout;
-import android.widget.ImageView;
 
-import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.collection.LongSparseArray;
@@ -60,7 +58,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.BuildVars;
-import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.ContactsController;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.LiteMode;
@@ -100,7 +97,6 @@ import org.telegram.ui.Components.FlickerLoadingView;
 import org.telegram.ui.Components.FragmentFloatingButton;
 import org.telegram.ui.Components.FragmentSearchField;
 import org.telegram.ui.Components.LayoutHelper;
-import org.telegram.ui.Components.NumberTextView;
 import org.telegram.ui.Components.RecyclerAnimationScrollHelper;
 import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.SizeNotifierFrameLayout;
@@ -130,18 +126,12 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
     private final BoolAnimator animatorSearchHasQuery = new BoolAnimator(ANIMATOR_ID_SEARCH_HAS_QUERY,
             this, CubicBezierInterpolator.EASE_OUT_QUINT, 350);
 
-    @Keep
-    public int phonebookRow = 0;
-
     private ContactsAdapter listViewAdapter;
     private StickerEmptyView emptyView;
     private RecyclerListView listView;
     private RecyclerAnimationScrollHelper scrollHelper;
     private LinearLayoutManager layoutManager;
     private SearchAdapter searchListViewAdapter;
-
-    private ActionBarMenuItem sortItem;
-    private boolean sortByName;
 
     private SizeNotifierFrameLayout contentView;
 
@@ -152,17 +142,12 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
     // Telegram contacts, with an Invite button on each row. Nothing reads the
     // address book any more, so the flag and the screens behind it are gone.
     public boolean hasMainTabs;
-    private boolean destroyAfterSelect;
     private boolean returnAsResult;
     private boolean createSecretChat;
     private boolean creatingChat;
     private boolean allowSelf = true;
     private boolean allowBots = true;
     private boolean needForwardCount = true;
-    private boolean needFinishFragment = true;
-    private boolean resetDelegate = true;
-    private long channelId;
-    private long chatId;
     private String selectAlertString = null;
     private LongSparseArray<TLRPC.User> ignoreUsers;
     private boolean allowUsernameSearch = true;
@@ -172,13 +157,6 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
     private FragmentSearchField searchField;
 
 
-    private boolean disableSections;
-
-    private final LongSparseArray<TLRPC.User> selectedContacts = new LongSparseArray<>();
-
-    private @Nullable ImageView actionModeCloseView;
-    private NumberTextView selectedContactsCountTextView;
-
     private ActionBarMenuItem searchItem;
 
     private BackDrawable backDrawable;
@@ -187,9 +165,6 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
 
 
     private final static int search_button = 0;
-    private final static int sort_button = 1;
-
-    private final static int delete = 100;
 
 
 
@@ -214,13 +189,12 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
     @Override
     public boolean onFragmentCreate() {
         super.onFragmentCreate();
-        NotificationCenter.getInstance(currentAccount).addObserver(this, NotificationCenter.contactsDidLoad);
+        NotificationCenter.getInstance(currentAccount).addObserver(this, NotificationCenter.dialogsNeedReload);
         NotificationCenter.getInstance(currentAccount).addObserver(this, NotificationCenter.updateInterfaces);
         NotificationCenter.getInstance(currentAccount).addObserver(this, NotificationCenter.encryptedChatCreated);
         NotificationCenter.getInstance(currentAccount).addObserver(this, NotificationCenter.closeChats);
         if (arguments != null) {
             onlyUsers = arguments.getBoolean("onlyUsers", false);
-            destroyAfterSelect = arguments.getBoolean("destroyAfterSelect", false);
             returnAsResult = arguments.getBoolean("returnAsResult", false);
             createSecretChat = arguments.getBoolean("createSecretChat", false);
             selectAlertString = arguments.getString("selectAlertString");
@@ -228,19 +202,8 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
             needForwardCount = arguments.getBoolean("needForwardCount", true);
             allowBots = arguments.getBoolean("allowBots", true);
             allowSelf = arguments.getBoolean("allowSelf", true);
-            channelId = arguments.getLong("channelId", 0);
-            needFinishFragment = arguments.getBoolean("needFinishFragment", true);
-            chatId = arguments.getLong("chat_id", 0);
-            disableSections = arguments.getBoolean("disableSections", false);
-            resetDelegate = arguments.getBoolean("resetDelegate", false);
             hasMainTabs = arguments.getBoolean("hasMainTabs", false);
         }
-
-        if (!createSecretChat && !returnAsResult) {
-            sortByName = SharedConfig.sortContactsByName;
-        }
-
-        getContactsController().reloadContactsStatusesMaybe(false);
 
         additionNavigationBarHeight = hasMainTabs ? dp(DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS) : 0;
         additionFloatingButtonOffset = hasMainTabs ? dp(DialogsActivity.MAIN_TABS_HEIGHT + DialogsActivity.MAIN_TABS_MARGIN) : 0;
@@ -251,7 +214,7 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
     @Override
     public void onFragmentDestroy() {
         super.onFragmentDestroy();
-        NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.contactsDidLoad);
+        NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.dialogsNeedReload);
         NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.updateInterfaces);
         NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.encryptedChatCreated);
         NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.closeChats);
@@ -272,14 +235,15 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
         searchWas = false;
 
         actionBar.setAllowOverlayTitle(true);
-        if (destroyAfterSelect) {
-            if (returnAsResult) {
-                actionBar.setTitle(getString(R.string.SelectContact));
-            } else {
-                actionBar.setTitle(getString(createSecretChat ? R.string.NewSecretChat : R.string.NewMessageTitle));
-            }
+        // LoogriGram: no contacts (2026-12-06, the user's request). This is
+        // the new-message screen and the user picker, listing the people we
+        // have private chats with. Without destroyAfterSelect it was the
+        // Contacts screen (the old Contacts tab, tg://contacts); its sort
+        // button, letter index and selecting contacts to delete went with it.
+        if (returnAsResult) {
+            actionBar.setTitle(getString(R.string.ChooseUser));
         } else {
-            actionBar.setTitle(getString(R.string.Contacts));
+            actionBar.setTitle(getString(createSecretChat ? R.string.NewSecretChat : R.string.NewMessageTitle));
         }
 
         backDrawable = new BackDrawable(false);
@@ -290,43 +254,11 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
         searchField = new FragmentSearchField(context, resourceProvider);
         searchField.setSectionBackground();
         searchField.setPivotY(0);
-        final ActionBarMenu actionMode = actionBar.createActionMode(false, null);
-        actionMode.setBackgroundColor(0);
-
-        if (hasMainTabs) {
-            actionModeCloseView = new ImageView(context);
-            actionModeCloseView.setScaleType(ImageView.ScaleType.CENTER);
-            actionModeCloseView.setImageDrawable(new BackDrawable(true));
-            actionModeCloseView.setColorFilter(new PorterDuffColorFilter(getThemedColor(Theme.key_actionBarActionModeDefaultIcon), PorterDuff.Mode.MULTIPLY));
-            actionModeCloseView.setBackground(Theme.createSelectorDrawable(getThemedColor(Theme.key_actionBarActionModeDefaultSelector)));
-            actionModeCloseView.setOnClickListener(v -> hideActionMode());
-            actionMode.addView(actionModeCloseView, LayoutHelper.createLinear(54, 54, Gravity.CENTER_VERTICAL));
-        }
-
-        selectedContactsCountTextView = new NumberTextView(actionMode.getContext());
-        selectedContactsCountTextView.setTextSize(18);
-        selectedContactsCountTextView.setTypeface(AndroidUtilities.bold());
-        selectedContactsCountTextView.setTextColor(getThemedColor(Theme.key_actionBarActionModeDefaultIcon));
-        actionMode.addView(selectedContactsCountTextView, LayoutHelper.createLinear(0, LayoutHelper.MATCH_PARENT, 1.0f, hasMainTabs ? 18 : 72, 0, 0, 0));
-        selectedContactsCountTextView.setOnTouchListener((v, event) -> true);
-
-        actionMode.addItemWithWidth(delete, R.drawable.msg_delete, dp(54), getString(R.string.Delete));
         actionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
             @Override
             public void onItemClick(int id) {
                 if (id == -1) {
-                    if (actionBar.isActionModeShowed()) {
-                        hideActionMode();
-                    } else {
-                        finishFragment();
-                    }
-                } else if (id == delete) {
-                    performSelectedContactsDelete();
-                } else if (id == sort_button) {
-                    SharedConfig.toggleSortContactsByName();
-                    sortByName = SharedConfig.sortContactsByName;
-                    listViewAdapter.setSortType(sortByName ? 1 : 2, false);
-                    sortItem.setIcon(sortByName ? R.drawable.msg_contacts_time : R.drawable.msg_contacts_name);
+                    finishFragment();
                 } else if (id == search_button) {
                     listView.smoothScrollToPosition(0);
 //                    animatorSearchFieldVisible.setValue(true, true);
@@ -342,7 +274,7 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
         ActionBarMenu menu = actionBar.createMenu();
 
         searchItem = menu.addItem(search_button, R.drawable.outline_header_search);
-        searchItem.setContentDescription(getString(R.string.SearchContacts));
+        searchItem.setContentDescription(getString(R.string.Search));
 
         searchField.editText.addTextChangedListener(new SearchTextWatcher(searchField.editText, new ActionBarMenuItem.ActionBarMenuItemSearchListener() {
             @Override
@@ -358,10 +290,7 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
                 listView.setAdapter(listViewAdapter);
                 listView.setSectionsType(RecyclerListView.SECTIONS_TYPE_STICKY_HEADERS);
                 listViewAdapter.notifyDataSetChanged();
-                listView.setFastScrollVisible(true);
                 listView.setVerticalScrollBarEnabled(false);
-                listView.getFastScroll().topOffset = dp(90);
-                // emptyView.setText(LocaleController.getString(R.string.NoContacts));
             }
 
             @Override
@@ -378,7 +307,6 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
                         listView.setAdapter(searchListViewAdapter);
                         listView.setSectionsType(RecyclerListView.SECTIONS_TYPE_SIMPLE);
                         searchListViewAdapter.notifyDataSetChanged();
-                        listView.setFastScrollVisible(false);
                         listView.setVerticalScrollBarEnabled(true);
                     }
                     emptyView.showProgress(true, true);
@@ -391,13 +319,8 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
                 }
             }
         }));
-        if (!createSecretChat && !returnAsResult) {
-            sortItem = menu.addItem(sort_button, sortByName ? R.drawable.msg_contacts_time : R.drawable.msg_contacts_name);
-            sortItem.setContentDescription(getString(R.string.AccDescrContactSorting));
-        }
-
         listView = new RecyclerListView(context);
-        searchListViewAdapter = new SearchAdapter(listView, context, ignoreUsers, selectedContacts, allowUsernameSearch, false, false, allowBots, allowSelf, 0, resourceProvider) {
+        searchListViewAdapter = new SearchAdapter(listView, context, ignoreUsers, allowUsernameSearch, false, allowBots, allowSelf, 0, resourceProvider) {
             @Override
             protected void onSearchProgressChanged() {
                 if (!searchInProgress() && getItemCount() == 0) {
@@ -405,38 +328,14 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
                 }
             }
         };
-        searchListViewAdapter.includeSearch = false;
-        int inviteViaLink;
-        if (chatId != 0) {
-            TLRPC.Chat chat = getMessagesController().getChat(chatId);
-            inviteViaLink = ChatObject.canUserDoAdminAction(chat, ChatObject.ACTION_INVITE) ? 1 : 0;
-        } else if (channelId != 0) {
-            TLRPC.Chat chat = getMessagesController().getChat(channelId);
-            inviteViaLink = ChatObject.canUserDoAdminAction(chat, ChatObject.ACTION_INVITE) && !ChatObject.isPublic(chat) ? 2 : 0;
-        } else {
-            inviteViaLink = 0;
-        }
-        listViewAdapter = new ContactsAdapter(context, this, onlyUsers ? 1 : 0, ignoreUsers, selectedContacts, inviteViaLink) {
-            @Override
-            public void notifyDataSetChanged() {
-                super.notifyDataSetChanged();
-                if (listView != null && listView.getAdapter() == this) {
-                    int count = super.getItemCount();
-                    listView.setFastScrollVisible(count != 0);
-                }
-            }
-
+        listViewAdapter = new ContactsAdapter(context, onlyUsers, ignoreUsers) {
             @Override
             public int getSectionCount() {
                 final int result = super.getSectionCount();
-                checkUi_sortItem();
                 checkUi_searchFieldHint();
                 return result;
             }
         };
-        listViewAdapter.setSortType(sortItem != null ? (sortByName ? 1 : 2) : 0, false);
-        listViewAdapter.setDisableSections(disableSections);
-        listViewAdapter.includeSearch = false;
 
         fragmentView = contentView = new SizeNotifierFrameLayout(context) {
             @Override
@@ -506,7 +405,6 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
 
                 checkUi_emptyView();
                 checkUi_searchButton();
-                checkUi_sortItem();
                 checkUi_searchFieldY();
             }
         };
@@ -536,7 +434,6 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
         listView.setItemAnimator(defaultItemAnimator);
         listView.setSectionsType(RecyclerListView.SECTIONS_TYPE_STICKY_HEADERS);
         listView.setVerticalScrollBarEnabled(false);
-        listView.setFastScrollEnabled(RecyclerListView.FastScroll.LETTER_TYPE);
         listView.setLayoutManager(layoutManager = new LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false));
         listView.setAdapter(listViewAdapter);
         listView.setClipToPadding(false);
@@ -550,20 +447,7 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
         listView.setAnimateEmptyView(true, RecyclerListView.EMPTY_VIEW_ANIMATION_TYPE_ALPHA);
         listView.setOnItemClickListener((view, position, x, y) -> {
             if (listView.getAdapter() == searchListViewAdapter) {
-                if (searchListViewAdapter.includeSearch) {
-                    if (position == 0) return;
-                    position--;
-                }
                 Object object = searchListViewAdapter.getItem(position);
-
-                if (!selectedContacts.isEmpty() && view instanceof ProfileSearchCell) {
-                    ProfileSearchCell cell = (ProfileSearchCell) view;
-                    if (cell.getUser() != null && cell.getUser().contact) {
-                        showOrUpdateActionMode(cell);
-                    }
-
-                    return;
-                }
 
                 if (object instanceof TLRPC.User) {
                     TLRPC.User user = (TLRPC.User) object;
@@ -589,16 +473,12 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
                             Bundle args = new Bundle();
                             args.putLong("user_id", user.id);
                             if (getMessagesController().checkCanOpenChat(args, ContactsActivity.this)) {
-                                presentFragment(new ChatActivity(args), needFinishFragment);
+                                presentFragment(new ChatActivity(args), true);
                             }
                         }
                     }
                 }
             } else {
-                if (listViewAdapter.includeSearch) {
-                    if (position == 0) return;
-                    position--;
-                }
                 int section = listViewAdapter.getSectionForPosition(position);
                 int row = listViewAdapter.getPositionInSectionForPosition(position);
 
@@ -606,45 +486,29 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
                     return;
                 }
 
-                if (!selectedContacts.isEmpty() && view instanceof UserCell) {
-                    UserCell userCell = (UserCell) view;
-                    showOrUpdateActionMode(userCell);
-                    return;
-                }
-
-                if ((!onlyUsers || inviteViaLink != 0) && section == 0) {
+                if (!onlyUsers && section == 0) {
                     // LoogriGram: the first two rows used to be "Invite Friends"
                     // (which opened the phonebook picker) and "Recent Calls".
-                    if (inviteViaLink != 0) {
-                        if (row == 0) {
-                            if (MessagesController.getInstance(currentAccount).isFrozen()) {
-                                AccountFrozenAlert.show(currentAccount);
-                                return;
-                            }
-                            presentFragment(new GroupInviteActivity(chatId != 0 ? chatId : channelId));
+                    if (row == 0) {
+                        if (MessagesController.getInstance(currentAccount).isFrozen()) {
+                            AccountFrozenAlert.show(currentAccount);
+                            return;
                         }
-                    } else {
-                        if (row == 0) {
-                            if (MessagesController.getInstance(currentAccount).isFrozen()) {
-                                AccountFrozenAlert.show(currentAccount);
-                                return;
-                            }
+                        Bundle args = new Bundle();
+                        presentFragment(new GroupCreateActivity(args), false);
+                    } else if (row == 1) {
+                        if (MessagesController.getInstance(currentAccount).isFrozen()) {
+                            AccountFrozenAlert.show(currentAccount);
+                            return;
+                        }
+                        SharedPreferences preferences = MessagesController.getGlobalMainSettings();
+                        if (!BuildVars.DEBUG_VERSION && preferences.getBoolean("channel_intro", false)) {
                             Bundle args = new Bundle();
-                            presentFragment(new GroupCreateActivity(args), false);
-                        } else if (row == 1) {
-                            if (MessagesController.getInstance(currentAccount).isFrozen()) {
-                                AccountFrozenAlert.show(currentAccount);
-                                return;
-                            }
-                            SharedPreferences preferences = MessagesController.getGlobalMainSettings();
-                            if (!BuildVars.DEBUG_VERSION && preferences.getBoolean("channel_intro", false)) {
-                                Bundle args = new Bundle();
-                                args.putInt("step", 0);
-                                presentFragment(new ChannelCreateActivity(args));
-                            } else {
-                                presentFragment(new ActionIntroActivity(ActionIntroActivity.ACTION_TYPE_CHANNEL_CREATE));
-                                preferences.edit().putBoolean("channel_intro", true).commit();
-                            }
+                            args.putInt("step", 0);
+                            presentFragment(new ChannelCreateActivity(args));
+                        } else {
+                            presentFragment(new ActionIntroActivity(ActionIntroActivity.ACTION_TYPE_CHANNEL_CREATE));
+                            preferences.edit().putBoolean("channel_intro", true).commit();
                         }
                     }
                 } else {
@@ -667,7 +531,7 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
                                 Bundle args = new Bundle();
                                 args.putLong("user_id", user.id);
                                 if (getMessagesController().checkCanOpenChat(args, ContactsActivity.this)) {
-                                    presentFragment(new ChatActivity(args), needFinishFragment);
+                                    presentFragment(new ChatActivity(args), true);
                                 }
                             }
                         }
@@ -676,33 +540,6 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
                     // number an invite link. No phonebook rows, no SMS.
                 }
             }
-        });
-        listView.setOnItemLongClickListener((view, position) -> {
-            if (listView.getAdapter() == listViewAdapter) {
-                int section = listViewAdapter.getSectionForPosition(position);
-                int row = listViewAdapter.getPositionInSectionForPosition(position);
-                if (Bulletin.getVisibleBulletin() != null) {
-                    Bulletin.getVisibleBulletin().hide();
-                }
-                if (row < 0 || section < 0) {
-                    return false;
-                }
-            }
-
-            if (!returnAsResult && !createSecretChat && view instanceof UserCell) {
-                UserCell cell = (UserCell) view;
-                showOrUpdateActionMode(cell);
-                return true;
-            }
-
-            if (!returnAsResult && !createSecretChat && view instanceof ProfileSearchCell) {
-                ProfileSearchCell cell = (ProfileSearchCell) view;
-                if (cell.getUser() != null && cell.getUser().contact) {
-                    showOrUpdateActionMode(cell);
-                }
-                return true;
-            }
-            return false;
         });
         listView.setOnScrollListener(new RecyclerView.OnScrollListener() {
 
@@ -813,110 +650,6 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
         return actionBar;
     }
 
-    public boolean addOrRemoveSelectedContact(UserCell cell) {
-        long dialogId = cell.getDialogId();
-        if (selectedContacts.indexOfKey(dialogId) >= 0) {
-            selectedContacts.remove(dialogId);
-            cell.setChecked(false, true);
-        } else if (cell.getCurrentObject() instanceof TLRPC.User) {
-            selectedContacts.put(dialogId, (TLRPC.User) cell.getCurrentObject());
-            cell.setChecked(true, true);
-            return true;
-        }
-
-        return false;
-    }
-
-    public boolean addOrRemoveSelectedContact(ProfileSearchCell cell) {
-        long dialogId = cell.getDialogId();
-        if (selectedContacts.indexOfKey(dialogId) >= 0) {
-            selectedContacts.remove(dialogId);
-            cell.setChecked(false, true);
-        } else {
-            if (cell.getUser() != null) {
-                selectedContacts.put(dialogId, cell.getUser());
-                cell.setChecked(true, true);
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private void showOrUpdateActionMode(Object cell) {
-        boolean checked;
-        if (cell instanceof UserCell) {
-            checked = addOrRemoveSelectedContact((UserCell) cell);
-        } else if (cell instanceof ProfileSearchCell) {
-            checked = addOrRemoveSelectedContact((ProfileSearchCell) cell);
-        } else {
-            return;
-        }
-        boolean updateAnimated = false;
-
-        if (actionBar.isActionModeShowed()) {
-            if (selectedContacts.isEmpty()) {
-                hideActionMode();
-                return;
-            }
-            updateAnimated = true;
-        } else if (checked) {
-            AndroidUtilities.hideKeyboard(fragmentView.findFocus());
-            actionBar.showActionMode();
-
-            backDrawable.setRotation(1, true);
-        }
-
-        selectedContactsCountTextView.setNumber(selectedContacts.size(), updateAnimated);
-    }
-
-    private void hideActionMode() {
-        actionBar.hideActionMode();
-        int count = listView.getChildCount();
-        for (int i = 0; i < count; i++) {
-            View view = listView.getChildAt(i);
-            if (view instanceof UserCell) {
-                UserCell cell = (UserCell) view;
-                if (selectedContacts.indexOfKey(cell.getDialogId()) >= 0) {
-                    cell.setChecked(false, true);
-                }
-            } else if (view instanceof ProfileSearchCell) {
-                ProfileSearchCell cell = (ProfileSearchCell) view;
-                if (selectedContacts.indexOfKey(cell.getDialogId()) >= 0) {
-                    cell.setChecked(false, true);
-                }
-            }
-        }
-        selectedContacts.clear();
-        backDrawable.setRotation(0, true);
-    }
-
-    private void performSelectedContactsDelete() {
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), getResourceProvider());
-        if (selectedContacts.size() == 1) {
-            builder.setTitle(getString(R.string.DeleteContactTitle));
-            builder.setMessage(getString(R.string.DeleteContactSubtitle));
-        } else {
-            builder.setTitle(LocaleController.formatPluralString("DeleteContactsTitle", selectedContacts.size()));
-            builder.setMessage(getString(R.string.DeleteContactsSubtitle));
-        }
-        builder.setPositiveButton(getString(R.string.Delete), (dialog, which) -> {
-            ArrayList<TLRPC.User> contacts = new ArrayList<>(selectedContacts.size());
-            for (int i = 0; i < selectedContacts.size(); i++) {
-                long key = selectedContacts.keyAt(i);
-                TLRPC.User contact = selectedContacts.get(key);
-                contacts.add(contact);
-            }
-
-            getContactsController().deleteContactsUndoable(getContext(), ContactsActivity.this, contacts);
-
-            hideActionMode();
-        });
-        builder.setNegativeButton(getString(R.string.Cancel), (dialog, which) -> dialog.dismiss());
-        AlertDialog dialog = builder.create();
-        dialog.show();
-        dialog.redPositive();
-    }
-
     private void didSelectResult(final TLRPC.User user, boolean useAlert, String param) {
         if (useAlert && selectAlertString != null) {
             if (getParentActivity() == null) {
@@ -929,26 +662,6 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
                     } catch (Exception e) {
                         FileLog.e(e);
                     }
-                    return;
-                }
-                if (channelId != 0) {
-                    TLRPC.Chat chat = getMessagesController().getChat(channelId);
-                    AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
-                    if (ChatObject.canAddAdmins(chat)) {
-                        builder.setTitle(getString(R.string.AddBotAdminAlert));
-                        builder.setMessage(getString(R.string.AddBotAsAdmin));
-                        builder.setPositiveButton(getString(R.string.AddAsAdmin), (dialogInterface, i) -> {
-                            if (delegate != null) {
-                                delegate.didSelectContact(user, param, this);
-                                delegate = null;
-                            }
-                        });
-                        builder.setNegativeButton(getString(R.string.Cancel), null);
-                    } else {
-                        builder.setMessage(getString(R.string.CantAddBotAsAdmin));
-                        builder.setPositiveButton(getString(R.string.OK), null);
-                    }
-                    showDialog(builder.create());
                     return;
                 }
             }
@@ -1023,22 +736,14 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
         } else {
             if (delegate != null) {
                 delegate.didSelectContact(user, param, this);
-                if (resetDelegate) {
-                    delegate = null;
-                }
             }
-            if (needFinishFragment) {
-                finishFragment();
-            }
+            finishFragment();
         }
     }
 
     @Override
     public boolean onBackPressed(boolean invoked) {
-        if (actionBar.isActionModeShowed()) {
-            if (invoked) hideActionMode();
-            return false;
-        } else if (animatorSearchHasQuery.getValue()) {
+        if (animatorSearchHasQuery.getValue()) {
             if (invoked) {
                 searchField.editText.getText().clear();
             }
@@ -1082,23 +787,14 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
 
     @Override
     public void didReceivedNotification(int id, int account, Object... args) {
-        if (id == NotificationCenter.contactsDidLoad) {
+        if (id == NotificationCenter.dialogsNeedReload) {
             if (listViewAdapter != null) {
-                if (!sortByName) {
-                    listViewAdapter.setSortType(2, true);
-                }
                 listViewAdapter.notifyDataSetChanged();
-            }
-            if (searchListViewAdapter != null && listView.getAdapter() == searchListViewAdapter) {
-                searchListViewAdapter.searchDialogs(searchQuery);
             }
         } else if (id == NotificationCenter.updateInterfaces) {
             int mask = (Integer) args[0];
             if ((mask & MessagesController.UPDATE_MASK_AVATAR) != 0 || (mask & MessagesController.UPDATE_MASK_NAME) != 0 || (mask & MessagesController.UPDATE_MASK_STATUS) != 0) {
                 updateVisibleRows(mask);
-            }
-            if ((mask & MessagesController.UPDATE_MASK_STATUS) != 0 && !sortByName && listViewAdapter != null) {
-                scheduleSort();
             }
         } else if (id == NotificationCenter.encryptedChatCreated) {
             if (createSecretChat && creatingChat) {
@@ -1112,23 +808,6 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
             if (!creatingChat) {
                 removeSelfFromStack(true);
             }
-        }
-    }
-
-    boolean scheduled;
-    Runnable sortContactsRunnable = new Runnable() {
-        @Override
-        public void run() {
-            listViewAdapter.sortOnlineContacts();
-            scheduled = false;
-        }
-    };
-
-    private void scheduleSort() {
-        if (!scheduled) {
-            scheduled = true;
-            AndroidUtilities.cancelRunOnUIThread(sortContactsRunnable);
-            AndroidUtilities.runOnUIThread(sortContactsRunnable, 5000);
         }
     }
 
@@ -1259,7 +938,6 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
 //            checkUi_listClip();
         } else if (id == ANIMATOR_ID_SEARCH_HAS_QUERY) {
             checkUi_searchButton();
-            checkUi_sortItem();
         }
     }
 
@@ -1341,8 +1019,8 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
         final boolean isEmpty = listViewAdapter != null && listViewAdapter.isEmpty();
 
         if (lastIsEmpty != isEmpty || TextUtils.isEmpty(searchField.editText.getHint())) {
-            searchField.editText.setHint(getString(isEmpty ? R.string.SearchPeopleByUsername : R.string.SearchContacts));
-            searchField.editText.setContentDescription(getString(isEmpty ? R.string.SearchPeopleByUsername : R.string.SearchContacts));
+            searchField.editText.setHint(getString(isEmpty ? R.string.SearchPeopleByUsername : R.string.Search));
+            searchField.editText.setContentDescription(getString(isEmpty ? R.string.SearchPeopleByUsername : R.string.Search));
             lastIsEmpty = isEmpty;
         }
     }
@@ -1364,13 +1042,6 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
         }
         searchField.setTranslationY(lerp(top, listView.getY() + listView.getPaddingTop(), animatorSearchHasQuery.getFloatValue()) - dp(48));
         animatorSearchFieldVisible.setValue(top > listView.getY() + listView.getPaddingTop() - dp(12), true);
-    }
-
-    private void checkUi_sortItem() {
-        final float factor1 = 1f - animatorSearchHasQuery.getFloatValue();
-        final float factor2 = listViewAdapter == null || listViewAdapter.isEmpty() ? 0 : 1;
-        final float factor = factor1 * factor2;
-        FragmentFloatingButton.setAnimatedVisibility(sortItem, factor);
     }
 
     private void checkUi_searchButton() {

@@ -306,8 +306,6 @@
     <string name="BlockedUsers">Blockierte Nutzer</string>
     <string name="BlockedUsersInfo">"Blockierte Nutzer sehen weder dein Profilbild, noch deinen Zeitstempel oder deine Stories. Sie können dir keine Nachricht im Einzelchat senden oder dich Gruppen hinzufügen. "</string>
     <string name="BlockUserMultiTitle">Nutzer blockieren</string>
-    <string name="BlockUserChatsTitle">CHATS</string>
-    <string name="BlockUserContactsTitle">KONTAKTE</string>
     <string name="LogOut">Abmelden</string>
     <string name="NoSound">Kein Ton</string>
     <string name="Default">Standard</string>

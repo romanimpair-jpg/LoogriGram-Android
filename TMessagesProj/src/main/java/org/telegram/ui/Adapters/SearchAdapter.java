@@ -8,7 +8,6 @@
 
 package org.telegram.ui.Adapters;
 
-import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.AndroidUtilities.removeSpans;
 
 import android.content.Context;
@@ -56,11 +55,9 @@ public class SearchAdapter extends RecyclerListView.SelectionAdapter {
     private ArrayList<Object> searchResult = new ArrayList<>();
     private ArrayList<CharSequence> searchResultNames = new ArrayList<>();
     private SearchAdapterHelper searchAdapterHelper;
-    private LongSparseArray<TLRPC.User> selectedUsers;
     private Timer searchTimer;
     private boolean allowUsernameSearch;
     private boolean useUserCell;
-    private boolean onlyMutual;
     private boolean allowChats;
     private boolean allowBots;
     private boolean allowSelf;
@@ -72,14 +69,11 @@ public class SearchAdapter extends RecyclerListView.SelectionAdapter {
     // book who are not on Telegram, and offer to text them an invite. The
     // address book is not read, so there is nothing to match.
     private String lastQuery;
-    public boolean includeSearch;
     public boolean includeLoading;
 
-    public SearchAdapter(RecyclerListView listView, Context context, LongSparseArray<TLRPC.User> arg1, LongSparseArray<TLRPC.User> selected, boolean usernameSearch, boolean mutual, boolean chats, boolean bots, boolean self, int searchChannelId, Theme.ResourcesProvider resourcesProvider) {
+    public SearchAdapter(RecyclerListView listView, Context context, LongSparseArray<TLRPC.User> arg1, boolean usernameSearch, boolean chats, boolean bots, boolean self, int searchChannelId, Theme.ResourcesProvider resourcesProvider) {
         mContext = context;
         ignoreUsers = arg1;
-        selectedUsers = selected;
-        onlyMutual = mutual;
         allowUsernameSearch = usernameSearch;
         allowChats = chats;
         allowBots = bots;
@@ -144,7 +138,10 @@ public class SearchAdapter extends RecyclerListView.SelectionAdapter {
                 searchAdapterHelper.queryServerSearch(query, true, allowChats, allowBots, allowSelf, false, channelId, -1, 1);
             }
             final int currentAccount = UserConfig.selectedAccount;
-            final ArrayList<TLRPC.TL_contact> contactsCopy = new ArrayList<>(ContactsController.getInstance(currentAccount).contacts);
+            // LoogriGram: this searched the contact list (mutual contacts only,
+            // if asked); there are no contacts (2026-12-06), so it searches the
+            // people we have private chats with.
+            final ArrayList<TLRPC.User> usersCopy = MessagesController.getInstance(currentAccount).getPrivateChatUsers();
             searchInProgress = true;
             searchReqId = searchPointer++;
             int searchReqIdFinal = searchReqId;
@@ -168,10 +165,9 @@ public class SearchAdapter extends RecyclerListView.SelectionAdapter {
                 ArrayList<Object> resultArray = new ArrayList<>();
                 ArrayList<CharSequence> resultArrayNames = new ArrayList<>();
 
-                for (int a = 0; a < contactsCopy.size(); a++) {
-                    TLRPC.TL_contact contact = contactsCopy.get(a);
-                    TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(contact.user_id);
-                    if (!allowSelf && user.self || onlyMutual && !user.mutual_contact || ignoreUsers != null && ignoreUsers.indexOfKey(contact.user_id) >= 0) {
+                for (int a = 0; a < usersCopy.size(); a++) {
+                    TLRPC.User user = usersCopy.get(a);
+                    if (!allowSelf && user.self || !allowBots && user.bot || ignoreUsers != null && ignoreUsers.indexOfKey(user.id) >= 0) {
                         continue;
                     }
 
@@ -247,9 +243,6 @@ public class SearchAdapter extends RecyclerListView.SelectionAdapter {
     @Override
     public int getItemCount() {
         int count = searchResult.size();
-        if (includeSearch) {
-            count++;
-        }
 
         int globalCount = searchAdapterHelper.getGlobalSearch().size();
         if (globalCount != 0) {
@@ -302,19 +295,6 @@ public class SearchAdapter extends RecyclerListView.SelectionAdapter {
                 view = new GraySectionCell(mContext, 26, null);
                 ((GraySectionCell) view).setNoBackground(true);
                 break;
-            case 4:
-                view = new View(mContext) {
-                    @Override
-                    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-                        super.onMeasure(
-                            MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.EXACTLY),
-                            MeasureSpec.makeMeasureSpec(dp(52), MeasureSpec.EXACTLY)
-                        );
-                    }
-                };
-                view.setId(ContactsAdapter.ID_SEARCH);
-                view.setTag(RecyclerListView.TAG_NOT_SECTION);
-                break;
             case 5:
                 final FlickerLoadingView loadingView = new FlickerLoadingView(mContext);
                 loadingView.setIsSingleCell(true);
@@ -336,10 +316,6 @@ public class SearchAdapter extends RecyclerListView.SelectionAdapter {
 
     @Override
     public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
-        if (includeSearch) {
-            if (position == 0) return;
-            position--;
-        }
         switch (holder.getItemViewType()) {
             case 0: {
                 TLObject object = (TLObject) getItem(position);
@@ -406,14 +382,12 @@ public class SearchAdapter extends RecyclerListView.SelectionAdapter {
                     if (useUserCell) {
                         UserCell userCell = (UserCell) holder.itemView;
                         userCell.setData(object, name, username, 0);
-                        userCell.setChecked(selectedUsers.indexOfKey(id) >= 0, false);
                     } else {
                         ProfileSearchCell profileSearchCell = (ProfileSearchCell) holder.itemView;
                         if (self) {
                             name = LocaleController.getString(R.string.SavedMessages);
                         }
                         profileSearchCell.setData(object, null, name, username, false, self);
-                        profileSearchCell.setChecked(selectedUsers.indexOfKey(id) >= 0, false);
                         /*if (ignoreUsers != null) {
                             if (ignoreUsers.containsKey(id)) {
                                 profileSearchCell.drawAlpha = 0.5f;
@@ -435,11 +409,7 @@ public class SearchAdapter extends RecyclerListView.SelectionAdapter {
 
     @Override
     public int getItemViewType(int i) {
-        if (includeSearch) {
-            if (i == 0) return 4;
-            i--;
-        }
-        if (includeLoading && searchInProgress() && i >= (getItemCount() - (includeSearch ? 1 : 0)) - 3) {
+        if (includeLoading && searchInProgress() && i >= getItemCount() - 3) {
             return 5;
         }
         Object item = getItem(i);

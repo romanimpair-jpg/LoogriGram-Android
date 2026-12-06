@@ -358,8 +358,6 @@
     <string name="BlockedUsers">Geblokkeerd</string>
     <string name="BlockedUsersInfo">Geblokkeerde gebruikers kunnen je geen berichten sturen of je aan groepen toevoegen. Ze hebben ook geen toegang tot je profielfoto\'s, verhalen, online status en \'laatst gezien\'.</string>
     <string name="BlockUserMultiTitle">Gebruiker blokkeren</string>
-    <string name="BlockUserChatsTitle">CHATS</string>
-    <string name="BlockUserContactsTitle">CONTACTEN</string>
     <string name="LogOut">Uitloggen</string>
     <string name="NoSound">Geen geluid</string>
     <string name="Default">Standaard</string>
