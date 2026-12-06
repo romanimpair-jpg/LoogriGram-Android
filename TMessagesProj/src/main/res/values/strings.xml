@@ -471,7 +471,6 @@
     <string name="NoBlockedChannel2">Users removed from the channel by the admins can\'t rejoin via invite links.</string>
     <string name="NewChannel">New Channel</string>
     <string name="EnterChannelName">Channel name</string>
-    <string name="AddMutual">Add contacts to your channel</string>
     <string name="ChannelUsernameHelp">If you set a permanent link, other people will be able to find and join your channel.\n\nYou can use a-z, 0-9 and underscores.\nMinimum length is 5 characters.</string>
     <string name="MegaUsernameHelp">If you set a permanent link, other people will be able to find and join your group.\n\nYou can use a-z, 0-9 and underscores.\nMinimum length is 5 characters.</string>
     <string name="ChannelUsernamePlaceholder">link</string>
@@ -537,9 +536,6 @@
     <string name="ChannelAddException">Add Exception</string>
     <string name="ChannelSearchException">Search Exceptions</string>
     <string name="ChannelBlockedUsers">Removed users</string>
-    <string name="ChannelContacts">Contacts in this channel</string>
-    <string name="GroupContacts">Contacts in this group</string>
-    <string name="YourContactsToInvite">Your contacts</string>
     <string name="ChannelBots">Bots</string>
     <string name="ChannelOtherMembers">Other members</string>
     <string name="ChannelOtherSubscribers">Other subscribers</string>
@@ -5420,7 +5416,6 @@
     <string name="GiftPremiumUsersGiveAccessMany_other">Give %2$s and **%1$d** more friends access to exclusive features.</string>
     <string name="GiftPremiumGiftsSentStatus">They now have access to additional features.</string>
     <string name="GiftPremiumGiftsSentStatusForUser">**%1$s** now has access to additional features.</string>
-    <string name="GiftPremiumFrequentContacts">Frequent Contacts</string>
     <string name="GiftPremiumWillReceiveBoostsPlural_one">You will receive ⚡ **%1$d** boost.</string>
     <string name="GiftPremiumWillReceiveBoostsPlural_other">You will receive ⚡ **%1$d** boosts.</string>
     <string name="GiftPremiumProceedBtn">Proceed</string>
@@ -8475,7 +8470,6 @@
     <string name="ConferenceClosed">Group chat has been ended.</string>
     <string name="ConferenceCallWithVideo">Call with video enabled</string>
     <string name="NewCall">New Call</string>
-    <string name="NewCallSearch">Search for contacts or usernames...</string>
     <string name="VoipAudioSwitchedToBluetooth">Audio switched to Bluetooth.</string>
     <string name="VoipAudioSwitchedToBluetoothDevice">Audio switched to %s.</string>
     <string name="VoipAudioSwitchedToHeadset">Audio switched to Headset.</string>

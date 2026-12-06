@@ -23,12 +23,10 @@ import org.telegram.ui.recyclerview.LinearSmoothScrollerCustom;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.telegram.messenger.AndroidUtilities;
-import org.telegram.messenger.ContactsController;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MediaDataController;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
-import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
@@ -52,7 +50,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 public class MultiContactsSelectorBottomSheet extends BottomSheetWithRecyclerListView {
     private static MultiContactsSelectorBottomSheet instance;
@@ -85,11 +82,9 @@ public class MultiContactsSelectorBottomSheet extends BottomSheetWithRecyclerLis
     private final ArrayList<SelectorAdapter.Item> oldItems = new ArrayList<>();
     private final ArrayList<SelectorAdapter.Item> items = new ArrayList<>();
     private final HashSet<Long> selectedIds = new HashSet<>();
-    private final List<TLRPC.TL_contact> contacts = new ArrayList<>();
+    private final List<TLRPC.User> chatUsers = new ArrayList<>();
     private final List<TLRPC.TL_topPeer> hints = new ArrayList<>();
     private final List<TLRPC.User> foundUsers = new ArrayList<>();
-    private final Map<String, List<TLRPC.TL_contact>> contactsMap = new HashMap<>();
-    private final List<String> contactsLetters = new ArrayList<>();
     private final HashMap<Long, TLRPC.User> allSelectedObjects = new LinkedHashMap<>();
     private String query;
     private SelectorAdapter selectorAdapter;
@@ -304,9 +299,7 @@ public class MultiContactsSelectorBottomSheet extends BottomSheetWithRecyclerLis
         headerView.setText(getTitle());
         updateActionButton(false);
 
-        contacts.addAll(ContactsController.getInstance(currentAccount).contacts);
-        contactsMap.putAll(ContactsController.getInstance(currentAccount).usersSectionsDict);
-        contactsLetters.addAll(ContactsController.getInstance(currentAccount).sortedUsersSectionsArray);
+        chatUsers.addAll(MessagesController.getInstance(currentAccount).getPrivateChatUsers());
         hints.addAll(MediaDataController.getInstance(currentAccount).hints);
         if (filterBots != null && filterBots) {
             hints.addAll(MediaDataController.getInstance(currentAccount).webapps);
@@ -484,11 +477,10 @@ public class MultiContactsSelectorBottomSheet extends BottomSheetWithRecyclerLis
                 }
                 if (!userItems.isEmpty()) {
                     h += dp(32);
-                    items.add(SelectorAdapter.Item.asTopSection(LocaleController.getString(R.string.GiftPremiumFrequentContacts)));
+                    items.add(SelectorAdapter.Item.asTopSection(LocaleController.getString(R.string.ChatHints)));
                     items.addAll(userItems);
                 }
             }
-            final long self = UserConfig.getInstance(currentAccount).getClientUserId();
             if (filterBots != null && filterBots) {
                 List<SelectorAdapter.Item> userItems = new ArrayList<>();
                 for (TLRPC.Dialog dialog : MessagesController.getInstance(currentAccount).getAllDialogs()) {
@@ -506,28 +498,22 @@ public class MultiContactsSelectorBottomSheet extends BottomSheetWithRecyclerLis
                     items.addAll(userItems);
                 }
             }
-            for (String contactLetter : contactsLetters) {
-                List<SelectorAdapter.Item> userItems = new ArrayList<>();
-                List<TLRPC.TL_contact> contacts = contactsMap.get(contactLetter);
-                if (contacts == null) continue;
-
-                for (final TLRPC.TL_contact contact : contacts) {
-                    if (contact.user_id == self) {
-                        continue;
-                    }
-                    final TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(contact.user_id);
-                    if (!filter(user)) {
-                        continue;
-                    }
-                    h += dp(56);
-                    userItems.add(SelectorAdapter.Item.asUser(user, selectedIds.contains(user.id)));
+            // LoogriGram: our contacts followed, by letter. There are none
+            // (2026-12-06): the people we have private chats with, most recent
+            // first, under Chats; "Frequent Contacts" above is "People", as in
+            // search.
+            List<SelectorAdapter.Item> chatItems = new ArrayList<>();
+            for (final TLRPC.User user : chatUsers) {
+                if (!filter(user)) {
+                    continue;
                 }
-
-                if (!userItems.isEmpty()) {
-                    h += dp(32);
-                    items.add(SelectorAdapter.Item.asLetter(contactLetter.toUpperCase()));
-                    items.addAll(userItems);
-                }
+                h += dp(56);
+                chatItems.add(SelectorAdapter.Item.asUser(user, selectedIds.contains(user.id)));
+            }
+            if (!chatItems.isEmpty()) {
+                h += dp(32);
+                items.add(SelectorAdapter.Item.asTopSection(LocaleController.getString(R.string.Chats)));
+                items.addAll(chatItems);
             }
         }
 

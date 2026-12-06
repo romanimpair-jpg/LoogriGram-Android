@@ -39,7 +39,6 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.AnimationNotificationsLocker;
 import org.telegram.messenger.BotWebViewVibrationEffect;
 import org.telegram.messenger.ChatObject;
-import org.telegram.messenger.ContactsController;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessageObject;
@@ -85,7 +84,6 @@ import org.telegram.ui.Components.UndoView;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -112,12 +110,9 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
     private TLRPC.TL_chatBannedRights defaultBannedRights = new TLRPC.TL_chatBannedRights();
     private ArrayList<TLObject> participants = new ArrayList<>();
     private ArrayList<TLObject> bots = new ArrayList<>();
-    private ArrayList<TLObject> contacts = new ArrayList<>();
     private boolean botsEndReached;
-    private boolean contactsEndReached;
     private LongSparseArray<TLObject> participantsMap = new LongSparseArray<>();
     private LongSparseArray<TLObject> botsMap = new LongSparseArray<>();
-    private LongSparseArray<TLObject> contactsMap = new LongSparseArray<>();
     private long chatId;
     private int type;
     private boolean transfer;
@@ -176,9 +171,6 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
     private int slowmodeSelectRow;
     private int slowmodeInfoRow;
 
-    private int contactsHeaderRow;
-    private int contactsStartRow;
-    private int contactsEndRow;
     private int botHeaderRow;
     private int botStartRow;
     private int botEndRow;
@@ -343,9 +335,6 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
         sendReactionsRow = -1;
         changeInfoRow = -1;
         removedUsersRow = -1;
-        contactsHeaderRow = -1;
-        contactsStartRow = -1;
-        contactsEndRow = -1;
         botHeaderRow = -1;
         botStartRow = -1;
         botEndRow = -1;
@@ -531,14 +520,9 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
                 addNew2Row = rowCount++;
             }
             if (!(loadingUsers && !firstLoaded)) {
+                // LoogriGram: our contacts among the members came first, under
+                // their own header. No contacts (2026-12-06).
                 boolean hasAnyOther = false;
-                if (!contacts.isEmpty()) {
-                    contactsHeaderRow = rowCount++;
-                    contactsStartRow = rowCount;
-                    rowCount += contacts.size();
-                    contactsEndRow = rowCount;
-                    hasAnyOther = true;
-                }
                 if (!bots.isEmpty()) {
                     botHeaderRow = rowCount++;
                     botStartRow = rowCount;
@@ -945,7 +929,7 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
                         args.putLong(isChannel ? "channelId" : "chatId", currentChat.id);
                         GroupCreateActivity fragment = new GroupCreateActivity(args);
                         fragment.setInfo(info);
-                        fragment.setIgnoreUsers(contactsMap != null && contactsMap.size() != 0 ? contactsMap : participantsMap);
+                        fragment.setIgnoreUsers(participantsMap);
                         fragment.setDelegate2(new GroupCreateActivity.ContactsAddActivityDelegate() {
                             @Override
                             public void didSelectUsers(ArrayList<TLRPC.User> users, int fwdCount) {
@@ -954,8 +938,8 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
                                 }
                                 getMessagesController().addUsersToChat(currentChat, ChatUsersActivity.this, users, fwdCount, user -> {
                                     ChatUsersActivity.DiffCallback savedState = saveState();
-                                    ArrayList<TLObject> array = contactsMap != null && contactsMap.size() != 0 ? contacts : participants;
-                                    LongSparseArray<TLObject> map = contactsMap != null && contactsMap.size() != 0 ? contactsMap : participantsMap;
+                                    ArrayList<TLObject> array = participants;
+                                    LongSparseArray<TLObject> map = participantsMap;
                                     if (map.get(user.id) == null) {
                                         if (ChatObject.isChannel(currentChat)) {
                                             TLRPC.TL_channelParticipant channelParticipant1 = new TLRPC.TL_channelParticipant();
@@ -1486,14 +1470,11 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
         undoView.showWithAction(-chatId, isChannel ? UndoView.ACTION_OWNER_TRANSFERED_CHANNEL : UndoView.ACTION_OWNER_TRANSFERED_GROUP, user);
         boolean foundAny = false;
         currentChat.creator = false;
-        for (int a = 0; a < 3; a++) {
+        for (int a = 0; a < 2; a++) {
             LongSparseArray<TLObject> map;
             ArrayList<TLObject> arrayList;
             boolean found = false;
             if (a == 0) {
-                map = contactsMap;
-                arrayList = contacts;
-            } else if (a == 1) {
                 map = botsMap;
                 arrayList = bots;
             } else {
@@ -1701,11 +1682,9 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
     }
 
     private TLObject getAnyParticipant(long userId) {
-        for (int a = 0; a < 3; a++) {
+        for (int a = 0; a < 2; a++) {
             LongSparseArray<TLObject> map;
             if (a == 0) {
-                map = contactsMap;
-            } else if (a == 1) {
                 map = botsMap;
             } else {
                 map = participantsMap;
@@ -1731,13 +1710,10 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
     private void removeParticipants(long peerId) {
         boolean updated = false;
         DiffCallback savedState = saveState();
-        for (int a = 0; a < 3; a++) {
+        for (int a = 0; a < 2; a++) {
             LongSparseArray<TLObject> map;
             ArrayList<TLObject> arrayList;
             if (a == 0) {
-                map = contactsMap;
-                arrayList = contacts;
-            } else if (a == 1) {
                 map = botsMap;
                 arrayList = bots;
             } else {
@@ -1764,11 +1740,9 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
 
     private void updateParticipantWithRights(TLRPC.ChannelParticipant channelParticipant, TLRPC.TL_chatAdminRights rightsAdmin, TLRPC.TL_chatBannedRights rightsBanned, long user_id, boolean withDelegate) {
         boolean delegateCalled = false;
-        for (int a = 0; a < 3; a++) {
+        for (int a = 0; a < 2; a++) {
             LongSparseArray<TLObject> map;
             if (a == 0) {
-                map = contactsMap;
-            } else if (a == 1) {
                 map = botsMap;
             } else {
                 map = participantsMap;
@@ -2263,7 +2237,6 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
         if (loadingUsers) {
             return;
         }
-        contactsEndReached = false;
         botsEndReached = false;
         loadChatParticipants(offset, count, true);
     }
@@ -2281,22 +2254,13 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
             if (info != null && info.participants_count <= 200 && currentChat != null && currentChat.megagroup) {
                 req.filter = new TLRPC.TL_channelParticipantsRecent();
             } else {
+                // LoogriGram: our contacts among the members were fetched first
+                // (channelParticipantsContacts). No contacts (2026-12-06).
                 if (selectType == SELECT_TYPE_ADMIN) {
-                    if (!contactsEndReached) {
-                        delayResults = 2;
-                        req.filter = new TLRPC.TL_channelParticipantsContacts();
-                        contactsEndReached = true;
-                        requests.addAll(loadChatParticipantsRequests(0, 200, false));
-                    } else {
-                        req.filter = new TLRPC.TL_channelParticipantsRecent();
-                    }
+                    req.filter = new TLRPC.TL_channelParticipantsRecent();
                 } else {
-                    if (!contactsEndReached) {
-                        delayResults = 3;
-                        req.filter = new TLRPC.TL_channelParticipantsContacts();
-                        contactsEndReached = true;
-                        requests.addAll(loadChatParticipantsRequests(0, 200, false));
-                    } else if (!botsEndReached) {
+                    if (!botsEndReached) {
+                        delayResults = 2;
                         req.filter = new TLRPC.TL_channelParticipantsBots();
                         botsEndReached = true;
                         requests.addAll(loadChatParticipantsRequests(0, 200, false));
@@ -2316,24 +2280,13 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
 
     private void loadChatParticipants(int offset, int count, boolean reset) {
         if (isCommunity && type == TYPE_USERS) {
+            // LoogriGram: a community's member list was our contact list here;
+            // there are no contacts (2026-12-06), so it is empty.
             loadingUsers = false;
             participants.clear();
             bots.clear();
-            contacts.clear();
             participantsMap.clear();
-            contactsMap.clear();
             botsMap.clear();
-
-            final HashMap<String, ArrayList<TLRPC.TL_contact>> usersSectionsDict = ContactsController.getInstance(currentAccount).usersSectionsDict;
-            final ArrayList<String> sortedUsersSectionsArray = ContactsController.getInstance(currentAccount).sortedUsersSectionsArray;
-
-            for (String section : sortedUsersSectionsArray) {
-                final ArrayList<TLRPC.TL_contact> contactsArr = usersSectionsDict.get(section);
-                for (TLRPC.TL_contact contact : contactsArr) {
-                    TLRPC.User user = getMessagesController().getUser(contact.user_id);
-                    participants.add(user);
-                }
-            }
 
             updateRows();
             if (listViewAdapter != null) {
@@ -2343,9 +2296,7 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
             loadingUsers = false;
             participants.clear();
             bots.clear();
-            contacts.clear();
             participantsMap.clear();
-            contactsMap.clear();
             botsMap.clear();
             if (type == TYPE_ADMIN) {
                 if (info != null && info.participants != null) {
@@ -2369,26 +2320,18 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
                             continue;
                         }
                         if (selectType == SELECT_TYPE_ADMIN) {
-                            if (getContactsController().isContact(participant.user_id)) {
-                                contacts.add(participant);
-                                contactsMap.put(participant.user_id, participant);
-                            } else if (!UserObject.isDeleted(getMessagesController().getUser(participant.user_id))) {
+                            if (!UserObject.isDeleted(getMessagesController().getUser(participant.user_id))) {
                                 participants.add(participant);
                                 participantsMap.put(participant.user_id, participant);
                             }
                         } else {
-                            if (getContactsController().isContact(participant.user_id)) {
-                                contacts.add(participant);
-                                contactsMap.put(participant.user_id, participant);
+                            TLRPC.User user = getMessagesController().getUser(participant.user_id);
+                            if (user != null && user.bot) {
+                                bots.add(participant);
+                                botsMap.put(participant.user_id, participant);
                             } else {
-                                TLRPC.User user = getMessagesController().getUser(participant.user_id);
-                                if (user != null && user.bot) {
-                                    bots.add(participant);
-                                    botsMap.put(participant.user_id, participant);
-                                } else {
-                                    participants.add(participant);
-                                    participantsMap.put(participant.user_id, participant);
-                                }
+                                participants.add(participant);
+                                participantsMap.put(participant.user_id, participant);
                             }
                         }
                     }
@@ -2436,10 +2379,7 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
                     LongSparseArray<TLObject> map;
                     if (type == TYPE_USERS) {
                         delayResults--;
-                        if (req.filter instanceof TLRPC.TL_channelParticipantsContacts) {
-                            objects = contacts;
-                            map = contactsMap;
-                        } else if (req.filter instanceof TLRPC.TL_channelParticipantsBots) {
+                        if (req.filter instanceof TLRPC.TL_channelParticipantsBots) {
                             objects = bots;
                             map = botsMap;
                         } else {
@@ -2474,7 +2414,7 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
                             TLRPC.ChannelParticipant participant = (TLRPC.ChannelParticipant) object;
                             long peerId = MessageObject.getPeerId(participant.peer);
                             boolean remove = false;
-                            if (contactsMap.get(peerId) != null || botsMap.get(peerId) != null) {
+                            if (botsMap.get(peerId) != null) {
                                 remove = true;
                             } else if (selectType == SELECT_TYPE_ADMIN && peerId > 0 && UserObject.isDeleted(getMessagesController().getUser(peerId))) {
                                 remove = true;
@@ -2645,16 +2585,12 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
     private class SearchAdapter extends RecyclerListView.SelectionAdapter {
 
         private Context mContext;
-        private ArrayList<Object> searchResult = new ArrayList<>();
-        private LongSparseArray<TLObject> searchResultMap = new LongSparseArray<>();
-        private ArrayList<CharSequence> searchResultNames = new ArrayList<>();
         private SearchAdapterHelper searchAdapterHelper;
         private Runnable searchRunnable;
         private int totalCount = 0;
         private boolean searchInProgress;
 
         private int groupStartRow;
-        private int contactsStartRow;
         private int globalStartRow;
 
         public SearchAdapter(Context context) {
@@ -2681,9 +2617,6 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
                 Utilities.searchQueue.cancelRunnable(searchRunnable);
                 searchRunnable = null;
             }
-            searchResult.clear();
-            searchResultMap.clear();
-            searchResultNames.clear();
             searchAdapterHelper.mergeResults(null);
             searchAdapterHelper.queryServerSearch(null, type != 0, false, true, false, false, ChatObject.isChannel(currentChat) ? chatId : 0, type, 0);
             notifyDataSetChanged();
@@ -2700,14 +2633,15 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
                 searchRunnable = null;
 
                 final ArrayList<TLObject> participantsCopy = !ChatObject.isChannel(currentChat) && info != null ? new ArrayList<>(info.participants.participants) : null;
-                final ArrayList<TLRPC.TL_contact> contactsCopy = selectType == SELECT_TYPE_ADMIN ? new ArrayList<>(getContactsController().contacts) : null;
-
+                // LoogriGram: choosing an admin also matched the query against our
+                // contacts, members or not, in a section of its own. No contacts
+                // (2026-12-06); the global search still finds people.
                 Runnable addContacts = null;
-                if (participantsCopy != null || contactsCopy != null) {
+                if (participantsCopy != null) {
                     addContacts = () -> {
                         String search1 = query.trim().toLowerCase();
                         if (search1.length() == 0) {
-                            updateSearchResults(new ArrayList<>(), new LongSparseArray<>(), new ArrayList<>(), new ArrayList<>());
+                            updateSearchResults(new ArrayList<>());
                             return;
                         }
                         String search2 = LocaleController.getInstance().getTranslitString(search1);
@@ -2719,9 +2653,6 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
                         if (search2 != null) {
                             search[1] = search2;
                         }
-                        ArrayList<Object> resultArray = new ArrayList<>();
-                        LongSparseArray<TLObject> resultMap = new LongSparseArray<>();
-                        ArrayList<CharSequence> resultArrayNames = new ArrayList<>();
                         ArrayList<TLObject> resultArray2 = new ArrayList<>();
 
                         if (participantsCopy != null) {
@@ -2737,8 +2668,6 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
                                 }
                                 String name;
                                 String username;
-                                String firstName;
-                                String lastName;
                                 if (peerId > 0) {
                                     TLRPC.User user = getMessagesController().getUser(peerId);
                                     if (user.id == getUserConfig().getClientUserId()) {
@@ -2746,14 +2675,10 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
                                     }
                                     name = UserObject.getUserName(user).toLowerCase();
                                     username = UserObject.getPublicUsername(user);
-                                    firstName = user.first_name;
-                                    lastName = user.last_name;
                                 } else {
                                     TLRPC.Chat chat = getMessagesController().getChat(-peerId);
                                     name = chat.title.toLowerCase();
                                     username = ChatObject.getPublicUsername(chat);
-                                    firstName = chat.title;
-                                    lastName = null;
                                 }
 
                                 String tName = LocaleController.getInstance().getTranslitString(name);
@@ -2770,11 +2695,6 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
                                     }
 
                                     if (found != 0) {
-                                        if (found == 1) {
-                                            resultArrayNames.add(AndroidUtilities.generateSearchName(firstName, lastName, q));
-                                        } else {
-                                            resultArrayNames.add(AndroidUtilities.generateSearchName("@" + username, null, "@" + q));
-                                        }
                                         resultArray2.add(o);
                                         break;
                                     }
@@ -2782,43 +2702,7 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
                             }
                         }
 
-                        if (contactsCopy != null) {
-                            for (int a = 0; a < contactsCopy.size(); a++) {
-                                TLRPC.TL_contact contact = contactsCopy.get(a);
-                                TLRPC.User user = getMessagesController().getUser(contact.user_id);
-                                if (user.id == getUserConfig().getClientUserId()) {
-                                    continue;
-                                }
-
-                                String name = UserObject.getUserName(user).toLowerCase();
-                                String tName = LocaleController.getInstance().getTranslitString(name);
-                                if (name.equals(tName)) {
-                                    tName = null;
-                                }
-
-                                int found = 0;
-                                String username;
-                                for (String q : search) {
-                                    if (name.startsWith(q) || name.contains(" " + q) || tName != null && (tName.startsWith(q) || tName.contains(" " + q))) {
-                                        found = 1;
-                                    } else if ((username = UserObject.getPublicUsername(user)) != null && username.startsWith(q)) {
-                                        found = 2;
-                                    }
-
-                                    if (found != 0) {
-                                        if (found == 1) {
-                                            resultArrayNames.add(AndroidUtilities.generateSearchName(user.first_name, user.last_name, q));
-                                        } else {
-                                            resultArrayNames.add(AndroidUtilities.generateSearchName("@" + UserObject.getPublicUsername(user), null, "@" + q));
-                                        }
-                                        resultArray.add(user);
-                                        resultMap.put(user.id, user);
-                                        break;
-                                    }
-                                }
-                            }
-                        }
-                        updateSearchResults(resultArray, resultMap, resultArrayNames, resultArray2);
+                        updateSearchResults(resultArray2);
                     };
                 } else {
                     searchInProgress = false;
@@ -2827,16 +2711,13 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
             });
         }
 
-        private void updateSearchResults(final ArrayList<Object> users, final LongSparseArray<TLObject> usersMap, final ArrayList<CharSequence> names, final ArrayList<TLObject> participants) {
+        private void updateSearchResults(final ArrayList<TLObject> participants) {
             AndroidUtilities.runOnUIThread(() -> {
                 if (!searching) {
                     return;
                 }
                 searchInProgress = false;
-                searchResult = users;
-                searchResultMap = usersMap;
-                searchResultNames = names;
-                searchAdapterHelper.mergeResults(searchResult);
+                searchAdapterHelper.mergeResults(null);
                 if (!ChatObject.isChannel(currentChat)) {
                     ArrayList<TLObject> search = searchAdapterHelper.getGroupSearch();
                     search.clear();
@@ -2875,13 +2756,6 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
             } else {
                 groupStartRow = -1;
             }
-            count = searchResult.size();
-            if (count != 0) {
-                contactsStartRow = totalCount;
-                totalCount += count + 1;
-            } else {
-                contactsStartRow = -1;
-            }
             count = searchAdapterHelper.getGlobalSearch().size();
             if (count != 0) {
                 globalStartRow = totalCount;
@@ -2900,10 +2774,6 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
 
         public void removeUserId(long userId) {
             searchAdapterHelper.removeUserId(userId);
-            Object object = searchResultMap.get(userId);
-            if (object != null) {
-                searchResult.remove(object);
-            }
             notifyDataSetChanged();
         }
 
@@ -2915,18 +2785,6 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
                         return null;
                     } else {
                         return searchAdapterHelper.getGroupSearch().get(i - 1);
-                    }
-                } else {
-                    i -= count + 1;
-                }
-            }
-            count = searchResult.size();
-            if (count != 0) {
-                if (count + 1 > i) {
-                    if (i == 0) {
-                        return null;
-                    } else {
-                        return (TLObject) searchResult.get(i - 1);
                     }
                 } else {
                     i -= count + 1;
@@ -3016,23 +2874,6 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
                             position -= count + 1;
                         }
                     }
-                    if (!ok) {
-                        count = searchResult.size();
-                        if (count != 0) {
-                            if (count + 1 > position) {
-                                ok = true;
-                                name = searchResultNames.get(position - 1);
-                                if (name != null && !TextUtils.isEmpty(un)) {
-                                    if (name.toString().startsWith("@" + un)) {
-                                        username = name;
-                                        name = null;
-                                    }
-                                }
-                            } else {
-                                position -= count + 1;
-                            }
-                        }
-                    }
                     if (!ok && un != null) {
                         count = searchAdapterHelper.getGlobalSearch().size();
                         if (count != 0) {
@@ -3094,8 +2935,6 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
                         }
                     } else if (position == globalStartRow) {
                         sectionCell.setText(getString(R.string.GlobalSearch));
-                    } else if (position == contactsStartRow) {
-                        sectionCell.setText(getString(R.string.Contacts));
                     }
                     break;
                 }
@@ -3111,7 +2950,7 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
 
         @Override
         public int getItemViewType(int i) {
-            if (i == globalStartRow || i == groupStartRow || i == contactsStartRow) {
+            if (i == globalStartRow || i == groupStartRow) {
                 return 1;
             }
             return 0;
@@ -3292,9 +3131,6 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
                     boolean showJoined = false;
                     if (position >= participantsStartRow && position < participantsEndRow) {
                         lastRow = participantsEndRow;
-                        showJoined = ChatObject.isChannel(currentChat) && !currentChat.megagroup;
-                    } else if (position >= contactsStartRow && position < contactsEndRow) {
-                        lastRow = contactsEndRow;
                         showJoined = ChatObject.isChannel(currentChat) && !currentChat.megagroup;
                     } else {
                         lastRow = botEndRow;
@@ -3556,12 +3392,6 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
                         }
                     } else if (position == botHeaderRow) {
                         sectionCell.setText(getString("ChannelBots", R.string.ChannelBots));
-                    } else if (position == contactsHeaderRow) {
-                        if (ChatObject.isChannel(currentChat) && !currentChat.megagroup) {
-                            sectionCell.setText(getString("ChannelContacts", R.string.ChannelContacts));
-                        } else {
-                            sectionCell.setText(getString("GroupContacts", R.string.GroupContacts));
-                        }
                     } else if (position == loadingHeaderRow) {
                         sectionCell.setText("");
                     }
@@ -3638,8 +3468,7 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
             if (position == addNewRow || position == addNew2Row || position == recentActionsRow || position == gigaConvertRow) {
                 return 2;
             } else if (position >= participantsStartRow && position < participantsEndRow ||
-                    position >= botStartRow && position < botEndRow ||
-                    position >= contactsStartRow && position < contactsEndRow) {
+                    position >= botStartRow && position < botEndRow) {
                 return 0;
             } else if (position == addNewSectionRow || position == participantsDividerRow || position == participantsDivider2Row) {
                 return 3;
@@ -3654,7 +3483,7 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
             } else if (position == changeInfoRow || position == addUsersRow || position == manageLinkedPeersRow || position == pinMessagesRow || position == editTagRow || position == sendMessagesRow ||
                     position == sendStickersRow || position == embedLinksRow || position == manageTopicsRow) {
                 return 7;
-            } else if (position == membersHeaderRow || position == contactsHeaderRow || position == botHeaderRow || position == loadingHeaderRow) {
+            } else if (position == membersHeaderRow || position == botHeaderRow || position == loadingHeaderRow) {
                 return 8;
             } else if (position == slowmodeSelectRow) {
                 return 9;
@@ -3677,8 +3506,6 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
         public TLObject getItem(int position) {
             if (position >= participantsStartRow && position < participantsEndRow) {
                 return participants.get(position - participantsStartRow);
-            } else if (position >= contactsStartRow && position < contactsEndRow) {
-                return contacts.get(position - contactsStartRow);
             } else if (position >= botStartRow && position < botEndRow) {
                 return bots.get(position - botStartRow);
             }
@@ -3723,11 +3550,6 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
         diffCallback.oldBots.clear();
         diffCallback.oldBots.addAll(bots);
 
-        diffCallback.oldContactsEndRow = contactsEndRow;
-        diffCallback.oldContactsStartRow = contactsStartRow;
-        diffCallback.oldContacts.clear();
-        diffCallback.oldContacts.addAll(contacts);
-
         diffCallback.oldParticipantsStartRow = participantsStartRow;
         diffCallback.oldParticipantsEndRow = participantsEndRow;
         diffCallback.oldParticipants.clear();
@@ -3769,14 +3591,11 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
 
         int oldParticipantsStartRow;
         int oldParticipantsEndRow;
-        int oldContactsStartRow;
-        int oldContactsEndRow;
         int oldBotStartRow;
         int oldBotEndRow;
 
         private ArrayList<TLObject> oldParticipants = new ArrayList<>();
         private ArrayList<TLObject> oldBots = new ArrayList<>();
-        private ArrayList<TLObject> oldContacts = new ArrayList<>();
 
         @Override
         public int getOldListSize() {
@@ -3792,8 +3611,6 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
         public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
             if (oldItemPosition >= oldBotStartRow && oldItemPosition < oldBotEndRow && newItemPosition >= botStartRow && newItemPosition < botEndRow) {
                 return oldBots.get(oldItemPosition - oldBotStartRow).equals(bots.get(newItemPosition - botStartRow));
-            } else if (oldItemPosition >= oldContactsStartRow && oldItemPosition < oldContactsEndRow && newItemPosition >= contactsStartRow && newItemPosition < contactsEndRow) {
-                return oldContacts.get(oldItemPosition - oldContactsStartRow).equals(contacts.get(newItemPosition - contactsStartRow));
             } else if (oldItemPosition >= oldParticipantsStartRow && oldItemPosition < oldParticipantsEndRow && newItemPosition >= participantsStartRow && newItemPosition < participantsEndRow) {
                 return oldParticipants.get(oldItemPosition - oldParticipantsStartRow).equals(participants.get(newItemPosition - participantsStartRow));
             }
@@ -3842,7 +3659,6 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
             }
             put(++pointer, changeInfoRow, sparseIntArray);
             put(++pointer, removedUsersRow, sparseIntArray);
-            put(++pointer, contactsHeaderRow, sparseIntArray);
             put(++pointer, botHeaderRow, sparseIntArray);
             put(++pointer, membersHeaderRow, sparseIntArray);
             put(++pointer, slowmodeRow, sparseIntArray);

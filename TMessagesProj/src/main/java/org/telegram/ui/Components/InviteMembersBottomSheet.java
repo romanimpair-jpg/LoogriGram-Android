@@ -134,13 +134,12 @@ public class InviteMembersBottomSheet extends UsersAlertBase implements Notifica
         emptyView.showProgress(false, false);
         emptyView.setVisibility(View.GONE);
 
-        ArrayList<TLRPC.TL_contact> arrayList = ContactsController.getInstance(account).contacts;
-        for (int a = 0; a < arrayList.size(); a++) {
-            TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(arrayList.get(a).user_id);
-            if (user == null || user.self || user.deleted) {
-                continue;
+        // LoogriGram: this listed our contacts. There are none (2026-12-06), so
+        // it lists the people we have private chats with, most recent first.
+        for (TLRPC.User user : MessagesController.getInstance(currentAccount).getPrivateChatUsers()) {
+            if (!user.bot) {
+                contacts.add(user);
             }
-            contacts.add(user);
         }
 
         spansContainer = new SpansContainer(context);
@@ -523,7 +522,7 @@ public class InviteMembersBottomSheet extends UsersAlertBase implements Notifica
                     if (dialogsDelegate != null) {
                         stickerEmptyView.title.setText(LocaleController.getString(R.string.FilterNoChats));
                     } else {
-                        stickerEmptyView.title.setText(LocaleController.getString(R.string.NoContacts));
+                        stickerEmptyView.title.setText(LocaleController.getString(R.string.NoResult));
                     }
                     stickerEmptyView.setAnimateLayoutChange(true);
                     view = stickerEmptyView;

@@ -232,7 +232,6 @@ public class GroupCreateActivity extends BaseFragment implements NotificationCen
 
     @Override
     public boolean onFragmentCreate() {
-        getNotificationCenter().addObserver(this, NotificationCenter.contactsDidLoad);
         getNotificationCenter().addObserver(this, NotificationCenter.updateInterfaces);
         getNotificationCenter().addObserver(this, NotificationCenter.chatDidCreated);
 
@@ -243,7 +242,6 @@ public class GroupCreateActivity extends BaseFragment implements NotificationCen
     @Override
     public void onFragmentDestroy() {
         super.onFragmentDestroy();
-        getNotificationCenter().removeObserver(this, NotificationCenter.contactsDidLoad);
         getNotificationCenter().removeObserver(this, NotificationCenter.updateInterfaces);
         getNotificationCenter().removeObserver(this, NotificationCenter.chatDidCreated);
     }
@@ -749,18 +747,14 @@ public class GroupCreateActivity extends BaseFragment implements NotificationCen
         if (searchField.editText == null) {
             return;
         }
-        if (chatType == ChatObject.CHAT_TYPE_CHANNEL) {
-            searchField.editText.setHint(getString(R.string.AddMutual));
+        // LoogriGram: no contacts (2026-12-06). A channel asked for "contacts to
+        // add" and a call for "contacts or usernames"; both search for people.
+        if (chatType == ChatObject.CHAT_TYPE_CHANNEL || addToGroup || isCall || (adapter != null && adapter.noContactsStubRow == 0)) {
+            searchField.editText.setHint(getString(R.string.SearchForPeople));
+        } else if (isAlwaysShare || isNeverShare) {
+            searchField.editText.setHint(getString(R.string.SearchForPeopleAndGroups));
         } else {
-            if (addToGroup || (adapter != null && adapter.noContactsStubRow == 0)) {
-                searchField.editText.setHint(getString(R.string.SearchForPeople));
-            } else if (isAlwaysShare || isNeverShare) {
-                searchField.editText.setHint(getString(R.string.SearchForPeopleAndGroups));
-            } else if (isCall) {
-                searchField.editText.setHint(getString(R.string.NewCallSearch));
-            } else {
-                searchField.editText.setHint(getString(R.string.SendMessageTo));
-            }
+            searchField.editText.setHint(getString(R.string.SendMessageTo));
         }
     }
 
@@ -789,11 +783,7 @@ public class GroupCreateActivity extends BaseFragment implements NotificationCen
 
     @Override
     public void didReceivedNotification(int id, int account, Object... args) {
-        if (id == NotificationCenter.contactsDidLoad) {
-            if (adapter != null) {
-                adapter.notifyDataSetChanged();
-            }
-        } else if (id == NotificationCenter.updateInterfaces) {
+        if (id == NotificationCenter.updateInterfaces) {
             if (listView != null) {
                 int mask = (Integer) args[0];
                 int count = listView.getChildCount();
@@ -1115,32 +1105,20 @@ public class GroupCreateActivity extends BaseFragment implements NotificationCen
         public GroupCreateAdapter(Context ctx) {
             context = ctx;
 
-            final HashSet<Long> addedContacts = new HashSet<>();
-            ArrayList<TLRPC.TL_contact> arrayList = getContactsController().contacts;
-            for (int a = 0; a < arrayList.size(); a++) {
-                TLRPC.User user = getMessagesController().getUser(arrayList.get(a).user_id);
-                if (user == null || user.self || user.deleted) {
+            // LoogriGram: no contacts (2026-12-06, the user's choice). This was
+            // the contact list, with the other people we have chats with added
+            // for a call and groups for a privacy exception. It starts from the
+            // people we have private chats with, most recent first, and is
+            // still sorted by name for a call or an exception.
+            for (TLRPC.User user : getMessagesController().getPrivateChatUsers()) {
+                if (user.bot || MessagesController.isSupportUser(user)) {
                     continue;
                 }
                 contacts.add(user);
-                addedContacts.add(user.id);
             }
             if (isNeverShare || isAlwaysShare || isCall) {
-                ArrayList<TLRPC.Dialog> dialogs = getMessagesController().getAllDialogs();
-                if (isCall) {
-                    for (int a = 0, N = dialogs.size(); a < N; a++) {
-                        TLRPC.Dialog dialog = dialogs.get(a);
-                        if (!DialogObject.isUserDialog(dialog.id) || addedContacts.contains(dialog.id)) {
-                            continue;
-                        }
-                        TLRPC.User user = getMessagesController().getUser(dialog.id);
-                        if (user == null || UserObject.isDeleted(user) || UserObject.isUserSelf(user) || UserObject.isBot(user) || UserObject.isService(dialog.id) || MessagesController.isSupportUser(user)) {
-                            continue;
-                        }
-                        contacts.add(user);
-                        addedContacts.add(user.id);
-                    }
-                } else {
+                if (!isCall) {
+                    ArrayList<TLRPC.Dialog> dialogs = getMessagesController().getAllDialogs();
                     for (int a = 0, N = dialogs.size(); a < N; a++) {
                         TLRPC.Dialog dialog = dialogs.get(a);
                         if (!DialogObject.isChatDialog(dialog.id)) {
@@ -1291,7 +1269,7 @@ public class GroupCreateActivity extends BaseFragment implements NotificationCen
                     };
                     stickerEmptyView.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
                     stickerEmptyView.subtitle.setVisibility(View.GONE);
-                    stickerEmptyView.title.setText(getString(R.string.NoContacts));
+                    stickerEmptyView.title.setText(getString(R.string.NoResult));
                     stickerEmptyView.setAnimateLayoutChange(true);
                     view = stickerEmptyView;
                     break;

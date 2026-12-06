@@ -22,7 +22,6 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ChatObject;
-import org.telegram.messenger.ContactsController;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessageObject;
@@ -49,16 +48,13 @@ public class GroupVoipInviteAlert extends UsersAlertBase {
 
     private final SearchAdapter searchAdapter;
 
-    private int delayResults;
 
     private TLRPC.Chat currentChat;
     private TLRPC.ChatFull info;
 
     private ArrayList<TLObject> participants = new ArrayList<>();
     private ArrayList<TLObject> contacts = new ArrayList<>();
-    private boolean contactsEndReached;
     private LongSparseArray<TLObject> participantsMap = new LongSparseArray<>();
-    private LongSparseArray<TLObject> contactsMap = new LongSparseArray<>();
     private boolean loadingUsers;
     private boolean firstLoaded;
 
@@ -182,70 +178,22 @@ public class GroupVoipInviteAlert extends UsersAlertBase {
         if (loadingUsers) {
             return;
         }
-        contactsEndReached = false;
         loadChatParticipants(offset, count, true);
     }
 
+    // LoogriGram: no contacts (2026-12-06). With nobody else in the group this
+    // offered our contacts to invite, by last seen; it offers the people we
+    // have private chats with, most recent first.
     private void fillContacts() {
         if (!showContacts) {
             return;
         }
-        contacts.addAll(ContactsController.getInstance(currentAccount).contacts);
-        long selfId = UserConfig.getInstance(currentAccount).clientUserId;
-        for (int a = 0, N = contacts.size(); a < N; a++) {
-            TLObject object = contacts.get(a);
-            if (!(object instanceof TLRPC.TL_contact)) {
+        for (TLRPC.User user : MessagesController.getInstance(currentAccount).getPrivateChatUsers()) {
+            if (user.bot || ignoredUsers != null && ignoredUsers.indexOfKey(user.id) >= 0 || invitedUsers.contains(user.id)) {
                 continue;
             }
-            long userId = ((TLRPC.TL_contact) object).user_id;
-            if (userId == selfId || ignoredUsers.indexOfKey(userId) >= 0 || invitedUsers.contains(userId)) {
-                contacts.remove(a);
-                a--;
-                N--;
-            }
+            contacts.add(user);
         }
-        int currentTime = ConnectionsManager.getInstance(currentAccount).getCurrentTime();
-        MessagesController messagesController = MessagesController.getInstance(currentAccount);
-        Collections.sort(contacts, (o1, o2) -> {
-            TLRPC.User user1 = o2 instanceof TLRPC.TL_contact ? messagesController.getUser(((TLRPC.TL_contact) o2).user_id) : null;
-            TLRPC.User user2 = o1 instanceof TLRPC.TL_contact ? messagesController.getUser(((TLRPC.TL_contact) o1).user_id) : null;
-            int status1 = 0;
-            int status2 = 0;
-            if (user1 != null) {
-                if (user1.self) {
-                    status1 = currentTime + 50000;
-                } else if (user1.status != null) {
-                    status1 = user1.status.expires;
-                }
-            }
-            if (user2 != null) {
-                if (user2.self) {
-                    status2 = currentTime + 50000;
-                } else if (user2.status != null) {
-                    status2 = user2.status.expires;
-                }
-            }
-            if (status1 > 0 && status2 > 0) {
-                if (status1 > status2) {
-                    return 1;
-                } else if (status1 < status2) {
-                    return -1;
-                }
-                return 0;
-            } else if (status1 < 0 && status2 < 0) {
-                if (status1 > status2) {
-                    return 1;
-                } else if (status1 < status2) {
-                    return -1;
-                }
-                return 0;
-            } else if (status1 < 0 && status2 > 0 || status1 == 0 && status2 != 0) {
-                return -1;
-            } else if (status2 < 0 || status1 != 0) {
-                return 1;
-            }
-            return 0;
-        });
     }
 
     protected void loadChatParticipants(int offset, int count, boolean reset) {
@@ -254,7 +202,6 @@ public class GroupVoipInviteAlert extends UsersAlertBase {
             participants.clear();
             contacts.clear();
             participantsMap.clear();
-            contactsMap.clear();
             if (info != null) {
                 long selfUserId = UserConfig.getInstance(currentAccount).clientUserId;
                 for (int a = 0, size = info.participants.participants.size(); a < size; a++) {
@@ -291,18 +238,10 @@ public class GroupVoipInviteAlert extends UsersAlertBase {
             }
             TLRPC.TL_channels_getParticipants req = new TLRPC.TL_channels_getParticipants();
             req.channel = MessagesController.getInputChannel(currentChat);
-            if (info != null && info.participants_count <= 200) {
-                req.filter = new TLRPC.TL_channelParticipantsRecent();
-            } else {
-                if (!contactsEndReached) {
-                    delayResults = 2;
-                    req.filter = new TLRPC.TL_channelParticipantsContacts();
-                    contactsEndReached = true;
-                    loadChatParticipants(0, 200, false);
-                } else {
-                    req.filter = new TLRPC.TL_channelParticipantsRecent();
-                }
-            }
+            // LoogriGram: a big group's members who are our contacts were fetched
+            // first (channelParticipantsContacts) and listed apart. No contacts
+            // (2026-12-06): it is the recent members, in one request.
+            req.filter = new TLRPC.TL_channelParticipantsRecent();
             req.filter.q = "";
             req.offset = offset;
             req.limit = count;
@@ -320,14 +259,8 @@ public class GroupVoipInviteAlert extends UsersAlertBase {
                     }
                     ArrayList<TLObject> objects;
                     LongSparseArray<TLObject> map;
-                    delayResults--;
-                    if (req.filter instanceof TLRPC.TL_channelParticipantsContacts) {
-                        objects = contacts;
-                        map = contactsMap;
-                    } else {
-                        objects = participants;
-                        map = participantsMap;
-                    }
+                    objects = participants;
+                    map = participantsMap;
                     objects.clear();
                     objects.addAll(res.participants);
                     for (int a = 0, size = res.participants.size(); a < size; a++) {
@@ -338,9 +271,7 @@ public class GroupVoipInviteAlert extends UsersAlertBase {
                         TLRPC.ChannelParticipant participant = (TLRPC.ChannelParticipant) participants.get(a);
                         long peerId = MessageObject.getPeerId(participant.peer);
                         boolean remove = false;
-                        if (contactsMap.get(peerId) != null) {
-                            remove = true;
-                        } else if (ignoredUsers != null && ignoredUsers.indexOfKey(peerId) >= 0) {
+                        if (ignoredUsers != null && ignoredUsers.indexOfKey(peerId) >= 0) {
                             remove = true;
                         }
                         TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(peerId);
@@ -404,20 +335,18 @@ public class GroupVoipInviteAlert extends UsersAlertBase {
                         FileLog.e(e);
                     }
                 }
-                if (delayResults <= 0) {
-                    loadingUsers = false;
-                    firstLoaded = true;
-                    int num;
-                    if (flickerProgressRow == 1) {
-                        num = 1;
-                    } else {
-                        num = listViewAdapter != null ? listViewAdapter.getItemCount() - 1 : 0;
-                    }
-                    showItemsAnimated(num);
-                    if (participants.isEmpty()) {
-                        showContacts = true;
-                        fillContacts();
-                    }
+                loadingUsers = false;
+                firstLoaded = true;
+                int num;
+                if (flickerProgressRow == 1) {
+                    num = 1;
+                } else {
+                    num = listViewAdapter != null ? listViewAdapter.getItemCount() - 1 : 0;
+                }
+                showItemsAnimated(num);
+                if (participants.isEmpty()) {
+                    showContacts = true;
+                    fillContacts();
                 }
                 updateRows();
                 if (listViewAdapter != null) {
@@ -871,10 +800,7 @@ public class GroupVoipInviteAlert extends UsersAlertBase {
                     }
 
                     long userId;
-                    if (item instanceof TLRPC.TL_contact) {
-                        TLRPC.TL_contact contact = (TLRPC.TL_contact) item;
-                        userId = contact.user_id;
-                    } else if (item instanceof TLRPC.User) {
+                    if (item instanceof TLRPC.User) {
                         TLRPC.User user = (TLRPC.User) item;
                         userId = user.id;
                     } else if (item instanceof TLRPC.ChannelParticipant) {
@@ -902,11 +828,7 @@ public class GroupVoipInviteAlert extends UsersAlertBase {
                     if (position == membersHeaderRow) {
                         sectionCell.setText(LocaleController.getString(R.string.ChannelOtherMembers));
                     } else if (position == contactsHeaderRow) {
-                        if (showContacts) {
-                            sectionCell.setText(LocaleController.getString(R.string.YourContactsToInvite));
-                        } else {
-                            sectionCell.setText(LocaleController.getString(R.string.GroupContacts));
-                        }
+                        sectionCell.setText(LocaleController.getString(R.string.Chats));
                     }
                     break;
             }

@@ -25,14 +25,12 @@ import org.telegram.ui.recyclerview.LinearSmoothScrollerCustom;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.telegram.messenger.AndroidUtilities;
-import org.telegram.messenger.ContactsController;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MediaDataController;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
-import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.ConnectionsManager;
@@ -57,10 +55,8 @@ import org.telegram.ui.Stories.recorder.ButtonWithCounterView;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 
 public class UserSelectorBottomSheet extends BottomSheetWithRecyclerListView implements NotificationCenter.NotificationCenterDelegate {
 
@@ -84,11 +80,9 @@ public class UserSelectorBottomSheet extends BottomSheetWithRecyclerListView imp
     private final ArrayList<Item> oldItems = new ArrayList<>();
     private final ArrayList<Item> items = new ArrayList<>();
     private final HashSet<Long> selectedIds = new HashSet<>();
-    private final List<TLRPC.TL_contact> contacts = new ArrayList<>();
+    private final List<TLRPC.User> chatUsers = new ArrayList<>();
     private final List<TLRPC.TL_topPeer> hints = new ArrayList<>();
     private final ArrayList<TLObject> searchResult = new ArrayList<>();
-    private final Map<String, List<TLRPC.TL_contact>> contactsMap = new HashMap<>();
-    private final List<String> contactsLetters = new ArrayList<>();
     private String query;
     private SelectorAdapter selectorAdapter;
     private int listPaddingTop = AndroidUtilities.dp(56 + 64);
@@ -386,19 +380,14 @@ public class UserSelectorBottomSheet extends BottomSheetWithRecyclerListView imp
             actionBar.setTitle(getTitle());
         }
         updateActionButton(false);
-        initContacts(false);
+        initChatUsers();
         initHints(false);
         updateList(false, true);
     }
 
-    private void initContacts(boolean needUpdate) {
-        if (contacts.isEmpty()) {
-            contacts.addAll(ContactsController.getInstance(currentAccount).contacts);
-            contactsMap.putAll(ContactsController.getInstance(currentAccount).usersSectionsDict);
-            contactsLetters.addAll(ContactsController.getInstance(currentAccount).sortedUsersSectionsArray);
-            if (needUpdate) {
-                updateItems(true, true);
-            }
+    private void initChatUsers() {
+        if (chatUsers.isEmpty()) {
+            chatUsers.addAll(MessagesController.getInstance(currentAccount).getPrivateChatUsers());
         }
     }
 
@@ -448,7 +437,6 @@ public class UserSelectorBottomSheet extends BottomSheetWithRecyclerListView imp
     public void onAttachedToWindow() {
         super.onAttachedToWindow();
         NotificationCenter.getInstance(currentAccount).addObserver(this, NotificationCenter.userInfoDidLoad);
-        NotificationCenter.getInstance(currentAccount).addObserver(this, NotificationCenter.contactsDidLoad);
         NotificationCenter.getInstance(currentAccount).addObserver(this, NotificationCenter.reloadHints);
     }
 
@@ -456,7 +444,6 @@ public class UserSelectorBottomSheet extends BottomSheetWithRecyclerListView imp
     public void onDetachedFromWindow() {
         super.onDetachedFromWindow();
         NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.userInfoDidLoad);
-        NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.contactsDidLoad);
         NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.reloadHints);
     }
 
@@ -606,31 +593,26 @@ public class UserSelectorBottomSheet extends BottomSheetWithRecyclerListView imp
                 }
                 if (!userItems.isEmpty()) {
                     h += dp(32);
-                    topSection = Item.asTopSection(getString(R.string.GiftPremiumFrequentContacts));
+                    topSection = Item.asTopSection(getString(R.string.ChatHints));
                     items.add(topSection);
                     items.addAll(userItems);
                 }
             }
-            for (final String contactLetter : contactsLetters) {
-                final List<Item> userItems = new ArrayList<>();
-                for (final TLRPC.TL_contact contact : contactsMap.get(contactLetter)) {
-                    final long myUid = UserConfig.getInstance(currentAccount).getClientUserId();
-                    if (contact.user_id == myUid) {
-                        continue;
-                    }
-                    if (excludeUserIds.contains(contact.user_id)) continue;
-                    final TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(contact.user_id);
-                    if (user == null || user.bot || UserObject.isService(user.id)) continue;
-                    h += dp(56);
-                    if (selectedIds.contains(user.id)) selected.add(user.id);
-                    userItems.add(decorate(Item.asUser(user, selectedIds.contains(user.id))));
-                }
-
-                if (!userItems.isEmpty()) {
-                    h += dp(32);
-                    items.add(Item.asLetter(contactLetter.toUpperCase()));
-                    items.addAll(userItems);
-                }
+            // LoogriGram: our contacts followed, by letter. There are none
+            // (2026-12-06): the people we have private chats with, most recent
+            // first, under Chats; "Frequent Contacts" above is "People", as in
+            // search.
+            final List<Item> chatItems = new ArrayList<>();
+            for (final TLRPC.User user : chatUsers) {
+                if (excludeUserIds.contains(user.id) || user.bot) continue;
+                h += dp(56);
+                if (selectedIds.contains(user.id)) selected.add(user.id);
+                chatItems.add(decorate(Item.asUser(user, selectedIds.contains(user.id))));
+            }
+            if (!chatItems.isEmpty()) {
+                h += dp(32);
+                items.add(Item.asTopSection(getString(R.string.Chats)));
+                items.addAll(chatItems);
             }
             if (topSection != null && selected.size() > 0 && !selectedIds.isEmpty()) {
                 topSection.withRightText(getString(R.string.DeselectAll), v -> {
@@ -734,9 +716,7 @@ public class UserSelectorBottomSheet extends BottomSheetWithRecyclerListView imp
 
     @Override
     public void didReceivedNotification(int id, int account, Object... args) {
-        if (id == NotificationCenter.contactsDidLoad) {
-            AndroidUtilities.runOnUIThread(() -> initContacts(true));
-        } else if (id == NotificationCenter.reloadHints) {
+        if (id == NotificationCenter.reloadHints) {
             AndroidUtilities.runOnUIThread(() -> initHints(true));
         } else if (id == NotificationCenter.userInfoDidLoad) {
             AndroidUtilities.runOnUIThread(() -> updateItems(true, true));
