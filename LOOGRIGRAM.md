@@ -43,7 +43,7 @@ index and `commit-tree`, then push it to `dev`.
 | Pending build | Nothing, on either client: desktop's Latest, `g5cabec5` (full build 43763147483, 2026-11-16), has the join requests too (`698099a4e9`) |
 | Premium pass | **Done** (2026-10-01). The Premium screens are deleted (`51d67433`), `UserConfig.isPremium()` is gone and every caller takes the non-Premium path, others' Premium changes nothing drawn (`b90da4f6`), limits are the free ones. The user's two exceptions stand: the Premium-users-only notice's wording, dimmed folders past the cap |
 | App name and icon | Done - launcher, in-app strings (56 more in `5bd6a07d`, 2 more in `a4a47c59` after a full re-sweep with desktop's `4a57609593`), the two wordmark screens, and the launcher icon: desktop's mark, one icon only (`037d897a`, built by `branding/make_android_icons.py`) |
-| Phone contacts | **Never touched.** Permissions, account and sync adapter all gone |
+| Contacts | **Gone**, phone and Telegram alike. The phonebook was never touched (permissions, account and sync adapter gone); Telegram contacts went on 2026-12-06/07, steps 1-12: no Add Contact, no contact list, no My Contacts option, one Delete All Contacts row. See "Telegram contacts: none either". Desktop: owed until its notes record it |
 | Updater | Ours, from this repo's releases. Checks on every cold start, then at most hourly on resume; manual row in Settings, after Language (2026-09-21). Since `ec7c9d55` (2026-09-24) a download waiting to be installed no longer blocks the check: a newer release replaces it and one no longer Latest is dropped |
 | Ads | **Gone**, all three surfaces, down to `MessageObject`'s fields (2026-09-21) |
 | Money messages | Held in history, never drawn — desktop's hidden-content rule. The chat list no longer rises for one. **Their drawing code is deleted too** (2026-09-24/25): ChatActionCell's gift cards, the invoice card, paid media and `GroupMedia`, the eight message types nothing can have, the extended-media checks |
@@ -653,9 +653,45 @@ cached phonebook (its two database tables are not created), no address book
 tab in the attach menu, no invite screens, no `ContactsController.Contact`
 type. Uploading every number in the address book to find out which of them had
 accounts was the largest thing this app said about people who never installed
-it. **Telegram-side contacts are untouched** - loading them, adding one by
-phone number by hand, deleting them, and "Delete synced contacts", which
-matters because an account can still hold contacts imported before this.
+it.
+
+**Telegram contacts: none either** (2026-12-06/07, the user's request:
+"remove add contact button from profiles (and all contacts stuff from
+everywhere else)"; commits "No contacts, step 1" to "step 12"). The
+decisions, all the user's:
+
+- *Old contacts:* one **Delete All Contacts** row in Privacy and Security.
+  `ContactsController.deleteAllContacts` sends `contacts.resetSaved`, then
+  asks `contacts.getContacts` and deletes everyone it lists - nothing is
+  kept locally to work from. Nothing else stays: no Add or Edit Contact,
+  notes, Share Contact, contact list, sections, statuses, `contacts` table
+  (an older database keeps it, unread) or `contactsDidLoad`.
+- *My Contacts:* privacy rules offer Everybody/Nobody plus exceptions; a
+  stored My Contacts reads as Nobody (`PrivacyControlActivity.showsNobody()`)
+  and goes back to the server unchanged until edited. "Who can find me by
+  number" is Everybody/Nobody, Nobody being the server's `allowContacts`.
+  Folders have one "Private chats" type, `DIALOG_FILTER_FLAG_PRIVATE` =
+  contacts | non-contacts. Auto-download's contacts slot mirrors private
+  chats (`DownloadController.dropContacts`). Reaction notifications are one
+  switch, a stored My Contacts reading as off. The bio and birthday hints
+  follow the privacy screen.
+- *Pickers* (new group, add members, call invites, block, privacy
+  exceptions, new message): the people we have private chats with, newest
+  first, plus search - `MessagesController.getPrivateChatUsers()`, leaving
+  out deleted, service, Replies and Verify accounts and keeping bots.
+- *Cards:* a received contact card shows its fields (tap to call, mail or
+  open, hold to copy) and its Message button; it can't be saved to the
+  phone or sent on, and a .vcf shared into the app goes as a file. A bot
+  asking for our number still gets it (`ChatActivity.shareMyContact`).
+
+Kept on purpose: the QR code's temporary profile link
+(`contacts.exportContactToken`) and opening one (`importContactToken`),
+which resolve a user and add nobody; the Shortcuts widget and "Suggest
+Frequent Contacts", both top peers; received "joined Telegram" messages;
+and the server's contact flag where it is data rather than a feature - a
+name update for someone still a contact server-side is skipped, as the
+server keeps their saved name, and history import needs a mutual contact,
+a server rule.
 
 **Location.** Cannot geolocate: every location permission is gone from all six
 manifests, which the OS enforces and shows in app info.
