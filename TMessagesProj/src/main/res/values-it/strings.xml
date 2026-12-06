@@ -1377,7 +1377,6 @@
     <string name="SendMessageTitle">Invia messaggio</string>
     <string name="SendMessagesToGroupText">Vuoi inviare questo messaggio a **%1$s**?</string>
     <string name="SendGameToGroupText">Vuoi condividere questo gioco con **%1$s**?</string>
-    <string name="SendContactToGroupText">Vuoi inviare questo contatto a **%1$s**?</string>
     <string name="NoUsernameFound">Username non trovato.</string>
     <string name="NoPhoneFound">Non esiste un account Telegram con questo numero di telefono.</string>
     <string name="NoFolderFound">Nessuna cartella chat trovata.</string>

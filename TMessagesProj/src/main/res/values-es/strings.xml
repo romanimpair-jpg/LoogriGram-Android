@@ -1158,7 +1158,6 @@
     <string name="SendMessageTitle">Enviar mensaje</string>
     <string name="SendMessagesToGroupText">¿Quieres enviar este mensaje a **%1$s**?</string>
     <string name="SendGameToGroupText">¿Quieres compartir este juego en **%1$s**?</string>
-    <string name="SendContactToGroupText">¿Quieres enviar este contacto a **%1$s**?</string>
     <string name="NoUsernameFound">Nombre de usuario no encontrado.</string>
     <string name="NoPhoneFound">No hay una cuenta de Telegram con este número de teléfono.</string>
     <string name="NoFolderFound">No se encontró la carpeta de chats.</string>

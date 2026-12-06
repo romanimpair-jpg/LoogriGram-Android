@@ -171,7 +171,6 @@ import org.telegram.ui.Components.JoinGroupAlert;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.PasscodeView;
 import org.telegram.ui.Components.PasscodeViewDialog;
-import org.telegram.ui.Components.PhonebookShareAlert;
 import org.telegram.ui.Components.PipRoundVideoView;
 import org.telegram.ui.Components.PipVideoOverlay;
 import org.telegram.ui.Components.Premium.LimitReachedBottomSheet;
@@ -239,8 +238,6 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     private Uri exportingChatUri;
     private String documentsMimeType;
     private ArrayList<String> documentsOriginalPathsArray;
-    private ArrayList<TLRPC.User> contactsToSend;
-    private Uri contactsToSendUri;
     private int currentConnectionState;
     private final ArrayList<BaseFragment> mainFragmentsStack = new ArrayList<>();
     private final ArrayList<BaseFragment> layerFragmentsStack = new ArrayList<>();
@@ -1532,8 +1529,6 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         documentsMimeType = null;
         documentsUrisArray = null;
         exportingChatUri = null;
-        contactsToSend = null;
-        contactsToSendUri = null;
         importingStickers = null;
         importingStickersEmoji = null;
         importingStickersSoftware = null;
@@ -1572,124 +1567,107 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
 
                     boolean error = false;
                     String type = intent.getType();
-                    if (type != null && type.equals(ContactsContract.Contacts.CONTENT_VCARD_TYPE)) {
-                        try {
-                            Uri uri = (Uri) intent.getExtras().get(Intent.EXTRA_STREAM);
-                            if (uri != null) {
-                                contactsToSend = AndroidUtilities.loadVCardFromStream(uri, currentAccount, false, null, null);
-                                if (contactsToSend.size() > 5) {
-                                    contactsToSend = null;
-                                    documentsUrisArray = new ArrayList<>();
-                                    documentsUrisArray.add(uri);
-                                    documentsMimeType = type;
-                                } else {
-                                    contactsToSendUri = uri;
-                                }
-                            } else {
+                    // LoogriGram: no contacts (2026-12-06). A shared contact card
+                    // (text/x-vcard) was read into contacts to send: a single one
+                    // through PhonebookShareAlert to pick its fields, up to five
+                    // straight to the chosen chats. It goes as the file it is
+                    // now, as more than five already did.
+                    String text = intent.getStringExtra(Intent.EXTRA_TEXT);
+                    if (text == null) {
+                        CharSequence textSequence = intent.getCharSequenceExtra(Intent.EXTRA_TEXT);
+                        if (textSequence != null) {
+                            text = textSequence.toString();
+                        }
+                    }
+                    String subject = intent.getStringExtra(Intent.EXTRA_SUBJECT);
+
+                    if (!TextUtils.isEmpty(text)) {
+                        if ((text.startsWith("http://") || text.startsWith("https://")) && !TextUtils.isEmpty(subject)) {
+                            text = subject + "\n" + text;
+                        }
+                        sendingText = text;
+                    } else if (!TextUtils.isEmpty(subject)) {
+                        sendingText = subject;
+                    }
+
+                    Parcelable parcelable = intent.getParcelableExtra(Intent.EXTRA_STREAM);
+                    if (parcelable != null) {
+                        String path;
+                        if (!(parcelable instanceof Uri)) {
+                            parcelable = Uri.parse(parcelable.toString());
+                        }
+                        Uri uri = (Uri) parcelable;
+                        if (uri != null) {
+                            if (AndroidUtilities.isInternalUri(uri)) {
                                 error = true;
                             }
-                        } catch (Exception e) {
-                            FileLog.e(e);
-                            error = true;
                         }
-                    } else {
-                        String text = intent.getStringExtra(Intent.EXTRA_TEXT);
-                        if (text == null) {
-                            CharSequence textSequence = intent.getCharSequenceExtra(Intent.EXTRA_TEXT);
-                            if (textSequence != null) {
-                                text = textSequence.toString();
-                            }
-                        }
-                        String subject = intent.getStringExtra(Intent.EXTRA_SUBJECT);
-
-                        if (!TextUtils.isEmpty(text)) {
-                            if ((text.startsWith("http://") || text.startsWith("https://")) && !TextUtils.isEmpty(subject)) {
-                                text = subject + "\n" + text;
-                            }
-                            sendingText = text;
-                        } else if (!TextUtils.isEmpty(subject)) {
-                            sendingText = subject;
-                        }
-
-                        Parcelable parcelable = intent.getParcelableExtra(Intent.EXTRA_STREAM);
-                        if (parcelable != null) {
-                            String path;
-                            if (!(parcelable instanceof Uri)) {
-                                parcelable = Uri.parse(parcelable.toString());
-                            }
-                            Uri uri = (Uri) parcelable;
-                            if (uri != null) {
-                                if (AndroidUtilities.isInternalUri(uri)) {
-                                    error = true;
+                        if (!error && uri != null) {
+                            if (type != null && type.startsWith("image/") || uri.toString().toLowerCase().endsWith(".jpg")) {
+                                if (photoPathsArray == null) {
+                                    photoPathsArray = new ArrayList<>();
                                 }
-                            }
-                            if (!error && uri != null) {
-                                if (type != null && type.startsWith("image/") || uri.toString().toLowerCase().endsWith(".jpg")) {
-                                    if (photoPathsArray == null) {
-                                        photoPathsArray = new ArrayList<>();
+                                SendMessagesHelper.SendingMediaInfo info = new SendMessagesHelper.SendingMediaInfo();
+                                info.uri = uri;
+                                photoPathsArray.add(info);
+                            } else {
+                                String originalPath = uri.toString();
+                                if (dialogId == 0 && originalPath != null) {
+                                    if (BuildVars.LOGS_ENABLED) {
+                                        FileLog.d("export path = " + originalPath);
                                     }
-                                    SendMessagesHelper.SendingMediaInfo info = new SendMessagesHelper.SendingMediaInfo();
-                                    info.uri = uri;
-                                    photoPathsArray.add(info);
-                                } else {
-                                    String originalPath = uri.toString();
-                                    if (dialogId == 0 && originalPath != null) {
-                                        if (BuildVars.LOGS_ENABLED) {
-                                            FileLog.d("export path = " + originalPath);
-                                        }
-                                        Set<String> exportUris = MessagesController.getInstance(intentAccount[0]).exportUri;
-                                        String fileName = FileLoader.fixFileName(MediaController.getFileName(uri));
-                                        for (String u : exportUris) {
-                                            try {
-                                                Pattern pattern = Pattern.compile(u);
-                                                if (pattern.matcher(originalPath).find() || pattern.matcher(fileName).find()) {
-                                                    exportingChatUri = uri;
-                                                    break;
-                                                }
-                                            } catch (Exception e) {
-                                                FileLog.e(e);
-                                            }
-                                        }
-                                        if (exportingChatUri == null) {
-                                            if (originalPath.startsWith("content://com.kakao.talk") && originalPath.endsWith("KakaoTalkChats.txt")) {
+                                    Set<String> exportUris = MessagesController.getInstance(intentAccount[0]).exportUri;
+                                    String fileName = FileLoader.fixFileName(MediaController.getFileName(uri));
+                                    for (String u : exportUris) {
+                                        try {
+                                            Pattern pattern = Pattern.compile(u);
+                                            if (pattern.matcher(originalPath).find() || pattern.matcher(fileName).find()) {
                                                 exportingChatUri = uri;
+                                                break;
                                             }
+                                        } catch (Exception e) {
+                                            FileLog.e(e);
                                         }
                                     }
                                     if (exportingChatUri == null) {
-                                        path = AndroidUtilities.getPath(uri);
-                                        if (!BuildVars.NO_SCOPED_STORAGE) {
-                                            path = MediaController.copyFileToCache(uri, "file");
-                                        }
-                                        if (path != null) {
-                                            if (path.startsWith("file:")) {
-                                                path = path.replace("file://", "");
-                                            }
-                                            if (type != null && type.startsWith("video/")) {
-                                                videoPath = path;
-                                            } else if (type != null && type.startsWith("audio/ogg") && type.contains("codecs=opus") && MediaController.isOpusFile(path) == 1) {
-                                                voicePath = path;
-                                            } else {
-                                                if (documentsPathsArray == null) {
-                                                    documentsPathsArray = new ArrayList<>();
-                                                    documentsOriginalPathsArray = new ArrayList<>();
-                                                }
-                                                documentsPathsArray.add(path);
-                                                documentsOriginalPathsArray.add(uri.toString());
-                                            }
-                                        } else {
-                                            if (documentsUrisArray == null) {
-                                                documentsUrisArray = new ArrayList<>();
-                                            }
-                                            documentsUrisArray.add(uri);
-                                            documentsMimeType = type;
+                                        if (originalPath.startsWith("content://com.kakao.talk") && originalPath.endsWith("KakaoTalkChats.txt")) {
+                                            exportingChatUri = uri;
                                         }
                                     }
                                 }
+                                if (exportingChatUri == null) {
+                                    path = AndroidUtilities.getPath(uri);
+                                    if (!BuildVars.NO_SCOPED_STORAGE) {
+                                        path = MediaController.copyFileToCache(uri, "file");
+                                    }
+                                    if (path != null) {
+                                        if (path.startsWith("file:")) {
+                                            path = path.replace("file://", "");
+                                        }
+                                        if (type != null && type.startsWith("video/")) {
+                                            videoPath = path;
+                                        } else if (type != null && type.startsWith("audio/ogg") && type.contains("codecs=opus") && MediaController.isOpusFile(path) == 1) {
+                                            voicePath = path;
+                                        } else {
+                                            if (documentsPathsArray == null) {
+                                                documentsPathsArray = new ArrayList<>();
+                                                documentsOriginalPathsArray = new ArrayList<>();
+                                            }
+                                            documentsPathsArray.add(path);
+                                            documentsOriginalPathsArray.add(uri.toString());
+                                        }
+                                    } else {
+                                        if (documentsUrisArray == null) {
+                                            documentsUrisArray = new ArrayList<>();
+                                        }
+                                        documentsUrisArray.add(uri);
+                                        documentsMimeType = type;
+                                    }
+                                }
                             }
-                        } else if (sendingText == null) {
-                            error = true;
                         }
+                    } else if (sendingText == null) {
+                        error = true;
                     }
                     if (error) {
                         Toast.makeText(this, "Unsupported content", Toast.LENGTH_SHORT).show();
@@ -2833,7 +2811,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                     }
                 });
                 pushOpened = false;
-            } else if (videoPath != null || voicePath != null || photoPathsArray != null || sendingText != null || documentsPathsArray != null || contactsToSend != null || documentsUrisArray != null) {
+            } else if (videoPath != null || voicePath != null || photoPathsArray != null || sendingText != null || documentsPathsArray != null || documentsUrisArray != null) {
                 if (!AndroidUtilities.isTablet()) {
                     NotificationCenter.getInstance(intentAccount[0]).postNotificationName(NotificationCenter.closeChats);
                 }
@@ -3137,15 +3115,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         args.putBoolean("canSelectTopics", true);
         args.putInt("dialogsType", DialogsActivity.DIALOGS_TYPE_FORWARD);
         args.putBoolean("allowSwitchAccount", true);
-        if (contactsToSend != null) {
-            if (contactsToSend.size() != 1) {
-                args.putString("selectAlertString", LocaleController.getString(R.string.SendMessagesToText));
-                args.putString("selectAlertStringGroup", LocaleController.getString(R.string.SendContactToGroupText));
-            }
-        } else {
-            args.putString("selectAlertString", LocaleController.getString(R.string.SendMessagesToText));
-            args.putString("selectAlertStringGroup", LocaleController.getString(R.string.SendMessagesToGroupText));
-        }
+        args.putString("selectAlertString", LocaleController.getString(R.string.SendMessagesToText));
+        args.putString("selectAlertStringGroup", LocaleController.getString(R.string.SendMessagesToGroupText));
         DialogsActivity fragment = new DialogsActivity(args);
         fragment.setDelegate(this);
         if (videoPath != null || photoPathsArray != null && !photoPathsArray.isEmpty()) {
@@ -5477,9 +5448,6 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             }
 
             int attachesCount = 0;
-            if (contactsToSend != null) {
-                attachesCount += contactsToSend.size();
-            }
             if (videoPath != null) {
                 attachesCount++;
             }
@@ -5510,175 +5478,137 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                 topicsFragment.removeSelfFromStack();
             }
             boolean presentedFragmentWithRemoveLast = false;
-            if (contactsToSend != null && contactsToSend.size() == 1 && !mainFragmentsStack.isEmpty()) {
-                final CharSequence finalMessage = message;
-                presentedFragmentWithRemoveLast = true;
-                PhonebookShareAlert alert = new PhonebookShareAlert(mainFragmentsStack.get(mainFragmentsStack.size() - 1), null, contactsToSendUri, null, null, null);
-                alert.setDelegate((user, notify2, scheduleDate2, invertMedia) -> {
-                    if (fragment != null) {
-                        getActionBarLayout().presentFragment(fragment, true, false, true, false);
-                    }
-                    AccountInstance accountInstance = AccountInstance.getInstance(UserConfig.selectedAccount);
-                    for (int i = 0; i < dids.size(); i++) {
-                        long did = dids.get(i).dialogId;
-                        long topicId = dids.get(i).topicId;
-                        MessageObject replyToMsg = null;
-                        if (topicId != 0) {
-                            TLRPC.TL_forumTopic topic = accountInstance.getMessagesController().getTopicsController().findTopic(-did, topicId);
-                            if (topic != null && topic.topicStartMessage != null) {
-                                replyToMsg = new MessageObject(accountInstance.getCurrentAccount(), topic.topicStartMessage, false, false);
-                                replyToMsg.isTopicMainMessage = true;
-                            }
-                        }
-
-                        SendMessagesHelper.SendMessageParams params = SendMessagesHelper.SendMessageParams.of(user, did, replyToMsg, replyToMsg, null, null, notify2, scheduleDate2 != 0 ? scheduleDate2 : scheduleDate, scheduleRepeatPeriod);
-                        params.invert_media = invertMedia;
-                        SendMessagesHelper.getInstance(account).sendMessage(params);
-                        if (!TextUtils.isEmpty(finalMessage)) {
-                            SendMessagesHelper.prepareSendingText(accountInstance, finalMessage, did, notify, scheduleDate2 != 0 ? scheduleDate2 : scheduleDate, scheduleRepeatPeriod);
+            if (!TextUtils.isEmpty(message)) {
+                sendingText = message;
+                message = null;
+            }
+            final boolean hasSharedMediaEntries = dialogsFragment != null && dialogsFragment.hasSharedMediaEntries();
+            if (hasSharedMediaEntries) {
+                final ArrayList<MediaController.PhotoEntry> sharedEntries = dialogsFragment.getSharedMediaEntries();
+                photoPathsArray = buildSendingInfosFromEntries(sharedEntries);
+                if (!photoPathsArray.isEmpty()) {
+                    final CharSequence[] m = new CharSequence[]{ sendingText == null ? "" : sendingText };
+                    final ArrayList<TLRPC.MessageEntity> entities = MediaDataController.getInstance(currentAccount).getEntities(m, false);
+                    final String capStr = m[0] == null ? null : m[0].toString();
+                    for (int i = 0; i < photoPathsArray.size(); i++) {
+                        final SendMessagesHelper.SendingMediaInfo info = photoPathsArray.get(i);
+                        if (i == 0) {
+                            info.caption = capStr;
+                            info.entities = entities;
+                        } else {
+                            info.caption = null;
+                            info.entities = null;
                         }
                     }
-                });
-                mainFragmentsStack.get(mainFragmentsStack.size() - 1).showDialog(alert);
-            } else {
-                if (!TextUtils.isEmpty(message)) {
-                    sendingText = message;
-                    message = null;
                 }
-                final boolean hasSharedMediaEntries = dialogsFragment != null && dialogsFragment.hasSharedMediaEntries();
-                if (hasSharedMediaEntries) {
-                    final ArrayList<MediaController.PhotoEntry> sharedEntries = dialogsFragment.getSharedMediaEntries();
-                    photoPathsArray = buildSendingInfosFromEntries(sharedEntries);
-                    if (!photoPathsArray.isEmpty()) {
-                        final CharSequence[] m = new CharSequence[]{ sendingText == null ? "" : sendingText };
-                        final ArrayList<TLRPC.MessageEntity> entities = MediaDataController.getInstance(currentAccount).getEntities(m, false);
-                        final String capStr = m[0] == null ? null : m[0].toString();
-                        for (int i = 0; i < photoPathsArray.size(); i++) {
-                            final SendMessagesHelper.SendingMediaInfo info = photoPathsArray.get(i);
-                            if (i == 0) {
-                                info.caption = capStr;
-                                info.entities = entities;
-                            } else {
-                                info.caption = null;
-                                info.entities = null;
-                            }
-                        }
-                    }
-                    videoPath = null;
-                    sendingText = null;
-                }
-                CharSequence captionToSend = null;
-                for (int i = 0; i < dids.size(); i++) {
-                    final long did = dids.get(i).dialogId;
-                    final long topicId = dids.get(i).topicId;
+                videoPath = null;
+                sendingText = null;
+            }
+            CharSequence captionToSend = null;
+            for (int i = 0; i < dids.size(); i++) {
+                final long did = dids.get(i).dialogId;
+                final long topicId = dids.get(i).topicId;
 
-                    AccountInstance accountInstance = AccountInstance.getInstance(UserConfig.selectedAccount);
-                    MessageObject replyToMsg = null;
-                    if (topicId != 0) {
-                        TLRPC.TL_forumTopic topic = accountInstance.getMessagesController().getTopicsController().findTopic(-did, topicId);
-                        if (topic != null && topic.topicStartMessage != null) {
-                            replyToMsg = new MessageObject(accountInstance.getCurrentAccount(), topic.topicStartMessage, false, false);
-                            replyToMsg.isTopicMainMessage = true;
-                        }
+                AccountInstance accountInstance = AccountInstance.getInstance(UserConfig.selectedAccount);
+                MessageObject replyToMsg = null;
+                if (topicId != 0) {
+                    TLRPC.TL_forumTopic topic = accountInstance.getMessagesController().getTopicsController().findTopic(-did, topicId);
+                    if (topic != null && topic.topicStartMessage != null) {
+                        replyToMsg = new MessageObject(accountInstance.getCurrentAccount(), topic.topicStartMessage, false, false);
+                        replyToMsg.isTopicMainMessage = true;
                     }
-                    boolean photosEditorOpened = false, videoEditorOpened = false;
-                    if (fragment != null) {
-                        boolean withoutAnimation = dialogsFragment == null || videoPath != null || (photoPathsArray != null && photoPathsArray.size() > 0);
-                        getActionBarLayout().presentFragment(fragment, dialogsFragment != null, withoutAnimation, true, false);
-                        presentedFragmentWithRemoveLast = dialogsFragment != null;
-                        if (videoPath != null && topicId == 0 && !hasSharedMediaEntries) {
-                            fragment.openVideoEditor(videoPath, sendingText);
-                            videoEditorOpened = true;
+                }
+                boolean photosEditorOpened = false, videoEditorOpened = false;
+                if (fragment != null) {
+                    boolean withoutAnimation = dialogsFragment == null || videoPath != null || (photoPathsArray != null && photoPathsArray.size() > 0);
+                    getActionBarLayout().presentFragment(fragment, dialogsFragment != null, withoutAnimation, true, false);
+                    presentedFragmentWithRemoveLast = dialogsFragment != null;
+                    if (videoPath != null && topicId == 0 && !hasSharedMediaEntries) {
+                        fragment.openVideoEditor(videoPath, sendingText);
+                        videoEditorOpened = true;
+                        sendingText = null;
+                    } else if (photoPathsArray != null && photoPathsArray.size() > 0 && topicId == 0 && !hasSharedMediaEntries) {
+                        photosEditorOpened = fragment.openPhotosEditor(photoPathsArray, message == null || message.length() == 0 ? sendingText : message);
+                        if (photosEditorOpened) {
                             sendingText = null;
-                        } else if (photoPathsArray != null && photoPathsArray.size() > 0 && topicId == 0 && !hasSharedMediaEntries) {
-                            photosEditorOpened = fragment.openPhotosEditor(photoPathsArray, message == null || message.length() == 0 ? sendingText : message);
-                            if (photosEditorOpened) {
-                                sendingText = null;
-                            }
-                        } else if (videoPath != null) {
-                            if (sendingText != null && sendingText.length() <= 1024) {
-                                captionToSend = sendingText;
-                                sendingText = null;
-                            }
-                            ArrayList<String> arrayList = new ArrayList<>();
-                            arrayList.add(videoPath);
-                            SendMessagesHelper.prepareSendingDocuments(accountInstance, arrayList, arrayList, null, captionToSend, null, did, replyToMsg, replyToMsg, null, null, notify, scheduleDate, null, null, false);
-                        } else if (photoPathsArray != null && photoPathsArray.size() > 0 && !photosEditorOpened) {
-                            if (sendingText != null && sendingText.length() <= 1024 && photoPathsArray.size() == 1) {
-                                CharSequence[] m = new CharSequence[] { sendingText };
-                                photoPathsArray.get(0).entities = MediaDataController.getInstance(currentAccount).getEntities(m, false);
-                                photoPathsArray.get(0).caption = m[0].toString();
-                                sendingText = null;
-                            }
-                            SendMessagesHelper.prepareSendingMedia(accountInstance, photoPathsArray, did, replyToMsg, replyToMsg, null, false, photoPathsArray.size() > 1, null, notify, scheduleDate, scheduleRepeatPeriod, 0, false, null, null, false, 0, null);
                         }
-                    } else {
-                        if (videoPath != null) {
-                            if (sendingText != null && sendingText.length() <= 1024) {
-                                captionToSend = sendingText;
-                                sendingText = null;
-                            }
-                            ArrayList<String> arrayList = new ArrayList<>();
-                            arrayList.add(videoPath);
-                            SendMessagesHelper.prepareSendingDocuments(accountInstance, arrayList, arrayList, null, captionToSend, null, did, replyToMsg, replyToMsg, null, null, notify, scheduleDate, null, null, false);
-                        }
-                        if (photoPathsArray != null && !photosEditorOpened) {
-                            if (sendingText != null && sendingText.length() <= 1024 && photoPathsArray.size() == 1) {
-                                CharSequence[] m = new CharSequence[] { sendingText };
-                                photoPathsArray.get(0).entities = MediaDataController.getInstance(currentAccount).getEntities(m, false);
-                                photoPathsArray.get(0).caption = m[0].toString();
-                                sendingText = null;
-                            }
-                            SendMessagesHelper.prepareSendingMedia(accountInstance, photoPathsArray, did, replyToMsg, replyToMsg, null, false, photoPathsArray.size() > 1, null, notify, scheduleDate, scheduleRepeatPeriod, 0, false, null, null, false, 0, null);
-                        }
-                    }
-                    if (documentsPathsArray != null || documentsUrisArray != null) {
-                        if (sendingText != null && sendingText.length() <= 1024 && ((documentsPathsArray != null ? documentsPathsArray.size() : 0) + (documentsUrisArray != null ? documentsUrisArray.size() : 0)) == 1) {
+                    } else if (videoPath != null) {
+                        if (sendingText != null && sendingText.length() <= 1024) {
                             captionToSend = sendingText;
                             sendingText = null;
                         }
-                        SendMessagesHelper.prepareSendingDocuments(accountInstance, documentsPathsArray, documentsOriginalPathsArray, documentsUrisArray, captionToSend, documentsMimeType, did, replyToMsg, replyToMsg, null, null, notify, scheduleDate, null, null, false);
+                        ArrayList<String> arrayList = new ArrayList<>();
+                        arrayList.add(videoPath);
+                        SendMessagesHelper.prepareSendingDocuments(accountInstance, arrayList, arrayList, null, captionToSend, null, did, replyToMsg, replyToMsg, null, null, notify, scheduleDate, null, null, false);
+                    } else if (photoPathsArray != null && photoPathsArray.size() > 0 && !photosEditorOpened) {
+                        if (sendingText != null && sendingText.length() <= 1024 && photoPathsArray.size() == 1) {
+                            CharSequence[] m = new CharSequence[] { sendingText };
+                            photoPathsArray.get(0).entities = MediaDataController.getInstance(currentAccount).getEntities(m, false);
+                            photoPathsArray.get(0).caption = m[0].toString();
+                            sendingText = null;
+                        }
+                        SendMessagesHelper.prepareSendingMedia(accountInstance, photoPathsArray, did, replyToMsg, replyToMsg, null, false, photoPathsArray.size() > 1, null, notify, scheduleDate, scheduleRepeatPeriod, 0, false, null, null, false, 0, null);
                     }
-                    if (voicePath != null) {
-                        File file = new File(voicePath);
+                } else {
+                    if (videoPath != null) {
+                        if (sendingText != null && sendingText.length() <= 1024) {
+                            captionToSend = sendingText;
+                            sendingText = null;
+                        }
+                        ArrayList<String> arrayList = new ArrayList<>();
+                        arrayList.add(videoPath);
+                        SendMessagesHelper.prepareSendingDocuments(accountInstance, arrayList, arrayList, null, captionToSend, null, did, replyToMsg, replyToMsg, null, null, notify, scheduleDate, null, null, false);
+                    }
+                    if (photoPathsArray != null && !photosEditorOpened) {
+                        if (sendingText != null && sendingText.length() <= 1024 && photoPathsArray.size() == 1) {
+                            CharSequence[] m = new CharSequence[] { sendingText };
+                            photoPathsArray.get(0).entities = MediaDataController.getInstance(currentAccount).getEntities(m, false);
+                            photoPathsArray.get(0).caption = m[0].toString();
+                            sendingText = null;
+                        }
+                        SendMessagesHelper.prepareSendingMedia(accountInstance, photoPathsArray, did, replyToMsg, replyToMsg, null, false, photoPathsArray.size() > 1, null, notify, scheduleDate, scheduleRepeatPeriod, 0, false, null, null, false, 0, null);
+                    }
+                }
+                if (documentsPathsArray != null || documentsUrisArray != null) {
+                    if (sendingText != null && sendingText.length() <= 1024 && ((documentsPathsArray != null ? documentsPathsArray.size() : 0) + (documentsUrisArray != null ? documentsUrisArray.size() : 0)) == 1) {
+                        captionToSend = sendingText;
+                        sendingText = null;
+                    }
+                    SendMessagesHelper.prepareSendingDocuments(accountInstance, documentsPathsArray, documentsOriginalPathsArray, documentsUrisArray, captionToSend, documentsMimeType, did, replyToMsg, replyToMsg, null, null, notify, scheduleDate, null, null, false);
+                }
+                if (voicePath != null) {
+                    File file = new File(voicePath);
 
-                        if (file.exists()) {
-                            TLRPC.TL_document document = new TLRPC.TL_document();
-                            document.file_reference = new byte[0];
-                            document.dc_id = Integer.MIN_VALUE;
-                            document.id = SharedConfig.getLastLocalId();
-                            document.user_id = accountInstance.getUserConfig().getClientUserId();
-                            document.mime_type = "audio/ogg";
-                            document.date = accountInstance.getConnectionsManager().getCurrentTime();
-                            document.size = (int) file.length();
-                            TLRPC.TL_documentAttributeAudio attributeAudio = new TLRPC.TL_documentAttributeAudio();
-                            attributeAudio.voice = true;
-                            attributeAudio.waveform = MediaController.getWaveform(file.getAbsolutePath());
-                            if (attributeAudio.waveform != null) {
-                                attributeAudio.flags |= 4;
-                            }
-                            document.attributes.add(attributeAudio);
+                    if (file.exists()) {
+                        TLRPC.TL_document document = new TLRPC.TL_document();
+                        document.file_reference = new byte[0];
+                        document.dc_id = Integer.MIN_VALUE;
+                        document.id = SharedConfig.getLastLocalId();
+                        document.user_id = accountInstance.getUserConfig().getClientUserId();
+                        document.mime_type = "audio/ogg";
+                        document.date = accountInstance.getConnectionsManager().getCurrentTime();
+                        document.size = (int) file.length();
+                        TLRPC.TL_documentAttributeAudio attributeAudio = new TLRPC.TL_documentAttributeAudio();
+                        attributeAudio.voice = true;
+                        attributeAudio.waveform = MediaController.getWaveform(file.getAbsolutePath());
+                        if (attributeAudio.waveform != null) {
+                            attributeAudio.flags |= 4;
+                        }
+                        document.attributes.add(attributeAudio);
 
-                            final CharSequence[] cs = new CharSequence[] { sendingText };
-                            final ArrayList<TLRPC.MessageEntity> entities = MediaDataController.getInstance(currentAccount).getEntities(cs, false);
-                            accountInstance.getSendMessagesHelper().sendMessage(SendMessagesHelper.SendMessageParams.of(document, null, file.getAbsolutePath(), did, replyToMsg, replyToMsg, cs[0] == null ? null : cs[0].toString(), entities, null, null, notify, scheduleDate, scheduleRepeatPeriod, 0, null, null, false));
-                            if (sendingText != null) {
-                                sendingText = null;
-                            }
+                        final CharSequence[] cs = new CharSequence[] { sendingText };
+                        final ArrayList<TLRPC.MessageEntity> entities = MediaDataController.getInstance(currentAccount).getEntities(cs, false);
+                        accountInstance.getSendMessagesHelper().sendMessage(SendMessagesHelper.SendMessageParams.of(document, null, file.getAbsolutePath(), did, replyToMsg, replyToMsg, cs[0] == null ? null : cs[0].toString(), entities, null, null, notify, scheduleDate, scheduleRepeatPeriod, 0, null, null, false));
+                        if (sendingText != null) {
+                            sendingText = null;
                         }
                     }
-                    if (sendingText != null) {
-                        sendShareText(accountInstance, dialogsFragment, sendingText, did, replyToMsg, topicId, notify, scheduleDate, scheduleRepeatPeriod);
-                    }
-                    if (contactsToSend != null && !contactsToSend.isEmpty()) {
-                        for (int a = 0; a < contactsToSend.size(); a++) {
-                            TLRPC.User user = contactsToSend.get(a);
-                            SendMessagesHelper.getInstance(account).sendMessage(SendMessagesHelper.SendMessageParams.of(user, did, replyToMsg, replyToMsg, null, null, notify, scheduleDate, scheduleRepeatPeriod));
-                        }
-                    }
-                    if (!TextUtils.isEmpty(message) && !videoEditorOpened && !photosEditorOpened) {
-                        sendShareText(accountInstance, dialogsFragment, message, did, replyToMsg, topicId, notify, scheduleDate, scheduleRepeatPeriod);
-                    }
+                }
+                if (sendingText != null) {
+                    sendShareText(accountInstance, dialogsFragment, sendingText, did, replyToMsg, topicId, notify, scheduleDate, scheduleRepeatPeriod);
+                }
+                if (!TextUtils.isEmpty(message) && !videoEditorOpened && !photosEditorOpened) {
+                    sendShareText(accountInstance, dialogsFragment, message, did, replyToMsg, topicId, notify, scheduleDate, scheduleRepeatPeriod);
                 }
             }
             if (dialogsFragment != null && fragment == null) {
@@ -5694,8 +5624,6 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         sendingText = null;
         documentsPathsArray = null;
         documentsOriginalPathsArray = null;
-        contactsToSend = null;
-        contactsToSendUri = null;
         exportingChatUri = null;
         return true;
     }

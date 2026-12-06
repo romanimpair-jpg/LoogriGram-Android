@@ -32,7 +32,6 @@ import android.content.pm.ActivityInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.Signature;
-import android.content.res.AssetFileDescriptor;
 import android.content.res.Configuration;
 import android.database.Cursor;
 import android.graphics.Bitmap;
@@ -2029,60 +2028,18 @@ public class AndroidUtilities {
         }
     }
 
+    // LoogriGram: no contacts (2026-12-06). VcardItem lost checked (whether
+    // to send a field), vcardData (its raw lines, to rebuild the card to send
+    // or save) and getRawValue (its parts, for saving it to the phone's
+    // contacts); VcardData lost the card's text, sent along with it.
     private static class VcardData {
         String name;
         ArrayList<String> phones = new ArrayList<>();
-        StringBuilder vcard = new StringBuilder();
     }
 
     public static class VcardItem {
-        public ArrayList<String> vcardData = new ArrayList<>();
         public String fullData = "";
         public int type;
-        public boolean checked = true;
-
-        public String[] getRawValue() {
-            int idx = fullData.indexOf(':');
-            if (idx < 0) {
-                return new String[0];
-            }
-
-            String valueType = fullData.substring(0, idx);
-            String value = fullData.substring(idx + 1);
-
-            String nameEncoding = null;
-            String nameCharset = "UTF-8";
-            String[] params = valueType.split(";");
-            for (int a = 0; a < params.length; a++) {
-                String[] args2 = params[a].split("=");
-                if (args2.length != 2) {
-                    continue;
-                }
-                if (args2[0].equals("CHARSET")) {
-                    nameCharset = args2[1];
-                } else if (args2[0].equals("ENCODING")) {
-                    nameEncoding = args2[1];
-                }
-            }
-            String[] args = value.split(";");
-            boolean added = false;
-            for (int a = 0; a < args.length; a++) {
-                if (TextUtils.isEmpty(args[a])) {
-                    continue;
-                }
-                if (nameEncoding != null && nameEncoding.equalsIgnoreCase("QUOTED-PRINTABLE")) {
-                    byte[] bytes = decodeQuotedPrintable(getStringBytes(args[a]));
-                    if (bytes != null && bytes.length != 0) {
-                        try {
-                            args[a] = new String(bytes, nameCharset);
-                        } catch (Exception ignore) {
-
-                        }
-                    }
-                }
-            }
-            return args;
-        }
 
         public String getValue(boolean format) {
             StringBuilder result = new StringBuilder();
@@ -2254,17 +2211,18 @@ public class AndroidUtilities {
         return new byte[0];
     }
 
-    public static ArrayList<TLRPC.User> loadVCardFromStream(Uri uri, int currentAccount, boolean asset, ArrayList<VcardItem> items, String name) {
-        ArrayList<TLRPC.User> result = null;
+    // LoogriGram: no contacts (2026-12-06). This also turned each card into a
+    // user to send as a contact, for a .vcf shared into the app: the card's
+    // text rode along in restriction_reason, and its number was the one
+    // already in our contacts where there was one. It reads a card for
+    // PhonebookShareAlert only now, filling items and returning the name of
+    // the first card with a number, or null if none has one. Reading a card
+    // out of the phone's address book (the asset flag) went before.
+    public static String loadVCardFromStream(Uri uri, ArrayList<VcardItem> items, String name) {
+        String result = null;
         try {
-            InputStream stream;
-            if (asset) {
-                AssetFileDescriptor fd = ApplicationLoader.applicationContext.getContentResolver().openAssetFileDescriptor(uri, "r");
-                stream = fd.createInputStream();
-            } else {
-                ContentResolver cr = ApplicationLoader.applicationContext.getContentResolver();
-                stream = cr.openInputStream(uri);
-            }
+            ContentResolver cr = ApplicationLoader.applicationContext.getContentResolver();
+            InputStream stream = cr.openInputStream(uri);
 
             ArrayList<VcardData> vcardDatas = new ArrayList<>();
             VcardData currentData = null;
@@ -2288,7 +2246,7 @@ public class AndroidUtilities {
                             currentData.name = name;
                         } else if (originalLine.startsWith("END:VCARD")) {
 
-                        } else if (items != null) {
+                        } else {
                             if (originalLine.startsWith("TEL")) {
                                 currentItem = new VcardItem();
                                 currentItem.type = 0;
@@ -2325,16 +2283,6 @@ public class AndroidUtilities {
                                 items.add(currentItem);
                             }
                         }
-                    }
-                }
-                if (!currentIsPhoto && currentData != null) {
-                    if (currentItem == null) {
-                        if (currentData.vcard.length() > 0) {
-                            currentData.vcard.append('\n');
-                        }
-                        currentData.vcard.append(originalLine);
-                    } else {
-                        currentItem.vcardData.add(originalLine);
                     }
                 }
                 if (pendingLine != null) {
@@ -2404,30 +2352,8 @@ public class AndroidUtilities {
             for (int a = 0; a < vcardDatas.size(); a++) {
                 VcardData vcardData = vcardDatas.get(a);
                 if (vcardData.name != null && !vcardData.phones.isEmpty()) {
-                    if (result == null) {
-                        result = new ArrayList<>();
-                    }
-
-                    String phoneToUse = vcardData.phones.get(0);
-                    for (int b = 0; b < vcardData.phones.size(); b++) {
-                        String phone = vcardData.phones.get(b);
-                        String sphone = phone.substring(Math.max(0, phone.length() - 7));
-                        if (ContactsController.getInstance(currentAccount).contactsByShortPhone.get(sphone) != null) {
-                            phoneToUse = phone;
-                            break;
-                        }
-                    }
-                    TLRPC.User user = new TLRPC.TL_userContact_old2();
-                    user.phone = phoneToUse;
-                    user.first_name = vcardData.name;
-                    user.last_name = "";
-                    user.id = 0;
-                    TLRPC.RestrictionReason reason = new TLRPC.RestrictionReason();
-                    reason.text = vcardData.vcard.toString();
-                    reason.platform = "";
-                    reason.reason = "";
-                    user.restriction_reason.add(reason);
-                    result.add(user);
+                    result = vcardData.name;
+                    break;
                 }
             }
         } catch (Throwable e) {

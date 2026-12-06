@@ -944,7 +944,6 @@
     <string name="SendMessageTitle">Bericht sturen</string>
     <string name="SendMessagesToGroupText">Bericht naar **%1$s** sturen?</string>
     <string name="SendGameToGroupText">Spel met **%1$s** delen?</string>
-    <string name="SendContactToGroupText">Contact naar **%1$s** sturen?</string>
     <string name="NoUsernameFound">Gebruikersnaam niet gevonden.</string>
     <string name="NoPhoneFound">Er bestaat geen Telegram-account onder dit telefoonnummer.</string>
     <string name="NoFolderFound">Geen chatmap gevonden.</string>

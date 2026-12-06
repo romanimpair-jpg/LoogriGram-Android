@@ -12,9 +12,7 @@ import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
-import android.content.ContentValues;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -25,7 +23,6 @@ import android.graphics.Rect;
 import android.graphics.RectF;
 import android.net.Uri;
 import android.os.Build;
-import android.provider.ContactsContract;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -52,12 +49,16 @@ import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.BottomSheet;
 import org.telegram.ui.ActionBar.Theme;
-import org.telegram.ui.ChatActivity;
 
 import java.io.File;
 import java.util.ArrayList;
-import java.util.Locale;
 
+// LoogriGram: no contacts (2026-12-06, the user's choice). This also chose the
+// fields of a card to send (a .vcf shared into the app, sent through
+// PhonebookShareAlertDelegate), and its one button added a received card to
+// the phone's contacts app. It only shows a received card now: tap a field to
+// call, mail or open it, hold it to copy. FieldCell was TextCheckBoxCell, its
+// switch picking the fields to send.
 public class PhonebookShareAlert extends BottomSheet {
 
     private ListAdapter listAdapter;
@@ -65,8 +66,6 @@ public class PhonebookShareAlert extends BottomSheet {
     private LinearLayout linearLayout;
     private ActionBar actionBar;
     private View actionBarShadow;
-    private View shadow;
-    private TextView buttonTextView;
 
     private BaseFragment parentFragment;
 
@@ -76,7 +75,6 @@ public class PhonebookShareAlert extends BottomSheet {
 
     private int scrollOffsetY;
     private AnimatorSet actionBarAnimation;
-    private AnimatorSet shadowAnimation;
 
     private int rowCount;
     private int userRow;
@@ -84,22 +82,6 @@ public class PhonebookShareAlert extends BottomSheet {
     private int phoneEndRow;
     private int vcardStartRow;
     private int vcardEndRow;
-
-    private boolean isImport;
-
-    // LoogriGram: this interface lived in ChatAttachAlertContactsLayout, the
-    // address book tab of the attach menu, although the only thing that ever
-    // implemented or called it was this alert. It moved here when that tab was
-    // deleted.
-    public interface PhonebookShareAlertDelegate {
-        void didSelectContact(TLRPC.User user, boolean notify, int scheduleDate, boolean invertMedia);
-
-        default void didSelectContacts(ArrayList<TLRPC.User> users, String caption, boolean notify, int scheduleDate, boolean invertMedia) {
-
-        }
-    }
-
-    private PhonebookShareAlertDelegate delegate;
 
     private ArrayList<AndroidUtilities.VcardItem> other = new ArrayList<>();
     private ArrayList<AndroidUtilities.VcardItem> phones = new ArrayList<>();
@@ -152,15 +134,14 @@ public class PhonebookShareAlert extends BottomSheet {
         }
     }
 
-    public class TextCheckBoxCell extends FrameLayout {
+    public class FieldCell extends FrameLayout {
 
         private TextView textView;
         private TextView valueTextView;
         private ImageView imageView;
-        private Switch checkBox;
         private boolean needDivider;
 
-        public TextCheckBoxCell(Context context) {
+        public FieldCell(Context context) {
             super(context);
 
             textView = new TextView(context);
@@ -169,7 +150,7 @@ public class PhonebookShareAlert extends BottomSheet {
             textView.setSingleLine(false);
             textView.setGravity((LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.TOP);
             textView.setEllipsize(TextUtils.TruncateAt.END);
-            addView(textView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.TOP, LocaleController.isRTL ? (isImport ? 17 : 64) : 72, 10, LocaleController.isRTL ? 72 : (isImport ? 17 : 64), 0));
+            addView(textView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.TOP, LocaleController.isRTL ? 17 : 72, 10, LocaleController.isRTL ? 72 : 17, 0));
 
             valueTextView = new TextView(context);
             valueTextView.setTextColor(getThemedColor(Theme.key_windowBackgroundWhiteGrayText2));
@@ -178,26 +159,12 @@ public class PhonebookShareAlert extends BottomSheet {
             valueTextView.setMaxLines(1);
             valueTextView.setSingleLine(true);
             valueTextView.setGravity(LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT);
-            addView(valueTextView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT, LocaleController.isRTL ? (isImport ? 17 : 64) : 72, 35, LocaleController.isRTL ? 72 : (isImport ? 17 : 64), 0));
+            addView(valueTextView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT, LocaleController.isRTL ? 17 : 72, 35, LocaleController.isRTL ? 72 : 17, 0));
 
             imageView = new ImageView(context);
             imageView.setScaleType(ImageView.ScaleType.CENTER);
             imageView.setColorFilter(new PorterDuffColorFilter(getThemedColor(Theme.key_windowBackgroundWhiteGrayIcon), PorterDuff.Mode.MULTIPLY));
             addView(imageView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.TOP, LocaleController.isRTL ? 0 : 20, 20, LocaleController.isRTL ? 20 : 0, 0));
-
-            if (!isImport) {
-                checkBox = new Switch(context);
-                checkBox.setColors(Theme.key_switchTrack, Theme.key_switchTrackChecked, Theme.key_windowBackgroundWhite, Theme.key_windowBackgroundWhite);
-                addView(checkBox, LayoutHelper.createFrame(37, 40, (LocaleController.isRTL ? Gravity.LEFT : Gravity.RIGHT) | Gravity.CENTER_VERTICAL, 22, 0, 22, 0));
-            }
-        }
-
-        @Override
-        public void invalidate() {
-            super.invalidate();
-            if (checkBox != null) {
-                checkBox.invalidate();
-            }
         }
 
         @Override
@@ -205,9 +172,6 @@ public class PhonebookShareAlert extends BottomSheet {
             measureChildWithMargins(textView, widthMeasureSpec, 0, heightMeasureSpec, 0);
             measureChildWithMargins(valueTextView, widthMeasureSpec, 0, heightMeasureSpec, 0);
             measureChildWithMargins(imageView, widthMeasureSpec, 0, heightMeasureSpec, 0);
-            if (checkBox != null) {
-                measureChildWithMargins(checkBox, widthMeasureSpec, 0, heightMeasureSpec, 0);
-            }
             setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), Math.max(AndroidUtilities.dp(64), textView.getMeasuredHeight() + valueTextView.getMeasuredHeight() + AndroidUtilities.dp(10 + 10)) + (needDivider ? 1 : 0));
         }
 
@@ -221,9 +185,6 @@ public class PhonebookShareAlert extends BottomSheet {
         public void setVCardItem(AndroidUtilities.VcardItem item, int icon, boolean divider) {
             textView.setText(item.getValue(true));
             valueTextView.setText(item.getType());
-            if (checkBox != null) {
-                checkBox.setChecked(item.checked, false);
-            }
             if (icon != 0) {
                 imageView.setImageResource(icon);
             } else {
@@ -231,16 +192,6 @@ public class PhonebookShareAlert extends BottomSheet {
             }
             needDivider = divider;
             setWillNotDraw(!needDivider);
-        }
-
-        public void setChecked(boolean checked) {
-            if (checkBox != null) {
-                checkBox.setChecked(checked, true);
-            }
-        }
-
-        public boolean isChecked() {
-            return checkBox != null && checkBox.isChecked();
         }
 
         @Override
@@ -252,46 +203,33 @@ public class PhonebookShareAlert extends BottomSheet {
     }
 
     // LoogriGram: these took a phonebook Contact as their first argument, for
-    // sharing someone straight out of the address book. That entry point is
-    // gone; a card still arrives from a chat message, a vCard file or a share
-    // intent, which are the remaining arguments.
-    public PhonebookShareAlert(BaseFragment parent, TLRPC.User user, Uri uri, File file, String firstName, String lastName) {
-        this(parent, user, uri, file, null, firstName, lastName);
+    // sharing someone straight out of the address book, and then a share
+    // intent's Uri (2026-12-06). A card arrives from a chat message or its
+    // vCard file now.
+    public PhonebookShareAlert(BaseFragment parent, TLRPC.User user, File file, String firstName, String lastName) {
+        this(parent, user, file, null, firstName, lastName, null);
     }
 
-    public PhonebookShareAlert(BaseFragment parent, TLRPC.User user, Uri uri, File file, String phone, String firstName, String lastName) {
-        this(parent, user, uri, file, phone, firstName, lastName, null);
-    }
-
-    public PhonebookShareAlert(BaseFragment parent, TLRPC.User user, Uri uri, File file, String firstName, String lastName, Theme.ResourcesProvider resourcesProvider) {
-        this(parent, user, uri, file, null, firstName, lastName, resourcesProvider);
-    }
-
-    public PhonebookShareAlert(BaseFragment parent, TLRPC.User user, Uri uri, File file, String phone, String firstName, String lastName, Theme.ResourcesProvider resourcesProvider) {
+    public PhonebookShareAlert(BaseFragment parent, TLRPC.User user, File file, String phone, String firstName, String lastName, Theme.ResourcesProvider resourcesProvider) {
         super(parent.getParentActivity(), false, resourcesProvider);
 
         String name = ContactsController.formatName(firstName, lastName);
-        ArrayList<TLRPC.User> result = null;
+        String cardName = null;
         ArrayList<AndroidUtilities.VcardItem> items = new ArrayList<>();
-        ArrayList<TLRPC.RestrictionReason> vcard = null;
-        if (uri != null) {
-            result = AndroidUtilities.loadVCardFromStream(uri, currentAccount, false, items, name);
-        } else if (file != null) {
-            result = AndroidUtilities.loadVCardFromStream(Uri.fromFile(file), currentAccount, false, items, name);
+        if (file != null) {
+            cardName = AndroidUtilities.loadVCardFromStream(Uri.fromFile(file), items, name);
             file.delete();
-            isImport = true;
         } else if (phone != null) {
             AndroidUtilities.VcardItem item = new AndroidUtilities.VcardItem();
             item.type = 0;
-            item.vcardData.add(item.fullData = "TEL;MOBILE:+" + phone);
+            item.fullData = "TEL;MOBILE:+" + phone;
             phones.add(item);
-            isImport = true;
         }
         // LoogriGram: the two branches that stood here read the vCard straight
         // out of the address book by lookup key, or fell back to the phone
         // number of the Telegram user behind a phonebook entry. Neither has a
         // source now that nothing hands this a phonebook contact.
-        if (result != null) {
+        if (cardName != null) {
             for (int a = 0; a < items.size(); a++) {
                 AndroidUtilities.VcardItem item = items.get(a);
                 if (item.type == 0) {
@@ -303,7 +241,6 @@ public class PhonebookShareAlert extends BottomSheet {
                         }
                     }
                     if (exists) {
-                        item.checked = false;
                         continue;
                     }
                     phones.add(item);
@@ -311,13 +248,9 @@ public class PhonebookShareAlert extends BottomSheet {
                     other.add(item);
                 }
             }
-            if (!result.isEmpty()) {
-                TLRPC.User u = result.get(0);
-                vcard = u.restriction_reason;
-                if (TextUtils.isEmpty(firstName)) {
-                    firstName = u.first_name;
-                    lastName = u.last_name;
-                }
+            if (TextUtils.isEmpty(firstName)) {
+                firstName = cardName;
+                lastName = "";
             }
         }
         currentUser = new TLRPC.TL_userContact_old2();
@@ -329,9 +262,6 @@ public class PhonebookShareAlert extends BottomSheet {
             currentUser.first_name = user.first_name;
             currentUser.last_name = user.last_name;
             currentUser.phone = user.phone;
-            if (vcard != null) {
-                currentUser.restriction_reason = vcard;
-            }
         } else {
             currentUser.first_name = firstName;
             currentUser.last_name = lastName;
@@ -480,7 +410,7 @@ public class PhonebookShareAlert extends BottomSheet {
         };
         scrollView.setClipToPadding(false);
         scrollView.setVerticalScrollBarEnabled(false);
-        frameLayout.addView(scrollView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.TOP | Gravity.LEFT, 0, 0, 0, 77));
+        frameLayout.addView(scrollView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.TOP | Gravity.LEFT));
         linearLayout = new LinearLayout(context);
         linearLayout.setOrientation(LinearLayout.VERTICAL);
         scrollView.addView(linearLayout, LayoutHelper.createScroll(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.LEFT | Gravity.TOP));
@@ -504,57 +434,39 @@ public class PhonebookShareAlert extends BottomSheet {
                     if (item == null) {
                         return;
                     }
-                    if (isImport) {
-                        if (item.type == 0) {
-                            try {
-                                Intent intent = new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + item.getValue(false)));
-                                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                                this.parentFragment.getParentActivity().startActivityForResult(intent, 500);
-                            } catch (Exception e) {
-                                FileLog.e(e);
-                            }
-                        } else if (item.type == 1) {
-                            Browser.openUrl(this.parentFragment.getParentActivity(), "mailto:"  + item.getValue(false));
-                        } else if (item.type == 3) {
-                            String url = item.getValue(false);
-                            if (!url.startsWith("http")) {
-                                url = "http://" + url;
-                            }
-                            Browser.openUrl(this.parentFragment.getParentActivity(), url);
-                        } else {
-                            AlertDialog.Builder builder = new AlertDialog.Builder(this.parentFragment.getParentActivity());
-                            builder.setItems(new CharSequence[]{LocaleController.getString(R.string.Copy)}, (dialogInterface, i) -> {
-                                if (i == 0) {
-                                    try {
-                                        android.content.ClipboardManager clipboard = (android.content.ClipboardManager) ApplicationLoader.applicationContext.getSystemService(Context.CLIPBOARD_SERVICE);
-                                        android.content.ClipData clip = android.content.ClipData.newPlainText("label", item.getValue(false));
-                                        clipboard.setPrimaryClip(clip);
-                                        if (AndroidUtilities.shouldShowClipboardToast()) {
-                                            Toast.makeText(this.parentFragment.getParentActivity(), LocaleController.getString(R.string.TextCopied), Toast.LENGTH_SHORT).show();
-                                        }
-                                    } catch (Exception e) {
-                                        FileLog.e(e);
-                                    }
-                                }
-                            });
-                            builder.show();
+                    if (item.type == 0) {
+                        try {
+                            Intent intent = new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + item.getValue(false)));
+                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            this.parentFragment.getParentActivity().startActivityForResult(intent, 500);
+                        } catch (Exception e) {
+                            FileLog.e(e);
                         }
+                    } else if (item.type == 1) {
+                        Browser.openUrl(this.parentFragment.getParentActivity(), "mailto:"  + item.getValue(false));
+                    } else if (item.type == 3) {
+                        String url = item.getValue(false);
+                        if (!url.startsWith("http")) {
+                            url = "http://" + url;
+                        }
+                        Browser.openUrl(this.parentFragment.getParentActivity(), url);
                     } else {
-                        item.checked = !item.checked;
-                        if (position >= phoneStartRow && position < phoneEndRow) {
-                            boolean hasChecked = false;
-                            for (int b = 0; b < phones.size(); b++) {
-                                if (phones.get(b).checked) {
-                                    hasChecked = true;
-                                    break;
+                        AlertDialog.Builder builder = new AlertDialog.Builder(this.parentFragment.getParentActivity());
+                        builder.setItems(new CharSequence[]{LocaleController.getString(R.string.Copy)}, (dialogInterface, i) -> {
+                            if (i == 0) {
+                                try {
+                                    android.content.ClipboardManager clipboard = (android.content.ClipboardManager) ApplicationLoader.applicationContext.getSystemService(Context.CLIPBOARD_SERVICE);
+                                    android.content.ClipData clip = android.content.ClipData.newPlainText("label", item.getValue(false));
+                                    clipboard.setPrimaryClip(clip);
+                                    if (AndroidUtilities.shouldShowClipboardToast()) {
+                                        Toast.makeText(this.parentFragment.getParentActivity(), LocaleController.getString(R.string.TextCopied), Toast.LENGTH_SHORT).show();
+                                    }
+                                } catch (Exception e) {
+                                    FileLog.e(e);
                                 }
                             }
-                            int color = getThemedColor(Theme.key_featuredStickers_buttonText);
-                            buttonTextView.setEnabled(hasChecked);
-                            buttonTextView.setTextColor(hasChecked ? color : (color & 0x7fffffff));
-                        }
-                        TextCheckBoxCell cell = (TextCheckBoxCell) view;
-                        cell.setChecked(item.checked);
+                        });
+                        builder.show();
                     }
                 });
                 view.setOnLongClickListener(v -> {
@@ -611,11 +523,7 @@ public class PhonebookShareAlert extends BottomSheet {
         actionBar.setTitleColor(getThemedColor(Theme.key_dialogTextBlack));
         actionBar.setOccupyStatusBar(false);
         actionBar.setAlpha(0.0f);
-        if (isImport) {
-            actionBar.setTitle(LocaleController.getString(R.string.AddContactPhonebookTitle));
-        } else {
-            actionBar.setTitle(LocaleController.getString(R.string.ShareContactTitle));
-        }
+        actionBar.setTitle(LocaleController.getString(R.string.AttachContact));
         containerView.addView(actionBar, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
         actionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
             @Override
@@ -630,348 +538,6 @@ public class PhonebookShareAlert extends BottomSheet {
         actionBarShadow.setAlpha(0.0f);
         actionBarShadow.setBackgroundColor(getThemedColor(Theme.key_dialogShadowLine));
         containerView.addView(actionBarShadow, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 1));
-
-        shadow = new View(context);
-        shadow.setBackgroundColor(getThemedColor(Theme.key_dialogShadowLine));
-        shadow.setAlpha(0.0f);
-        containerView.addView(shadow, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 1, Gravity.BOTTOM | Gravity.LEFT, 0, 0, 0, 77));
-
-        buttonTextView = new TextView(context);
-        buttonTextView.setPadding(AndroidUtilities.dp(34), 0, AndroidUtilities.dp(34), 0);
-        buttonTextView.setGravity(Gravity.CENTER);
-        buttonTextView.setTextColor(getThemedColor(Theme.key_featuredStickers_buttonText));
-        buttonTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
-        if (isImport) {
-            buttonTextView.setText(LocaleController.getString(R.string.AddContactPhonebookTitle));
-        } else {
-            buttonTextView.setText(LocaleController.getString(R.string.ShareContactTitle));
-        }
-        buttonTextView.setTypeface(AndroidUtilities.bold());
-        buttonTextView.setBackground(Theme.createSimpleSelectorRoundRectDrawable(AndroidUtilities.dp(8), getThemedColor(Theme.key_featuredStickers_addButton), getThemedColor(Theme.key_featuredStickers_addButtonPressed)));
-        frameLayout.addView(buttonTextView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.LEFT | Gravity.BOTTOM, 14, 14, 14, 14));
-        buttonTextView.setOnClickListener(v -> {
-            if (isImport) {
-                AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
-                builder.setTitle(LocaleController.getString(R.string.AddContactTitle));
-                builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
-                builder.setItems(new CharSequence[]{
-                        LocaleController.getString(R.string.CreateNewContact),
-                        LocaleController.getString(R.string.AddToExistingContact)
-                }, new DialogInterface.OnClickListener() {
-
-                    private void fillRowWithType(String type, ContentValues row) {
-                        if (type.startsWith("X-")) {
-                            row.put(ContactsContract.CommonDataKinds.Phone.TYPE, ContactsContract.CommonDataKinds.Website.TYPE_CUSTOM);
-                            row.put(ContactsContract.CommonDataKinds.Phone.LABEL, type.substring(2));
-                        } else if ("PREF".equalsIgnoreCase(type)) {
-                            row.put(ContactsContract.CommonDataKinds.Phone.TYPE, ContactsContract.CommonDataKinds.Phone.TYPE_MAIN);
-                        } else if ("HOME".equalsIgnoreCase(type)) {
-                            row.put(ContactsContract.CommonDataKinds.Phone.TYPE, ContactsContract.CommonDataKinds.Phone.TYPE_HOME);
-                        } else if ("MOBILE".equalsIgnoreCase(type) || "CELL".equalsIgnoreCase(type)) {
-                            row.put(ContactsContract.CommonDataKinds.Phone.TYPE, ContactsContract.CommonDataKinds.Phone.TYPE_MOBILE);
-                        } else if ("OTHER".equalsIgnoreCase(type)) {
-                            row.put(ContactsContract.CommonDataKinds.Phone.TYPE, ContactsContract.CommonDataKinds.Phone.TYPE_OTHER);
-                        } else if ("WORK".equalsIgnoreCase(type)) {
-                            row.put(ContactsContract.CommonDataKinds.Phone.TYPE, ContactsContract.CommonDataKinds.Phone.TYPE_WORK);
-                        } else if ("RADIO".equalsIgnoreCase(type) || "VOICE".equalsIgnoreCase(type)) {
-                            row.put(ContactsContract.CommonDataKinds.Phone.TYPE, ContactsContract.CommonDataKinds.Phone.TYPE_RADIO);
-                        } else if ("PAGER".equalsIgnoreCase(type)) {
-                            row.put(ContactsContract.CommonDataKinds.Phone.TYPE, ContactsContract.CommonDataKinds.Phone.TYPE_PAGER);
-                        } else if ("CALLBACK".equalsIgnoreCase(type)) {
-                            row.put(ContactsContract.CommonDataKinds.Phone.TYPE, ContactsContract.CommonDataKinds.Phone.TYPE_CALLBACK);
-                        } else if ("CAR".equalsIgnoreCase(type)) {
-                            row.put(ContactsContract.CommonDataKinds.Phone.TYPE, ContactsContract.CommonDataKinds.Phone.TYPE_CAR);
-                        } else if ("ASSISTANT".equalsIgnoreCase(type)) {
-                            row.put(ContactsContract.CommonDataKinds.Phone.TYPE, ContactsContract.CommonDataKinds.Phone.TYPE_ASSISTANT);
-                        } else if ("MMS".equalsIgnoreCase(type)) {
-                            row.put(ContactsContract.CommonDataKinds.Phone.TYPE, ContactsContract.CommonDataKinds.Phone.TYPE_MMS);
-                        } else if (type.startsWith("FAX")) {
-                            row.put(ContactsContract.CommonDataKinds.Phone.TYPE, ContactsContract.CommonDataKinds.Phone.TYPE_FAX_WORK);
-                        } else {
-                            row.put(ContactsContract.CommonDataKinds.Phone.TYPE, ContactsContract.CommonDataKinds.Website.TYPE_CUSTOM);
-                            row.put(ContactsContract.CommonDataKinds.Phone.LABEL, type);
-                        }
-                    }
-
-                    private void fillUrlRowWithType(String type, ContentValues row) {
-                        if (type.startsWith("X-")) {
-                            row.put(ContactsContract.CommonDataKinds.Website.TYPE, ContactsContract.CommonDataKinds.Website.TYPE_CUSTOM);
-                            row.put(ContactsContract.CommonDataKinds.Website.LABEL, type.substring(2));
-                        } else if ("HOMEPAGE".equalsIgnoreCase(type)) {
-                            row.put(ContactsContract.CommonDataKinds.Website.TYPE, ContactsContract.CommonDataKinds.Website.TYPE_HOMEPAGE);
-                        } else if ("BLOG".equalsIgnoreCase(type)) {
-                            row.put(ContactsContract.CommonDataKinds.Website.TYPE, ContactsContract.CommonDataKinds.Website.TYPE_BLOG);
-                        } else if ("PROFILE".equalsIgnoreCase(type)) {
-                            row.put(ContactsContract.CommonDataKinds.Website.TYPE, ContactsContract.CommonDataKinds.Website.TYPE_PROFILE);
-                        } else if ("HOME".equalsIgnoreCase(type)) {
-                            row.put(ContactsContract.CommonDataKinds.Website.TYPE, ContactsContract.CommonDataKinds.Website.TYPE_HOME);
-                        } else if ("WORK".equalsIgnoreCase(type)) {
-                            row.put(ContactsContract.CommonDataKinds.Website.TYPE, ContactsContract.CommonDataKinds.Website.TYPE_WORK);
-                        } else if ("FTP".equalsIgnoreCase(type)) {
-                            row.put(ContactsContract.CommonDataKinds.Website.TYPE, ContactsContract.CommonDataKinds.Website.TYPE_FTP);
-                        } else if ("OTHER".equalsIgnoreCase(type)) {
-                            row.put(ContactsContract.CommonDataKinds.Website.TYPE, ContactsContract.CommonDataKinds.Website.TYPE_OTHER);
-                        } else {
-                            row.put(ContactsContract.CommonDataKinds.Website.TYPE, ContactsContract.CommonDataKinds.Website.TYPE_CUSTOM);
-                            row.put(ContactsContract.CommonDataKinds.Website.LABEL, type);
-                        }
-                    }
-
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        Intent intent = null;
-                        if (which == 0) {
-                            intent = new Intent(ContactsContract.Intents.Insert.ACTION);
-                            intent.setType(ContactsContract.RawContacts.CONTENT_TYPE);
-                        } else if (which == 1) {
-                            intent = new Intent(Intent.ACTION_INSERT_OR_EDIT);
-                            intent.setType(ContactsContract.Contacts.CONTENT_ITEM_TYPE);
-                        }
-
-                        intent.putExtra(ContactsContract.Intents.Insert.NAME, ContactsController.formatName(currentUser.first_name, currentUser.last_name));
-
-                        ArrayList<ContentValues> data = new ArrayList<>();
-
-                        for (int a = 0; a < phones.size(); a++) {
-                            AndroidUtilities.VcardItem item = phones.get(a);
-
-                            ContentValues row = new ContentValues();
-                            row.put(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.Phone.CONTENT_ITEM_TYPE);
-                            row.put(ContactsContract.CommonDataKinds.Phone.NUMBER, item.getValue(false));
-
-                            String type = item.getRawType(false);
-                            fillRowWithType(type, row);
-                            data.add(row);
-                        }
-
-                        boolean orgAdded = false;
-                        for (int a = 0; a < other.size(); a++) {
-                            AndroidUtilities.VcardItem item = other.get(a);
-
-                            if (item.type == 1) {
-                                ContentValues row = new ContentValues();
-                                row.put(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.Email.CONTENT_ITEM_TYPE);
-                                row.put(ContactsContract.CommonDataKinds.Email.ADDRESS, item.getValue(false));
-                                String type = item.getRawType(false);
-                                fillRowWithType(type, row);
-                                data.add(row);
-                            } else if (item.type == 3) {
-                                ContentValues row = new ContentValues();
-                                row.put(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.Website.CONTENT_ITEM_TYPE);
-                                row.put(ContactsContract.CommonDataKinds.Website.URL, item.getValue(false));
-                                String type = item.getRawType(false);
-                                fillUrlRowWithType(type, row);
-                                data.add(row);
-                            } else if (item.type == 4) {
-                                ContentValues row = new ContentValues();
-                                row.put(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.Note.CONTENT_ITEM_TYPE);
-                                row.put(ContactsContract.CommonDataKinds.Note.NOTE, item.getValue(false));
-                                data.add(row);
-                            } else if (item.type == 5) {
-                                ContentValues row = new ContentValues();
-                                row.put(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.Event.CONTENT_ITEM_TYPE);
-                                row.put(ContactsContract.CommonDataKinds.Event.START_DATE, item.getValue(false));
-                                row.put(ContactsContract.CommonDataKinds.Event.TYPE, ContactsContract.CommonDataKinds.Event.TYPE_BIRTHDAY);
-                                data.add(row);
-                            } else if (item.type == 2) {
-                                ContentValues row = new ContentValues();
-                                row.put(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.StructuredPostal.CONTENT_ITEM_TYPE);
-                                String[] args = item.getRawValue();
-                                if (args.length > 0) {
-                                    row.put(ContactsContract.CommonDataKinds.StructuredPostal.POBOX, args[0]);
-                                }
-                                if (args.length > 1) {
-                                    row.put(ContactsContract.CommonDataKinds.StructuredPostal.NEIGHBORHOOD, args[1]);
-                                }
-                                if (args.length > 2) {
-                                    row.put(ContactsContract.CommonDataKinds.StructuredPostal.STREET, args[2]);
-                                }
-                                if (args.length > 3) {
-                                    row.put(ContactsContract.CommonDataKinds.StructuredPostal.CITY, args[3]);
-                                }
-                                if (args.length > 4) {
-                                    row.put(ContactsContract.CommonDataKinds.StructuredPostal.REGION, args[4]);
-                                }
-                                if (args.length > 5) {
-                                    row.put(ContactsContract.CommonDataKinds.StructuredPostal.POSTCODE, args[5]);
-                                }
-                                if (args.length > 6) {
-                                    row.put(ContactsContract.CommonDataKinds.StructuredPostal.COUNTRY, args[6]);
-                                }
-
-                                String type = item.getRawType(false);
-                                if ("HOME".equalsIgnoreCase(type)) {
-                                    row.put(ContactsContract.CommonDataKinds.StructuredPostal.TYPE, ContactsContract.CommonDataKinds.StructuredPostal.TYPE_HOME);
-                                } else if ("WORK".equalsIgnoreCase(type)) {
-                                    row.put(ContactsContract.CommonDataKinds.StructuredPostal.TYPE, ContactsContract.CommonDataKinds.StructuredPostal.TYPE_WORK);
-                                } else if ("OTHER".equalsIgnoreCase(type)) {
-                                    row.put(ContactsContract.CommonDataKinds.StructuredPostal.TYPE, ContactsContract.CommonDataKinds.StructuredPostal.TYPE_OTHER);
-                                }
-                                data.add(row);
-                            } else if (item.type == 20) {
-                                ContentValues row = new ContentValues();
-                                row.put(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.Im.CONTENT_ITEM_TYPE);
-                                String imType = item.getRawType(true);
-                                String type = item.getRawType(false);
-                                row.put(ContactsContract.CommonDataKinds.Im.DATA, item.getValue(false));
-                                if ("AIM".equalsIgnoreCase(imType)) {
-                                    row.put(ContactsContract.CommonDataKinds.Im.PROTOCOL, ContactsContract.CommonDataKinds.Im.PROTOCOL_AIM);
-                                } else if ("MSN".equalsIgnoreCase(imType)) {
-                                    row.put(ContactsContract.CommonDataKinds.Im.PROTOCOL, ContactsContract.CommonDataKinds.Im.PROTOCOL_MSN);
-                                } else if ("YAHOO".equalsIgnoreCase(imType)) {
-                                    row.put(ContactsContract.CommonDataKinds.Im.PROTOCOL, ContactsContract.CommonDataKinds.Im.PROTOCOL_YAHOO);
-                                } else if ("SKYPE".equalsIgnoreCase(imType)) {
-                                    row.put(ContactsContract.CommonDataKinds.Im.PROTOCOL, ContactsContract.CommonDataKinds.Im.PROTOCOL_SKYPE);
-                                } else if ("QQ".equalsIgnoreCase(imType)) {
-                                    row.put(ContactsContract.CommonDataKinds.Im.PROTOCOL, ContactsContract.CommonDataKinds.Im.PROTOCOL_QQ);
-                                } else if ("GOOGLE-TALK".equalsIgnoreCase(imType)) {
-                                    row.put(ContactsContract.CommonDataKinds.Im.PROTOCOL, ContactsContract.CommonDataKinds.Im.PROTOCOL_GOOGLE_TALK);
-                                } else if ("ICQ".equalsIgnoreCase(imType)) {
-                                    row.put(ContactsContract.CommonDataKinds.Im.PROTOCOL, ContactsContract.CommonDataKinds.Im.PROTOCOL_ICQ);
-                                } else if ("JABBER".equalsIgnoreCase(imType)) {
-                                    row.put(ContactsContract.CommonDataKinds.Im.PROTOCOL, ContactsContract.CommonDataKinds.Im.PROTOCOL_JABBER);
-                                } else if ("NETMEETING".equalsIgnoreCase(imType)) {
-                                    row.put(ContactsContract.CommonDataKinds.Im.PROTOCOL, ContactsContract.CommonDataKinds.Im.PROTOCOL_NETMEETING);
-                                } else {
-                                    row.put(ContactsContract.CommonDataKinds.Im.PROTOCOL, ContactsContract.CommonDataKinds.Im.PROTOCOL_CUSTOM);
-                                    row.put(ContactsContract.CommonDataKinds.Im.CUSTOM_PROTOCOL, item.getRawType(true));
-                                }
-                                if ("HOME".equalsIgnoreCase(type)) {
-                                    row.put(ContactsContract.CommonDataKinds.Im.TYPE, ContactsContract.CommonDataKinds.Im.TYPE_HOME);
-                                } else if ("WORK".equalsIgnoreCase(type)) {
-                                    row.put(ContactsContract.CommonDataKinds.Im.TYPE, ContactsContract.CommonDataKinds.Im.TYPE_WORK);
-                                } else if ("OTHER".equalsIgnoreCase(type)) {
-                                    row.put(ContactsContract.CommonDataKinds.Im.TYPE, ContactsContract.CommonDataKinds.Im.TYPE_OTHER);
-                                }
-                                data.add(row);
-                            } else if (item.type == 6) {
-                                if (orgAdded) {
-                                    continue;
-                                }
-                                orgAdded = true;
-                                ContentValues row = new ContentValues();
-                                row.put(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.Organization.CONTENT_ITEM_TYPE);
-                                for (int b = a; b < other.size(); b++) {
-                                    AndroidUtilities.VcardItem orgItem = other.get(b);
-                                    if (orgItem.type != 6) {
-                                        continue;
-                                    }
-                                    String type = orgItem.getRawType(true);
-                                    if ("ORG".equalsIgnoreCase(type)) {
-                                        String[] value = orgItem.getRawValue();
-                                        if (value.length == 0) {
-                                            continue;
-                                        }
-                                        if (value.length >= 1) {
-                                            row.put(ContactsContract.CommonDataKinds.Organization.COMPANY, value[0]);
-                                        }
-                                        if (value.length >= 2) {
-                                            row.put(ContactsContract.CommonDataKinds.Organization.DEPARTMENT, value[1]);
-                                        }
-                                    } else if ("TITLE".equalsIgnoreCase(type)) {
-                                        row.put(ContactsContract.CommonDataKinds.Organization.TITLE, orgItem.getValue(false));
-                                    } else if ("ROLE".equalsIgnoreCase(type)) {
-                                        row.put(ContactsContract.CommonDataKinds.Organization.TITLE, orgItem.getValue(false));
-                                    }
-
-                                    String orgType = orgItem.getRawType(true);
-                                    if ("WORK".equalsIgnoreCase(orgType)) {
-                                        row.put(ContactsContract.CommonDataKinds.Organization.TYPE, ContactsContract.CommonDataKinds.Organization.TYPE_WORK);
-                                    } else if ("OTHER".equalsIgnoreCase(orgType)) {
-                                        row.put(ContactsContract.CommonDataKinds.Organization.TYPE, ContactsContract.CommonDataKinds.Organization.TYPE_OTHER);
-                                    }
-                                }
-                                data.add(row);
-                            }
-                        }
-
-                        intent.putExtra("finishActivityOnSaveCompleted", true);
-                        intent.putParcelableArrayListExtra(ContactsContract.Intents.Insert.DATA, data);
-
-                        try {
-                            PhonebookShareAlert.this.parentFragment.getParentActivity().startActivity(intent);
-                            dismiss();
-                        } catch (Exception e) {
-                            FileLog.e(e);
-                        }
-                    }
-                });
-                builder.show();
-            } else {
-                StringBuilder builder;
-                if (!currentUser.restriction_reason.isEmpty()) {
-                    builder = new StringBuilder(currentUser.restriction_reason.get(0).text);
-                } else {
-                    builder = new StringBuilder(String.format(Locale.US, "BEGIN:VCARD\nVERSION:3.0\nFN:%1$s\nEND:VCARD", ContactsController.formatName(currentUser.first_name, currentUser.last_name)));
-                }
-                int idx = builder.lastIndexOf("END:VCARD");
-                if (idx >= 0) {
-                    currentUser.phone = null;
-                    for (int a = phones.size() - 1; a >= 0; a--) {
-                        AndroidUtilities.VcardItem item = phones.get(a);
-                        if (!item.checked) {
-                            continue;
-                        }
-                        if (currentUser.phone == null) {
-                            currentUser.phone = item.getValue(false);
-                        }
-                        for (int b = 0; b < item.vcardData.size(); b++) {
-                            builder.insert(idx, item.vcardData.get(b) + "\n");
-                        }
-                    }
-                    for (int a = other.size() - 1; a >= 0; a--) {
-                        AndroidUtilities.VcardItem item = other.get(a);
-                        if (!item.checked) {
-                            continue;
-                        }
-                        for (int b = item.vcardData.size() - 1; b >= 0; b--) {
-                            builder.insert(idx, item.vcardData.get(b) + "\n");
-                        }
-                    }
-                    currentUser.restriction_reason.clear();
-                    TLRPC.RestrictionReason reason = new TLRPC.RestrictionReason();
-                    reason.text = builder.toString();
-                    reason.reason = "";
-                    reason.platform = "";
-                    currentUser.restriction_reason.add(reason);
-                }
-                if (parentFragment instanceof ChatActivity && ((ChatActivity) parentFragment).isInScheduleMode()) {
-                    ChatActivity chatActivity = (ChatActivity) parentFragment;
-                    AlertsCreator.createScheduleDatePickerDialog(getContext(), chatActivity.getDialogId(), (notify, scheduleDate, scheduleRepeatPeriod) -> {
-                        delegate.didSelectContact(currentUser, notify, scheduleDate, false);
-                        dismiss();
-                    }, resourcesProvider);
-                } else {
-                    long dialogId = 0;
-                    if (parentFragment instanceof ChatActivity) {
-                        dialogId = ((ChatActivity) parentFragment).getDialogId();
-                    }
-                    delegate.didSelectContact(currentUser, true, 0, false);
-                    dismiss();
-                }
-            }
-        });
-    }
-
-    @Override
-    protected void onStart() {
-        super.onStart();
-        Bulletin.addDelegate((FrameLayout) containerView, new Bulletin.Delegate() {
-            @Override
-            public int getBottomOffset(int tag) {
-                return AndroidUtilities.dp(74);
-            }
-        });
-    }
-
-    @Override
-    protected void onStop() {
-        super.onStop();
-        Bulletin.removeDelegate((FrameLayout) containerView);
-    }
-
-    public void setDelegate(PhonebookShareAlertDelegate phonebookShareAlertDelegate) {
-        delegate = phonebookShareAlertDelegate;
     }
 
     private void updateLayout(boolean animated) {
@@ -1009,31 +575,6 @@ public class PhonebookShareAlert extends BottomSheet {
         if (scrollOffsetY != newOffset) {
             scrollOffsetY = newOffset;
             containerView.invalidate();
-        }
-
-        int b = child.getBottom();
-        int h = scrollView.getMeasuredHeight();
-        show = child.getBottom() - scrollView.getScrollY() > scrollView.getMeasuredHeight();
-        if (show && shadow.getTag() == null || !show && shadow.getTag() != null) {
-            shadow.setTag(show ? 1 : null);
-            if (shadowAnimation != null) {
-                shadowAnimation.cancel();
-                shadowAnimation = null;
-            }
-            if (animated) {
-                shadowAnimation = new AnimatorSet();
-                shadowAnimation.setDuration(180);
-                shadowAnimation.playTogether(ObjectAnimator.ofFloat(shadow, View.ALPHA, show ? 1.0f : 0.0f));
-                shadowAnimation.addListener(new AnimatorListenerAdapter() {
-                    @Override
-                    public void onAnimationEnd(Animator animation) {
-                        shadowAnimation = null;
-                    }
-                });
-                shadowAnimation.start();
-            } else {
-                shadow.setAlpha(show ? 1.0f : 0.0f);
-            }
         }
     }
 
@@ -1078,7 +619,7 @@ public class PhonebookShareAlert extends BottomSheet {
 
         public void onBindViewHolder(View itemView, int position, int type) {
             if (type == 1) {
-                TextCheckBoxCell cell = (TextCheckBoxCell) itemView;
+                FieldCell cell = (FieldCell) itemView;
                 AndroidUtilities.VcardItem item;
                 int icon;
                 if (position >= phoneStartRow && position < phoneEndRow) {
@@ -1121,7 +662,7 @@ public class PhonebookShareAlert extends BottomSheet {
                     break;
                 case 1:
                 default:
-                    view = new TextCheckBoxCell(context);
+                    view = new FieldCell(context);
                     break;
             }
             onBindViewHolder(view, position, viewType);

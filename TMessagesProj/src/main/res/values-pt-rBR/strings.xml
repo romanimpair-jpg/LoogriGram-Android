@@ -247,8 +247,6 @@
     <string name="NotificationActionPinnedMusicUser">%1$s fixou um arquivo de áudio</string>
     <string name="SecretChatName">Telegram</string>
     <!--contacts view-->
-    <string name="ShareContactTitle">Compartilhar Contato</string>
-    <string name="AddContactPhonebookTitle">Adicionar Contato</string>
     <string name="NoContacts">Ainda não há contatos.</string>
     <string name="InviteText2">Eu uso o Telegram para conversar. Baixa também: %1$s</string>
     <string name="TodayAt">às</string>
@@ -1083,7 +1081,6 @@
     <string name="SendMessageTitle">Enviar mensagem</string>
     <string name="SendMessagesToGroupText">Deseja enviar essa mensagem para **%1$s**?</string>
     <string name="SendGameToGroupText">Deseja enviar esse jogo para **%1$s**?</string>
-    <string name="SendContactToGroupText">Deseja enviar esse contato para **%1$s**?</string>
     <string name="NoUsernameFound">Nome de usuário não encontrado.</string>
     <string name="NoPhoneFound">Não há conta do Telegram com esse número de telefone.</string>
     <string name="NoFolderFound">Nenhuma pasta encontrada.</string>

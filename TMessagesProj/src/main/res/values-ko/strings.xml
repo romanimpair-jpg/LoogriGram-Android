@@ -260,8 +260,6 @@
     <string name="NotificationActionPinnedMusicUser">%1$s님이 오디오 파일을 고정했습니다</string>
     <string name="SecretChatName">텔레그램</string>
     <!--contacts view-->
-    <string name="ShareContactTitle">연락처 공유</string>
-    <string name="AddContactPhonebookTitle">연락처 추가</string>
     <string name="NoContacts">연락처 없음</string>
     <string name="InviteText2">안녕하세요, 전 텔레그램이라는 메신저를 사용하고 있어요. 함께 사용해요! 여기서 다운로드하실 수 있어요.  %1$s</string>
     <string name="TodayAt">오늘</string>
@@ -984,7 +982,6 @@
     <string name="SendMessageTitle">메시지 보내기</string>
     <string name="SendMessagesToGroupText">**%1$s** 님에게 이 메시지를 보내시겠습니까?</string>
     <string name="SendGameToGroupText">**%1$s** 님에게 이 게임을 공유하시겠습니까?</string>
-    <string name="SendContactToGroupText">**%1$s** 님에게 이 연락처를 보내시겠습니까?</string>
     <string name="NoUsernameFound">사용자명을 찾지 못했습니다.</string>
     <string name="NoPhoneFound">이 번호로 되어 있는 텔레그램 계정이 없습니다.</string>
     <string name="NoFolderFound">대화 폴더를 찾을 수 없습니다.</string>

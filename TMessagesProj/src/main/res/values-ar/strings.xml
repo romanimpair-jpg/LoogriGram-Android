@@ -1099,7 +1099,6 @@
     <string name="SendMessageTitle">إرسال الرسالة</string>
     <string name="SendMessagesToGroupText">هل ترغب في إرسال هذه الرسالة إلى **%1$s**؟</string>
     <string name="SendGameToGroupText">هل ترغب في مشاركة هذه اللعبة مع **%1$s**؟</string>
-    <string name="SendContactToGroupText">هل ترغب في إرسال جهة الاتصال هذه إلى **%1$s**؟</string>
     <string name="NoUsernameFound">لم يعثر على اسم المستخدم.</string>
     <string name="NoPhoneFound">لا يوجد حساب تيليجرام برقم الهاتف هذا.</string>
     <string name="NoFolderFound">لم يعثر على مجلد محادثات.</string>

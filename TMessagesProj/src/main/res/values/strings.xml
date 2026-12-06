@@ -1791,8 +1791,6 @@
     <string name="NotificationActionMissedCallConferenceOther_other">You missed a call from %2$s and %1$d others</string>
     <string name="SecretChatName">LoogriGram</string>
     <!--contacts view-->
-    <string name="ShareContactTitle">Share Contact</string>
-    <string name="AddContactPhonebookTitle">Add Contact</string>
     <string name="NoContacts">No contacts yet</string>
     <string name="InviteText2">Hey, I\'m using Telegram to chat. Join me! Download it here: %1$s</string>
     <string name="TodayAt">at</string>
@@ -1898,7 +1896,6 @@
     <string name="KickFromGroup">Remove from group</string>
     <!--contact info view-->
     <string name="ShareContact">Share contact</string>
-    <string name="AddContactTitle">Add Contact</string>
     <string name="ContactNotRegisteredTitle">Invite to Telegram</string>
     <string name="ContactNotRegistered">%1$s is not on Telegram yet, would you like to invite them to join?</string>
     <string name="Invite">Invite</string>
@@ -1921,8 +1918,6 @@
     <string name="ContactJobTitle">Title</string>
     <string name="ContactUrl">URL</string>
     <string name="ContactNote">Note</string>
-    <string name="CreateNewContact">Create New Contact</string>
-    <string name="AddToExistingContact">Add to Existing Contact</string>
     <string name="UserBio">Bio</string>
     <string name="UserBioDetail">Add a few words about yourself</string>
     <string name="UserBioInfo">You can add a few lines about yourself. Anyone who opens your profile will see this text.</string>
@@ -3864,7 +3859,6 @@
     <string name="SendMessageTitle">Send message</string>
     <string name="SendMessagesToGroupText">Do you want to send this message to **%1$s**?</string>
     <string name="SendGameToGroupText">Do you want to share this game to **%1$s**?</string>
-    <string name="SendContactToGroupText">Do you want to send this contact to **%1$s**?</string>
     <string name="NoUsernameFound">There is no Telegram account with this username.</string>
     <string name="NoPhoneFound">There is no Telegram account with this phone number.</string>
     <string name="NoFolderFound">No chat list found.</string>
