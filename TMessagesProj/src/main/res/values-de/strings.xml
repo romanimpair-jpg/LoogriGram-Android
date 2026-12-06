@@ -565,7 +565,6 @@
     <string name="LowDiskSpaceTitle">Warnung</string>
     <string name="LowDiskSpaceMessage2">Auf deinem Gerät ist fast kein Speicherplatz mehr frei. Du kannst die Cache-Einstellungen verwenden, um unnötige Medien zu entfernen und Dateien erneut herunterzuladen, wenn du sie wieder brauchen solltest.</string>
     <string name="LowDiskSpaceButton">Cache verwalten</string>
-    <string name="AutodownloadContacts">Kontakte</string>
     <string name="AutodownloadPrivateChats">Einzelchats</string>
     <string name="AutodownloadGroupChats">Gruppenchats</string>
     <string name="AutodownloadChannels">Kanäle</string>
@@ -673,8 +672,6 @@
     <string name="FilterEditAll">Ordner bearbeiten</string>
     <string name="FilterMuteAll">Alle stumm</string>
     <string name="FilterUnmuteAll">Nicht mehr stumm</string>
-    <string name="FilterContacts">Kontakte</string>
-    <string name="FilterNonContacts">Keine Kontakte</string>
     <string name="FilterGroups">Gruppen</string>
     <string name="FilterChannels">Kanäle</string>
     <string name="FilterEditItem">Ordner bearbeiten</string>

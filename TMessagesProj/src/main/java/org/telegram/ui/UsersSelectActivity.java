@@ -397,9 +397,7 @@ public class UsersSelectActivity extends BaseFragment implements NotificationCen
             currentDeletingSpan = null;
             spansContainer.removeSpan(span);
             if (span.getUid() == Long.MIN_VALUE) {
-                filterFlags &= ~MessagesController.DIALOG_FILTER_FLAG_CONTACTS;
-            } else if (span.getUid() == Long.MIN_VALUE + 1) {
-                filterFlags &= ~MessagesController.DIALOG_FILTER_FLAG_NON_CONTACTS;
+                filterFlags &= ~MessagesController.DIALOG_FILTER_FLAG_PRIVATE;
             } else if (span.getUid() == Long.MIN_VALUE + 2) {
                 filterFlags &= ~MessagesController.DIALOG_FILTER_FLAG_GROUPS;
             } else if (span.getUid() == Long.MIN_VALUE + 3) {
@@ -595,9 +593,7 @@ public class UsersSelectActivity extends BaseFragment implements NotificationCen
                         GroupCreateSpan span = allSpans.get(allSpans.size() - 1);
                         spansContainer.removeSpan(span);
                         if (span.getUid() == Long.MIN_VALUE) {
-                            filterFlags &= ~MessagesController.DIALOG_FILTER_FLAG_CONTACTS;
-                        } else if (span.getUid() == Long.MIN_VALUE + 1) {
-                            filterFlags &= ~MessagesController.DIALOG_FILTER_FLAG_NON_CONTACTS;
+                            filterFlags &= ~MessagesController.DIALOG_FILTER_FLAG_PRIVATE;
                         } else if (span.getUid() == Long.MIN_VALUE + 2) {
                             filterFlags &= ~MessagesController.DIALOG_FILTER_FLAG_GROUPS;
                         } else if (span.getUid() == Long.MIN_VALUE + 3) {
@@ -688,16 +684,15 @@ public class UsersSelectActivity extends BaseFragment implements NotificationCen
                 if (object instanceof String) {
                     int flag;
                     if (isInclude) {
+                        // LoogriGram: Private Chats is both Contacts and Non-Contacts
+                        // (2026-12-06), keeping Contacts' id; one row fewer.
                         if (position == 1) {
-                            flag = MessagesController.DIALOG_FILTER_FLAG_CONTACTS;
+                            flag = MessagesController.DIALOG_FILTER_FLAG_PRIVATE;
                             id = Long.MIN_VALUE;
                         } else if (position == 2) {
-                            flag = MessagesController.DIALOG_FILTER_FLAG_NON_CONTACTS;
-                            id = Long.MIN_VALUE + 1;
-                        } else if (position == 3) {
                             flag = MessagesController.DIALOG_FILTER_FLAG_GROUPS;
                             id = Long.MIN_VALUE + 2;
-                        } else if (position == 4) {
+                        } else if (position == 3) {
                             flag = MessagesController.DIALOG_FILTER_FLAG_CHANNELS;
                             id = Long.MIN_VALUE + 3;
                         } else {
@@ -783,21 +778,18 @@ public class UsersSelectActivity extends BaseFragment implements NotificationCen
         floatingButton.setOnClickListener(v -> onDonePressed(true));
         floatingButton.setContentDescription(getString(R.string.Next));
 
-        for (int position = 1, N = (isInclude ? 5 : 3); position <= N; position++) {
+        for (int position = 1, N = (isInclude ? 4 : 3); position <= N; position++) {
             int id;
             int flag;
             Object object;
             if (isInclude) {
                 if (position == 1) {
-                    object = "contacts";
-                    flag = MessagesController.DIALOG_FILTER_FLAG_CONTACTS;
+                    object = "private";
+                    flag = MessagesController.DIALOG_FILTER_FLAG_PRIVATE;
                 } else if (position == 2) {
-                    object = "non_contacts";
-                    flag = MessagesController.DIALOG_FILTER_FLAG_NON_CONTACTS;
-                } else if (position == 3) {
                     object = "groups";
                     flag = MessagesController.DIALOG_FILTER_FLAG_GROUPS;
-                } else if (position == 4) {
+                } else if (position == 3) {
                     object = "channels";
                     flag = MessagesController.DIALOG_FILTER_FLAG_CHANNELS;
                 } else {
@@ -904,11 +896,8 @@ public class UsersSelectActivity extends BaseFragment implements NotificationCen
                 if (object instanceof String) {
                     String str = (String) object;
                     switch (str) {
-                        case "contacts":
+                        case "private":
                             id = Long.MIN_VALUE;
-                            break;
-                        case "non_contacts":
-                            id = Long.MIN_VALUE + 1;
                             break;
                         case "groups":
                             id = Long.MIN_VALUE + 2;
@@ -1026,7 +1015,7 @@ public class UsersSelectActivity extends BaseFragment implements NotificationCen
                 usersStartRow = 0;
             } else if (type == TYPE_FILTER) {
                 if (isInclude) {
-                    usersStartRow = 7;
+                    usersStartRow = 6;
                 } else {
                     usersStartRow = 5;
                 }
@@ -1101,7 +1090,7 @@ public class UsersSelectActivity extends BaseFragment implements NotificationCen
                     count = 0;
                 } else if (type == TYPE_FILTER) {
                     if (isInclude) {
-                        count = 7;
+                        count = 6;
                     } else {
                         count = 5;
                     }
@@ -1195,18 +1184,14 @@ public class UsersSelectActivity extends BaseFragment implements NotificationCen
                             int flag;
                             if (isInclude) {
                                 if (position == 1) {
-                                    name = getString(R.string.FilterContacts);
-                                    object = "contacts";
-                                    flag = MessagesController.DIALOG_FILTER_FLAG_CONTACTS;
+                                    name = getString(R.string.PrivateChats);
+                                    object = "private";
+                                    flag = MessagesController.DIALOG_FILTER_FLAG_PRIVATE;
                                 } else if (position == 2) {
-                                    name = getString(R.string.FilterNonContacts);
-                                    object = "non_contacts";
-                                    flag = MessagesController.DIALOG_FILTER_FLAG_NON_CONTACTS;
-                                } else if (position == 3) {
                                     name = getString(R.string.FilterGroups);
                                     object = "groups";
                                     flag = MessagesController.DIALOG_FILTER_FLAG_GROUPS;
-                                } else if (position == 4) {
+                                } else if (position == 3) {
                                     name = getString(R.string.FilterChannels);
                                     object = "channels";
                                     flag = MessagesController.DIALOG_FILTER_FLAG_CHANNELS;
@@ -1231,7 +1216,8 @@ public class UsersSelectActivity extends BaseFragment implements NotificationCen
                                 }
                             }
                             cell.setObject(object, name, null);
-                            cell.setChecked((filterFlags & flag) == flag, false);
+                            // LoogriGram: either flag of Private Chats ticks it.
+                            cell.setChecked((filterFlags & flag) != 0, false);
                             cell.setCheckBoxEnabled(true);
                             return;
                         }
@@ -1326,7 +1312,7 @@ public class UsersSelectActivity extends BaseFragment implements NotificationCen
                     }
                 } else if (type == TYPE_FILTER) {
                     if (isInclude) {
-                        if (position == 0 || position == 6) {
+                        if (position == 0 || position == 5) {
                             return 2;
                         }
                     } else {

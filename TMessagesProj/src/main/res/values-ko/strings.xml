@@ -629,7 +629,6 @@
     <string name="LowDiskSpaceTitle">주의</string>
     <string name="LowDiskSpaceMessage2">기기의 저장 공간이 거의 다 찼습니다. 캐시 설정으로 불필요한 미디어를 제거하실 수 있습니다. 파일이 필요할 때 다시 다운로드하세요.</string>
     <string name="LowDiskSpaceButton">캐시 관리</string>
-    <string name="AutodownloadContacts">연락처</string>
     <string name="AutodownloadPrivateChats">개인 대화</string>
     <string name="AutodownloadGroupChats">그룹 대화</string>
     <string name="AutodownloadChannels">채널</string>

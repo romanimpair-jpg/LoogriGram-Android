@@ -581,7 +581,6 @@
     <string name="LowDiskSpaceTitle">ملحوظة</string>
     <string name="LowDiskSpaceMessage2">مساحة القرص على جهازك على وشك النفاد. يمكنك استخدام إعدادات ذاكرة التخزين المؤقت لإزالة الوسائط غير الضرورية. يمكنك إعادة تنزيل الملفات إذا احتجت إليها مرة أخرى.</string>
     <string name="LowDiskSpaceButton">إدارة ذاكرة التخزين المؤقت</string>
-    <string name="AutodownloadContacts">جهات الاتصال</string>
     <string name="AutodownloadPrivateChats">المحادثات الخاصة</string>
     <string name="AutodownloadGroupChats">المجموعات</string>
     <string name="AutodownloadChannels">القنوات</string>

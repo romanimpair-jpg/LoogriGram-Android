@@ -292,11 +292,10 @@ public class FilterCreateActivity extends BaseFragment {
         items.add(ItemInner.asHeader(LocaleController.getString(R.string.FilterInclude)));
         items.add(ItemInner.asButton(R.drawable.msg2_chats_add, LocaleController.getString(R.string.FilterAddChats), false).whenClicked(v -> selectChatsFor(true)));
 
-        if ((newFilterFlags & MessagesController.DIALOG_FILTER_FLAG_CONTACTS) != 0) {
-            items.add(ItemInner.asChat(true, LocaleController.getString(R.string.FilterContacts), "contacts", MessagesController.DIALOG_FILTER_FLAG_CONTACTS));
-        }
-        if ((newFilterFlags & MessagesController.DIALOG_FILTER_FLAG_NON_CONTACTS) != 0) {
-            items.add(ItemInner.asChat(true, LocaleController.getString(R.string.FilterNonContacts), "non_contacts", MessagesController.DIALOG_FILTER_FLAG_NON_CONTACTS));
+        // LoogriGram: Contacts and Non-Contacts are one type, Private Chats
+        // (MessagesController.DIALOG_FILTER_FLAG_PRIVATE); removing it clears both.
+        if ((newFilterFlags & MessagesController.DIALOG_FILTER_FLAG_PRIVATE) != 0) {
+            items.add(ItemInner.asChat(true, LocaleController.getString(R.string.PrivateChats), "private", MessagesController.DIALOG_FILTER_FLAG_PRIVATE));
         }
         if ((newFilterFlags & MessagesController.DIALOG_FILTER_FLAG_GROUPS) != 0) {
             items.add(ItemInner.asChat(true, LocaleController.getString(R.string.FilterGroups), "groups", MessagesController.DIALOG_FILTER_FLAG_GROUPS));
@@ -935,15 +934,10 @@ public class FilterCreateActivity extends BaseFragment {
             } else if ((newFilterFlags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) != 0) {
                 newName = LocaleController.getString(R.string.FilterNameNonMuted);
             }
-        } else if ((flags & MessagesController.DIALOG_FILTER_FLAG_CONTACTS) != 0) {
-            flags &=~ MessagesController.DIALOG_FILTER_FLAG_CONTACTS;
+        } else if ((flags & MessagesController.DIALOG_FILTER_FLAG_PRIVATE) != 0) {
+            flags &=~ MessagesController.DIALOG_FILTER_FLAG_PRIVATE;
             if (flags == 0) {
-                newName = LocaleController.getString(R.string.FilterContacts);
-            }
-        } else if ((flags & MessagesController.DIALOG_FILTER_FLAG_NON_CONTACTS) != 0) {
-            flags &=~ MessagesController.DIALOG_FILTER_FLAG_NON_CONTACTS;
-            if (flags == 0) {
-                newName = LocaleController.getString(R.string.FilterNonContacts);
+                newName = LocaleController.getString(R.string.PrivateChats);
             }
         } else if ((flags & MessagesController.DIALOG_FILTER_FLAG_GROUPS) != 0) {
             flags &=~ MessagesController.DIALOG_FILTER_FLAG_GROUPS;

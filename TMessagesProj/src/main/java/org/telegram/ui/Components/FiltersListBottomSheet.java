@@ -479,7 +479,9 @@ public class FiltersListBottomSheet extends BottomSheet implements NotificationC
                 MessagesController.DialogFilter filter = dialogFilters.get(position);
                 cell.setTextColor(Theme.getColor(Theme.key_dialogTextBlack));
                 int icon;
-                if ((filter.flags & MessagesController.DIALOG_FILTER_FLAG_ALL_CHATS) == (MessagesController.DIALOG_FILTER_FLAG_CONTACTS | MessagesController.DIALOG_FILTER_FLAG_NON_CONTACTS)) {
+                // LoogriGram: a folder of private chats, with either of the two flags
+                // that type is now (MessagesController.DIALOG_FILTER_FLAG_PRIVATE).
+                if ((filter.flags & MessagesController.DIALOG_FILTER_FLAG_ALL_CHATS) != 0 && (filter.flags & MessagesController.DIALOG_FILTER_FLAG_ALL_CHATS & ~MessagesController.DIALOG_FILTER_FLAG_PRIVATE) == 0) {
                     icon = R.drawable.msg_openprofile;
                 } else if ((filter.flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_READ) != 0 && (filter.flags & MessagesController.DIALOG_FILTER_FLAG_ALL_CHATS) == MessagesController.DIALOG_FILTER_FLAG_ALL_CHATS) {
                     icon = R.drawable.msg_markunread;
@@ -487,8 +489,6 @@ public class FiltersListBottomSheet extends BottomSheet implements NotificationC
                     icon = R.drawable.msg_channel;
                 } else if ((filter.flags & MessagesController.DIALOG_FILTER_FLAG_ALL_CHATS) == MessagesController.DIALOG_FILTER_FLAG_GROUPS) {
                     icon = R.drawable.msg_groups;
-                } else if ((filter.flags & MessagesController.DIALOG_FILTER_FLAG_ALL_CHATS) == MessagesController.DIALOG_FILTER_FLAG_CONTACTS) {
-                    icon = R.drawable.msg_contacts;
                 } else if ((filter.flags & MessagesController.DIALOG_FILTER_FLAG_ALL_CHATS) == MessagesController.DIALOG_FILTER_FLAG_BOTS) {
                     icon = R.drawable.msg_bots;
                 } else {

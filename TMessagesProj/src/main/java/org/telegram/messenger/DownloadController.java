@@ -49,6 +49,10 @@ public class DownloadController extends BaseController implements NotificationCe
     public static final int AUTODOWNLOAD_TYPE_VIDEO = 4;
     public static final int AUTODOWNLOAD_TYPE_DOCUMENT = 8;
 
+    // LoogriGram: no contacts (2026-12-06). A preset still holds four masks -
+    // they are stored and come from the server that way - but the contacts
+    // one is never read: it mirrors private chats (Preset.dropContacts), so
+    // "on anywhere" tests and preset comparisons see only what is shown.
     public static final int PRESET_NUM_CONTACT = 0;
     public static final int PRESET_NUM_PM = 1;
     public static final int PRESET_NUM_GROUP = 2;
@@ -107,6 +111,11 @@ public class DownloadController extends BaseController implements NotificationCe
             lessCallData = l;
             maxVideoBitrate = bitrate;
             enabled = e;
+            dropContacts();
+        }
+
+        public void dropContacts() {
+            mask[PRESET_NUM_CONTACT] = mask[PRESET_NUM_PM];
         }
 
         public Preset(String str, String deafultValue) {
@@ -139,11 +148,13 @@ public class DownloadController extends BaseController implements NotificationCe
                     }
                     maxVideoBitrate = Utilities.parseInt(defaultArgs[12]);
                 }
+                dropContacts();
             }
         }
 
         public void set(Preset preset) {
             System.arraycopy(preset.mask, 0, mask, 0, mask.length);
+            dropContacts();
             System.arraycopy(preset.sizes, 0, sizes, 0, sizes.length);
             preloadVideo = preset.preloadVideo;
             preloadMusic = preset.preloadMusic;
@@ -682,25 +693,13 @@ public class DownloadController extends BaseController implements NotificationCe
         TLRPC.Peer peer = msg.peer_id;
         if (peer != null) {
             if (peer.user_id != 0) {
-                if (getContactsController().contactsDict.containsKey(peer.user_id)) {
-                    index = 0;
-                } else {
-                    index = 1;
-                }
+                index = 1;
             } else if (peer.chat_id != 0) {
-                if (msg.from_id instanceof TLRPC.TL_peerUser && getContactsController().contactsDict.containsKey(msg.from_id.user_id)) {
-                    index = 0;
-                } else {
-                    index = 2;
-                }
+                index = 2;
             } else {
                 TLRPC.Chat chat = msg.peer_id.channel_id != 0 ? getMessagesController().getChat(msg.peer_id.channel_id) : null;
                 if (ChatObject.isChannel(chat) && chat.megagroup) {
-                    if (msg.from_id instanceof TLRPC.TL_peerUser && getContactsController().contactsDict.containsKey(msg.from_id.user_id)) {
-                        index = 0;
-                    } else {
-                        index = 2;
-                    }
+                    index = 2;
                 } else {
                     index = 3;
                 }
@@ -771,25 +770,13 @@ public class DownloadController extends BaseController implements NotificationCe
         TLRPC.Peer peer = msg.peer_id;
         if (peer != null) {
             if (peer.user_id != 0) {
-                if (getContactsController().contactsDict.containsKey(peer.user_id)) {
-                    index = 0;
-                } else {
-                    index = 1;
-                }
+                index = 1;
             } else if (peer.chat_id != 0) {
-                if (msg.from_id instanceof TLRPC.TL_peerUser && getContactsController().contactsDict.containsKey(msg.from_id.user_id)) {
-                    index = 0;
-                } else {
-                    index = 2;
-                }
+                index = 2;
             } else {
                 TLRPC.Chat chat = msg.peer_id.channel_id != 0 ? getMessagesController().getChat(msg.peer_id.channel_id) : null;
                 if (ChatObject.isChannel(chat) && chat.megagroup) {
-                    if (msg.from_id instanceof TLRPC.TL_peerUser && getContactsController().contactsDict.containsKey(msg.from_id.user_id)) {
-                        index = 0;
-                    } else {
-                        index = 2;
-                    }
+                    index = 2;
                 } else {
                     index = 3;
                 }
@@ -854,25 +841,13 @@ public class DownloadController extends BaseController implements NotificationCe
         TLRPC.Peer peer = message.peer_id;
         if (peer != null) {
             if (peer.user_id != 0) {
-                if (getContactsController().contactsDict.containsKey(peer.user_id)) {
-                    index = 0;
-                } else {
-                    index = 1;
-                }
+                index = 1;
             } else if (peer.chat_id != 0) {
-                if (message.from_id instanceof TLRPC.TL_peerUser && getContactsController().contactsDict.containsKey(message.from_id.user_id)) {
-                    index = 0;
-                } else {
-                    index = 2;
-                }
+                index = 2;
             } else {
                 TLRPC.Chat chat = message.peer_id.channel_id != 0 ? getMessagesController().getChat(message.peer_id.channel_id) : null;
                 if (ChatObject.isChannel(chat) && chat.megagroup) {
-                    if (message.from_id instanceof TLRPC.TL_peerUser && getContactsController().contactsDict.containsKey(message.from_id.user_id)) {
-                        index = 0;
-                    } else {
-                        index = 2;
-                    }
+                    index = 2;
                 } else {
                     index = 3;
                 }
@@ -936,25 +911,13 @@ public class DownloadController extends BaseController implements NotificationCe
         TLRPC.Peer peer = message.peer_id;
         if (peer != null) {
             if (peer.user_id != 0) {
-                if (getContactsController().contactsDict.containsKey(peer.user_id)) {
-                    index = 0;
-                } else {
-                    index = 1;
-                }
+                index = 1;
             } else if (peer.chat_id != 0) {
-                if (message.from_id instanceof TLRPC.TL_peerUser && getContactsController().contactsDict.containsKey(message.from_id.user_id)) {
-                    index = 0;
-                } else {
-                    index = 2;
-                }
+                index = 2;
             } else {
                 TLRPC.Chat chat = message.peer_id.channel_id != 0 ? getMessagesController().getChat(message.peer_id.channel_id) : null;
                 if (ChatObject.isChannel(chat) && chat.megagroup) {
-                    if (message.from_id instanceof TLRPC.TL_peerUser && getContactsController().contactsDict.containsKey(message.from_id.user_id)) {
-                        index = 0;
-                    } else {
-                        index = 2;
-                    }
+                    index = 2;
                 } else {
                     index = 3;
                 }

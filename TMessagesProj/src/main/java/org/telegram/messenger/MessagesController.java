@@ -1068,6 +1068,11 @@ public class MessagesController extends BaseController implements NotificationCe
 
     public static int DIALOG_FILTER_FLAG_CONTACTS = 0x00000001;
     public static int DIALOG_FILTER_FLAG_NON_CONTACTS = 0x00000002;
+    // LoogriGram: no contacts (2026-12-06, the user's choice). The folder types
+    // Contacts and Non-Contacts are one, Private Chats: a private chat with a
+    // person belongs to a folder holding either flag, and choosing the type
+    // sets both. The server keeps the two flags as stored.
+    public static int DIALOG_FILTER_FLAG_PRIVATE = DIALOG_FILTER_FLAG_CONTACTS | DIALOG_FILTER_FLAG_NON_CONTACTS;
     public static int DIALOG_FILTER_FLAG_GROUPS = 0x00000004;
     public static int DIALOG_FILTER_FLAG_CHANNELS = 0x00000008;
     public static int DIALOG_FILTER_FLAG_BOTS = 0x00000010;
@@ -1122,7 +1127,6 @@ public class MessagesController extends BaseController implements NotificationCe
                 return false;
             }
             MessagesController messagesController = accountInstance.getMessagesController();
-            ContactsController contactsController = accountInstance.getContactsController();
             boolean skip = false;
 
             if ((flags & DIALOG_FILTER_FLAG_EXCLUDE_MUTED) != 0 && messagesController.isDialogMuted(d.id, 0) && d.unread_mentions_count == 0 ||
@@ -1138,14 +1142,8 @@ public class MessagesController extends BaseController implements NotificationCe
                     } else
                     */
                     if (!user.bot) {
-                        if (user.self || user.contact || contactsController.isContact(dialogId)) {
-                            if ((flags & DIALOG_FILTER_FLAG_CONTACTS) != 0) {
-                                return true;
-                            }
-                        } else {
-                            if ((flags & DIALOG_FILTER_FLAG_NON_CONTACTS) != 0) {
-                                return true;
-                            }
+                        if ((flags & DIALOG_FILTER_FLAG_PRIVATE) != 0) {
+                            return true;
                         }
                     } else {
                         if ((flags & DIALOG_FILTER_FLAG_BOTS) != 0) {

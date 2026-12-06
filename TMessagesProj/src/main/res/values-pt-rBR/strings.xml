@@ -617,7 +617,6 @@
     <string name="LowDiskSpaceTitle">Atenção</string>
     <string name="LowDiskSpaceMessage2">Seu dispositivo está quase sem espaço livre. Você pode usar as configurações de cache para remover mídias desnecessárias – e baixar novamente os arquivos se precisar deles.</string>
     <string name="LowDiskSpaceButton">Gerenciar Cache</string>
-    <string name="AutodownloadContacts">Contatos</string>
     <string name="AutodownloadPrivateChats">Chats Privados</string>
     <string name="AutodownloadGroupChats">Grupos</string>
     <string name="AutodownloadChannels">Canais</string>

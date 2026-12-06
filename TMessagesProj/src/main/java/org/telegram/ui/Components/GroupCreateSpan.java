@@ -95,15 +95,12 @@ public class GroupCreateSpan extends View {
             String str = (String) object;
             avatarDrawable.setScaleSize(.8f);
             switch (str) {
-                case "contacts":
+                case "private":
+                    // LoogriGram: Private Chats, which took Contacts' icon and id
+                    // when it replaced Contacts and Non-Contacts (2026-12-06).
                     avatarDrawable.setAvatarType(AvatarDrawable.AVATAR_TYPE_FILTER_CONTACTS);
                     uid = Long.MIN_VALUE;
-                    firstName = LocaleController.getString(R.string.FilterContacts);
-                    break;
-                case "non_contacts":
-                    avatarDrawable.setAvatarType(AvatarDrawable.AVATAR_TYPE_FILTER_NON_CONTACTS);
-                    uid = Long.MIN_VALUE + 1;
-                    firstName = LocaleController.getString(R.string.FilterNonContacts);
+                    firstName = LocaleController.getString(R.string.PrivateChats);
                     break;
                 case "groups":
                     avatarDrawable.setAvatarType(AvatarDrawable.AVATAR_TYPE_FILTER_GROUPS);

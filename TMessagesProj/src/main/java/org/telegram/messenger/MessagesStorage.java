@@ -2672,8 +2672,7 @@ public class MessagesStorage extends BaseController {
         });
     }
 
-    private int[][] contacts = new int[][]{new int[2], new int[2]};
-    private int[][] nonContacts = new int[][]{new int[2], new int[2]};
+    private int[][] privateChats = new int[][]{new int[2], new int[2]};
     private int[][] bots = new int[][]{new int[2], new int[2]};
     private int[][] channels = new int[][]{new int[2], new int[2]};
     private int[][] groups = new int[][]{new int[2], new int[2]};
@@ -2688,7 +2687,7 @@ public class MessagesStorage extends BaseController {
         try {
             for (int a = 0; a < 2; a++) {
                 for (int b = 0; b < 2; b++) {
-                    contacts[a][b] = nonContacts[a][b] = bots[a][b] = channels[a][b] = groups[a][b] = communities[a][b] = 0;
+                    privateChats[a][b] = bots[a][b] = channels[a][b] = groups[a][b] = communities[a][b] = 0;
                 }
             }
             dialogsWithMentions.clear();
@@ -2786,10 +2785,8 @@ public class MessagesStorage extends BaseController {
                         communities[idx1][idx2]++;
                     } else if (user.bot) {
                         bots[idx1][idx2]++;
-                    } else if (user.self || user.contact) {
-                        contacts[idx1][idx2]++;
                     } else {
-                        nonContacts[idx1][idx2]++;
+                        privateChats[idx1][idx2]++;
                     }
                     usersDict.put(user.id, user);
                 }
@@ -2820,11 +2817,7 @@ public class MessagesStorage extends BaseController {
                         if (idx1 == 1) {
                             archivedDialogs.put(user.id, true);
                         }
-                        if (user.self || user.contact) {
-                            contacts[idx1][idx2]++;
-                        } else {
-                            nonContacts[idx1][idx2]++;
-                        }
+                        privateChats[idx1][idx2]++;
                         int count = encryptedChatsByUsersCount.get(user.id, 0);
                         encryptedChatsByUsersCount.put(user.id, count + 1);
                     }
@@ -2866,8 +2859,7 @@ public class MessagesStorage extends BaseController {
             }
             /*if (BuildVars.DEBUG_VERSION) {
                 for (int b = 0; b < 2; b++) {
-                    FileLog.d("contacts = " + contacts[b][0] + ", " + contacts[b][1]);
-                    FileLog.d("nonContacts = " + nonContacts[b][0] + ", " + nonContacts[b][1]);
+                    FileLog.d("privateChats = " + privateChats[b][0] + ", " + privateChats[b][1]);
                     FileLog.d("groups = " + groups[b][0] + ", " + groups[b][1]);
                     FileLog.d("channels = " + channels[b][0] + ", " + channels[b][1]);
                     FileLog.d("bots = " + bots[b][0] + ", " + bots[b][1]);
@@ -2899,31 +2891,17 @@ public class MessagesStorage extends BaseController {
                     }
                 }
                 int unreadCount = 0;
-                if ((flags & MessagesController.DIALOG_FILTER_FLAG_CONTACTS) != 0) {
+                if ((flags & MessagesController.DIALOG_FILTER_FLAG_PRIVATE) != 0) {
                     if ((flags & MessagesController.DIALOG_FILTER_FLAG_ONLY_ARCHIVED) == 0) {
-                        unreadCount += contacts[0][0];
+                        unreadCount += privateChats[0][0];
                         if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0) {
-                            unreadCount += contacts[0][1];
+                            unreadCount += privateChats[0][1];
                         }
                     }
                     if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_ARCHIVED) == 0) {
-                        unreadCount += contacts[1][0];
+                        unreadCount += privateChats[1][0];
                         if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0) {
-                            unreadCount += contacts[1][1];
-                        }
-                    }
-                }
-                if ((flags & MessagesController.DIALOG_FILTER_FLAG_NON_CONTACTS) != 0) {
-                    if ((flags & MessagesController.DIALOG_FILTER_FLAG_ONLY_ARCHIVED) == 0) {
-                        unreadCount += nonContacts[0][0];
-                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0) {
-                            unreadCount += nonContacts[0][1];
-                        }
-                    }
-                    if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_ARCHIVED) == 0) {
-                        unreadCount += nonContacts[1][0];
-                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0) {
-                            unreadCount += nonContacts[1][1];
+                            unreadCount += privateChats[1][1];
                         }
                     }
                 }
@@ -2999,10 +2977,8 @@ public class MessagesStorage extends BaseController {
                                     int flag;
                                     if (user.bot) {
                                         flag = MessagesController.DIALOG_FILTER_FLAG_BOTS;
-                                    } else if (user.self || user.contact) {
-                                        flag = MessagesController.DIALOG_FILTER_FLAG_CONTACTS;
                                     } else {
-                                        flag = MessagesController.DIALOG_FILTER_FLAG_NON_CONTACTS;
+                                        flag = MessagesController.DIALOG_FILTER_FLAG_PRIVATE;
                                     }
                                     if ((flags & flag) == 0) {
                                         unreadCount += count;
@@ -3051,10 +3027,8 @@ public class MessagesStorage extends BaseController {
                                     int flag;
                                     if (user.bot) {
                                         flag = MessagesController.DIALOG_FILTER_FLAG_BOTS;
-                                    } else if (user.self || user.contact) {
-                                        flag = MessagesController.DIALOG_FILTER_FLAG_CONTACTS;
                                     } else {
-                                        flag = MessagesController.DIALOG_FILTER_FLAG_NON_CONTACTS;
+                                        flag = MessagesController.DIALOG_FILTER_FLAG_PRIVATE;
                                     }
                                     if ((flags & flag) != 0) {
                                         if (((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_ARCHIVED) == 0 || archivedDialogs.indexOfKey(user.id) < 0) &&
@@ -5559,7 +5533,7 @@ public class MessagesStorage extends BaseController {
         }
         for (int a = 0; a < 2; a++) {
             for (int b = 0; b < 2; b++) {
-                contacts[a][b] = nonContacts[a][b] = bots[a][b] = channels[a][b] = groups[a][b] = communities[a][b] = 0;
+                privateChats[a][b] = bots[a][b] = channels[a][b] = groups[a][b] = communities[a][b] = 0;
             }
             mentionChannels[a] = mentionGroups[a] = 0;
         }
@@ -5661,10 +5635,8 @@ public class MessagesStorage extends BaseController {
                     communities[idx1][idx2]++;
                 } else if (user.bot) {
                     bots[idx1][idx2]++;
-                } else if (user.self || user.contact) {
-                    contacts[idx1][idx2]++;
                 } else {
-                    nonContacts[idx1][idx2]++;
+                    privateChats[idx1][idx2]++;
                 }
                 usersDict.put(user.id, user);
             }
@@ -5696,11 +5668,7 @@ public class MessagesStorage extends BaseController {
                     if (idx1 == 1) {
                         archivedDialogs.put(user.id, true);
                     }
-                    if (user.self || user.contact) {
-                        contacts[idx1][idx2]++;
-                    } else {
-                        nonContacts[idx1][idx2]++;
-                    }
+                    privateChats[idx1][idx2]++;
                     int count = encryptedChatsByUsersCount.get(user.id, 0);
                     encryptedChatsByUsersCount.put(user.id, count + 1);
                 }
@@ -5755,8 +5723,7 @@ public class MessagesStorage extends BaseController {
         }
         /*if (BuildVars.DEBUG_VERSION) {
             for (int b = 0; b < 2; b++) {
-                FileLog.d("read = " + read + " contacts = " + contacts[b][0] + ", " + contacts[b][1]);
-                FileLog.d("read = " + read + " nonContacts = " + nonContacts[b][0] + ", " + nonContacts[b][1]);
+                FileLog.d("read = " + read + " privateChats = " + privateChats[b][0] + ", " + privateChats[b][1]);
                 FileLog.d("read = " + read + " groups = " + groups[b][0] + ", " + groups[b][1]);
                 FileLog.d("read = " + read + " channels = " + channels[b][0] + ", " + channels[b][1]);
                 FileLog.d("read = " + read + " bots = " + bots[b][0] + ", " + bots[b][1]);
@@ -5793,31 +5760,17 @@ public class MessagesStorage extends BaseController {
                 }
             }
             if (read) {
-                if ((flags & MessagesController.DIALOG_FILTER_FLAG_CONTACTS) != 0) {
+                if ((flags & MessagesController.DIALOG_FILTER_FLAG_PRIVATE) != 0) {
                     if ((flags & MessagesController.DIALOG_FILTER_FLAG_ONLY_ARCHIVED) == 0) {
-                        unreadCount -= contacts[0][0];
+                        unreadCount -= privateChats[0][0];
                         if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0) {
-                            unreadCount -= contacts[0][1];
+                            unreadCount -= privateChats[0][1];
                         }
                     }
                     if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_ARCHIVED) == 0) {
-                        unreadCount -= contacts[1][0];
+                        unreadCount -= privateChats[1][0];
                         if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0) {
-                            unreadCount -= contacts[1][1];
-                        }
-                    }
-                }
-                if ((flags & MessagesController.DIALOG_FILTER_FLAG_NON_CONTACTS) != 0) {
-                    if ((flags & MessagesController.DIALOG_FILTER_FLAG_ONLY_ARCHIVED) == 0) {
-                        unreadCount -= nonContacts[0][0];
-                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0) {
-                            unreadCount -= nonContacts[0][1];
-                        }
-                    }
-                    if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_ARCHIVED) == 0) {
-                        unreadCount -= nonContacts[1][0];
-                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0) {
-                            unreadCount -= nonContacts[1][1];
+                            unreadCount -= privateChats[1][1];
                         }
                     }
                 }
@@ -5901,10 +5854,8 @@ public class MessagesStorage extends BaseController {
                                     int flag;
                                     if (user.bot) {
                                         flag = MessagesController.DIALOG_FILTER_FLAG_BOTS;
-                                    } else if (user.self || user.contact) {
-                                        flag = MessagesController.DIALOG_FILTER_FLAG_CONTACTS;
                                     } else {
-                                        flag = MessagesController.DIALOG_FILTER_FLAG_NON_CONTACTS;
+                                        flag = MessagesController.DIALOG_FILTER_FLAG_PRIVATE;
                                     }
                                     if ((flags & flag) == 0) {
                                         unreadCount -= count;
@@ -5956,10 +5907,8 @@ public class MessagesStorage extends BaseController {
                                     int flag;
                                     if (user.bot) {
                                         flag = MessagesController.DIALOG_FILTER_FLAG_BOTS;
-                                    } else if (user.self || user.contact) {
-                                        flag = MessagesController.DIALOG_FILTER_FLAG_CONTACTS;
                                     } else {
-                                        flag = MessagesController.DIALOG_FILTER_FLAG_NON_CONTACTS;
+                                        flag = MessagesController.DIALOG_FILTER_FLAG_PRIVATE;
                                     }
                                     if ((flags & flag) != 0) {
                                         if (((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_ARCHIVED) == 0 || archivedDialogs.indexOfKey(user.id) < 0) &&
@@ -5992,31 +5941,17 @@ public class MessagesStorage extends BaseController {
                     unreadCount = 0;
                 }
             } else {
-                if ((flags & MessagesController.DIALOG_FILTER_FLAG_CONTACTS) != 0) {
+                if ((flags & MessagesController.DIALOG_FILTER_FLAG_PRIVATE) != 0) {
                     if ((flags & MessagesController.DIALOG_FILTER_FLAG_ONLY_ARCHIVED) == 0) {
-                        unreadCount += contacts[0][0];
+                        unreadCount += privateChats[0][0];
                         if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0) {
-                            unreadCount += contacts[0][1];
+                            unreadCount += privateChats[0][1];
                         }
                     }
                     if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_ARCHIVED) == 0) {
-                        unreadCount += contacts[1][0];
+                        unreadCount += privateChats[1][0];
                         if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0) {
-                            unreadCount += contacts[1][1];
-                        }
-                    }
-                }
-                if ((flags & MessagesController.DIALOG_FILTER_FLAG_NON_CONTACTS) != 0) {
-                    if ((flags & MessagesController.DIALOG_FILTER_FLAG_ONLY_ARCHIVED) == 0) {
-                        unreadCount += nonContacts[0][0];
-                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0) {
-                            unreadCount += nonContacts[0][1];
-                        }
-                    }
-                    if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_ARCHIVED) == 0) {
-                        unreadCount += nonContacts[1][0];
-                        if ((flags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) == 0) {
-                            unreadCount += nonContacts[1][1];
+                            unreadCount += privateChats[1][1];
                         }
                     }
                 }
@@ -6115,12 +6050,8 @@ public class MessagesStorage extends BaseController {
                                             if ((flags & MessagesController.DIALOG_FILTER_FLAG_BOTS) == 0) {
                                                 unreadCount++;
                                             }
-                                        } else if (user.self || user.contact) {
-                                            if ((flags & MessagesController.DIALOG_FILTER_FLAG_CONTACTS) == 0) {
-                                                unreadCount++;
-                                            }
                                         } else {
-                                            if ((flags & MessagesController.DIALOG_FILTER_FLAG_NON_CONTACTS) == 0) {
+                                            if ((flags & MessagesController.DIALOG_FILTER_FLAG_PRIVATE) == 0) {
                                                 unreadCount++;
                                             }
                                         }
@@ -6136,12 +6067,8 @@ public class MessagesStorage extends BaseController {
                                             if ((flags & MessagesController.DIALOG_FILTER_FLAG_BOTS) == 0) {
                                                 unreadCount += count;
                                             }
-                                        } else if (user.self || user.contact) {
-                                            if ((flags & MessagesController.DIALOG_FILTER_FLAG_CONTACTS) == 0) {
-                                                unreadCount += count;
-                                            }
                                         } else {
-                                            if ((flags & MessagesController.DIALOG_FILTER_FLAG_NON_CONTACTS) == 0) {
+                                            if ((flags & MessagesController.DIALOG_FILTER_FLAG_PRIVATE) == 0) {
                                                 unreadCount += count;
                                             }
                                         }

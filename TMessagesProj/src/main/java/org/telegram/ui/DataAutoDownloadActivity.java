@@ -321,14 +321,14 @@ public class DataAutoDownloadActivity extends BaseFragment {
                     final TextCheckCell[] checkCell = new TextCheckCell[1];
                     final AnimatorSet[] animatorSet = new AnimatorSet[1];
 
-                    TextCheckBoxCell[] cells = new TextCheckBoxCell[4];
-                    for (int a = 0; a < 4; a++) {
+                    // LoogriGram: no Contacts box; cells[a] is mask a + 1, from private
+                    // chats on (2026-12-06, see DownloadController.PRESET_NUM_CONTACT).
+                    TextCheckBoxCell[] cells = new TextCheckBoxCell[3];
+                    for (int a = 0; a < 3; a++) {
                         TextCheckBoxCell checkBoxCell = cells[a] = new TextCheckBoxCell(getParentActivity(), true, false);
                         if (a == 0) {
-                            cells[a].setTextAndCheck(LocaleController.getString(R.string.AutodownloadContacts), (currentPreset.mask[DownloadController.PRESET_NUM_CONTACT] & type) != 0, true);
-                        } else if (a == 1) {
                             cells[a].setTextAndCheck(LocaleController.getString(R.string.AutodownloadPrivateChats), (currentPreset.mask[DownloadController.PRESET_NUM_PM] & type) != 0, true);
-                        } else if (a == 2) {
+                        } else if (a == 1) {
                             cells[a].setTextAndCheck(LocaleController.getString(R.string.AutodownloadGroupChats), (currentPreset.mask[DownloadController.PRESET_NUM_GROUP] & type) != 0, true);
                         } else {
                             cells[a].setTextAndCheck(LocaleController.getString(R.string.AutodownloadChannels), (currentPreset.mask[DownloadController.PRESET_NUM_CHANNEL] & type) != 0, position != photosRow);
@@ -484,13 +484,14 @@ public class DataAutoDownloadActivity extends BaseFragment {
                             }
                         }
 
-                        for (int a = 0; a < 4; a++) {
+                        for (int a = 0; a < 3; a++) {
                             if (cells[a].isChecked()) {
-                                typePreset.mask[a] |= type;
+                                typePreset.mask[a + 1] |= type;
                             } else {
-                                typePreset.mask[a] &= ~type;
+                                typePreset.mask[a + 1] &= ~type;
                             }
                         }
+                        typePreset.dropContacts();
                         if (sizeCell[0] != null) {
                             int size = (int) sizeCell[0].getSize();
                             typePreset.sizes[index] = (int) sizeCell[0].getSize();

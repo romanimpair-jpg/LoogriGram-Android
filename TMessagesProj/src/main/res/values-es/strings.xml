@@ -581,7 +581,6 @@
     <string name="LowDiskSpaceTitle">Atención</string>
     <string name="LowDiskSpaceMessage2">Tu dispositivo está casi sin espacio de almacenamiento. Puedes usar los ajustes de caché para quitar archivos innecesarios y volver a descargarlos si los necesitas.</string>
     <string name="LowDiskSpaceButton">Gestionar caché</string>
-    <string name="AutodownloadContacts">Contactos</string>
     <string name="AutodownloadPrivateChats">Chats privados</string>
     <string name="AutodownloadGroupChats">Grupos</string>
     <string name="AutodownloadChannels">Canales</string>
@@ -689,8 +688,6 @@
     <string name="FilterEditAll">Editar carpetas</string>
     <string name="FilterMuteAll">Silenciar todo</string>
     <string name="FilterUnmuteAll">Activar todo</string>
-    <string name="FilterContacts">Contactos</string>
-    <string name="FilterNonContacts">No contactos</string>
     <string name="FilterGroups">Grupos</string>
     <string name="FilterChannels">Canales</string>
     <string name="FilterEditItem">Editar carpeta</string>

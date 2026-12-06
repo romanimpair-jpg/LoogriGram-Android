@@ -2564,7 +2564,6 @@
     <string name="LowDiskSpaceTitle">Attention</string>
     <string name="LowDiskSpaceMessage2">Your device is almost out of disk space. You can use cache settings to remove unnecessary media — and re-download files if you need them again.</string>
     <string name="LowDiskSpaceButton">Manage Cache</string>
-    <string name="AutodownloadContacts">Contacts</string>
     <string name="AutodownloadPrivateChats">Private Chats</string>
     <string name="AutodownloadGroupChats">Group Chats</string>
     <string name="AutodownloadChannels">Channels</string>
@@ -2907,8 +2906,6 @@
     <string name="FilterEditAll">Edit folders</string>
     <string name="FilterMuteAll">Mute All</string>
     <string name="FilterUnmuteAll">Unmute All</string>
-    <string name="FilterContacts">Contacts</string>
-    <string name="FilterNonContacts">Non Contacts</string>
     <string name="FilterGroups">Groups</string>
     <string name="FilterChannels">Channels</string>
     <string name="FilterEditItem">Edit</string>
@@ -9663,4 +9660,8 @@
          (PrivacyControlActivity). Upstream said "only if they are your
          contacts". -->
     <string name="LoogriGramPrivacyPhoneNobodyFinds">Users who add your number to their contacts won\'t see it on Telegram.</string>
+    <!-- LoogriGram: Privacy and Security's archive switch; upstream said "from
+         non-contacts", which with no contacts is everyone new. The header
+         above it already says "unknown users". -->
+    <string name="LoogriGramArchiveAndMuteInfo">Automatically archive and mute new chats, groups and channels from unknown users.</string>
 </resources>

@@ -283,11 +283,8 @@ public class GroupCreateUserCell extends FrameLayout {
 
             String str = (String) currentObject;
             switch (str) {
-                case "contacts":
+                case "private":
                     avatarDrawable.setAvatarType(AvatarDrawable.AVATAR_TYPE_FILTER_CONTACTS);
-                    break;
-                case "non_contacts":
-                    avatarDrawable.setAvatarType(AvatarDrawable.AVATAR_TYPE_FILTER_NON_CONTACTS);
                     break;
                 case "groups":
                     avatarDrawable.setAvatarType(AvatarDrawable.AVATAR_TYPE_FILTER_GROUPS);

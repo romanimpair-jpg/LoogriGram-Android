@@ -1125,7 +1125,7 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
                         }*/
                         privacyCell.setText(getString("SuggestContactsInfo", R.string.SuggestContactsInfo));
                     } else if (position == newChatsSectionRow) {
-                        privacyCell.setText(getString("ArchiveAndMuteInfo", R.string.ArchiveAndMuteInfo));
+                        privacyCell.setText(getString(R.string.LoogriGramArchiveAndMuteInfo));
                     }
                     break;
                 case 2:

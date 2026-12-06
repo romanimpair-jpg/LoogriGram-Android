@@ -617,7 +617,6 @@
     <string name="LowDiskSpaceTitle">Let op</string>
     <string name="LowDiskSpaceMessage2">Je apparaat heeft bijna geen vrije opslagruimte meer. Je kunt de cache-instellingen gebruiken om onnodige media te verwijderen — bestanden kunnen makkelijk opnieuw worden gedownload wanneer je ze weer nodig hebt.</string>
     <string name="LowDiskSpaceButton">Cache beheren</string>
-    <string name="AutodownloadContacts">Contacten</string>
     <string name="AutodownloadPrivateChats">Chats</string>
     <string name="AutodownloadGroupChats">Groepschats</string>
     <string name="AutodownloadChannels">Kanalen</string>

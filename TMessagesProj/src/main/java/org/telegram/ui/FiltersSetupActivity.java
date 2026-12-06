@@ -417,17 +417,12 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe
             if (filter.isDefault() || (filter.flags & MessagesController.DIALOG_FILTER_FLAG_ALL_CHATS) == MessagesController.DIALOG_FILTER_FLAG_ALL_CHATS) {
                 info.append(LocaleController.getString(R.string.FilterAllChats));
             } else {
-                if ((filter.flags & MessagesController.DIALOG_FILTER_FLAG_CONTACTS) != 0) {
+                // LoogriGram: Contacts and Non-Contacts are one type, Private Chats.
+                if ((filter.flags & MessagesController.DIALOG_FILTER_FLAG_PRIVATE) != 0) {
                     if (info.length() != 0) {
                         info.append(", ");
                     }
-                    info.append(LocaleController.getString(R.string.FilterContacts));
-                }
-                if ((filter.flags & MessagesController.DIALOG_FILTER_FLAG_NON_CONTACTS) != 0) {
-                    if (info.length() != 0) {
-                        info.append(", ");
-                    }
-                    info.append(LocaleController.getString(R.string.FilterNonContacts));
+                    info.append(LocaleController.getString(R.string.PrivateChats));
                 }
                 if ((filter.flags & MessagesController.DIALOG_FILTER_FLAG_GROUPS) != 0) {
                     if (info.length() != 0) {

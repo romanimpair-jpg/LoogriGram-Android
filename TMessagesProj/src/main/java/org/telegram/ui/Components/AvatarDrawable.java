@@ -79,7 +79,6 @@ public class AvatarDrawable extends Drawable {
     public static final int AVATAR_TYPE_REPLIES = 12;
 
     public static final int AVATAR_TYPE_FILTER_CONTACTS = 4;
-    public static final int AVATAR_TYPE_FILTER_NON_CONTACTS = 5;
     public static final int AVATAR_TYPE_FILTER_GROUPS = 6;
     public static final int AVATAR_TYPE_FILTER_CHANNELS = 7;
     public static final int AVATAR_TYPE_FILTER_BOTS = 8;
@@ -276,10 +275,6 @@ public class AvatarDrawable extends Drawable {
             hasGradient = true;
             color = getThemedColor(Theme.keys_avatar_background[getColorIndex(5)]);
             color2 = getThemedColor(Theme.keys_avatar_background2[getColorIndex(5)]);
-        } else if (avatarType == AVATAR_TYPE_FILTER_NON_CONTACTS) {
-            hasGradient = true;
-            color = getThemedColor(Theme.keys_avatar_background[getColorIndex(4)]);
-            color2 = getThemedColor(Theme.keys_avatar_background2[getColorIndex(4)]);
         } else if (avatarType == AVATAR_TYPE_FILTER_GROUPS) {
             hasGradient = true;
             color = getThemedColor(Theme.keys_avatar_background[getColorIndex(3)]);
@@ -630,8 +625,6 @@ public class AvatarDrawable extends Drawable {
                 drawable = Theme.avatarDrawables[0];
             } else if (avatarType == AVATAR_TYPE_FILTER_CONTACTS) {
                 drawable = Theme.avatarDrawables[2];
-            } else if (avatarType == AVATAR_TYPE_FILTER_NON_CONTACTS) {
-                drawable = Theme.avatarDrawables[3];
             } else if (avatarType == AVATAR_TYPE_FILTER_GROUPS) {
                 drawable = Theme.avatarDrawables[4];
             } else if (avatarType == AVATAR_TYPE_FILTER_CHANNELS) {
