@@ -113,7 +113,6 @@ public class UndoView extends FrameLayout {
     public final static int ACTION_ARCHIVE_FEW_HINT = 5;
     public final static int ACTION_ARCHIVE_HIDDEN = 6;
     public final static int ACTION_ARCHIVE_PINNED = 7;
-    public final static int ACTION_CONTACT_ADDED = 8;
     public final static int ACTION_OWNER_TRANSFERED_CHANNEL = 9;
     public final static int ACTION_OWNER_TRANSFERED_GROUP = 10;
     public final static int ACTION_QR_SESSION_ACCEPTED = 11;
@@ -341,7 +340,7 @@ public class UndoView extends FrameLayout {
 
     private boolean isTooltipAction() {
         return currentAction == ACTION_ARCHIVE_HIDDEN || currentAction == ACTION_ARCHIVE_HINT || currentAction == ACTION_ARCHIVE_FEW_HINT ||
-                currentAction == ACTION_ARCHIVE_PINNED || currentAction == ACTION_CONTACT_ADDED || currentAction == ACTION_PROXY_ADDED || currentAction == ACTION_OWNER_TRANSFERED_CHANNEL ||
+                currentAction == ACTION_ARCHIVE_PINNED || currentAction == ACTION_PROXY_ADDED || currentAction == ACTION_OWNER_TRANSFERED_CHANNEL ||
                 currentAction == ACTION_OWNER_TRANSFERED_GROUP || currentAction == ACTION_QUIZ_CORRECT || currentAction == ACTION_QUIZ_INCORRECT || currentAction == ACTION_CACHE_WAS_CLEARED ||
                 currentAction == ACTION_ADDED_TO_FOLDER || currentAction == ACTION_REMOVED_FROM_FOLDER || currentAction == ACTION_PROFILE_PHOTO_CHANGED ||
                 currentAction == ACTION_CHAT_UNARCHIVED || currentAction == ACTION_VOIP_MUTED || currentAction == ACTION_VOIP_UNMUTED || currentAction == ACTION_VOIP_REMOVED || currentAction == ACTION_VOIP_KICKED ||
@@ -744,11 +743,6 @@ public class UndoView extends FrameLayout {
                 } else {
                     infoText = AndroidUtilities.replaceTags(LocaleController.formatString("EditAdminTransferGroupToast", R.string.EditAdminTransferGroupToast, UserObject.getFirstName(user)));
                 }
-                subInfoText = null;
-                icon = R.raw.contact_check;
-            } else if (action == ACTION_CONTACT_ADDED) {
-                TLRPC.User user = (TLRPC.User) infoObject;
-                infoText = LocaleController.formatString("NowInContacts", R.string.NowInContacts, UserObject.getFirstName(user));
                 subInfoText = null;
                 icon = R.raw.contact_check;
             } else if (action == ACTION_PROXY_ADDED) {

@@ -38,14 +38,12 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import org.telegram.messenger.AndroidUtilities;
-import org.telegram.messenger.ContactsController;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.DownloadController;
 import org.telegram.messenger.ImageLocation;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MediaController;
 import org.telegram.messenger.MessagesController;
-import org.telegram.PhoneFormat.PhoneFormat;
 import org.telegram.messenger.NotificationsController;
 import org.telegram.messenger.SendMessagesHelper;
 import org.telegram.messenger.SharedConfig;
@@ -1334,15 +1332,9 @@ public class PopupNotificationActivity extends Activity implements NotificationC
         if (currentChat != null || currentUser == null) {
             return;
         }
-        if (currentUser.id / 1000 != 777 && currentUser.id / 1000 != 333 && ContactsController.getInstance(currentMessageObject.currentAccount).contactsDict.get(currentUser.id) == null && (ContactsController.getInstance(currentMessageObject.currentAccount).contactsDict.size() != 0 || !ContactsController.getInstance(currentMessageObject.currentAccount).isLoadingContacts())) {
-            if (currentUser.phone != null && currentUser.phone.length() != 0) {
-                nameTextView.setText(PhoneFormat.getInstance().format("+" + currentUser.phone));
-            } else {
-                nameTextView.setText(UserObject.getUserName(currentUser));
-            }
-        } else {
-            nameTextView.setText(UserObject.getUserName(currentUser));
-        }
+        // LoogriGram: no contacts (2026-12-06). Someone not in them whose
+        // number we could see was titled by the number, as in the chat.
+        nameTextView.setText(UserObject.getUserName(currentUser));
         if (currentUser != null && currentUser.id == UserObject.VERIFY) {
             onlineTextView.setText(LocaleController.getString(R.string.VerifyCodesNotifications));
         } else if (currentUser != null && currentUser.id == 777000) {

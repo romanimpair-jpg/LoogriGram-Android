@@ -1631,7 +1631,6 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
     private final static int OPTION_SAVE_STICKER = 9;
     private final static int OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC = 10;
     private final static int OPTION_SAVE_TO_GIFS = 11;
-    private final static int OPTION_ADD_CONTACT = 15;
     private final static int OPTION_COPY_PHONE = 16;
     private final static int OPTION_CALL = 17;
     private final static int OPTION_RESTRICT = 33;
@@ -1824,16 +1823,8 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
             icons.add(R.drawable.msg_sticker);
             options.add(OPTION_SAVE_STICKER);
         } else if (type == 8) {
-            long uid = selectedObject.messageOwner.media.user_id;
-            TLRPC.User user = null;
-            if (uid != 0) {
-                user = MessagesController.getInstance(currentAccount).getUser(uid);
-            }
-            if (user != null && user.id != UserConfig.getInstance(currentAccount).getClientUserId() && ContactsController.getInstance(currentAccount).contactsDict.get(user.id) == null) {
-                items.add(getString(R.string.AddContactTitle));
-                icons.add(R.drawable.msg_addcontact);
-                options.add(OPTION_ADD_CONTACT);
-            }
+            // LoogriGram: no Add Contact for a card; there are no contacts
+            // (2026-12-06).
             if (!TextUtils.isEmpty(selectedObject.messageOwner.media.phone_number)) {
                 items.add(getString(R.string.Copy));
                 icons.add(R.drawable.msg_copy);
@@ -2278,14 +2269,6 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
             case OPTION_SAVE_TO_GIFS: {
                 TLRPC.Document document = selectedObject.getDocument();
                 MessagesController.getInstance(currentAccount).saveGif(selectedObject, document);
-                break;
-            }
-            case OPTION_ADD_CONTACT: {
-                Bundle args = new Bundle();
-                args.putLong("user_id", selectedObject.messageOwner.media.user_id);
-                args.putString("phone", selectedObject.messageOwner.media.phone_number);
-                args.putBoolean("addContact", true);
-                presentFragment(new ContactAddActivity(args));
                 break;
             }
             case OPTION_COPY_PHONE: {

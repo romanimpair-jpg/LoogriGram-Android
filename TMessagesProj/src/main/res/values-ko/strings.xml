@@ -965,7 +965,6 @@
     <string name="AreYouSureShareMyContactInfo">정말 전화번호를 공유하시겠습니까?</string>
     <string name="AreYouSureBlockContact2">정말 **%1$s** 님을 차단하시겠습니까?</string>
     <string name="AreYouSureUnblockContact">정말 이 사용자에 대해 차단을 해제할까요?</string>
-    <string name="AreYouSureDeleteContact">이 연락처를 정말 삭제하시겠습니까?</string>
     <string name="AreYouSureSecretChatTitle">비밀 대화</string>
     <string name="AreYouSureSecretChat">비밀 대화를 시작하시겠습니까?</string>
     <string name="AreYouSureRegistration">정말 가입을 중단하시겠습니까?</string>

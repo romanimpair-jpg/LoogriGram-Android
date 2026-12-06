@@ -917,7 +917,6 @@
     <string name="AreYouSureShareMyContactInfo">Telefoonnummer echt delen?</string>
     <string name="AreYouSureBlockContact2">Weet je zeker dat je **%1$s** wilt blokkeren?</string>
     <string name="AreYouSureUnblockContact">Deze gebruiker echt deblokkeren?</string>
-    <string name="AreYouSureDeleteContact">Contact echt verwijderen?</string>
     <string name="AreYouSureSecretChatTitle">Geheime chat</string>
     <string name="AreYouSureSecretChat">Weet je zeker dat je een geheime chat wilt starten?</string>
     <string name="AreYouSureRegistration">Weet je zeker dat je de registratie wilt annuleren?</string>

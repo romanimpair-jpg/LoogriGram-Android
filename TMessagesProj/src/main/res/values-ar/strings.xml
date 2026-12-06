@@ -1072,7 +1072,6 @@
     <string name="AreYouSureShareMyContactInfo">هل أردت فعلًا مشاركة رقم هاتفك؟</string>
     <string name="AreYouSureBlockContact2">هل أردت فعلا حظر **%1$s**؟</string>
     <string name="AreYouSureUnblockContact">هل ترغب حقًا في إزالة الحظر عن هذا المستخدم؟</string>
-    <string name="AreYouSureDeleteContact">هل ترغب حقًا في حذف جهة الاتصال هذه؟</string>
     <string name="AreYouSureSecretChatTitle">محادثة سرية</string>
     <string name="AreYouSureSecretChat">هل ترغب حقًا في إنشاء محادثة سرية؟</string>
     <string name="AreYouSureRegistration">هل ترغب حقًا في إلغاء التسجيل؟</string>

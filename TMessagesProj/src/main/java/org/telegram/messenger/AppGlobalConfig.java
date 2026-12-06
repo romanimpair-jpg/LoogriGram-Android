@@ -31,7 +31,6 @@ public class AppGlobalConfig {
     public final ConfigTime groupCallMessageTtl = ofTime("group_call_message_ttl", 10, TimeUnit.SECONDS);
     public final ConfigInt groupCallMessageLengthLimit = ofInt("group_call_message_length_limit", 128);
 
-    public final ConfigInt contactNoteLengthLimit = ofInt("contact_note_length_limit", 128);
 
     public final ConfigInt passkeysAccountPasskeysMax = ofInt("passkeys_account_passkeys_max", 5);
 

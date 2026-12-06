@@ -28,10 +28,8 @@ import androidx.annotation.NonNull;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.LocaleController;
-import org.telegram.messenger.MediaDataController;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.R;
-import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.AnimatedColor;
@@ -270,14 +268,6 @@ public class EditTextCell extends FrameLayout {
 
     public CharSequence getText() {
         return editText.getText();
-    }
-
-    public TLRPC.TL_textWithEntities getTextWithEntities() {
-        final TLRPC.TL_textWithEntities text = new TLRPC.TL_textWithEntities();
-        final CharSequence[] message = new CharSequence[]{ getText() };
-        text.entities = MediaDataController.getInstance(UserConfig.selectedAccount).getEntities(message, true);
-        text.text = message[0].toString();
-        return text;
     }
 
     public boolean validate() {

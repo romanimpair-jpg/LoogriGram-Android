@@ -886,7 +886,6 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
 
     public static final int INSTANT_BUTTON_TYPE_CONTACT_VIEW = 5;
     public static final int INSTANT_BUTTON_TYPE_CONTACT_SEND_MESSAGE = 30;
-    public static final int INSTANT_BUTTON_TYPE_CONTACT_ADD = 31;
     public static final int INSTANT_BUTTON_TYPE_PROFILE = 32;
     public static final int INSTANT_BUTTON_TYPE_STICKER_SET = 23;
     public static final int INSTANT_BUTTON_TYPE_EMOJI_SET = 24;
@@ -1092,7 +1091,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     private float instantViewLayoutWidth;
     private float instantViewLayoutLeft;
     private boolean drawInstantView;
-    private boolean drawContact, drawContactSendMessage, drawContactView, drawContactAdd;
+    private boolean drawContact, drawContactSendMessage, drawContactView;
     private int drawnContactButtonsFlag = 0;
     private ArrayList<InstantViewButton> contactButtons;
     private RectF contactRect;
@@ -6449,7 +6448,6 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             drawContact = false;
             drawContactView = false;
             drawContactSendMessage = false;
-            drawContactAdd = false;
             spoilerPressed = null;
             isSpoilerRevealing = false;
             linkPreviewPressed = false;
@@ -7999,8 +7997,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
 
                 if (user != null || !TextUtils.isEmpty(messageObject.vCardData) || MessageObject.getMedia(messageObject.messageOwner) instanceof TLRPC.TL_messageMediaContact) {
                     if (user != null) {
+                        // LoogriGram: no Add button beside Message; there are
+                        // no contacts (2026-12-06).
                         drawContactSendMessage = true;
-                        drawContactAdd = !user.contact;
                     } else {
                         drawContactView = true;
                     }
@@ -8027,7 +8026,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 if (drawPinnedTop) {
                     namesOffset -= dp(1);
                 }
-                if (drawContactSendMessage || drawContactAdd || drawContactView) {
+                if (drawContactSendMessage || drawContactView) {
                     createContactButtons();
                 } else {
                     if (docTitleLayout.getLineCount() > 0) {
@@ -12144,10 +12143,6 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 needDrawFlag |= 2;
                 buttonsCount++;
             }
-            if (drawContactAdd) {
-                needDrawFlag |= 4;
-                buttonsCount++;
-            }
             if (buttonsCount == 0) {
                 contactButtons = null;
                 drawnContactButtonsFlag = 0;
@@ -12177,12 +12172,6 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     drawnContactButtonsFlag |= 2;
                     String str = getString("SharedContactMessage", R.string.SharedContactMessage);
                     InstantViewButton instantViewButton = createInstantViewButton(INSTANT_BUTTON_TYPE_CONTACT_SEND_MESSAGE, str, mWidth, parentWidth);
-                    contactButtons.add(instantViewButton);
-                }
-                if (drawContactAdd) {
-                    drawnContactButtonsFlag |= 4;
-                    String str = getString("SharedContactAdd", R.string.SharedContactAdd);
-                    InstantViewButton instantViewButton = createInstantViewButton(INSTANT_BUTTON_TYPE_CONTACT_ADD, str, mWidth, parentWidth);
                     contactButtons.add(instantViewButton);
                 }
             }
@@ -24432,7 +24421,6 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         public static final int TRANSCRIBE = 493;
         public static final int CONTACT = 492;
         public static final int CONTACT_VIEW = 491;
-        public static final int CONTACT_ADD = 490;
         public static final int CONTACT_MESSAGE = 489;
         private Path linkPath = new Path();
         private RectF rectF = new RectF();
@@ -24840,9 +24828,6 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                             if (drawContactView && instantViewButton.type == INSTANT_BUTTON_TYPE_CONTACT_VIEW && !instantViewButton.rect.isEmpty()) {
                                 info.addChild(ChatMessageCell.this, CONTACT_VIEW);
                             }
-                            if (drawContactAdd && instantViewButton.type == INSTANT_BUTTON_TYPE_CONTACT_ADD && !instantViewButton.rect.isEmpty()) {
-                                info.addChild(ChatMessageCell.this, CONTACT_ADD);
-                            }
                             if (drawContactSendMessage && instantViewButton.type == INSTANT_BUTTON_TYPE_CONTACT_SEND_MESSAGE && !instantViewButton.rect.isEmpty()) {
                                 info.addChild(ChatMessageCell.this, CONTACT_MESSAGE);
                             }
@@ -25119,12 +25104,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     rect.offset(pos[0], pos[1]);
                     info.setBoundsInScreen(rect);
                     info.setClickable(true);
-                } else if (virtualViewId == CONTACT_VIEW || virtualViewId == CONTACT_ADD || virtualViewId == CONTACT_MESSAGE) {
+                } else if (virtualViewId == CONTACT_VIEW || virtualViewId == CONTACT_MESSAGE) {
                     int requiredType;
                     if (virtualViewId == CONTACT_VIEW) {
                         requiredType = INSTANT_BUTTON_TYPE_CONTACT_VIEW;
-                    } else if (virtualViewId == CONTACT_ADD) {
-                        requiredType = INSTANT_BUTTON_TYPE_CONTACT_ADD;
                     } else {
                         requiredType = INSTANT_BUTTON_TYPE_CONTACT_SEND_MESSAGE;
                     }
@@ -25324,10 +25307,6 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     } else if (virtualViewId == CONTACT_VIEW) {
                         if (delegate != null) {
                             delegate.didPressInstantButton(ChatMessageCell.this, INSTANT_BUTTON_TYPE_CONTACT_VIEW);
-                        }
-                    } else if (virtualViewId == CONTACT_ADD) {
-                        if (delegate != null) {
-                            delegate.didPressInstantButton(ChatMessageCell.this, INSTANT_BUTTON_TYPE_CONTACT_ADD);
                         }
                     } else if (virtualViewId == CONTACT_MESSAGE) {
                         if (delegate != null) {

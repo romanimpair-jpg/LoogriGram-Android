@@ -1133,7 +1133,6 @@
     <string name="AreYouSureShareMyContactInfo">¿Quieres compartir tu número de teléfono?</string>
     <string name="AreYouSureBlockContact2">¿Quieres bloquear a **%1$s**?</string>
     <string name="AreYouSureUnblockContact">¿Quieres desbloquear a este usuario?</string>
-    <string name="AreYouSureDeleteContact">¿Quieres eliminar este contacto?</string>
     <string name="AreYouSureSecretChatTitle">Chat secreto</string>
     <string name="AreYouSureSecretChat">¿Quieres iniciar un chat secreto?</string>
     <string name="AreYouSureRegistration">¿Quieres detener el registro?</string>

@@ -25,7 +25,6 @@ import android.app.Activity;
 import android.app.DatePickerDialog;
 import android.app.Dialog;
 import android.content.ClipData;
-import android.content.ContentValues;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -60,9 +59,7 @@ import android.os.Bundle;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.os.Vibrator;
-import android.provider.ContactsContract;
 import android.provider.MediaStore;
-import android.telephony.TelephonyManager;
 import android.text.Layout;
 import android.text.Spannable;
 import android.text.SpannableString;
@@ -287,13 +284,11 @@ import org.telegram.ui.bots.WebViewRequestProps;
 import org.telegram.ui.community.CommunitySheet;
 import org.telegram.ui.iv.RichHtml;
 
-import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.FileWriter;
 import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.net.URLDecoder;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -406,7 +401,6 @@ public class ChatActivity extends BaseFragment implements
     private ActionBarMenu.LazyItem audioCallIconItem;
     private boolean searchItemVisible;
     private RadialProgressView progressBar;
-    private ActionBarMenuItem.Item addContactItem;
     private ActionBarMenuItem.Item clearHistoryItem;
     private ActionBarMenuItem.Item viewAsTopics;
     private ActionBarMenuItem.Item closeTopicItem;
@@ -484,6 +478,8 @@ public class ChatActivity extends BaseFragment implements
     public ChatAttachAlert chatAttachAlert;
     @Nullable
     private FrameLayout topChatPanelView;
+    // LoogriGram: no longer adds a contact or shares our number (2026-12-06):
+    // it is the bar's Unarchive or Add Members.
     @Nullable
     private TextView addToContactsButton;
     private boolean addToContactsButtonArchive;
@@ -1127,7 +1123,6 @@ public class ChatActivity extends BaseFragment implements
     public final static int OPTION_EDIT = 12;
     public final static int OPTION_PIN = 13;
     public final static int OPTION_UNPIN = 14;
-    public final static int OPTION_ADD_CONTACT = 15;
     public final static int OPTION_COPY_PHONE_NUMBER = 16;
     public final static int OPTION_CALL = 17;
     public final static int OPTION_CALL_AGAIN = 18;
@@ -1506,7 +1501,6 @@ public class ChatActivity extends BaseFragment implements
     private final static int chat_menu_edit_text_options = -3;
     private final static int clear_history = 15;
     private final static int delete_chat = 16;
-    private final static int share_contact = 17;
     private final static int mute = 18;
     private final static int report = 21;
     private final static int star = 22;
@@ -3501,18 +3495,6 @@ public class ChatActivity extends BaseFragment implements
                             }
                         }
                     });
-                } else if (id == share_contact) {
-                    if (currentUser == null || getParentActivity() == null) {
-                        return;
-                    }
-                    if (addToContactsButton != null && addToContactsButton.getTag() != null) {
-                        shareMyContact((Integer) addToContactsButton.getTag(), null);
-                    } else {
-                        Bundle args = new Bundle();
-                        args.putLong("user_id", currentUser.id);
-                        args.putBoolean("addContact", true);
-                        presentFragment(new ContactAddActivity(args));
-                    }
                 } else if (id == mute) {
                     toggleMute(false);
                 } else if (id == add_shortcut) {
@@ -3993,9 +3975,6 @@ public class ChatActivity extends BaseFragment implements
             updateTranslateItemVisibility();
             if (currentChat != null && !currentChat.creator && !ChatObject.hasAdminRights(currentChat)) {
                 headerItem.lazilyAddSubItem(report, R.drawable.msg_report, LocaleController.getString(R.string.ReportChat));
-            }
-            if (currentUser != null && currentUser.id != UserObject.VERIFY && currentUser.id != UserObject.REPLY_BOT) {
-                addContactItem = headerItem.lazilyAddSubItem(share_contact, R.drawable.msg_addcontact, LocaleController.getString(R.string.AddToContacts));
             }
             if (currentEncryptedChat != null) {
                 timeItem2 = headerItem.lazilyAddSubItem(chat_enc_timer, R.drawable.msg_autodelete, LocaleController.getString(R.string.SetTimer));
@@ -8532,21 +8511,6 @@ public class ChatActivity extends BaseFragment implements
                     });
                     bottomSheet.show();
                 }
-            } else if (addToContactsButton.getTag() != null) {
-                shareMyContact(1, null);
-            } else {
-                Bundle args = new Bundle();
-                args.putLong("user_id", currentUser.id);
-                args.putBoolean("addContact", true);
-                ContactAddActivity activity = new ContactAddActivity(args);
-                activity.setDelegate(() -> {
-                    if (undoView != null || getContext() == null) {
-                        return;
-                    }
-                    createUndoView();
-                    undoView.showWithAction(dialog_id, UndoView.ACTION_CONTACT_ADDED, currentUser);
-                });
-                presentFragment(activity);
             }
         });
 
@@ -11356,7 +11320,11 @@ public class ChatActivity extends BaseFragment implements
         presentFragment(fragment, false);
     }
 
-    public void shareMyContact(int type, MessageObject messageObject) {
+    // LoogriGram: a bot's request for our number is the one way left to send
+    // it (2026-12-06). The chat bar's Share My Phone Number, which went through
+    // contacts.acceptContact, and the menu's Share My Contact Info went with
+    // contacts.
+    public void shareMyContact(MessageObject messageObject) {
         AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity(), themeDelegate);
         builder.setTitle(LocaleController.getString(R.string.ShareYouPhoneNumberTitle));
         if (currentUser != null) {
@@ -11369,24 +11337,13 @@ public class ChatActivity extends BaseFragment implements
             builder.setMessage(LocaleController.getString(R.string.AreYouSureShareMyContactInfo));
         }
         builder.setPositiveButton(LocaleController.getString(R.string.ShareContact), (dialogInterface, i) -> {
-            if (type == 1) {
-                TLRPC.TL_contacts_acceptContact req = new TLRPC.TL_contacts_acceptContact();
-                req.id = getMessagesController().getInputUser(currentUser);
-                getConnectionsManager().sendRequest(req, (response, error) -> {
-                    if (error != null) {
-                        return;
-                    }
-                    getMessagesController().processUpdates((TLRPC.Updates) response, false);
-                });
-            } else {
-                SendMessagesHelper.SendMessageParams params = SendMessagesHelper.SendMessageParams.of(getUserConfig().getCurrentUser(), dialog_id, messageObject, getThreadMessage(), null, null, true, 0, 0);
-                params.sendMessageChatArguments = getMessageChatSendParams();
-                SendMessagesHelper.getInstance(currentAccount).sendMessage(params);
-                if (chatMode == 0) {
-                    moveScrollToLastMessage();
-                }
-                hideFieldPanel(false);
+            SendMessagesHelper.SendMessageParams params = SendMessagesHelper.SendMessageParams.of(getUserConfig().getCurrentUser(), dialog_id, messageObject, getThreadMessage(), null, null, true, 0, 0);
+            params.sendMessageChatArguments = getMessageChatSendParams();
+            SendMessagesHelper.getInstance(currentAccount).sendMessage(params);
+            if (chatMode == 0) {
+                moveScrollToLastMessage();
             }
+            hideFieldPanel(false);
         });
         builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
         showDialog(builder.create());
@@ -17460,13 +17417,9 @@ public class ChatActivity extends BaseFragment implements
         } else if (currentUser != null) {
             if (currentUser.self) {
                 avatarContainer.setTitle(LocaleController.getString(R.string.SavedMessages));
-            } else if (!MessagesController.isSupportUser(currentUser) && getContactsController().contactsDict.get(currentUser.id) == null && (getContactsController().contactsDict.size() != 0 || !getContactsController().isLoadingContacts())) {
-                if (!TextUtils.isEmpty(currentUser.phone)) {
-                    avatarContainer.setTitle(PhoneFormat.getInstance().format("+" + currentUser.phone), currentUser.scam, currentUser.fake, currentUser.verified, animated);
-                } else {
-                    avatarContainer.setTitle(AndroidUtilities.removeRTL(AndroidUtilities.removeDiacritics(UserObject.getUserName(currentUser))), currentUser.scam, currentUser.fake, currentUser.verified, animated);
-                }
             } else {
+                // LoogriGram: no contacts (2026-12-06). Someone not in them whose
+                // number we could see was titled by the number, as on the profile.
                 avatarContainer.setTitle(AndroidUtilities.removeRTL(AndroidUtilities.removeDiacritics(UserObject.getUserName(currentUser))), currentUser.scam, currentUser.fake, currentUser.verified, animated);
             }
         }
@@ -25960,7 +25913,9 @@ public class ChatActivity extends BaseFragment implements
         boolean show;
         long did = dialog_id;
         if (currentEncryptedChat != null) {
-            show = !(currentEncryptedChat.admin_id == getUserConfig().getClientUserId() || getContactsController().isLoadingContacts()) && getContactsController().contactsDict.get(currentUser.id) == null;
+            // LoogriGram: no contacts (2026-12-06); a secret chat someone else
+            // started offered the bar unless they were one.
+            show = currentEncryptedChat.admin_id != getUserConfig().getClientUserId();
             did = currentUser.id;
             int vis = preferences.getInt("dialog_bar_vis3" + did, 0);
             if (show && (vis == 1 || vis == 3)) {
@@ -25969,10 +25924,8 @@ public class ChatActivity extends BaseFragment implements
         } else {
             show = preferences.getInt("dialog_bar_vis3" + did, 0) == 2 || DEBUG_TOP_PANELS;
         }
-        boolean showShare = preferences.getBoolean("dialog_bar_share" + did, false) || DEBUG_TOP_PANELS;
         boolean showReport = preferences.getBoolean("dialog_bar_report" + did, false) || DEBUG_TOP_PANELS;
         boolean showBlock = preferences.getBoolean("dialog_bar_block" + did, false) || DEBUG_TOP_PANELS;
-        boolean showAdd = preferences.getBoolean("dialog_bar_add" + did, false) || DEBUG_TOP_PANELS;
         boolean showArchive = preferences.getBoolean("dialog_bar_archived" + dialog_id, false) || DEBUG_TOP_PANELS;
         boolean showGeo = preferences.getBoolean("dialog_bar_location" + did, false);
         String chatWithAdmin = preferences.getString("dialog_bar_chat_with_admin_title" + did, null);
@@ -25983,7 +25936,7 @@ public class ChatActivity extends BaseFragment implements
         // fee" link, and no fee items in a channel's direct messages menu -
         // nothing here ever sets a price, so there is nothing to waive.
         if (UserObject.isBotForum(currentUser)) {
-            show = showReport = showGeo = showShare = showBlock = showAdd = showArchive = showAddMembersToGroup = false;
+            show = showReport = showGeo = showBlock = showArchive = showAddMembersToGroup = false;
         }
 
         boolean showRestartTopic = !isInPreviewMode() && forumTopic != null && forumTopic.closed && !forumTopic.hidden && ChatObject.canManageTopic(currentAccount, currentChat, forumTopic);
@@ -26021,7 +25974,7 @@ public class ChatActivity extends BaseFragment implements
             createAddProfilePictureButton();
         }
         if ((shownTranslateTopic || shownRestartTopic) && !show) {
-            showReport = showGeo = showShare = showBlock = showAdd = showArchive = showAddMembersToGroup = false;
+            showReport = showGeo = showBlock = showArchive = showAddMembersToGroup = false;
             show = true;
         }
         if (reportSpamButton != null) {
@@ -26085,59 +26038,22 @@ public class ChatActivity extends BaseFragment implements
             Theme.setSelectorDrawableColor(addToContactsButton.getBackground(), getThemedColor(Theme.key_chat_addContact) & 0x19ffffff, true);
             reportSpamButton.setTag(Theme.key_chat_addContact);
         } else if (user != null) {
-            if (UserObject.isReplyUser(user)) {
-                if (addToContactsButton != null) {
-                    addToContactsButton.setVisibility(View.GONE);
-                }
-            } else if (!user.contact && !user.self && showAdd) {
+            // LoogriGram: no contacts (2026-12-06, the user's request). A
+            // stranger's chat offered ADD CONTACT here, and one with someone
+            // who had added us SHARE MY PHONE NUMBER (contacts.acceptContact),
+            // each with a matching item in the menu. An archived chat still
+            // offers Unarchive.
+            if (showArchive && !UserObject.isReplyUser(user) && !user.self) {
                 createTopPanel();
                 if (topChatPanelView == null) {
                     return;
                 }
-                addContactItem.setVisibility(View.VISIBLE);
-                addContactItem.setText(LocaleController.getString(R.string.AddToContacts));
+                addToContactsButtonArchive = true;
+                addToContactsButton.setText(LocaleController.getString(R.string.Unarchive));
+                addToContactsButton.setTag(3);
                 addToContactsButton.setVisibility(View.VISIBLE);
-                if (showArchive) {
-                    addToContactsButtonArchive = true;
-                    addToContactsButton.setText(LocaleController.getString(R.string.Unarchive));
-                    addToContactsButton.setTag(3);
-                } else {
-                    if (reportSpamButton.getVisibility() == View.VISIBLE) {
-                        addToContactsButton.setText(LocaleController.getString(R.string.AddContactChatNoCaps));
-                    } else {
-                        // todo
-                        float baseWidth = addToContactsButton.getPaint().measureText(LocaleController.formatString(R.string.AddContactFullChatNoCaps, ""));
-                        addToContactsButton.setText(LocaleController.formatString(R.string.AddContactFullChatNoCaps, TextUtils.ellipsize(UserObject.getFirstName(user), addToContactsButton.getPaint(), AndroidUtilities.displaySize.x - baseWidth - AndroidUtilities.dp(64 * 2), TextUtils.TruncateAt.MIDDLE)));
-                    }
-                }
-                addToContactsButton.setTag(null);
-                addToContactsButton.setVisibility(View.VISIBLE);
-            } else if (showShare && !user.self) {
-                createTopPanel();
-                if (topChatPanelView == null) {
-                    return;
-                }
-                addContactItem.setVisibility(View.VISIBLE);
-                addToContactsButton.setVisibility(View.VISIBLE);
-                addContactItem.setText(LocaleController.getString(R.string.ShareMyContactInfo));
-                addToContactsButton.setText(LocaleController.getString(R.string.ShareMyPhoneNoCaps));
-                addToContactsButton.setTag(1);
-                addToContactsButton.setVisibility(View.VISIBLE);
-            } else {
-                if (!user.contact && !UserObject.isService(user.id) && !user.self && !show && addContactItem != null) {
-                    createTopPanel();
-                    if (topChatPanelView == null) {
-                        return;
-                    }
-                    addContactItem.setVisibility(View.VISIBLE);
-                    addContactItem.setText(LocaleController.getString(R.string.ShareMyContactInfo));
-                    addToContactsButton.setTag(2);
-                } else if (addContactItem != null) {
-                    addContactItem.setVisibility(View.GONE);
-                }
-                if (addToContactsButton != null) {
-                    addToContactsButton.setVisibility(View.GONE);
-                }
+            } else if (addToContactsButton != null) {
+                addToContactsButton.setVisibility(View.GONE);
             }
             if (reportSpamButton != null) {
                 reportSpamButton.setText(LocaleController.getString(R.string.ReportSpamUserNoCaps));
@@ -26178,10 +26094,6 @@ public class ChatActivity extends BaseFragment implements
                     Theme.setSelectorDrawableColor(reportSpamButton.getBackground(), getThemedColor(Theme.key_text_RedBold) & 0x19ffffff, true);
                     reportSpamButton.setTag(Theme.key_text_RedBold);
                 }
-            }
-
-            if (addContactItem != null) {
-                addContactItem.setVisibility(View.GONE);
             }
         }
 
@@ -29801,14 +29713,6 @@ public class ChatActivity extends BaseFragment implements
                 } else {
                     unpinMessage(messageObject);
                 }
-                break;
-            }
-            case OPTION_ADD_CONTACT: {
-                Bundle args = new Bundle();
-                args.putLong("user_id", selectedObject.messageOwner.media.user_id);
-                args.putString("phone", selectedObject.messageOwner.media.phone_number);
-                args.putBoolean("addContact", true);
-                presentFragment(new ContactAddActivity(args));
                 break;
             }
             case OPTION_COPY_PHONE_NUMBER: {
@@ -36643,35 +36547,6 @@ public class ChatActivity extends BaseFragment implements
                 Bundle args = new Bundle();
                 args.putLong("user_id", uid);
                 presentFragment(new ChatActivity(args));
-            } else if (type == ChatMessageCell.INSTANT_BUTTON_TYPE_CONTACT_ADD) {
-                long uid = messageObject.messageOwner.media.user_id;
-                TLRPC.User user = null;
-                if (uid != 0) {
-                    user = MessagesController.getInstance(currentAccount).getUser(uid);
-                }
-                if (user != null) {
-                    String phone;
-                    if (!TextUtils.isEmpty(messageObject.vCardData)) {
-                        phone = messageObject.vCardData.toString();
-                    } else {
-                        if (!TextUtils.isEmpty(user.phone)) {
-                            phone = PhoneFormat.getInstance().format("+" + user.phone);
-                        } else {
-                            phone = MessageObject.getMedia(messageObject.messageOwner).phone_number;
-                            if (!TextUtils.isEmpty(phone)) {
-                                phone = PhoneFormat.getInstance().format((String) phone);
-                            } else {
-                                phone = LocaleController.getString(R.string.NumberUnknown);
-                            }
-                        }
-                    }
-
-                    Bundle args = new Bundle();
-                    args.putLong("user_id", user.id);
-                    args.putString("phone", phone);
-                    args.putBoolean("addContact", true);
-                    presentFragment(new ContactAddActivity(args));
-                }
             } else if (type == ChatMessageCell.INSTANT_BUTTON_TYPE_STICKER_SET || type == ChatMessageCell.INSTANT_BUTTON_TYPE_EMOJI_SET) {
                 final boolean emoji = type == ChatMessageCell.INSTANT_BUTTON_TYPE_EMOJI_SET;
                 TLRPC.WebPage webPage = null;
@@ -39588,7 +39463,6 @@ public class ChatActivity extends BaseFragment implements
 
     public void didPressPhoneNumber(ChatMessageCell cell, CharacterStyle link, String phone) {
         final Browser.Progress progress = makeProgressForLink(cell, link);
-        final TLRPC.TL_contact contact = getContactsController().contactsByPhone.get(PhoneFormat.stripExceptNumbers(phone));
         Utilities.Callback<TLRPC.User> open = user -> {
             TLRPC.UserFull userInfo = user != null ? getMessagesController().getUserFull(user.id) : null;
 
@@ -39596,102 +39470,11 @@ public class ChatActivity extends BaseFragment implements
             final ScrimOptions dialog = new ScrimOptions(getContext(), themeDelegate);
             options.setOnDismiss(dialog::dismiss);
 
-            Utilities.Callback<Boolean> addToContacts = asNew -> {
-                if (getParentActivity() == null) return;
-                Intent intent;
-                if (asNew) {
-                    intent = new Intent(ContactsContract.Intents.Insert.ACTION);
-                    intent.setType(ContactsContract.RawContacts.CONTENT_TYPE);
-                } else {
-                    intent = new Intent(Intent.ACTION_INSERT_OR_EDIT);
-                    intent.setType(ContactsContract.Contacts.CONTENT_ITEM_TYPE);
-                }
-                if (user != null) {
-                    intent.putExtra(ContactsContract.Intents.Insert.NAME, ContactsController.formatName(user.first_name, user.last_name));
-                }
-                ArrayList<ContentValues> data = new ArrayList<>();
-                ContentValues row = new ContentValues();
-                row.put(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.Phone.CONTENT_ITEM_TYPE);
-                String thisPhone = phone;
-                if (!thisPhone.startsWith("+")) {
-                    TLRPC.User myself = getUserConfig().getCurrentUser();
-                    HashMap<String, List<CountrySelectActivity.Country>> codesMap = new HashMap<>();
-                    try {
-                        BufferedReader reader = new BufferedReader(new InputStreamReader(ApplicationLoader.applicationContext.getResources().getAssets().open("countries.txt")));
-                        String line;
-                        while ((line = reader.readLine()) != null) {
-                            String[] args = line.split(";");
-                            CountrySelectActivity.Country countryWithCode = new CountrySelectActivity.Country();
-                            countryWithCode.name = args[2];
-                            countryWithCode.code = args[0];
-                            countryWithCode.shortname = args[1];
-                            List<CountrySelectActivity.Country> countryList = codesMap.get(args[0]);
-                            if (countryList == null) {
-                                codesMap.put(args[0], countryList = new ArrayList<>());
-                            }
-                            countryList.add(countryWithCode);
-                        }
-                        reader.close();
-                    } catch (Exception e) {
-                        FileLog.e(e);
-                    }
-                    boolean foundCountry = false;
-                    String myphone = myself.phone;
-                    for (int a = 4; a >= 1; a--) {
-                        String sub = myphone.substring(0, a);
-                        List<CountrySelectActivity.Country> country = codesMap.get(sub);
-                        if (country != null && country.size() > 0) {
-                            final String regionCode = country.get(0).code;
-                            if (regionCode.endsWith("0") && thisPhone.startsWith("0")) {
-                                thisPhone = thisPhone.substring(1);
-                            }
-                            thisPhone = "+" + regionCode + thisPhone;
-                            foundCountry = true;
-                            break;
-                        }
-                    }
-                    if (!foundCountry && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
-                        final Context ctx = ApplicationLoader.applicationContext;
-                        final String regionCode = (ctx != null) ? ctx.getSystemService(TelephonyManager.class).
-                                getSimCountryIso().toUpperCase(Locale.US) : Locale.getDefault().getCountry();
-                        if (regionCode.endsWith("0") && thisPhone.startsWith("0")) {
-                            thisPhone = thisPhone.substring(1);
-                        }
-                        thisPhone = "+" + regionCode + thisPhone;
-                    }
-                }
-                row.put(ContactsContract.CommonDataKinds.Phone.NUMBER, thisPhone);
-                row.put(ContactsContract.CommonDataKinds.Phone.TYPE, ContactsContract.CommonDataKinds.Phone.TYPE_MOBILE);
-                data.add(row);
-                intent.putExtra("finishActivityOnSaveCompleted", true);
-                intent.putParcelableArrayListExtra(ContactsContract.Intents.Insert.DATA, data);
-                getParentActivity().startActivity(intent);
-            };
-            ItemOptions subOptions = options.makeSwipeback();
-            subOptions.add(R.drawable.ic_ab_back, getString(R.string.Back), options::closeSwipeback);
-            subOptions.addGap();
-            subOptions.add(R.drawable.msg_addbot, getString(R.string.CreateNewContact), () -> {
-                options.dismiss();
-                NewContactBottomSheet sheet = new NewContactBottomSheet(this, getContext()).setInitialPhoneNumber(phone, false);
-                sheet.show();
-            });
-            subOptions.add(R.drawable.menu_contact_existing, getString(R.string.AddToExistingContact), () -> addToContacts.run(false));
-
-            if (contact == null && (user == null || !getContactsController().contactsDict.containsKey(user.id))) {
-                options.add(R.drawable.msg_contact_add, getString(R.string.AddToContacts), () -> options.openSwipeback(subOptions));
-                options.addGap();
-            }
+            // LoogriGram: no contacts (2026-12-06). "Add to Contacts" opened
+            // Create New Contact (NewContactBottomSheet) or Add to Existing
+            // Contact (the phone's contacts app), and a number not on Telegram
+            // could be sent an SMS invite.
             if (user == null) {
-                options.add(R.drawable.menu_invit_telegram, getString(R.string.InviteToTelegramShort), () -> {
-                    if (getParentActivity() == null) return;
-                    try {
-                        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.fromParts("sms", phone, null));
-                        intent.putExtra("sms_body", ContactsController.getInstance(currentAccount).getInviteText(1));
-                        getParentActivity().startActivityForResult(intent, 500);
-                    } catch (Exception e) {
-                        FileLog.e(e);
-                    }
-                });
                 options.add(R.drawable.msg_calls_regular, getString(R.string.VoiceCallViaCarrier), () -> {
                     Browser.openUrl(getContext(), "tel:" + phone);
                 });
@@ -39744,38 +39527,26 @@ public class ChatActivity extends BaseFragment implements
             }
             showDialog(dialog);
         };
-        if (contact != null) {
-            TLRPC.User user = getMessagesController().getUser(contact.user_id);
-            if (user != null) {
-                open.run(user);
-            } else {
-                getMessagesStorage().getStorageQueue().postRunnable(() -> {
-                    TLRPC.User user2 = getMessagesStorage().getUser(contact.user_id);
-                    AndroidUtilities.runOnUIThread(() -> open.run(user2));
-                });
-            }
-        } else {
-            TLRPC.TL_contacts_resolvePhone req = new TLRPC.TL_contacts_resolvePhone();
-            req.phone = PhoneFormat.stripExceptNumbers(phone);
-            int reqId = getConnectionsManager().sendRequest(req, (res, err) -> AndroidUtilities.runOnUIThread(() -> {
-                progress.end();
+        TLRPC.TL_contacts_resolvePhone req = new TLRPC.TL_contacts_resolvePhone();
+        req.phone = PhoneFormat.stripExceptNumbers(phone);
+        int reqId = getConnectionsManager().sendRequest(req, (res, err) -> AndroidUtilities.runOnUIThread(() -> {
+            progress.end();
 
-                TLRPC.User user = null;
-                if (res instanceof TLRPC.TL_contacts_resolvedPeer) {
-                    TLRPC.TL_contacts_resolvedPeer r = (TLRPC.TL_contacts_resolvedPeer) res;
-                    getMessagesController().putUsers(r.users, false);
-                    getMessagesController().putChats(r.chats, false);
+            TLRPC.User user = null;
+            if (res instanceof TLRPC.TL_contacts_resolvedPeer) {
+                TLRPC.TL_contacts_resolvedPeer r = (TLRPC.TL_contacts_resolvedPeer) res;
+                getMessagesController().putUsers(r.users, false);
+                getMessagesController().putChats(r.chats, false);
 
-                    long did = DialogObject.getPeerDialogId(r.peer);
-                    if (did >= 0) {
-                        user = getMessagesController().getUser(did);
-                    }
+                long did = DialogObject.getPeerDialogId(r.peer);
+                if (did >= 0) {
+                    user = getMessagesController().getUser(did);
                 }
-                open.run(user);
-            }));
-            progress.onCancel(() -> getConnectionsManager().cancelRequest(reqId, true));
-            progress.init();
-        }
+            }
+            open.run(user);
+        }));
+        progress.onCancel(() -> getConnectionsManager().cancelRequest(reqId, true));
+        progress.init();
     }
 
     private boolean restoringFirstViewPageVisibility;
@@ -40521,16 +40292,8 @@ public class ChatActivity extends BaseFragment implements
                         }
                     }
                 } else if (type == 8) {
-                    long uid = selectedObject.messageOwner.media.user_id;
-                    TLRPC.User user = null;
-                    if (uid != 0) {
-                        user = MessagesController.getInstance(currentAccount).getUser(uid);
-                    }
-                    if (user != null && user.id != getUserConfig().getClientUserId() && getContactsController().contactsDict.get(user.id) == null) {
-                        items.add(LocaleController.getString(R.string.AddContactTitle));
-                        options.add(OPTION_ADD_CONTACT);
-                        icons.add(R.drawable.msg_addcontact);
-                    }
+                    // LoogriGram: a card for someone not in our contacts offered
+                    // Add Contact first; there are no contacts (2026-12-06).
                     if (!TextUtils.isEmpty(selectedObject.messageOwner.media.phone_number)) {
                         if (!noforwards) {
                             items.add(LocaleController.getString(R.string.Copy));
@@ -40686,16 +40449,8 @@ public class ChatActivity extends BaseFragment implements
                     options.add(OPTION_ADD_TO_STICKERS_OR_MASKS);
                     icons.add(R.drawable.msg_sticker);
                 } else if (type == 8) {
-                    long uid = selectedObject.messageOwner.media.user_id;
-                    TLRPC.User user = null;
-                    if (uid != 0) {
-                        user = MessagesController.getInstance(currentAccount).getUser(uid);
-                    }
-                    if (user != null && user.id != getUserConfig().getClientUserId() && getContactsController().contactsDict.get(user.id) == null) {
-                        items.add(LocaleController.getString(R.string.AddContactTitle));
-                        options.add(OPTION_ADD_CONTACT);
-                        icons.add(R.drawable.msg_addcontact);
-                    }
+                    // LoogriGram: a card for someone not in our contacts offered
+                    // Add Contact first; there are no contacts (2026-12-06).
                     if (!TextUtils.isEmpty(selectedObject.messageOwner.media.phone_number)) {
                         if (!noforwards) {
                             items.add(LocaleController.getString(R.string.Copy));

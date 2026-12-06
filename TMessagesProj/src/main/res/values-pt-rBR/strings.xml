@@ -1064,7 +1064,6 @@
     <string name="AreYouSureShareMyContactInfo">Tem certeza de que deseja compartilhar seu número de telefone?</string>
     <string name="AreYouSureBlockContact2">Deseja mesmo bloquear **%1$s**?</string>
     <string name="AreYouSureUnblockContact">Tem certeza de que deseja desbloquear esse usuário?</string>
-    <string name="AreYouSureDeleteContact">Tem certeza de que deseja apagar esse contato?</string>
     <string name="AreYouSureSecretChatTitle">Chat secreto</string>
     <string name="AreYouSureSecretChat">Tem certeza de que deseja iniciar um chat secreto?</string>
     <string name="AreYouSureRegistration">Tem certeza de que deseja parar o registro?</string>

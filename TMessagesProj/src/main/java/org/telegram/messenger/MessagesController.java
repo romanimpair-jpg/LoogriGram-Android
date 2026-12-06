@@ -6436,11 +6436,11 @@ public class MessagesController extends BaseController implements NotificationCe
             FileLog.d("peer settings loaded for " + dialogId + " add = " + settings.add_contact + " block = " + settings.block_contact + " spam = " + settings.report_spam + " share = " + settings.share_contact + " geo = " + settings.report_geo + " hide = " + bar_hidden + " distance = " + settings.geo_distance + " invite = " + settings.invite_members);
         }
         editor.putInt("dialog_bar_vis3" + dialogId, bar_hidden ? 1 : 2);
-        editor.putBoolean("dialog_bar_share" + dialogId, settings.share_contact);
+        // LoogriGram: add_contact, share_contact and need_contacts_exception
+        // were kept for the contact bar and ContactAddActivity, gone with
+        // contacts (2026-12-06).
         editor.putBoolean("dialog_bar_report" + dialogId, settings.report_spam);
-        editor.putBoolean("dialog_bar_add" + dialogId, settings.add_contact);
         editor.putBoolean("dialog_bar_block" + dialogId, settings.block_contact);
-        editor.putBoolean("dialog_bar_exception" + dialogId, settings.need_contacts_exception);
         editor.putBoolean("dialog_bar_location" + dialogId, settings.report_geo);
         editor.putBoolean("dialog_bar_archived" + dialogId, settings.autoarchived);
         editor.putBoolean("dialog_bar_invite" + dialogId, settings.invite_members);
