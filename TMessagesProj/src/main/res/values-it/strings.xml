@@ -1039,7 +1039,6 @@
     <string name="PrivacyProfilePhotoInfo">Puoi decidere chi può vedere la tua foto del profilo con precisione dettagliata.</string>
     <string name="PrivacyProfilePhotoInfo3">Puoi aggiungere utenti o interi gruppi che **non** vedranno la tua foto del profilo.</string>
     <string name="PrivacyProfilePhotoInfo4">Aggiungi utenti o interi gruppi che vedranno ancora la tua foto del profilo.</string>
-    <string name="PrivacyProfilePhotoInfo5">Aggiungi utenti o interi gruppi come eccezioni che annulleranno le impostazioni precedenti.</string>
     <string name="PrivacyBio">Bio</string>
     <string name="PrivacyBioTitle">Chi può vedere la mia bio?</string>
     <string name="PrivacyBioInfo">Puoi decidere chi può vedere la bio sul tuo profilo con precisione dettagliata.</string>
@@ -1048,11 +1047,9 @@
     <string name="PrivacyPhoneTitle">Chi può vedere il mio numero?</string>
     <string name="PrivacyPhoneTitle2">Chi può trovarmi con il mio numero</string>
     <string name="PrivacyPhoneInfo">Gli utenti che hanno il tuo numero salvato in rubrica lo vedranno anche su Telegram.</string>
-    <string name="PrivacyPhoneInfo3">Gli utenti che aggiungono il tuo numero ai loro contatti lo vedranno su Telegram solo se sono tuoi contatti.</string>
     <string name="PrivacyPhoneInfo2">Puoi aggiungere utenti o interi gruppi come eccezioni che annulleranno le impostazioni precedenti.</string>
     <string name="PrivacyForwards">Messaggi inoltrati</string>
     <string name="PrivacyForwardsEverybody">Collegato al tuo account</string>
-    <string name="PrivacyForwardsContacts">Collegato se permesso dalle impostazioni</string>
     <string name="PrivacyForwardsNobody">Non collegato al tuo account</string>
     <string name="PrivacyForwardsTitle">Chi può inserire un collegamento al mio account quando inoltra i miei messaggi?</string>
     <string name="PrivacyForwardsInfo">I messaggi inviati non ricondurranno al tuo account quando inoltrati da altri utenti.</string>
@@ -1074,14 +1071,10 @@
     <string name="PrivacyClearPayment">Info di pagamento</string>
     <string name="PrivacyDeleteCloudDrafts">Elimina tutte le bozze cloud</string>
     <string name="LastSeenEverybody">Tutti</string>
-    <string name="LastSeenContacts">I miei contatti</string>
     <string name="LastSeenContactsPremium">Contatti e Premium</string>
     <string name="LastSeenNobody">Nessuno</string>
     <string name="LastSeenNobodyPremium">Utenti Premium</string>
     <string name="LastSeenEverybodyMinus">Tutti (-%1$d)</string>
-    <string name="LastSeenContactsPlus">Contatti (+%1$d)</string>
-    <string name="LastSeenContactsMinus">Contatti (-%1$d)</string>
-    <string name="LastSeenContactsMinusPlus">Contatti (-%1$d, +%2$d)</string>
     <string name="LastSeenContactsPremiumPlus">Contatti e Premium (+%1$d)</string>
     <string name="LastSeenContactsPremiumMinus">Contatti e Premium (-%1$d)</string>
     <string name="LastSeenContactsPremiumMinusPlus">Contatti e Premium (-%1$d, +%2$d)</string>
@@ -1089,12 +1082,8 @@
     <string name="LastSeenNobodyPremiumPlus">Premium (+%1$d)</string>
     <string name="P2PEverybody">Tutti</string>
     <string name="ContactsAndPremium">Contatti e Premium</string>
-    <string name="P2PContacts">I miei contatti</string>
     <string name="P2PNobody">Nessuno</string>
     <string name="P2PEverybodyMinus">Tutti (-%1$d)</string>
-    <string name="P2PContactsPlus">Contatti (+%1$d)</string>
-    <string name="P2PContactsMinus">Contatti (-%1$d)</string>
-    <string name="P2PContactsMinusPlus">Contatti (-%1$d, +%2$d)</string>
     <string name="P2PNobodyPlus">Nessuno (+%1$d)</string>
     <string name="SecurityTitle">Sicurezza</string>
     <string name="DeleteAccountTitle">Autodistruggi se inattivo per...</string>
@@ -1129,7 +1118,6 @@
     <string name="InviteToChannelError">Spiacenti, non puoi aggiungere questo utente al canale a causa delle sue impostazioni di privacy.</string>
     <string name="CreateGroupError">Spiacenti, non puoi creare un gruppo con questi utenti a causa delle loro impostazioni di privacy.</string>
     <string name="PrivacyCallsP2PHelp">Disattivando il peer-to-peer, tutte le chiamate saranno inviate tramite i server di Telegram per evitare di rivelare l\'indirizzo IP, ma la qualità audio e video potrebbe diminuire.</string>
-    <string name="SyncContactsDelete">Elimina i contatti sincronizzati</string>
     <string name="SuggestContacts">Suggerisci contatti frequenti</string>
     <string name="SuggestContactsInfo">Visualizza le persone che contatti di frequente nella parte superiore della sezione di ricerca per un accesso rapido.</string>
     <string name="SuggestContactsTitle">Disattiva suggerimenti</string>
@@ -1138,7 +1126,6 @@
     <string name="PrivacyExceptions">Eccezioni</string>
     <string name="BlockedEmpty">Nessuno</string>
     <string name="SyncContactsDeleteTitle">Elimina contatti</string>
-    <string name="SyncContactsDeleteText">Questo rimuoverà i tuoi contatti dai server di Telegram.\n\nSe \"**Sincronizza contatti**\" è attivo, la tua attuale rubrica sarà risincronizzata.</string>
     <!--edit video view-->
     <string name="SendingVideo">Invio video...</string>
     <string name="SendingGif">Invio GIF...</string>

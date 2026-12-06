@@ -474,8 +474,11 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
                     return;
                 }
                 AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+                // LoogriGram: the one contacts row left (2026-12-06, the user's
+                // choice). Upstream's "Delete Synced Contacts" deleted every
+                // contact too, and said Sync Contacts would bring them back.
                 builder.setTitle(getString("SyncContactsDeleteTitle", R.string.SyncContactsDeleteTitle));
-                builder.setMessage(AndroidUtilities.replaceTags(getString("SyncContactsDeleteText", R.string.SyncContactsDeleteText)));
+                builder.setMessage(getString(R.string.LoogriGramDeleteAllContactsText));
                 builder.setNegativeButton(getString("Cancel", R.string.Cancel), null);
                 builder.setPositiveButton(getString("Delete", R.string.Delete), (dialogInterface, i) -> {
                     AlertDialog.Builder builder12 = new AlertDialog.Builder(getParentActivity(), 3, null);
@@ -875,33 +878,10 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
                     return LocaleController.formatString(R.string.LastSeenEverybodyMinus, minus);
                 }
             }
-        } else if (type == 2 || type == -1 && minus > 0 && plus > 0) {
-            if (rulesType == PrivacyControlActivity.PRIVACY_RULES_TYPE_P2P) {
-                if (plus == 0 && minus == 0) {
-                    return getString("P2PContacts", R.string.P2PContacts);
-                } else {
-                    if (plus != 0 && minus != 0) {
-                        return LocaleController.formatString(R.string.P2PContactsMinusPlus, minus, plus);
-                    } else if (minus != 0) {
-                        return LocaleController.formatString(R.string.P2PContactsMinus, minus);
-                    } else {
-                        return LocaleController.formatString(R.string.P2PContactsPlus, plus);
-                    }
-                }
-            } else {
-                if (plus == 0 && minus == 0) {
-                    return getString(R.string.LastSeenContacts);
-                } else {
-                    if (plus != 0 && minus != 0) {
-                        return LocaleController.formatString(R.string.LastSeenContactsMinusPlus, minus, plus);
-                    } else if (minus != 0) {
-                        return LocaleController.formatString(R.string.LastSeenContactsMinus, minus);
-                    } else {
-                        return LocaleController.formatString(R.string.LastSeenContactsPlus, plus);
-                    }
-                }
-            }
-        } else if (type == 1 || plus > 0) {
+        // LoogriGram: My Contacts (type 2) reads as Nobody, as on the privacy
+        // screen - there are no contacts (2026-12-06). Its never-share count
+        // is not shown there either.
+        } else if (type == 1 || type == 2 || plus > 0) {
             if (rulesType == PrivacyControlActivity.PRIVACY_RULES_TYPE_P2P) {
                 if (plus == 0) {
                     return getString(R.string.P2PNobody);
@@ -1118,7 +1098,7 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
                         textCell.setTextAndValue(getString("MapPreviewProvider", R.string.MapPreviewProvider), value, secretMapUpdate, true);
                         secretMapUpdate = false;
                     } else if (position == contactsDeleteRow) {
-                        textCell.setText(getString("SyncContactsDelete", R.string.SyncContactsDelete), true);
+                        textCell.setText(getString(R.string.LoogriGramDeleteAllContacts), true);
                     }
                     textCell.setDrawLoading(showLoading, loadingLen, animated);
                     break;

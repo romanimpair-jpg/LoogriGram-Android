@@ -3454,7 +3454,6 @@
     <string name="PrivacyProfilePhotoInfo">You can restrict who can see your profile photo with granular precision.</string>
     <string name="PrivacyProfilePhotoInfo3">You can add users or entire groups that will **not** see your profile photo.</string>
     <string name="PrivacyProfilePhotoInfo4">Add users or entire groups that will still see your profile photo.</string>
-    <string name="PrivacyProfilePhotoInfo5">Add users or entire groups as exceptions that will override the settings above.</string>
     <string name="PrivacyBio">Bio</string>
     <string name="PrivacyBioTitle">Who can see my bio?</string>
     <string name="PrivacyBioInfo">You can restrict who can see you bio with granular precision.</string>
@@ -3467,11 +3466,9 @@
     <string name="PrivacyPhoneTitle">Who can see my phone number?</string>
     <string name="PrivacyPhoneTitle2">Who can find me by my number?</string>
     <string name="PrivacyPhoneInfo">Users who have your number saved in their contacts will also see it on Telegram.</string>
-    <string name="PrivacyPhoneInfo3">Users who add your number to their contacts will see it on Telegram only if they are your contacts.</string>
     <string name="PrivacyPhoneInfo2">You can add users or entire groups as exceptions that will override the settings above.</string>
     <string name="PrivacyForwards">Forwarded Messages</string>
     <string name="PrivacyForwardsEverybody">Link to your account</string>
-    <string name="PrivacyForwardsContacts">Link if allowed by the settings below</string>
     <string name="PrivacyForwardsNobody">Not a link to your account</string>
     <string name="PrivacyForwardsTitle">Who can add a link to my account when forwarding my messages?</string>
     <string name="PrivacyForwardsInfo">Messages you send will not link back to your account when forwarded by other users.</string>
@@ -3493,14 +3490,10 @@
     <string name="PrivacyClearPayment">Payment info</string>
     <string name="PrivacyDeleteCloudDrafts">Delete All Cloud Drafts</string>
     <string name="LastSeenEverybody">Everybody</string>
-    <string name="LastSeenContacts">My Contacts</string>
     <string name="LastSeenContactsPremium">Contacts &amp; Premium</string>
     <string name="LastSeenNobody">Nobody</string>
     <string name="LastSeenNobodyPremium">Premium users</string>
     <string name="LastSeenEverybodyMinus">Everybody (-%1$d)</string>
-    <string name="LastSeenContactsPlus">My Contacts (+%1$d)</string>
-    <string name="LastSeenContactsMinus">My Contacts (-%1$d)</string>
-    <string name="LastSeenContactsMinusPlus">My Contacts (-%1$d, +%2$d)</string>
     <string name="LastSeenContactsPremiumPlus">Contacts &amp; Premium (+%1$d)</string>
     <string name="LastSeenContactsPremiumMinus">Contacts &amp; Premium (-%1$d)</string>
     <string name="LastSeenContactsPremiumMinusPlus">Contacts &amp; Premium (-%1$d, +%2$d)</string>
@@ -3509,12 +3502,8 @@
     <string name="P2PEverybody">Everybody</string>
     <string name="ContactsAndPremium">Contacts &amp; Premium</string>
     <string name="ContactsAndFee">Paid</string>
-    <string name="P2PContacts">My Contacts</string>
     <string name="P2PNobody">Nobody</string>
     <string name="P2PEverybodyMinus">Everybody (-%1$d)</string>
-    <string name="P2PContactsPlus">My Contacts (+%1$d)</string>
-    <string name="P2PContactsMinus">My Contacts (-%1$d)</string>
-    <string name="P2PContactsMinusPlus">My Contacts (-%1$d, +%2$d)</string>
     <string name="P2PNobodyPlus">Nobody (+%1$d)</string>
     <string name="SecurityTitle">Security</string>
     <string name="DeleteAccountTitle">Account self-destruct</string>
@@ -3551,7 +3540,6 @@
     <string name="InviteToCommunityError">Sorry, you can\'t add this user to community because of user\'s privacy settings.</string>
     <string name="CreateGroupError">Sorry, you can\'t create a group with these users because of their privacy settings.</string>
     <string name="PrivacyCallsP2PHelp">Disabling peer-to-peer will relay all calls through Telegram servers to avoid revealing your IP address, but may slightly decrease audio quality.</string>
-    <string name="SyncContactsDelete">Delete Synced Contacts</string>
     <string name="SuggestContacts">Suggest Frequent Contacts</string>
     <string name="SuggestContactsInfo">Display people you message frequently at the top of the search section for quick access.</string>
     <string name="SuggestContactsTitle">Disable suggestions</string>
@@ -3560,7 +3548,6 @@
     <string name="PrivacyExceptions">Exceptions</string>
     <string name="BlockedEmpty">None</string>
     <string name="SyncContactsDeleteTitle">Delete contacts</string>
-    <string name="SyncContactsDeleteText">This will remove your contacts from the Telegram servers.\n\nIf \'**Sync Contacts**\' is enabled, contacts will be re-synced.</string>
     <!--edit video view-->
     <string name="SendingVideo">Sending video...</string>
     <string name="ConvertingVideo">Converting video...</string>
@@ -9665,4 +9652,15 @@
          uses its own "lng_group_requests_pending_user" for the first. -->
     <string name="LoogriGramUserRequestedToJoin">%1$s requested to join</string>
     <string name="LoogriGramJoinRequestsChannel">Join requests</string>
+    <!-- LoogriGram: no contacts (2026-12-06). Privacy and Security keeps one
+         row that deletes every contact the account still holds on the server;
+         upstream called it "Delete Synced Contacts" and said Sync Contacts
+         would bring them back. The desktop fork uses the same sentences. -->
+    <string name="LoogriGramDeleteAllContacts">Delete All Contacts</string>
+    <string name="LoogriGramDeleteAllContactsText">This will remove all your contacts from the Telegram servers. LoogriGram can\'t add contacts, so nothing will bring them back.</string>
+    <!-- LoogriGram: "Who can find me by my number?" offers Everybody and the
+         server's "My Contacts", which reads as Nobody with no contacts left
+         (PrivacyControlActivity). Upstream said "only if they are your
+         contacts". -->
+    <string name="LoogriGramPrivacyPhoneNobodyFinds">Users who add your number to their contacts won\'t see it on Telegram.</string>
 </resources>

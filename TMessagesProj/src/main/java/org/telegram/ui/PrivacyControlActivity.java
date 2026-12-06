@@ -121,7 +121,6 @@ public class PrivacyControlActivity extends BaseFragment implements Notification
     private int sectionRow;
     @Keep
     private int everybodyRow;
-    private int myContactsRow;
     @Keep
     private int nobodyRow;
     private int detailRow;
@@ -577,16 +576,13 @@ public class PrivacyControlActivity extends BaseFragment implements Notification
                     cameraDrawable.setCustomEndFrame(43);
                     setAvatarCell.imageView.playAnimation();
                 }
-            } else if (position == nobodyRow || position == everybodyRow || position == myContactsRow) {
-                int newType;
-                if (position == nobodyRow) {
-                    newType = TYPE_NOBODY;
-                } else if (position == everybodyRow) {
-                    newType = TYPE_EVERYBODY;
-                } else {
-                    newType = TYPE_CONTACTS;
-                }
-                if (newType == currentType) {
+            } else if (position == nobodyRow || position == everybodyRow) {
+                // LoogriGram: no contacts (2026-12-06, the user's choice), so no
+                // "My Contacts" row. A rule stored as My Contacts shows as Nobody
+                // (showsNobody) and is saved back as it is until another row is
+                // picked; picking Nobody again changes nothing.
+                int newType = position == nobodyRow ? TYPE_NOBODY : TYPE_EVERYBODY;
+                if (newType == currentType || position == nobodyRow && showsNobody()) {
                     return;
                 }
                 currentType = newType;
@@ -693,7 +689,7 @@ public class PrivacyControlActivity extends BaseFragment implements Notification
         TL_account.setPrivacy req = new TL_account.setPrivacy();
         if (rulesType == PRIVACY_RULES_TYPE_PHONE) {
             req.key = new TLRPC.TL_inputPrivacyKeyPhoneNumber();
-            if (currentType == TYPE_NOBODY) {
+            if (showsNobody()) {
                 TL_account.setPrivacy req2 = new TL_account.setPrivacy();
                 req2.key = new TLRPC.TL_inputPrivacyKeyAddedByPhone();
                 if (currentSubType == 0) {
@@ -939,7 +935,7 @@ public class PrivacyControlActivity extends BaseFragment implements Notification
         if (initialRulesType != currentType) {
             return true;
         }
-        if (rulesType == PRIVACY_RULES_TYPE_PHONE && currentType == TYPE_NOBODY && initialRulesSubType != currentSubType) {
+        if (rulesType == PRIVACY_RULES_TYPE_PHONE && showsNobody() && initialRulesSubType != currentSubType) {
             return true;
         }
         if (initialMinus.size() != currentMinus.size()) {
@@ -959,6 +955,12 @@ public class PrivacyControlActivity extends BaseFragment implements Notification
             return true;
         }
         return false;
+    }
+
+    // LoogriGram: Nobody, or My Contacts (TYPE_CONTACTS), which reads as Nobody -
+    // there are no contacts (2026-12-06).
+    private boolean showsNobody() {
+        return currentType == TYPE_NOBODY || currentType == TYPE_CONTACTS;
     }
 
     private void updateRows(boolean animated) {
@@ -1000,7 +1002,6 @@ public class PrivacyControlActivity extends BaseFragment implements Notification
         }
         sectionRow = rowCount++;
         everybodyRow = rowCount++;
-        myContactsRow = rowCount++;
         if (
             rulesType == PRIVACY_RULES_TYPE_PHOTO ||
             rulesType == PRIVACY_RULES_TYPE_BIO ||
@@ -1015,7 +1016,7 @@ public class PrivacyControlActivity extends BaseFragment implements Notification
         ) {
             nobodyRow = rowCount++;
         }
-        if (rulesType == PRIVACY_RULES_TYPE_PHONE && currentType == TYPE_NOBODY) {
+        if (rulesType == PRIVACY_RULES_TYPE_PHONE && showsNobody()) {
             phoneDetailRow = rowCount++;
             phoneSectionRow = rowCount++;
             phoneEverybodyRow = rowCount++;
@@ -1023,10 +1024,12 @@ public class PrivacyControlActivity extends BaseFragment implements Notification
         }
         detailRow = rowCount++;
         shareSectionRow = rowCount++;
-        if (currentType == TYPE_NOBODY || currentType == TYPE_CONTACTS) {
+        if (showsNobody()) {
             alwaysShareRow = rowCount++;
         }
-        if (currentType == TYPE_EVERYBODY || currentType == TYPE_CONTACTS) {
+        // LoogriGram: My Contacts also offered "Never share with", for contacts
+        // to leave out; it reads as Nobody now, and its list is kept as stored.
+        if (currentType == TYPE_EVERYBODY) {
             neverShareRow = rowCount++;
         }
         shareDetailRow = rowCount++;
@@ -1064,16 +1067,8 @@ public class PrivacyControlActivity extends BaseFragment implements Notification
                     }
                     int position = holder.getAdapterPosition();
                     RadioCell radioCell = (RadioCell) child;
-                    if (position == everybodyRow || position == myContactsRow || position == nobodyRow) {
-                        int checkedType;
-                        if (position == everybodyRow) {
-                            checkedType = TYPE_EVERYBODY;
-                        } else if (position == myContactsRow) {
-                            checkedType = TYPE_CONTACTS;
-                        } else {
-                            checkedType = TYPE_NOBODY;
-                        }
-                        radioCell.setChecked(currentType == checkedType, true);
+                    if (position == everybodyRow || position == nobodyRow) {
+                        radioCell.setChecked(position == everybodyRow ? currentType == TYPE_EVERYBODY : showsNobody(), true);
                     } else {
                         int checkedType;
                         if (position == phoneContactsRow) {
@@ -1100,12 +1095,9 @@ public class PrivacyControlActivity extends BaseFragment implements Notification
             if (currentType == TYPE_EVERYBODY) {
                 messageCell.hintView.setOverrideText(LocaleController.getString(R.string.PrivacyForwardsEverybody));
                 messageCell.messageObject.messageOwner.fwd_from.from_id.user_id = 1;
-            } else if (currentType == TYPE_NOBODY) {
+            } else {
                 messageCell.hintView.setOverrideText(LocaleController.getString(R.string.PrivacyForwardsNobody));
                 messageCell.messageObject.messageOwner.fwd_from.from_id.user_id = 0;
-            } else {
-                messageCell.hintView.setOverrideText(LocaleController.getString(R.string.PrivacyForwardsContacts));
-                messageCell.messageObject.messageOwner.fwd_from.from_id.user_id = 1;
             }
             messageCell.cell.forceResetMessageObject();
         }
@@ -1194,7 +1186,7 @@ public class PrivacyControlActivity extends BaseFragment implements Notification
             int position = holder.getAdapterPosition();
             return position == p2pRow && !ContactsController.getInstance(currentAccount).getLoadingPrivacyInfo(ContactsController.PRIVACY_RULES_TYPE_P2P) ||
                     position == currentPhotoForRestRow || position == photoForRestDescriptionRow || position == photoForRestRow || position == readRow ||
-                    position == nobodyRow || position == myContactsRow || position == everybodyRow || position == neverShareRow || position == alwaysShareRow;
+                    position == nobodyRow || position == everybodyRow || position == neverShareRow || position == alwaysShareRow;
         }
 
         @Override
@@ -1395,8 +1387,8 @@ public class PrivacyControlActivity extends BaseFragment implements Notification
                         }), true));
                     } else if (position == detailRow) {
                         if (rulesType == PRIVACY_RULES_TYPE_PHONE) {
-                            if (prevSubtypeContacts = (currentType == TYPE_NOBODY && currentSubType == 1)) {
-                                privacyCell.setText(LocaleController.getString(R.string.PrivacyPhoneInfo3));
+                            if (prevSubtypeContacts = (showsNobody() && currentSubType == 1)) {
+                                privacyCell.setText(LocaleController.getString(R.string.LoogriGramPrivacyPhoneNobodyFinds));
                             } else {
                                 SpannableStringBuilder spannableStringBuilder = new SpannableStringBuilder();
                                 String phoneLinkStr = String.format(Locale.ENGLISH, "https://t.me/+%s", getUserConfig().getClientPhone());
@@ -1444,9 +1436,7 @@ public class PrivacyControlActivity extends BaseFragment implements Notification
                         } else if (rulesType == PRIVACY_RULES_TYPE_FORWARDS) {
                             privacyCell.setText(LocaleController.getString(R.string.PrivacyForwardsInfo2));
                         } else if (rulesType == PRIVACY_RULES_TYPE_PHOTO) {
-                            if (currentType == TYPE_CONTACTS) {
-                                privacyCell.setText(AndroidUtilities.replaceTags(LocaleController.getString(R.string.PrivacyProfilePhotoInfo5)));
-                            } else if (currentType == TYPE_EVERYBODY) {
+                            if (currentType == TYPE_EVERYBODY) {
                                 privacyCell.setText(AndroidUtilities.replaceTags(LocaleController.getString(R.string.PrivacyProfilePhotoInfo3)));
                             } else {
                                 privacyCell.setText(LocaleController.getString(R.string.PrivacyProfilePhotoInfo4));
@@ -1507,29 +1497,25 @@ public class PrivacyControlActivity extends BaseFragment implements Notification
                     break;
                 case 3:
                     RadioCell radioCell = (RadioCell) holder.itemView;
-                    if (position == everybodyRow || position == myContactsRow || position == nobodyRow) {
+                    if (position == everybodyRow || position == nobodyRow) {
                         if (position == everybodyRow) {
                             if (rulesType == PRIVACY_RULES_TYPE_P2P) {
                                 radioCell.setText(LocaleController.getString(R.string.P2PEverybody), currentType == TYPE_EVERYBODY, true);
                             } else {
                                 radioCell.setText(LocaleController.getString(R.string.LastSeenEverybody), currentType == TYPE_EVERYBODY, true);
                             }
-                        } else if (position == myContactsRow) {
-                            if (rulesType == PRIVACY_RULES_TYPE_P2P) {
-                                radioCell.setText(LocaleController.getString(R.string.P2PContacts), currentType == TYPE_CONTACTS, nobodyRow != -1);
-                            } else {
-                                radioCell.setText(LocaleController.getString(R.string.LastSeenContacts), currentType == TYPE_CONTACTS, nobodyRow != -1);
-                            }
                         } else {
                             if (rulesType == PRIVACY_RULES_TYPE_P2P) {
-                                radioCell.setText(LocaleController.getString(R.string.P2PNobody), currentType == TYPE_NOBODY, false);
+                                radioCell.setText(LocaleController.getString(R.string.P2PNobody), showsNobody(), false);
                             } else {
-                                radioCell.setText(LocaleController.getString(R.string.LastSeenNobody), currentType == TYPE_NOBODY, false);
+                                radioCell.setText(LocaleController.getString(R.string.LastSeenNobody), showsNobody(), false);
                             }
                         }
                     } else {
                         if (position == phoneContactsRow) {
-                            radioCell.setText(LocaleController.getString(R.string.LastSeenContacts), currentSubType == 1, false);
+                            // LoogriGram: the server's "My Contacts" for being found by
+                            // number, which with no contacts (2026-12-06) is nobody.
+                            radioCell.setText(LocaleController.getString(R.string.LastSeenNobody), currentSubType == 1, false);
                         } else if (position == phoneEverybodyRow) {
                             radioCell.setText(LocaleController.getString(R.string.LastSeenEverybody), currentSubType == 0, true);
                         }
@@ -1552,7 +1538,7 @@ public class PrivacyControlActivity extends BaseFragment implements Notification
                 return 1;
             } else if (position == sectionRow || position == shareSectionRow || position == p2pSectionRow || position == phoneSectionRow) {
                 return 2;
-            } else if (position == everybodyRow || position == myContactsRow || position == nobodyRow || position == phoneEverybodyRow || position == phoneContactsRow) {
+            } else if (position == everybodyRow || position == nobodyRow || position == phoneEverybodyRow || position == phoneContactsRow) {
                 return 3;
             } else if (position == messageRow) {
                 return 4;
@@ -1604,7 +1590,6 @@ public class PrivacyControlActivity extends BaseFragment implements Notification
             put(++pointer, messageRow, sparseIntArray);
             put(++pointer, sectionRow, sparseIntArray);
             put(++pointer, everybodyRow, sparseIntArray);
-            put(++pointer, myContactsRow, sparseIntArray);
             put(++pointer, nobodyRow, sparseIntArray);
             put(++pointer, detailRow, sparseIntArray);
             put(++pointer, shareSectionRow, sparseIntArray);
