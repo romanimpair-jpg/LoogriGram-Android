@@ -1267,7 +1267,7 @@ public class NotificationsCustomSettingsActivity extends BaseFragment implements
                 searchResult.clear();
                 searchResultNames.clear();
                 searchAdapterHelper.mergeResults(null);
-                searchAdapterHelper.queryServerSearch(null, true, currentType != TYPE_PRIVATE, true, false, false, 0, false, 0, 0);
+                searchAdapterHelper.queryServerSearch(null, true, currentType != TYPE_PRIVATE, true, false, false, 0, 0, 0);
                 notifyDataSetChanged();
             } else {
                 Utilities.searchQueue.postRunnable(searchRunnable = () -> processSearch(query), 300);
@@ -1276,7 +1276,7 @@ public class NotificationsCustomSettingsActivity extends BaseFragment implements
 
         private void processSearch(final String query) {
             AndroidUtilities.runOnUIThread(() -> {
-                searchAdapterHelper.queryServerSearch(query, true, currentType != TYPE_PRIVATE, true, false, false, 0, false, 0, 0);
+                searchAdapterHelper.queryServerSearch(query, true, currentType != TYPE_PRIVATE, true, false, false, 0, 0, 0);
                 final ArrayList<NotificationsSettingsActivity.NotificationException> contactsCopy = new ArrayList<>(exceptions);
                 Utilities.searchQueue.postRunnable(() -> {
                     String search1 = query.trim().toLowerCase();

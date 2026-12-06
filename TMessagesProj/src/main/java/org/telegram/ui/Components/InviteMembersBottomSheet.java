@@ -832,7 +832,7 @@ public class InviteMembersBottomSheet extends UsersAlertBase implements Notifica
             searchResult.clear();
             searchResultNames.clear();
             searchAdapterHelper.mergeResults(null);
-            searchAdapterHelper.queryServerSearch(null, true, false, false, false, false, 0, false, 0, 0);
+            searchAdapterHelper.queryServerSearch(null, true, false, false, false, false, 0, 0, 0);
             notifyDataSetChanged();
 
             if (!TextUtils.isEmpty(query)) {
@@ -841,7 +841,7 @@ public class InviteMembersBottomSheet extends UsersAlertBase implements Notifica
                 }
                 emptyView.showProgress(true, false);
                 Utilities.searchQueue.postRunnable(searchRunnable = () -> AndroidUtilities.runOnUIThread(() -> {
-                    searchAdapterHelper.queryServerSearch(query, true, dialogsDelegate != null, true, dialogsDelegate != null, false, 0, false, 0, 0);
+                    searchAdapterHelper.queryServerSearch(query, true, dialogsDelegate != null, true, dialogsDelegate != null, false, 0, 0, 0);
                     Utilities.searchQueue.postRunnable(searchRunnable = () -> {
                         String search1 = query.trim().toLowerCase();
                         if (search1.length() == 0) {

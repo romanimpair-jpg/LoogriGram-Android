@@ -29,7 +29,6 @@ import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import org.telegram.PhoneFormat.PhoneFormat;
 import org.telegram.SQLite.SQLiteCursor;
 import org.telegram.SQLite.SQLitePreparedStatement;
 import org.telegram.messenger.AndroidUtilities;
@@ -84,7 +83,6 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
     public final static int VIEW_TYPE_LOADING = 4;
     public final static int VIEW_TYPE_HASHTAG_CELL = 5;
     public final static int VIEW_TYPE_CATEGORY_LIST = 6;
-    public final static int VIEW_TYPE_ADD_BY_PHONE = 7;
     // LoogriGram: VIEW_TYPE_INVITE_CONTACT_CELL (8) drew an address book
     // person with an Invite button.
     public final static int VIEW_TYPE_PUBLIC_POST = 9;
@@ -666,7 +664,6 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                             delegate.runResultsEnterAnimation();
                         }
                         globalSearchCollapsed = true;
-                        phoneCollapsed = true;
                         forceLoadingMessages = false;
                         if (messagesEmptyLayout != null) {
                             messagesEmptyLayout.setQuery(lastMessagesSearchString);
@@ -1126,7 +1123,6 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                     dialogsType != DialogsActivity.DIALOGS_TYPE_IMPORT_HISTORY_GROUPS,
                     dialogsType == DialogsActivity.DIALOGS_TYPE_ADD_USERS_TO || dialogsType == DialogsActivity.DIALOGS_TYPE_IMPORT_HISTORY_GROUPS,
                     0,
-                    dialogsType == DialogsActivity.DIALOGS_TYPE_DEFAULT,
                     0,
                     0,
                     delegate != null ? delegate.getSearchForumDialogId() : 0
@@ -1136,7 +1132,6 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
             lastSearchId = 0;
             waitingResponseCount = 0;
             globalSearchCollapsed = true;
-            phoneCollapsed = true;
             if (delegate != null) {
                 delegate.searchStateChanged(false, true);
             }
@@ -1167,7 +1162,6 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                         searchResultHashtags.add(hashtags.get(a).hashtag);
                     }
                     globalSearchCollapsed = true;
-                    phoneCollapsed = true;
                     waitingResponseCount = 0;
                     notifyDataSetChanged();
                     if (delegate != null) {
@@ -1182,7 +1176,6 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
             final int searchId = lastSearchId;
             waitingResponseCount = 3;
             globalSearchCollapsed = true;
-            phoneCollapsed = true;
             notifyDataSetChanged();
             if (delegate != null) {
                 delegate.searchStateChanged(true, false);
@@ -1230,7 +1223,6 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                             dialogsType != DialogsActivity.DIALOGS_TYPE_USERS_ONLY && dialogsType != DialogsActivity.DIALOGS_TYPE_IMPORT_HISTORY_GROUPS,
                             dialogsType == DialogsActivity.DIALOGS_TYPE_ADD_USERS_TO || dialogsType == DialogsActivity.DIALOGS_TYPE_BOT_SHARE,
                             0,
-                            dialogsType == DialogsActivity.DIALOGS_TYPE_DEFAULT,
                             0,
                             searchId,
                             delegate != null ? delegate.getSearchForumDialogId() : 0
@@ -1340,18 +1332,11 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
             globalSearchCount = 3;
         }
         int globalCount = globalSearchCount;
-        int phoneCount = searchAdapterHelper.getPhoneSearch().size();
-        if (phoneCount > 3 && phoneCollapsed) {
-            phoneCount = 3;
-        }
         if (resultsCount + localServerCount > 0 && (getRecentItemsCount() > 0 || !searchTopics.isEmpty() || !publicPosts.isEmpty())) {
             count++;
         }
         if (globalCount != 0) {
             count += globalCount + 1;
-        }
-        if (phoneCount != 0) {
-            count += phoneCount;
         }
         int localMessagesCount = searchForumResultMessages.size();
         if (localMessagesCount != 0) {
@@ -1419,7 +1404,6 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
         }
         ArrayList<TLObject> globalSearch = searchAdapterHelper.getGlobalSearch();
         ArrayList<TLObject> localServerSearch = searchAdapterHelper.getLocalServerSearch();
-        ArrayList<Object> phoneSearch = searchAdapterHelper.getPhoneSearch();
         int localCount = searchResult.size();
         int localServerCount = localServerSearch.size();
         if (localCount + localServerCount > 0 && (getRecentItemsCount() > 0 || !searchTopics.isEmpty() || !publicPosts.isEmpty())) {
@@ -1427,10 +1411,6 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                 return null;
             }
             i--;
-        }
-        int phoneCount = phoneSearch.size();
-        if (phoneCount > 3 && phoneCollapsed) {
-            phoneCount = 3;
         }
         int globalSearchCount = globalSearch.size();
         if (globalSearchCount > 3 && globalSearchCollapsed) {
@@ -1445,10 +1425,6 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
             return localServerSearch.get(i);
         }
         i -= localServerCount;
-        if (i >= 0 && i < phoneCount) {
-            return phoneSearch.get(i);
-        }
-        i -= phoneCount;
         if (i > 0 && i < globalCount) {
             i--;
             if (i >= 0 && i < globalSearch.size()) {
@@ -1493,10 +1469,6 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
         ArrayList<TLObject> localServerSearch = searchAdapterHelper.getLocalServerSearch();
         int localCount = searchResult.size();
         int localServerCount = localServerSearch.size();
-        int phoneCount = searchAdapterHelper.getPhoneSearch().size();
-        if (phoneCount > 3 && phoneCollapsed) {
-            phoneCount = 3;
-        }
         int globalSearchCount = globalSearch.size();
         if (globalSearchCount > 3 && globalSearchCollapsed) {
             globalSearchCount = 3;
@@ -1516,10 +1488,6 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
             return false;
         }
         i -= localServerCount;
-        if (i > 0 && i < phoneCount) {
-            return false;
-        }
-        i -= phoneCount;
         if (i > 0 && i < globalCount) {
             return true;
         }
@@ -1638,7 +1606,6 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                 });
                 messagesEmptyLayout.setQuery(lastMessagesSearchString);
                 break;
-            case VIEW_TYPE_ADD_BY_PHONE:
             default:
                 view = new TextCell(mContext, 16, false);
                 break;
@@ -1706,19 +1673,10 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                     position -= 1 + searchTopics.size();
                 }
                 ArrayList<TLObject> globalSearch = searchAdapterHelper.getGlobalSearch();
-                ArrayList<Object> phoneSearch = searchAdapterHelper.getPhoneSearch();
                 int localCount = searchResult.size();
                 int localServerCount = searchAdapterHelper.getLocalServerSearch().size();
                 if (localCount + localServerCount > 0 && (getRecentItemsCount() > 0 || !searchTopics.isEmpty() || !publicPosts.isEmpty())) {
                     position--;
-                }
-                int phoneCount = phoneSearch.size();
-                if (phoneCount > 3 && phoneCollapsed) {
-                    phoneCount = 3;
-                }
-                int phoneCount2 = phoneCount;
-                if (phoneCount > 0 && phoneSearch.get(phoneCount - 1) instanceof String) {
-                    phoneCount2 -= 2;
                 }
                 int globalSearchCount = globalSearch.size();
                 if (globalSearchCount > 3 && globalSearchCollapsed) {
@@ -1728,8 +1686,8 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                 if (!isRecent) {
                     cell.useSeparator = (
                         position != getItemCount() - getRecentItemsCount() - 1 &&
-                        position != localCount + phoneCount2 + localServerCount - 1 &&
-                        position != localCount + globalCount + phoneCount + localServerCount - 1
+                        position != localCount + localServerCount - 1 &&
+                        position != localCount + globalCount + localServerCount - 1
                     );
                 }
                 if (position >= 0 && position < searchResult.size() && user == null) {
@@ -1897,10 +1855,6 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                     }
                     int localCount = searchResult.size();
                     int localServerCount = searchAdapterHelper.getLocalServerSearch().size();
-                    int phoneCount = searchAdapterHelper.getPhoneSearch().size();
-                    if (phoneCount > 3 && phoneCollapsed) {
-                        phoneCount = 3;
-                    }
                     int globalSearchCount = globalSearch.size();
                     if (globalSearchCount > 3 && globalSearchCollapsed) {
                         globalSearchCount = 3;
@@ -1923,115 +1877,102 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                     }
                     if (title == null) {
                         position -= localCount + localServerCount;
-                        if (position >= 0 && position < phoneCount) {
-                            title = LocaleController.getString(R.string.PhoneNumberSearch);
-                            if (searchAdapterHelper.getPhoneSearch().size() > 3) {
-                                showMore = phoneCollapsed;
+                        if (position >= 0 && position < globalCount) {
+                            title = LocaleController.getString(R.string.GlobalSearch);
+                            if (searchAdapterHelper.getGlobalSearch().size() > 3) {
+                                showMore = globalSearchCollapsed;
                                 onClick = () -> {
-                                    phoneCollapsed = !phoneCollapsed;
-                                    cell.setRightText(phoneCollapsed ? LocaleController.getString(R.string.ShowMore) : LocaleController.getString(R.string.ShowLess));
-                                    notifyDataSetChanged();
-                                };
-                            }
-                        } else {
-                            position -= phoneCount;
-                            if (position >= 0 && position < globalCount) {
-                                title = LocaleController.getString(R.string.GlobalSearch);
-                                if (searchAdapterHelper.getGlobalSearch().size() > 3) {
-                                    showMore = globalSearchCollapsed;
-                                    onClick = () -> {
-                                        final long now = SystemClock.elapsedRealtime();
-                                        if (now - lastShowMoreUpdate < 300) {
-                                            return;
-                                        }
-                                        lastShowMoreUpdate = now;
-
-                                        final int globalSearchCountAtClick = globalSearch.size();
-                                        int totalGlobalCount = globalSearch.isEmpty() ? 0 : globalSearchCountAtClick;
-                                        int collapsedVisibleCount = Math.min(3, globalSearchCountAtClick);
-                                        boolean disableRemoveAnimation = getItemCount() > rawPosition + (globalSearchCollapsed ? collapsedVisibleCount : totalGlobalCount) + 1;
-                                        if (itemAnimator != null) {
-                                            itemAnimator.setAddDuration(disableRemoveAnimation ? 45 : 200);
-                                            itemAnimator.setRemoveDuration(disableRemoveAnimation ? 80 : 200);
-                                            itemAnimator.setRemoveDelay(disableRemoveAnimation ? 270 : 0);
-                                        }
-                                        globalSearchCollapsed = !globalSearchCollapsed;
-                                        cell.setRightTextMargin(16);
-                                        cell.setRightText(globalSearchCollapsed ? LocaleController.getString(R.string.ShowMore) : LocaleController.getString(R.string.ShowLess), globalSearchCollapsed);
-                                        showMoreHeader = null;
-                                        View parent = (View) cell.getParent();
-                                        if (parent instanceof RecyclerView) {
-                                            RecyclerView listView = (RecyclerView) parent;
-                                            final int nextGraySectionPosition = !globalSearchCollapsed ? rawPosition + collapsedVisibleCount + 1 : rawPosition + totalGlobalCount + 1;
-                                            for (int i = 0; i < listView.getChildCount(); ++i) {
-                                                View child = listView.getChildAt(i);
-                                                if (listView.getChildAdapterPosition(child) == nextGraySectionPosition) {
-                                                    showMoreHeader = child;
-                                                    break;
-                                                }
-                                            }
-                                        }
-                                        final int lastCollapsedItemPosition = rawPosition + collapsedVisibleCount;
-                                        final int hiddenStartPosition = rawPosition + collapsedVisibleCount + 1;
-                                        final int hiddenCount = Math.max(0, globalSearchCountAtClick - 3);
-                                        if (!globalSearchCollapsed) {
-                                            notifyItemChanged(lastCollapsedItemPosition);
-                                            notifyItemRangeInserted(hiddenStartPosition, hiddenCount);
-                                        } else {
-                                            notifyItemRangeRemoved(hiddenStartPosition, hiddenCount);
-                                            if (disableRemoveAnimation) {
-                                                AndroidUtilities.runOnUIThread(() -> notifyItemChanged(lastCollapsedItemPosition), 350);
-                                            } else {
-                                                notifyItemChanged(lastCollapsedItemPosition);
-                                            }
-                                        }
-
-                                        if (cancelShowMoreAnimation != null) {
-                                            AndroidUtilities.cancelRunOnUIThread(cancelShowMoreAnimation);
-                                        }
-                                        if (disableRemoveAnimation) {
-                                            showMoreAnimation = true;
-                                            AndroidUtilities.runOnUIThread(cancelShowMoreAnimation = () -> {
-                                                showMoreAnimation = false;
-                                                showMoreHeader = null;
-                                                if (parent != null) {
-                                                    parent.invalidate();
-                                                }
-                                            }, 400);
-                                        } else {
-                                            showMoreAnimation = false;
-                                        }
-                                    };
-                                }
-                            } else if (delegate != null && localMessagesCount > 0 && position - globalCount <= 1) {
-                                TLRPC.Chat chat = MessagesController.getInstance(currentAccount).getChat(-delegate.getSearchForumDialogId());
-                                title = LocaleController.formatString(R.string.SearchMessagesIn, (chat == null ? "null" : chat.monoforum ? ForumUtilities.getMonoForumTitle(currentAccount, chat) : chat.title));
-                            } else {
-                                messagesSectionPosition = position;
-                                customRightText = getFilterFromString(currentMessagesFilter);
-                                onClick = () -> {
-                                    ItemOptions o = ItemOptions.makeOptions(dialogsActivity, cell);
-                                    for (Filter f : Filter.values()) {
-                                        final boolean isCurrent = f.flags == currentMessagesFilter.flags;
-                                        o.addChecked(isCurrent, LocaleController.getString(f.strResId), () -> {
-                                            if (isCurrent) return;
-                                            cell.setRightText(getFilterFromString(currentMessagesFilter = f));
-                                            cell.setRightTextMargin(6);
-                                            searchResultMessages.clear();
-                                            forceLoadingMessages = true;
-                                            notifyDataSetChanged();
-                                            loadMoreSearchMessages();
-                                        });
+                                    final long now = SystemClock.elapsedRealtime();
+                                    if (now - lastShowMoreUpdate < 300) {
+                                        return;
                                     }
-                                    o
-                                        .setGravity(Gravity.RIGHT)
-                                        .setOnTopOfScrim()
-                                        .setDrawScrim(false)
-                                        .setDimAlpha(0)
-                                        .show();
+                                    lastShowMoreUpdate = now;
+
+                                    final int globalSearchCountAtClick = globalSearch.size();
+                                    int totalGlobalCount = globalSearch.isEmpty() ? 0 : globalSearchCountAtClick;
+                                    int collapsedVisibleCount = Math.min(3, globalSearchCountAtClick);
+                                    boolean disableRemoveAnimation = getItemCount() > rawPosition + (globalSearchCollapsed ? collapsedVisibleCount : totalGlobalCount) + 1;
+                                    if (itemAnimator != null) {
+                                        itemAnimator.setAddDuration(disableRemoveAnimation ? 45 : 200);
+                                        itemAnimator.setRemoveDuration(disableRemoveAnimation ? 80 : 200);
+                                        itemAnimator.setRemoveDelay(disableRemoveAnimation ? 270 : 0);
+                                    }
+                                    globalSearchCollapsed = !globalSearchCollapsed;
+                                    cell.setRightTextMargin(16);
+                                    cell.setRightText(globalSearchCollapsed ? LocaleController.getString(R.string.ShowMore) : LocaleController.getString(R.string.ShowLess), globalSearchCollapsed);
+                                    showMoreHeader = null;
+                                    View parent = (View) cell.getParent();
+                                    if (parent instanceof RecyclerView) {
+                                        RecyclerView listView = (RecyclerView) parent;
+                                        final int nextGraySectionPosition = !globalSearchCollapsed ? rawPosition + collapsedVisibleCount + 1 : rawPosition + totalGlobalCount + 1;
+                                        for (int i = 0; i < listView.getChildCount(); ++i) {
+                                            View child = listView.getChildAt(i);
+                                            if (listView.getChildAdapterPosition(child) == nextGraySectionPosition) {
+                                                showMoreHeader = child;
+                                                break;
+                                            }
+                                        }
+                                    }
+                                    final int lastCollapsedItemPosition = rawPosition + collapsedVisibleCount;
+                                    final int hiddenStartPosition = rawPosition + collapsedVisibleCount + 1;
+                                    final int hiddenCount = Math.max(0, globalSearchCountAtClick - 3);
+                                    if (!globalSearchCollapsed) {
+                                        notifyItemChanged(lastCollapsedItemPosition);
+                                        notifyItemRangeInserted(hiddenStartPosition, hiddenCount);
+                                    } else {
+                                        notifyItemRangeRemoved(hiddenStartPosition, hiddenCount);
+                                        if (disableRemoveAnimation) {
+                                            AndroidUtilities.runOnUIThread(() -> notifyItemChanged(lastCollapsedItemPosition), 350);
+                                        } else {
+                                            notifyItemChanged(lastCollapsedItemPosition);
+                                        }
+                                    }
+
+                                    if (cancelShowMoreAnimation != null) {
+                                        AndroidUtilities.cancelRunOnUIThread(cancelShowMoreAnimation);
+                                    }
+                                    if (disableRemoveAnimation) {
+                                        showMoreAnimation = true;
+                                        AndroidUtilities.runOnUIThread(cancelShowMoreAnimation = () -> {
+                                            showMoreAnimation = false;
+                                            showMoreHeader = null;
+                                            if (parent != null) {
+                                                parent.invalidate();
+                                            }
+                                        }, 400);
+                                    } else {
+                                        showMoreAnimation = false;
+                                    }
                                 };
-                                title = LocaleController.getString(R.string.SearchMessages);
                             }
+                        } else if (delegate != null && localMessagesCount > 0 && position - globalCount <= 1) {
+                            TLRPC.Chat chat = MessagesController.getInstance(currentAccount).getChat(-delegate.getSearchForumDialogId());
+                            title = LocaleController.formatString(R.string.SearchMessagesIn, (chat == null ? "null" : chat.monoforum ? ForumUtilities.getMonoForumTitle(currentAccount, chat) : chat.title));
+                        } else {
+                            messagesSectionPosition = position;
+                            customRightText = getFilterFromString(currentMessagesFilter);
+                            onClick = () -> {
+                                ItemOptions o = ItemOptions.makeOptions(dialogsActivity, cell);
+                                for (Filter f : Filter.values()) {
+                                    final boolean isCurrent = f.flags == currentMessagesFilter.flags;
+                                    o.addChecked(isCurrent, LocaleController.getString(f.strResId), () -> {
+                                        if (isCurrent) return;
+                                        cell.setRightText(getFilterFromString(currentMessagesFilter = f));
+                                        cell.setRightTextMargin(6);
+                                        searchResultMessages.clear();
+                                        forceLoadingMessages = true;
+                                        notifyDataSetChanged();
+                                        loadMoreSearchMessages();
+                                    });
+                                }
+                                o
+                                    .setGravity(Gravity.RIGHT)
+                                    .setOnTopOfScrim()
+                                    .setDrawScrim(false)
+                                    .setDimAlpha(0)
+                                    .show();
+                            };
+                            title = LocaleController.getString(R.string.SearchMessages);
                         }
                     }
 
@@ -2081,13 +2022,6 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                 ((CategoryAdapterRecycler) recyclerListView.getAdapter()).setIndex(position / 2);
                 break;
             }
-            case VIEW_TYPE_ADD_BY_PHONE: {
-                String str = (String) getItem(position);
-                TextCell cell = (TextCell) holder.itemView;
-                cell.setColors(-1, Theme.key_windowBackgroundWhiteBlueText2);
-                cell.setText(LocaleController.formatString("AddContactByPhone", R.string.AddContactByPhone, PhoneFormat.getInstance().format("+" + str)), false);
-                break;
-            }
         }
     }
 
@@ -2103,7 +2037,6 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
     }
 
     boolean globalSearchCollapsed = true;
-    boolean phoneCollapsed = true;
 
     @Override
     public int getItemViewType(int i) {
@@ -2147,10 +2080,6 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
             }
             i--;
         }
-        int phoneCount = searchAdapterHelper.getPhoneSearch().size();
-        if (phoneCount > 3 && phoneCollapsed) {
-            phoneCount = 3;
-        }
         int globalSearchCount = globalSearch.size();
         if (globalSearchCount > 3 && globalSearchCollapsed) {
             globalSearchCount = 3;
@@ -2173,19 +2102,6 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
             return VIEW_TYPE_PROFILE_CELL;
         }
         i -= localServerCount;
-        if (i >= 0 && i < phoneCount) {
-            Object object = getItem(i);
-            if (object instanceof String) {
-                String str = (String) object;
-                if ("section".equals(str)) {
-                    return VIEW_TYPE_GRAY_SECTION;
-                } else {
-                    return VIEW_TYPE_ADD_BY_PHONE;
-                }
-            }
-            return VIEW_TYPE_PROFILE_CELL;
-        }
-        i -= phoneCount;
         if (i >= 0 && i < globalCount) {
             if (i == 0) {
                 return VIEW_TYPE_GRAY_SECTION;

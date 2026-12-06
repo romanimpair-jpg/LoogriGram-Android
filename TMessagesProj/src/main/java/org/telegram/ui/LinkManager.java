@@ -181,10 +181,6 @@ public class LinkManager {
                 presentFragment(new GroupCreateActivity(new Bundle()), false);
                 return true;
             }
-            if ("contact".equalsIgnoreCase(second)) {
-                new NewContactBottomSheet(getLastFragment(), activity).show();
-                return true;
-            }
             if ("channel".equalsIgnoreCase(second)) {
                 SharedPreferences preferences = MessagesController.getGlobalMainSettings();
                 if (!BuildVars.DEBUG_VERSION && preferences.getBoolean("channel_intro", false)) {
@@ -208,28 +204,10 @@ public class LinkManager {
         // Stories are not posted here; those links fall through to
         // LaunchActivity, which answers them as links this client cannot open.
 
-        if ("contacts".equalsIgnoreCase(first)) {
-            if ("new".equalsIgnoreCase(second)) {
-                new NewContactBottomSheet(getLastFragment(), activity).show();
-                return true;
-            }
-
-            final Bundle args = new Bundle();
-            args.putBoolean("needPhonebook", true);
-            args.putBoolean("needFinishFragment", true);
-            presentFragment(new ContactsActivity(args));
-
-            if ("search".equalsIgnoreCase(second)) {
-                // TODO
-            }
-            if ("sort".equalsIgnoreCase(second)) {
-                // TODO
-            }
-            if ("invite".equalsIgnoreCase(second)) {
-                scrollTo("phonebookRow");
-            }
-            return true;
-        }
+        // LoogriGram: tg://new/contact and tg://contacts (the list, /new, /search,
+        // /sort, /invite) opened New Contact or the contact list. There are no
+        // contacts (2026-12-06); those links fall through to LaunchActivity,
+        // which answers them as links this client cannot open.
 
 
         return false;

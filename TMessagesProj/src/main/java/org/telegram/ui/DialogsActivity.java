@@ -6757,12 +6757,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 if (searchViewPager != null && searchViewPager.dialogsSearchAdapter.isHashtagSearch()) {
                     fragmentSearchField.editText.setText(str);
                     fragmentSearchField.editText.setSelection(str.length());
-                } else if (!str.equals("section")) {
-                    NewContactBottomSheet activity = new NewContactBottomSheet(DialogsActivity.this, getContext());
-                    activity.setInitialPhoneNumber(str, true);
-//                    presentFragment(activity);
-                    activity.show();
                 }
+                // LoogriGram: a number typed into search was offered as "Add
+                // +N to contacts" (NewContactBottomSheet), under the contacts
+                // whose numbers began with it. No contacts (2026-12-06).
             // LoogriGram: a search hit could be someone in the address book
             // who is not on Telegram; tapping them offered to text an invite.
             } else if (obj instanceof TLRPC.TL_forumTopic && rightSlidingDialogContainer != null && rightSlidingDialogContainer.getFragment() instanceof TopicsFragment) {

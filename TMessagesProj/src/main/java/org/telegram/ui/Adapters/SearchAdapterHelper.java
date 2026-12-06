@@ -12,12 +12,10 @@ import android.util.Pair;
 
 import androidx.collection.LongSparseArray;
 
-import org.telegram.PhoneFormat.PhoneFormat;
 import org.telegram.SQLite.SQLiteCursor;
 import org.telegram.SQLite.SQLitePreparedStatement;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ChatObject;
-import org.telegram.messenger.ContactsController;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessagesController;
@@ -73,8 +71,6 @@ public class SearchAdapterHelper {
     private final LongSparseArray<TLObject> globalSearchMap = new LongSparseArray<>();
     private final ArrayList<TLObject> groupSearch = new ArrayList<>();
     private final LongSparseArray<TLObject> groupSearchMap = new LongSparseArray<>();
-    private final LongSparseArray<TLObject> phoneSearchMap = new LongSparseArray<>();
-    private final ArrayList<Object> phonesSearch = new ArrayList<>();
     private ArrayList<Object> localSearchResults;
     private ArrayList<DialogsSearchAdapter.RecentSearchObject> localRecentResults;
 
@@ -106,13 +102,13 @@ public class SearchAdapterHelper {
     public boolean isSearchInProgress() {
         return pendingRequestIds.size() > 0;
     }
-    public void queryServerSearch(String query, boolean allowUsername, boolean allowChats, boolean allowBots, boolean allowSelf, boolean canAddGroupsOnly, long channelId, boolean phoneNumbers, int type, int searchId) {
-        queryServerSearch(query, allowUsername, allowChats, allowBots, allowSelf, canAddGroupsOnly, channelId, phoneNumbers, type, searchId, 0, null);
+    public void queryServerSearch(String query, boolean allowUsername, boolean allowChats, boolean allowBots, boolean allowSelf, boolean canAddGroupsOnly, long channelId, int type, int searchId) {
+        queryServerSearch(query, allowUsername, allowChats, allowBots, allowSelf, canAddGroupsOnly, channelId, type, searchId, 0, null);
     }
-    public void queryServerSearch(String query, boolean allowUsername, boolean allowChats, boolean allowBots, boolean allowSelf, boolean canAddGroupsOnly, long channelId, boolean phoneNumbers, int type, int searchId, long exceptDialogId) {
-        queryServerSearch(query, allowUsername, allowChats, allowBots, allowSelf, canAddGroupsOnly, channelId, phoneNumbers, type, searchId, exceptDialogId, null);
+    public void queryServerSearch(String query, boolean allowUsername, boolean allowChats, boolean allowBots, boolean allowSelf, boolean canAddGroupsOnly, long channelId, int type, int searchId, long exceptDialogId) {
+        queryServerSearch(query, allowUsername, allowChats, allowBots, allowSelf, canAddGroupsOnly, channelId, type, searchId, exceptDialogId, null);
     }
-    public void queryServerSearch(String query, boolean allowUsername, boolean allowChats, boolean allowBots, boolean allowSelf, boolean canAddGroupsOnly, long channelId, boolean phoneNumbers, int type, int searchId, long exceptDialogId, Runnable onEnd) {
+    public void queryServerSearch(String query, boolean allowUsername, boolean allowChats, boolean allowBots, boolean allowSelf, boolean canAddGroupsOnly, long channelId, int type, int searchId, long exceptDialogId, Runnable onEnd) {
         for (int reqId : pendingRequestIds) {
             ConnectionsManager.getInstance(currentAccount).cancelRequest(reqId, true);
         }
@@ -123,8 +119,6 @@ public class SearchAdapterHelper {
             globalSearch.clear();
             globalSearchMap.clear();
             localServerSearch.clear();
-            phonesSearch.clear();
-            phoneSearchMap.clear();
             delegate.onDataSetChanged(searchId);
             return;
         }
@@ -275,32 +269,9 @@ public class SearchAdapterHelper {
                 hasChanged = false;
             }
         }
-        if (!canAddGroupsOnly && phoneNumbers && query.startsWith("+") && query.length() > 3) {
-            phonesSearch.clear();
-            phoneSearchMap.clear();
-            String phone = PhoneFormat.stripExceptNumbers(query);
-            ArrayList<TLRPC.TL_contact> arrayList = ContactsController.getInstance(currentAccount).contacts;
-            boolean hasFullMatch = false;
-            for (int a = 0, N = arrayList.size(); a < N; a++) {
-                TLRPC.TL_contact contact = arrayList.get(a);
-                TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(contact.user_id);
-                if (user == null) {
-                    continue;
-                }
-                if (user.phone != null && user.phone.startsWith(phone)) {
-                    if (!hasFullMatch) {
-                        hasFullMatch = user.phone.length() == phone.length();
-                    }
-                    phonesSearch.add(user);
-                    phoneSearchMap.put(user.id, user);
-                }
-            }
-            if (!hasFullMatch) {
-                phonesSearch.add("section");
-                phonesSearch.add(phone);
-            }
-            hasChanged = false;
-        }
+        // LoogriGram: a query starting with + listed the contacts whose numbers
+        // began with it, and offered to add the number as one. No contacts
+        // (2026-12-06).
 
         final AtomicInteger gotResponses = new AtomicInteger(0);
         final ArrayList<Pair<TLObject, TLRPC.TL_error>> responses = new ArrayList<>();
@@ -452,11 +423,6 @@ public class SearchAdapterHelper {
                     groupSearch.remove(participant);
                     groupSearchMap.remove(user.id);
                 }
-                Object object = phoneSearchMap.get(user.id);
-                if (object != null) {
-                    phonesSearch.remove(object);
-                    phoneSearchMap.remove(user.id);
-                }
             } else if (obj instanceof TLRPC.Chat) {
                 TLRPC.Chat chat = (TLRPC.Chat) obj;
                 TLRPC.Chat c = (TLRPC.Chat) globalSearchMap.get(-chat.id);
@@ -581,10 +547,6 @@ public class SearchAdapterHelper {
 
     public ArrayList<TLObject> getGlobalSearch() {
         return globalSearch;
-    }
-
-    public ArrayList<Object> getPhoneSearch() {
-        return phonesSearch;
     }
 
     public ArrayList<TLObject> getLocalServerSearch() {

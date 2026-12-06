@@ -1367,11 +1367,11 @@ public class UsersSelectActivity extends BaseFragment implements NotificationCen
                 searchResultNames.clear();
                 searchAdapterHelper.mergeResults(null);
 
-                searchAdapterHelper.queryServerSearch(null, true, false, false, false, false, 0, false, 0, 0);
+                searchAdapterHelper.queryServerSearch(null, true, false, false, false, false, 0, 0, 0);
                 notifyDataSetChanged();
             } else {
                 Utilities.searchQueue.postRunnable(searchRunnable = () -> AndroidUtilities.runOnUIThread(() -> {
-                    searchAdapterHelper.queryServerSearch(query, true, true, true, allowSelf, false, 0, false, 0, 0);
+                    searchAdapterHelper.queryServerSearch(query, true, true, true, allowSelf, false, 0, 0, 0);
                     Utilities.searchQueue.postRunnable(searchRunnable = () -> {
                         String search1 = query.trim().toLowerCase();
                         if (search1.length() == 0) {

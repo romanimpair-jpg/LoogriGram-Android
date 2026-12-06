@@ -481,7 +481,7 @@ public class GroupVoipInviteAlert extends UsersAlertBase {
                 searchRunnable = null;
             }
             searchAdapterHelper.mergeResults(null);
-            searchAdapterHelper.queryServerSearch(null, true, false, true, false, false, currentChat.id, false, ChatUsersActivity.TYPE_USERS, -1);
+            searchAdapterHelper.queryServerSearch(null, true, false, true, false, false, currentChat.id, ChatUsersActivity.TYPE_USERS, -1);
 
             if (!TextUtils.isEmpty(query)) {
                 emptyView.showProgress(true, true);
@@ -571,7 +571,7 @@ public class GroupVoipInviteAlert extends UsersAlertBase {
                 } else {
                     searchInProgress = false;
                 }
-                searchAdapterHelper.queryServerSearch(query, ChatObject.canAddUsers(currentChat), false, true, false, false, ChatObject.isChannel(currentChat) ? currentChat.id : 0, false, ChatUsersActivity.TYPE_USERS, searchId);
+                searchAdapterHelper.queryServerSearch(query, ChatObject.canAddUsers(currentChat), false, true, false, false, ChatObject.isChannel(currentChat) ? currentChat.id : 0, ChatUsersActivity.TYPE_USERS, searchId);
             });
         }
 

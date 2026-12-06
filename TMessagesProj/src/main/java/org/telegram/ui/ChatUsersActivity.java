@@ -2685,7 +2685,7 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
             searchResultMap.clear();
             searchResultNames.clear();
             searchAdapterHelper.mergeResults(null);
-            searchAdapterHelper.queryServerSearch(null, type != 0, false, true, false, false, ChatObject.isChannel(currentChat) ? chatId : 0, false, type, 0);
+            searchAdapterHelper.queryServerSearch(null, type != 0, false, true, false, false, ChatObject.isChannel(currentChat) ? chatId : 0, type, 0);
             notifyDataSetChanged();
 
             if (!TextUtils.isEmpty(query)) {
@@ -2823,7 +2823,7 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
                 } else {
                     searchInProgress = false;
                 }
-                searchAdapterHelper.queryServerSearch(query, selectType != SELECT_TYPE_MEMBERS, false, true, false, false, ChatObject.isChannel(currentChat) ? chatId : 0, false, type, 1, 0, addContacts);
+                searchAdapterHelper.queryServerSearch(query, selectType != SELECT_TYPE_MEMBERS, false, true, false, false, ChatObject.isChannel(currentChat) ? chatId : 0, type, 1, 0, addContacts);
             });
         }
 

@@ -278,11 +278,6 @@
     <string name="UpdateContactsMessage">O Telegram detectou muitos contatos não sincronizados, deseja sincronizá-los agora? Escolha \'OK\' se você está usando seu próprio celular, cartão SIM e conta do Google.</string>
     <string name="SortedByName">Listado por Nome</string>
     <string name="SortedByLastSeen">Listado por Visto por Último</string>
-    <string name="AddContactByPhone">Adicionar %1$s</string>
-    <string name="PhoneNumberSearch">Número de telefone</string>
-    <string name="NewContactAlertTitle">Novo contato</string>
-    <string name="NewContactAlertMessage">O número de telefone **%1$s** não está nos seus contatos. Deseja adicionar?</string>
-    <string name="NewContactAlertButton">Adicionar contato</string>
     <!--settings view-->
     <string name="ResetNotificationsText">Todas as configurações de notificação foram redefinidas</string>
     <string name="ResetNotificationsAlertTitle">Redefinir todas as notificações</string>

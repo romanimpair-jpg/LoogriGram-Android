@@ -94,7 +94,6 @@ import org.telegram.messenger.BuildConfig;
 import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.ContactsController;
-import org.telegram.messenger.ContactsLoadingObserver;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.FileLoader;
 import org.telegram.messenger.FileLog;
@@ -1514,16 +1513,12 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         boolean audioCallUser = false;
         boolean videoCallUser = false;
         boolean needCallAlert = false;
-        boolean newContact = false;
-        boolean newContactAlert = false;
         boolean scanQr = false;
         boolean openBot = false;
         long botId = 0;
         long botType = -1;
         String searchQuery = null;
         String callSearchQuery = null;
-        String newContactName = null;
-        String newContactPhone = null;
         String conferenceSlug = null;
         boolean forceNotInternalForApps = intent.getBooleanExtra(EXTRA_FORCE_NOT_INTERNAL_APPS, false);
         boolean forceRequest = intent.getBooleanExtra(EXTRA_FORCE_REQUEST, false);
@@ -2517,57 +2512,39 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                                         showCallLog = true;
                                     } else if ((url.startsWith("tg:call") || url.startsWith("tg://call"))) {
                                         if (UserConfig.getInstance(currentAccount).isClientActivated()) {
-                                            final String extraForceCall = "extra_force_call";
                                             final String slug = data.getQueryParameter("slug");
                                             if (!TextUtils.isEmpty(slug)) {
                                                 conferenceSlug = slug;
-                                            } else if (ContactsController.getInstance(currentAccount).contactsLoaded || intent.hasExtra(extraForceCall)) {
+                                            } else {
+                                                // LoogriGram: no contacts (2026-12-06). An assistant's
+                                                // name or number was matched against the contact list,
+                                                // waiting for it to load, and a number not in it offered
+                                                // to add it as a contact. It is matched against the
+                                                // people we have chats with now; anything else opens
+                                                // the user picker on the name.
                                                 final String callFormat = data.getQueryParameter("format");
                                                 final String callUserName = data.getQueryParameter("name");
                                                 final String callPhone = data.getQueryParameter("phone");
-                                                final List<TLRPC.TL_contact> contacts = findContacts(callUserName, callPhone, false);
-
-                                                if (contacts.isEmpty() && callPhone != null) {
-                                                    newContactName = callUserName;
-                                                    newContactPhone = callPhone;
-                                                    newContactAlert = true;
+                                                final List<TLRPC.User> users = findChatUsers(callUserName, callPhone);
+                                                if (users.size() == 1) {
+                                                    push_user_id = users.get(0).id;
                                                 } else {
-                                                    if (contacts.size() == 1) {
-                                                        push_user_id = contacts.get(0).user_id;
-                                                    }
-
-                                                    if (push_user_id == 0) {
-                                                        callSearchQuery = callUserName != null ? callUserName : "";
-                                                    }
-
-                                                    if ("video".equalsIgnoreCase(callFormat)) {
-                                                        videoCallUser = true;
-                                                    } else {
-                                                        audioCallUser = true;
-                                                    }
-
-                                                    needCallAlert = true;
+                                                    callSearchQuery = callUserName != null ? callUserName : "";
                                                 }
-                                            } else {
-                                                final Intent copyIntent = new Intent(intent);
-                                                copyIntent.removeExtra(EXTRA_ACTION_TOKEN);
-                                                copyIntent.putExtra(extraForceCall, true);
-                                                ContactsLoadingObserver.observe((contactsLoaded) -> handleIntent(copyIntent, true, false, false), 1000);
+
+                                                if ("video".equalsIgnoreCase(callFormat)) {
+                                                    videoCallUser = true;
+                                                } else {
+                                                    audioCallUser = true;
+                                                }
+
+                                                needCallAlert = true;
                                             }
                                         }
                                     } else if ((url.startsWith("tg:scanqr") || url.startsWith("tg://scanqr"))) {
                                         scanQr = true;
-                                    } else if ((url.startsWith("tg:addcontact") || url.startsWith("tg://addcontact"))) {
-                                        url = url.replace("tg:addcontact", "tg://telegram.org").replace("tg://addcontact", "tg://telegram.org");
-                                        data = Uri.parse(url);
-                                        newContactName = data.getQueryParameter("name");
-
-                                        // use getQueryParameters to keep the "+" sign
-                                        List<String> phoneParams = data.getQueryParameters("phone");
-                                        if (phoneParams != null && phoneParams.size() > 0) {
-                                            newContactPhone = phoneParams.get(0);
-                                        }
-                                        newContact = true;
+                                    // LoogriGram: tg:addcontact opened New Contact with a name
+                                    // and number; there are no contacts (2026-12-06).
                                     } else if (url.startsWith("tg:addlist") || url.startsWith("tg://addlist")) {
                                         url = url.replace("tg:addlist", "tg://telegram.org").replace("tg://addlist", "tg://telegram.org");
                                         data = Uri.parse(url);
@@ -2996,49 +2973,10 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                 pushOpened = true;
             } else if (!TextUtils.isEmpty(conferenceSlug)) {
                 GroupCallSheet.show(this, currentAccount, 0, conferenceSlug, progress);
-            } else if (newContact) {
-                final NewContactBottomSheet fragment = new NewContactBottomSheet(actionBarLayout.getLastFragment(), this);
-                if (newContactName != null) {
-                    final String[] names = newContactName.split(" ", 2);
-                    fragment.setInitialName(names[0], names.length > 1 ? names[1] : null);
-                }
-                if (newContactPhone != null) {
-                    fragment.setInitialPhoneNumber(PhoneFormat.stripExceptNumbers(newContactPhone, true), false);
-                }
-                fragment.show();
-               // getActionBarLayout().presentFragment(new INavigationLayout.NavigationParams(fragment).setNoAnimation(true));
-                if (AndroidUtilities.isTablet()) {
-                    actionBarLayout.rebuildFragments(INavigationLayout.REBUILD_FLAG_REBUILD_LAST);
-                    rightActionBarLayout.rebuildFragments(INavigationLayout.REBUILD_FLAG_REBUILD_LAST);
-                }
-                pushOpened = true;
             } else if (showGroupVoip) {
                 GroupCallActivity.create(this, AccountInstance.getInstance(currentAccount), null, null, false, null);
                 if (GroupCallActivity.groupCallInstance != null) {
                     GroupCallActivity.groupCallUiVisible = true;
-                }
-            } else if (newContactAlert) {
-                final BaseFragment lastFragment = actionBarLayout.getLastFragment();
-                if (lastFragment != null && lastFragment.getParentActivity() != null) {
-                    final String finalNewContactName = newContactName;
-                    final String finalNewContactPhone = NewContactBottomSheet.getPhoneNumber(this, UserConfig.getInstance(currentAccount).getCurrentUser(), newContactPhone, false);
-                    final AlertDialog newContactAlertDialog = new AlertDialog.Builder(lastFragment.getParentActivity())
-                            .setTitle(LocaleController.getString(R.string.NewContactAlertTitle))
-                            .setMessage(AndroidUtilities.replaceTags(LocaleController.formatString("NewContactAlertMessage", R.string.NewContactAlertMessage, PhoneFormat.getInstance().format(finalNewContactPhone))))
-                            .setPositiveButton(LocaleController.getString(R.string.NewContactAlertButton), (d, i) -> {
-                                final NewContactBottomSheet fragment = new NewContactBottomSheet(lastFragment, this);
-                                fragment.setInitialPhoneNumber(finalNewContactPhone, false);
-                                if (finalNewContactName != null) {
-                                    final String[] names = finalNewContactName.split(" ", 2);
-                                    fragment.setInitialName(names[0], names.length > 1 ? names[1] : null);
-                                }
-                                fragment.show();
-                                //lastFragment.presentFragment(fragment);
-                            })
-                            .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
-                            .create();
-                    lastFragment.showDialog(newContactAlertDialog);
-                    pushOpened = true;
                 }
             } else if (showCallLog) {
                 getActionBarLayout().presentFragment(new INavigationLayout.NavigationParams(new CallLogActivity()).setNoAnimation(true));
@@ -5299,31 +5237,39 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         });
     }
 
-    private List<TLRPC.TL_contact> findContacts(String userName, String userPhone, boolean allowSelf) {
-        final MessagesController messagesController = MessagesController.getInstance(currentAccount);
-        final ContactsController contactsController = ContactsController.getInstance(currentAccount);
-        final List<TLRPC.TL_contact> contacts = new ArrayList<>(contactsController.contacts);
-        final List<TLRPC.TL_contact> foundContacts = new ArrayList<>();
+    // LoogriGram: findContacts did this over the contact list, which is gone
+    // (2026-12-06): a number, then the last seven digits, then the name and its
+    // transliteration, then the username.
+    private List<TLRPC.User> findChatUsers(String userName, String userPhone) {
+        final List<TLRPC.User> users = new ArrayList<>();
+        for (TLRPC.User user : MessagesController.getInstance(currentAccount).getPrivateChatUsers()) {
+            if (!user.bot) {
+                users.add(user);
+            }
+        }
+        final List<TLRPC.User> foundUsers = new ArrayList<>();
 
         if (userPhone != null) {
             userPhone = PhoneFormat.stripExceptNumbers(userPhone);
-            TLRPC.TL_contact contact = contactsController.contactsByPhone.get(userPhone);
-            if (contact == null) {
-                String shortUserPhone = userPhone.substring(Math.max(0, userPhone.length() - 7));
-                contact = contactsController.contactsByShortPhone.get(shortUserPhone);
-            }
-            if (contact != null) {
-                final TLRPC.User user = messagesController.getUser(contact.user_id);
-                if (user != null && (!user.self || allowSelf)) {
-                    foundContacts.add(contact);
-                } else {
-                    // disable search by name
-                    userName = null;
+            final String shortUserPhone = userPhone.substring(Math.max(0, userPhone.length() - 7));
+            TLRPC.User found = null;
+            for (int i = 0; i < users.size() && found == null; i++) {
+                if (userPhone.equals(users.get(i).phone)) {
+                    found = users.get(i);
                 }
+            }
+            for (int i = 0; i < users.size() && found == null; i++) {
+                final String phone = users.get(i).phone;
+                if (phone != null && phone.endsWith(shortUserPhone)) {
+                    found = users.get(i);
+                }
+            }
+            if (found != null) {
+                foundUsers.add(found);
             }
         }
 
-        if (foundContacts.isEmpty() && userName != null) {
+        if (foundUsers.isEmpty() && userName != null) {
             final String query1 = userName.trim().toLowerCase();
             if (!TextUtils.isEmpty(query1)) {
                 String query2 = LocaleController.getInstance().getTranslitString(query1);
@@ -5331,55 +5277,41 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                     query2 = null;
                 }
                 final String[] queries = new String[]{query1, query2};
-                for (int i = 0, size = contacts.size(); i < size; i++) {
-                    final TLRPC.TL_contact contact = contacts.get(i);
-                    if (contact != null) {
-                        final TLRPC.User user = messagesController.getUser(contact.user_id);
-                        if (user != null) {
-                            if (user.self && !allowSelf) {
-                                continue;
-                            }
+                for (int i = 0, size = users.size(); i < size; i++) {
+                    final TLRPC.User user = users.get(i);
+                    final String[] names = new String[2];
+                    names[0] = ContactsController.formatName(user.first_name, user.last_name).toLowerCase();
+                    names[1] = LocaleController.getInstance().getTranslitString(names[0]);
+                    if (names[0].equals(names[1])) {
+                        names[1] = null;
+                    }
 
-                            final String[] names = new String[3];
-                            names[0] = ContactsController.formatName(user.first_name, user.last_name).toLowerCase();
-                            names[1] = LocaleController.getInstance().getTranslitString(names[0]);
-                            if (names[0].equals(names[1])) {
-                                names[1] = null;
+                    boolean found = false;
+                    for (String q : queries) {
+                        if (q == null) {
+                            continue;
+                        }
+                        for (int j = 0; j < names.length; j++) {
+                            final String name = names[j];
+                            if (name != null && (name.startsWith(q) || name.contains(" " + q))) {
+                                found = true;
+                                break;
                             }
-                            if (UserObject.isReplyUser(user)) {
-                                names[2] = LocaleController.getString(R.string.RepliesTitle).toLowerCase();
-                            } else if (user.self) {
-                                names[2] = LocaleController.getString(R.string.SavedMessages).toLowerCase();
-                            }
-
-                            boolean found = false;
-                            for (String q : queries) {
-                                if (q == null) {
-                                    continue;
-                                }
-                                for (int j = 0; j < names.length; j++) {
-                                    final String name = names[j];
-                                    if (name != null && (name.startsWith(q) || name.contains(" " + q))) {
-                                        found = true;
-                                        break;
-                                    }
-                                }
-                                String username = UserObject.getPublicUsername(user);
-                                if (!found && username != null && username.startsWith(q)) {
-                                    found = true;
-                                }
-                                if (found) {
-                                    foundContacts.add(contact);
-                                    break;
-                                }
-                            }
+                        }
+                        String username = UserObject.getPublicUsername(user);
+                        if (!found && username != null && username.startsWith(q)) {
+                            found = true;
+                        }
+                        if (found) {
+                            foundUsers.add(user);
+                            break;
                         }
                     }
                 }
             }
         }
 
-        return foundContacts;
+        return foundUsers;
     }
 
     // LoogriGram: the update check, now ours.

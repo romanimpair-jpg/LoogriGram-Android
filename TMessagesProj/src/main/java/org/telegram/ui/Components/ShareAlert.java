@@ -3261,7 +3261,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
             }
             searchResult.clear();
             searchAdapterHelper.mergeResults(null);
-            searchAdapterHelper.queryServerSearch(null, true, true, true, true, false, 0, false, 0, 0);
+            searchAdapterHelper.queryServerSearch(null, true, true, true, true, false, 0, 0, 0);
             notifyDataSetChanged();
             checkCurrentList(true);
 
@@ -3281,7 +3281,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
                         if (searchId != lastSearchId) {
                             return;
                         }
-                        searchAdapterHelper.queryServerSearch(query, true, true, true, true, false, 0, false, 0, searchId);
+                        searchAdapterHelper.queryServerSearch(query, true, true, true, true, false, 0, 0, searchId);
                     });
                 }, 300);
             }

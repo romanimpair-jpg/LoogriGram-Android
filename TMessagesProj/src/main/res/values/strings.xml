@@ -1836,16 +1836,11 @@
     <string name="UpdateContactsMessage">Telegram has detected many unsynced contacts, would you like to sync them now? Choose \'OK\' if you\'re using your own device, SIM card and Google account.</string>
     <string name="SortedByName">Sorted by name</string>
     <string name="SortedByLastSeen">Sorted by last seen time</string>
-    <string name="AddContactByPhone">Add %1$s</string>
-    <string name="PhoneNumberSearch">Phone number</string>
     <string name="NoContactsYet2Invite">Invite Friends ></string>
 
     <string name="NoContactsYet3">Add Contacts</string>
     <string name="NoContactsYet3Sub">You have no contacts on Telegram yet. How about adding them?</string>
 
-    <string name="NewContactAlertTitle">New contact</string>
-    <string name="NewContactAlertMessage">Phone number **%1$s** is not in your contacts list. Do you want to add it?</string>
-    <string name="NewContactAlertButton">Add contact</string>
     <string name="Gift2AvailabilitySold_other">%d sold</string>
     <string name="Gift2AvailabilityLeft_other">%d left</string>
     <!--group create view-->
@@ -5713,8 +5708,6 @@
     <string name="SetUserPhotoSelfAlertMessage">Do you want to set this photo for your profile?</string>
     <string name="SuggestPhotoShort">Suggest</string>
     <string name="RemovePublicPhoto">Remove Public Photo</string>
-    <string name="NewContactTitle">New Contact</string>
-    <string name="CreateContact">Create Contact</string>
     <string name="ActionSuggestPhoto">Suggested Photo</string>
     <string name="ActionSuggestVideo">Suggested Video</string>
     <string name="ActionSuggestPhotoFromYouDescription">You suggested %s to use this photo for their account</string>
@@ -8919,8 +8912,6 @@
     <string name="MessageScheduledRepeatDeletePostponeMonths_one">Postpone By %d Month</string>
     <string name="MessageScheduledRepeatDeletePostponeMonths_other">Postpone By %d Months</string>
     <string name="MessageScheduledRepeatDeletePostponeYear">Postpone By 1 Year</string>
-    <string name="AddContactSync">Sync Contact to Phone</string>
-    <string name="AddContactQr">Add via QR Code</string>
 
     <string name="Gift2ActiveAuctionsActiveAuctionTitle">Active Auction</string>
     <string name="Gift2ActiveAuctionsActiveAuctionsTitle">%d Active Auctions</string>

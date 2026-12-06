@@ -94,7 +94,6 @@ import org.telegram.ui.Cells.UserCell;
 import org.telegram.ui.Components.AlertsCreator;
 import org.telegram.ui.Components.Bulletin;
 import org.telegram.ui.Components.BulletinFactory;
-import org.telegram.ui.Components.ContactsEmptyView;
 import org.telegram.ui.Components.CubicBezierInterpolator;
 import org.telegram.ui.Components.EditTextBoldCursor;
 import org.telegram.ui.Components.FlickerLoadingView;
@@ -144,8 +143,6 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
     private ActionBarMenuItem sortItem;
     private boolean sortByName;
 
-    private FragmentFloatingButton floatingButton;
-    private boolean floatingButtonVisibleByScroll = true;
     private SizeNotifierFrameLayout contentView;
 
     private boolean searchWas;
@@ -351,7 +348,6 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
             @Override
             public void onSearchExpand() {
                 searching = true;
-                checkUi_floatingButtonVisible();
             }
 
             @Override
@@ -366,7 +362,6 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
                 listView.setVerticalScrollBarEnabled(false);
                 listView.getFastScroll().topOffset = dp(90);
                 // emptyView.setText(LocaleController.getString(R.string.NoContacts));
-                checkUi_floatingButtonVisible();
             }
 
             @Override
@@ -402,7 +397,7 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
         }
 
         listView = new RecyclerListView(context);
-        searchListViewAdapter = new SearchAdapter(listView, context, ignoreUsers, selectedContacts, allowUsernameSearch, false, false, allowBots, allowSelf, true, 0, resourceProvider) {
+        searchListViewAdapter = new SearchAdapter(listView, context, ignoreUsers, selectedContacts, allowUsernameSearch, false, false, allowBots, allowSelf, 0, resourceProvider) {
             @Override
             protected void onSearchProgressChanged() {
                 if (!searchInProgress() && getItemCount() == 0) {
@@ -434,7 +429,6 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
             @Override
             public int getSectionCount() {
                 final int result = super.getSectionCount();
-                checkUi_floatingButtonVisible();
                 checkUi_sortItem();
                 checkUi_searchFieldHint();
                 return result;
@@ -513,7 +507,6 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
                 checkUi_emptyView();
                 checkUi_searchButton();
                 checkUi_sortItem();
-                checkUi_floatingButtonPosition();
                 checkUi_searchFieldY();
             }
         };
@@ -600,17 +593,6 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
                             }
                         }
                     }
-                } else if (object instanceof String) {
-                    String str = (String) object;
-                    if (!str.equals("section")) {
-                        if (MessagesController.getInstance(currentAccount).isFrozen()) {
-                            AccountFrozenAlert.show(currentAccount);
-                            return;
-                        }
-                        NewContactBottomSheet activity = new NewContactBottomSheet(ContactsActivity.this, getContext());
-                        activity.setInitialPhoneNumber(str, true);
-                        activity.show();
-                    }
                 }
             } else {
                 if (listViewAdapter.includeSearch) {
@@ -621,13 +603,6 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
                 int row = listViewAdapter.getPositionInSectionForPosition(position);
 
                 if (row < 0 || section < 0) {
-                    return;
-                }
-
-                if (view instanceof ViewGroup && ((ViewGroup) view).getChildAt(0) instanceof ContactsEmptyView) {
-                    if (floatingButton != null) {
-                        floatingButton.performClick();
-                    }
                     return;
                 }
 
@@ -730,8 +705,6 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
             return false;
         });
         listView.setOnScrollListener(new RecyclerView.OnScrollListener() {
-            private boolean scrollUpdated;
-            private boolean scrollingManually;
 
             @Override
             public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState) {
@@ -755,9 +728,6 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
                     if (searching && searchWas || searchField.editText.isFocused()) {
                         AndroidUtilities.hideKeyboard(getParentActivity().getCurrentFocus());
                     }
-                    scrollingManually = true;
-                } else {
-                    scrollingManually = false;
                 }
 //                lastListScrollState = newState;
             }
@@ -769,15 +739,6 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
                 final int firstVisibleItem = layoutManager.findFirstVisibleItemPosition();
                 final View topChild = recyclerView.getChildAt(0);
                 final int firstViewTop = topChild != null ? topChild.getTop() : 0;
-
-                if (floatingButton != null && !searching) {
-                    boolean goingDown = dy > 0;
-                    if (dy != 0 && scrollUpdated && (goingDown || scrollingManually)) {
-                        floatingButtonVisibleByScroll = !goingDown;
-                        checkUi_floatingButtonVisible();
-                    }
-                    scrollUpdated = true;
-                }
 
 //                if (scrollingManually) {
 //                    final boolean searchForcedVisible = animatorSearchHasQuery.getValue() || (firstVisibleItem == 0 && firstViewTop >= (listView.getPaddingTop() /*- dp(DialogsActivity.SEARCH_FIELD_HEIGHT)*/));
@@ -805,21 +766,8 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
             }
         });
 
-        if (!createSecretChat && !returnAsResult) {
-            floatingButton = new FragmentFloatingButton(context, resourceProvider);
-            contentView.addView(floatingButton, FragmentFloatingButton.createDefaultLayoutParams());
-            floatingButton.setOnClickListener(v -> {
-                if (MessagesController.getInstance(currentAccount).isFrozen()) {
-                    AccountFrozenAlert.show(currentAccount);
-                    return;
-                }
-                new NewContactBottomSheet(ContactsActivity.this, getContext()).show();
-            });
-
-            floatingButton.setAnimation(R.raw.write_contacts_fab_icon, 44);
-            floatingButton.imageView.getAnimatedDrawable().setCurrentFrame(floatingButton.imageView.getAnimatedDrawable().getFramesCount() - 1);
-            floatingButton.setContentDescription(getString(R.string.CreateNewContact));
-        }
+        // LoogriGram: the floating button opened New Contact
+        // (NewContactBottomSheet). No contacts (2026-12-06).
 
         if (initialSearchString != null) {
             actionBar.openSearchField(initialSearchString, false);
@@ -841,12 +789,6 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
         checkUi_searchFieldHint();
 
         Bulletin.addDelegate(this, new Bulletin.Delegate() {
-            @Override
-            public void onBottomOffsetChange(float offset) {
-                additionalFloatingTranslation = Math.max(0, offset - navigationBarHeight - additionFloatingButtonOffset);
-                checkUi_floatingButtonPosition();
-            }
-
             @Override
             public int getBottomOffset(int tag) {
                 return navigationBarHeight + additionFloatingButtonOffset;
@@ -1278,11 +1220,6 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
         themeDescriptions.add(new ThemeDescription(listView, ThemeDescription.FLAG_TEXTCOLOR | ThemeDescription.FLAG_CHECKTAG, new Class[]{TextCell.class}, new String[]{"textView"}, null, null, null, Theme.key_windowBackgroundWhiteBlueText2));
         themeDescriptions.add(new ThemeDescription(listView, 0, new Class[]{TextCell.class}, new String[]{"imageView"}, null, null, null, Theme.key_windowBackgroundWhiteGrayIcon));
 
-        if (floatingButton != null) {
-            themeDescriptions.add(new ThemeDescription(floatingButton.imageView, ThemeDescription.FLAG_IMAGECOLOR, null, null, null, null, Theme.key_chats_actionIcon));
-            themeDescriptions.add(new ThemeDescription(floatingButton.imageView, ThemeDescription.FLAG_BACKGROUNDFILTER, null, null, null, null, Theme.key_chats_actionBackground));
-            themeDescriptions.add(new ThemeDescription(floatingButton.imageView, ThemeDescription.FLAG_BACKGROUNDFILTER | ThemeDescription.FLAG_DRAWABLESELECTEDSTATE, null, null, null, null, Theme.key_chats_actionPressedBackground));
-        }
         themeDescriptions.add(new ThemeDescription(listView, 0, new Class[]{GraySectionCell.class}, new String[]{"textView"}, null, null, null, Theme.key_graySectionText));
         themeDescriptions.add(new ThemeDescription(listView, ThemeDescription.FLAG_CELLBACKGROUNDCOLOR, new Class[]{GraySectionCell.class}, null, null, null, Theme.key_graySection));
 
@@ -1351,7 +1288,6 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
 
     private int additionNavigationBarHeight;
     private int additionFloatingButtonOffset;
-    private float additionalFloatingTranslation;
     private int navigationBarHeight;
     private int imeInsetAnimatedHeight;
 
@@ -1372,7 +1308,6 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
         navigationBarHeight = systemInsets.bottom;
 
         checkUi_listViewPadding();
-        checkUi_floatingButtonPosition();
         checkUi_emptyView();
 
         return WindowInsetsCompat.CONSUMED;
@@ -1382,7 +1317,6 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
     public void onInsets(int left, int top, int right, int bottom) {
         navigationBarHeight = bottom;
         checkUi_listViewPadding();
-        checkUi_floatingButtonPosition();
         checkUi_emptyView();
     }
 
@@ -1444,18 +1378,6 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
         final float factor2 = 1f - animatorSearchHasQuery.getFloatValue();
         final float factor = factor1 * factor2;
         FragmentFloatingButton.setAnimatedVisibility(searchItem, factor);
-    }
-
-    private void checkUi_floatingButtonPosition() {
-        if (floatingButton != null) {
-            floatingButton.setTranslationY(-navigationBarHeight - additionFloatingButtonOffset - additionalFloatingTranslation);
-        }
-    }
-
-    private void checkUi_floatingButtonVisible() {
-        if (floatingButton != null && listViewAdapter != null) {
-            floatingButton.setButtonVisible(floatingButtonVisibleByScroll && !searching && !listViewAdapter.isEmpty(), true);
-        }
     }
 
 

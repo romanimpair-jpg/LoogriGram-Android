@@ -7962,6 +7962,24 @@ public class MessagesController extends BaseController implements NotificationCe
         return allDialogs;
     }
 
+    // LoogriGram: the people we have private chats with, most recent first -
+    // what the new-message screen and the user pickers list where they listed
+    // contacts, which are gone (2026-12-06, the user's choice). Not ourselves,
+    // not deleted accounts, not the service accounts; bots included.
+    public ArrayList<TLRPC.User> getPrivateChatUsers() {
+        final ArrayList<TLRPC.Dialog> dialogs = new ArrayList<>(dialogsUsersOnly);
+        Collections.sort(dialogs, (a, b) -> Integer.compare(b.last_message_date, a.last_message_date));
+        final ArrayList<TLRPC.User> users = new ArrayList<>(dialogs.size());
+        for (int i = 0; i < dialogs.size(); i++) {
+            final TLRPC.User user = getUser(dialogs.get(i).id);
+            if (user == null || UserObject.isDeleted(user) || UserObject.isService(user.id) || UserObject.isReplyUser(user) || user.id == UserObject.VERIFY) {
+                continue;
+            }
+            users.add(user);
+        }
+        return users;
+    }
+
     public void putDialogsEndReachedAfterRegistration() {
         dialogsEndReached.put(0, true);
         serverDialogsEndReached.put(0, true);

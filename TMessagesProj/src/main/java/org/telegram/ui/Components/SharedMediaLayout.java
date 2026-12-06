@@ -8785,7 +8785,7 @@ public class SharedMediaLayout extends FrameLayout implements NotificationCenter
             }
             searchResultNames.clear();
             searchAdapterHelper.mergeResults(null);
-            searchAdapterHelper.queryServerSearch(null, true, false, true, false, false, ChatObject.isChannel(currentChat) ? currentChat.id : 0, false, 2, 0);
+            searchAdapterHelper.queryServerSearch(null, true, false, true, false, false, ChatObject.isChannel(currentChat) ? currentChat.id : 0, 2, 0);
             notifyDataSetChanged();
 
             for (int a = 0; a < mediaPages.length; a++) {
@@ -8873,7 +8873,7 @@ public class SharedMediaLayout extends FrameLayout implements NotificationCenter
                 } else {
                     searchCount--;
                 }
-                searchAdapterHelper.queryServerSearch(query, false, false, true, false, false, ChatObject.isChannel(currentChat) ? currentChat.id : 0, false, 2, 1);
+                searchAdapterHelper.queryServerSearch(query, false, false, true, false, false, ChatObject.isChannel(currentChat) ? currentChat.id : 0, 2, 1);
             });
         }
 

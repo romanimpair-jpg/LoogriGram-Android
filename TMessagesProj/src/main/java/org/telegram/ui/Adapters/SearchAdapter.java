@@ -21,7 +21,6 @@ import android.view.ViewGroup;
 import androidx.collection.LongSparseArray;
 import androidx.recyclerview.widget.RecyclerView;
 
-import org.telegram.PhoneFormat.PhoneFormat;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.ContactsController;
@@ -65,7 +64,6 @@ public class SearchAdapter extends RecyclerListView.SelectionAdapter {
     private boolean allowChats;
     private boolean allowBots;
     private boolean allowSelf;
-    private boolean allowPhoneNumbers;
     private long channelId;
     private boolean searchInProgress;
     private int searchReqId;
@@ -77,7 +75,7 @@ public class SearchAdapter extends RecyclerListView.SelectionAdapter {
     public boolean includeSearch;
     public boolean includeLoading;
 
-    public SearchAdapter(RecyclerListView listView, Context context, LongSparseArray<TLRPC.User> arg1, LongSparseArray<TLRPC.User> selected, boolean usernameSearch, boolean mutual, boolean chats, boolean bots, boolean self, boolean phones, int searchChannelId, Theme.ResourcesProvider resourcesProvider) {
+    public SearchAdapter(RecyclerListView listView, Context context, LongSparseArray<TLRPC.User> arg1, LongSparseArray<TLRPC.User> selected, boolean usernameSearch, boolean mutual, boolean chats, boolean bots, boolean self, int searchChannelId, Theme.ResourcesProvider resourcesProvider) {
         mContext = context;
         ignoreUsers = arg1;
         selectedUsers = selected;
@@ -87,7 +85,6 @@ public class SearchAdapter extends RecyclerListView.SelectionAdapter {
         allowBots = bots;
         channelId = searchChannelId;
         allowSelf = self;
-        allowPhoneNumbers = phones;
         searchAdapterHelper = new SearchAdapterHelper(true);
         searchAdapterHelper.setDelegate(new SearchAdapterHelper.SearchAdapterHelperDelegate() {
             @Override
@@ -120,7 +117,7 @@ public class SearchAdapter extends RecyclerListView.SelectionAdapter {
         searchResult.clear();
         searchResultNames.clear();
         if (allowUsernameSearch) {
-            searchAdapterHelper.queryServerSearch(null, true, allowChats, allowBots, allowSelf, false, channelId, allowPhoneNumbers, 0, 0);
+            searchAdapterHelper.queryServerSearch(null, true, allowChats, allowBots, allowSelf, false, channelId, 0, 0);
         }
         notifyDataSetChanged();
         if (!TextUtils.isEmpty(query)) {
@@ -144,7 +141,7 @@ public class SearchAdapter extends RecyclerListView.SelectionAdapter {
         AndroidUtilities.runOnUIThread(() -> {
             lastQuery = query;
             if (allowUsernameSearch) {
-                searchAdapterHelper.queryServerSearch(query, true, allowChats, allowBots, allowSelf, false, channelId, allowPhoneNumbers, -1, 1);
+                searchAdapterHelper.queryServerSearch(query, true, allowChats, allowBots, allowSelf, false, channelId, -1, 1);
             }
             final int currentAccount = UserConfig.selectedAccount;
             final ArrayList<TLRPC.TL_contact> contactsCopy = new ArrayList<>(ContactsController.getInstance(currentAccount).contacts);
@@ -244,7 +241,7 @@ public class SearchAdapter extends RecyclerListView.SelectionAdapter {
     @Override
     public boolean isEnabled(RecyclerView.ViewHolder holder) {
         int type = holder.getItemViewType();
-        return type == 0 || type == 2 || type == 3;
+        return type == 0 || type == 3;
     }
 
     @Override
@@ -258,10 +255,6 @@ public class SearchAdapter extends RecyclerListView.SelectionAdapter {
         if (globalCount != 0) {
             count += globalCount + 1;
         }
-        int phoneCount = searchAdapterHelper.getPhoneSearch().size();
-        if (phoneCount != 0) {
-            count += phoneCount;
-        }
         if (includeLoading && searchInProgress()) {
             count += 3;
         }
@@ -269,39 +262,24 @@ public class SearchAdapter extends RecyclerListView.SelectionAdapter {
     }
 
     public boolean isGlobalSearch(int i) {
-        // LoogriGram: unregistredCount was the number of address book people
-        // matched, and is now always zero; the arithmetic is upstream's with
-        // that term removed.
+        // LoogriGram: unregistredCount (address book people matched) and then
+        // phoneCount (contacts matched by number) are gone; the global section
+        // is what follows the local results and its header. Upstream's
+        // arithmetic also left out that section's first row.
         int localCount = searchResult.size();
         int globalCount = searchAdapterHelper.getGlobalSearch().size();
-        int phoneCount = searchAdapterHelper.getPhoneSearch().size();
-        if (i >= 0 && i < localCount) {
-            return false;
-        } else if (i > localCount && i < localCount + 1) {
-            return false;
-        } else if (i > localCount + 1 && i < localCount + phoneCount + 1) {
-            return false;
-        } else if (i > localCount + phoneCount + 1 && i <= globalCount + phoneCount + localCount + 1) {
-            return true;
-        }
-        return false;
+        return i > localCount && i <= localCount + globalCount;
     }
 
     public Object getItem(int i) {
         int localCount = searchResult.size();
         int globalCount = searchAdapterHelper.getGlobalSearch().size();
-        int phoneCount = searchAdapterHelper.getPhoneSearch().size();
         if (i >= 0 && i < localCount) {
             return searchResult.get(i);
         } else {
             i -= localCount;
-            if (i >= 0 && i < phoneCount) {
-                return searchAdapterHelper.getPhoneSearch().get(i);
-            } else {
-                i -= phoneCount;
-                if (i > 0 && i <= globalCount) {
-                    return searchAdapterHelper.getGlobalSearch().get(i - 1);
-                }
+            if (i > 0 && i <= globalCount) {
+                return searchAdapterHelper.getGlobalSearch().get(i - 1);
             }
         }
         return null;
@@ -344,7 +322,6 @@ public class SearchAdapter extends RecyclerListView.SelectionAdapter {
                 loadingView.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhite));
                 view = loadingView;
                 break;
-            case 2:
             default:
                 view = new TextCell(mContext, 16, false);
                 break;
@@ -450,18 +427,7 @@ public class SearchAdapter extends RecyclerListView.SelectionAdapter {
             }
             case 1: {
                 GraySectionCell cell = (GraySectionCell) holder.itemView;
-                if (getItem(position) == null) {
-                    cell.setText(LocaleController.getString(R.string.GlobalSearch));
-                } else {
-                    cell.setText(LocaleController.getString(R.string.PhoneNumberSearch));
-                }
-                break;
-            }
-            case 2: {
-                String str = (String) getItem(position);
-                TextCell cell = (TextCell) holder.itemView;
-                cell.setColors(-1, Theme.key_windowBackgroundWhiteBlueText2);
-                cell.setText(LocaleController.formatString(R.string.AddContactByPhone, PhoneFormat.getInstance().format("+" + str)), false);
+                cell.setText(LocaleController.getString(R.string.GlobalSearch));
                 break;
             }
         }
@@ -479,13 +445,6 @@ public class SearchAdapter extends RecyclerListView.SelectionAdapter {
         Object item = getItem(i);
         if (item == null) {
             return 1;
-        } else if (item instanceof String) {
-            String str = (String) item;
-            if ("section".equals(str)) {
-                return 1;
-            } else {
-                return 2;
-            }
         }
         return 0;
     }
