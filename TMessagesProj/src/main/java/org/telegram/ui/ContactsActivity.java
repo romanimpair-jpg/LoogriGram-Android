@@ -851,10 +851,6 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
                     }
                 }
             }
-            if (actionModeCloseView != null) {
-                actionModeCloseView.setColorFilter(new PorterDuffColorFilter(getThemedColor(Theme.key_actionBarActionModeDefaultIcon), PorterDuff.Mode.MULTIPLY));
-                actionModeCloseView.setBackground(Theme.createSelectorDrawable(getThemedColor(Theme.key_actionBarActionModeDefaultSelector)));
-            }
             if (actionBar != null) {
                 actionBar.updateColors();
             }
