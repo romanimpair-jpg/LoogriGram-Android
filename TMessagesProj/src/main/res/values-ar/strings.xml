@@ -407,10 +407,6 @@
     <string name="NotificationsServiceInfo">إعادة تشغيل التطبيق عند إيقافه. قم بالتفعيل لضمان ظهور الإشعارات.</string>
     <string name="NotificationsServiceConnection">الاتصال في الخلفية</string>
     <string name="NotificationsServiceConnectionInfo">البقاء على اتصال طفيف مع تيليجرام في الخلفية لضمان ظهور الإشعارات.</string>
-    <string name="SortBy">ترتيب حسب</string>
-    <string name="ImportContacts">استيراد جهات الاتصال</string>
-    <string name="SortFirstName">الاسم الأول</string>
-    <string name="SortLastName">اسم العائلة</string>
     <string name="LedColor">لون الضوء</string>
     <string name="PopupNotification">الإشعارات المنبثقة</string>
     <string name="NoPopup">بدون إشعارات منبثقة</string>
@@ -430,7 +426,6 @@
     <string name="AutoDownloadOff">معطَّل</string>
     <string name="AutoDownloadOnUpToFor">حتى %1$s في %2$s</string>
     <string name="AutoDownloadOnFor">مفعَّل في %1$s</string>
-    <string name="AutoDownloadContacts">جهات الاتصال</string>
     <string name="AutoDownloadChannels">القنوات</string>
     <string name="AutoDownloadLow">منخفض</string>
     <string name="AutoDownloadMedium">متوسط</string>

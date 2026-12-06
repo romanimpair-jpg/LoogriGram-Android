@@ -428,10 +428,6 @@
     <string name="NotificationsServiceInfo">앱이 닫히면 다시 실행합니다. 신뢰할 수 있는 알림을 활성화합니다.</string>
     <string name="NotificationsServiceConnection">백그라운드 연결</string>
     <string name="NotificationsServiceConnectionInfo">안정적인 알림을 위해 텔레그램의 백그라운드 연결을 최소로 유지합니다.</string>
-    <string name="SortBy">정렬</string>
-    <string name="ImportContacts">연락처 가져오기</string>
-    <string name="SortFirstName">이름</string>
-    <string name="SortLastName">성</string>
     <string name="LedColor">빛 색상</string>
     <string name="PopupNotification">팝업 알림</string>
     <string name="NoPopup">사용 안 함</string>
@@ -451,7 +447,6 @@
     <string name="AutoDownloadOff">끔</string>
     <string name="AutoDownloadOnUpToFor">%2$s에 최대 %1$s</string>
     <string name="AutoDownloadOnFor">%1$s에 켬</string>
-    <string name="AutoDownloadContacts">연락처</string>
     <string name="AutoDownloadChannels">채널</string>
     <string name="AutoDownloadLow">낮음</string>
     <string name="AutoDownloadMedium">중간</string>

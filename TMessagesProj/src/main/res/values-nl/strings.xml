@@ -443,10 +443,6 @@
     <string name="NotificationsServiceInfo">App herstarten bij afsluiten. Dit is belangrijk voor betrouwbare meldingen.</string>
     <string name="NotificationsServiceConnection">Achtergrondverbinding</string>
     <string name="NotificationsServiceConnectionInfo">Blijf op de achtergrond verbonden met Telegram voor betrouwbare meldingen.</string>
-    <string name="SortBy">Sorteren op</string>
-    <string name="ImportContacts">Importeer contacten</string>
-    <string name="SortFirstName">Voornaam</string>
-    <string name="SortLastName">Achternaam</string>
     <string name="LedColor">Lichtkleur</string>
     <string name="PopupNotification">Pop-up meldingen</string>
     <string name="NoPopup">Geen pop-up</string>
@@ -466,7 +462,6 @@
     <string name="AutoDownloadOff">Uit</string>
     <string name="AutoDownloadOnUpToFor">Tot %1$s voor %2$s</string>
     <string name="AutoDownloadOnFor">Aan voor %1$s</string>
-    <string name="AutoDownloadContacts">Contacten</string>
     <string name="AutoDownloadChannels">Kanalen</string>
     <string name="AutoDownloadLow">Laag</string>
     <string name="AutoDownloadMedium">Middel</string>

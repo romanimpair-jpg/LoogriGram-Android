@@ -170,8 +170,9 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
     private int enableAnimationsRow;
     private int settings2Row;
 
-    private int contactsReimportRow;
-    private int contactsSortRow;
+    // LoogriGram: contactsReimportRow and contactsSortRow ("Import Contacts",
+    // "Sort By") were never shown upstream, both always -1, and went with the
+    // contacts (2026-12-06), as did the sortContactsBy setting they kept.
 
     @Keep
     private int nightThemeRow;
@@ -531,8 +532,6 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
         int prevRaiseToSpeakRow = raiseToSpeakRow;
 
         rowCount = 0;
-        contactsReimportRow = -1;
-        contactsSortRow = -1;
         scheduleLocationRow = -1;
         scheduleUpdateLocationRow = -1;
         scheduleLocationInfoRow = -1;
@@ -1372,29 +1371,6 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
                         ((TextCheckCell) view).setChecked(getMessagesController().showSensitiveContent());
                     }
                 }
-            } else if (position == contactsReimportRow) {
-                //not implemented
-            } else if (position == contactsSortRow) {
-                if (getParentActivity() == null) {
-                    return;
-                }
-                AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
-                builder.setTitle(getString("SortBy", R.string.SortBy));
-                builder.setItems(new CharSequence[]{
-                        getString("Default", R.string.Default),
-                        getString("SortFirstName", R.string.SortFirstName),
-                        getString("SortLastName", R.string.SortLastName)
-                }, (dialog, which) -> {
-                    SharedPreferences preferences = MessagesController.getGlobalMainSettings();
-                    SharedPreferences.Editor editor = preferences.edit();
-                    editor.putInt("sortContactsBy", which);
-                    editor.commit();
-                    if (listAdapter != null) {
-                        listAdapter.notifyItemChanged(position);
-                    }
-                });
-                builder.setNegativeButton(getString("Cancel", R.string.Cancel), null);
-                showDialog(builder.create());
             } else if (position == chatBlurRow) {
                 SharedConfig.toggleChatBlur();
                 if (view instanceof TextCheckCell) {
@@ -2505,20 +2481,6 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
                         cell.setTextAndValue(getString("AutoNightTo", R.string.AutoNightTo), String.format("%02d:%02d", currentHour, currentMinute), false);
                     } else if (position == scheduleUpdateLocationRow) {
                         cell.setTextAndValue(getString("AutoNightUpdateLocation", R.string.AutoNightUpdateLocation), Theme.autoNightCityName, false);
-                    } else if (position == contactsSortRow) {
-                        String value;
-                        SharedPreferences preferences = MessagesController.getGlobalMainSettings();
-                        int sort = preferences.getInt("sortContactsBy", 0);
-                        if (sort == 0) {
-                            value = getString("Default", R.string.Default);
-                        } else if (sort == 1) {
-                            value = getString("FirstName", R.string.SortFirstName);
-                        } else {
-                            value = getString("LastName", R.string.SortLastName);
-                        }
-                        cell.setTextAndValue(getString("SortBy", R.string.SortBy), value, true);
-                    } else if (position == contactsReimportRow) {
-                        cell.setText(getString("ImportContacts", R.string.ImportContacts), true);
                     } else if (position == distanceRow) {
                         String value;
                         if (SharedConfig.distanceSystemType == 0) {
@@ -2746,7 +2708,6 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
         public int getItemViewType(int position) {
             if (position == scheduleFromRow || position == distanceRow ||
                     position == scheduleToRow || position == scheduleUpdateLocationRow ||
-                    position == contactsReimportRow || position == contactsSortRow ||
                     position == bluetoothScoRow || position == roundCameraRow || position == searchEngineRow) {
                 return TYPE_TEXT_SETTING;
             } else if (position == automaticBrightnessInfoRow || position == scheduleLocationInfoRow || position == swipeGestureInfoRow || position == stickersInfoRow || position == liteModeInfoRow) {

@@ -40,7 +40,6 @@ import android.view.animation.OvershootInterpolator;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.Keep;
@@ -74,7 +73,6 @@ import org.telegram.ui.Adapters.SearchAdapterHelper;
 import org.telegram.ui.Cells.GraySectionCell;
 import org.telegram.ui.Cells.HeaderCell;
 import org.telegram.ui.Cells.NotificationsCheckCell;
-import org.telegram.ui.Cells.RadioColorCell;
 import org.telegram.ui.Cells.TextCell;
 import org.telegram.ui.Cells.TextCheckCell;
 import org.telegram.ui.Cells.TextColorCell;
@@ -660,55 +658,21 @@ public class NotificationsCustomSettingsActivity extends BaseFragment implements
                     ((TextCheckCell) view).setChecked(!enabled);
                 }
             } else if (item != null && item.id == BUTTON_MESSAGES_REACTIONS) {
-                final boolean check = LocaleController.isRTL ? x < dp(76) : x > view.getMeasuredWidth() - dp(76);
-
+                // LoogriGram: no contacts (2026-12-06). The row's switch turned
+                // these on and off and the rest of it chose who from, everyone
+                // or My Contacts. It is one switch now, on meaning everyone; a
+                // stored My Contacts reads as off and stays on the server as it
+                // is until switched on.
                 SharedPreferences prefs = getNotificationsSettings();
-                if (check) {
-                    final String key = "EnableReactionsMessages";
-                    SharedPreferences.Editor editor = prefs.edit();
-                    editor.putBoolean(key, !prefs.getBoolean(key, true));
-                    editor.apply();
-                    updateRows(true);
-                    getNotificationsController().updateServerNotificationsSettings(currentType);
-                } else {
-                    final String key = "EnableReactionsMessagesContacts";
-                    final LinearLayout linearLayout = new LinearLayout(context);
-                    linearLayout.setOrientation(LinearLayout.VERTICAL);
-
-                    boolean[] contacts = new boolean[] { prefs.getBoolean(key, false) };
-
-                    RadioColorCell[] cells = new RadioColorCell[2];
-                    for (int a = 0; a < cells.length; ++a) {
-                        cells[a] = new RadioColorCell(context, getResourceProvider());
-                        cells[a].setPadding(dp(4), 0, dp(4), 0);
-                        cells[a].setCheckColor(Theme.getColor(Theme.key_radioBackground), Theme.getColor(Theme.key_dialogRadioBackgroundChecked));
-                        cells[a].setTextAndValue(getString(a == 0 ? R.string.NotifyAboutReactionsFromEveryone : R.string.NotifyAboutReactionsFromContacts), a == 0 ? !contacts[0] : contacts[0]);
-                        cells[a].setBackground(Theme.createSelectorDrawable(Theme.getColor(Theme.key_listSelector), Theme.RIPPLE_MASK_ALL));
-                        linearLayout.addView(cells[a]);
-                        final int finalA = a;
-                        cells[a].setOnClickListener(v -> {
-                            contacts[0] = finalA == 1;
-                            for (int i = 0; i < cells.length; ++i) {
-                                cells[i].setChecked(contacts[0] == (i == 1), true);
-                            }
-                        });
-                    }
-
-                    showDialog(
-                        new AlertDialog.Builder(getContext(), resourceProvider)
-                            .setTitle(getString(R.string.NotifyAboutReactionsFrom))
-                            .setView(linearLayout)
-                            .setNegativeButton(getString(R.string.Cancel), null)
-                            .setPositiveButton(getString(R.string.Save), (di, w) -> {
-                                SharedPreferences.Editor editor = prefs.edit();
-                                editor.putBoolean(key, contacts[0]);
-                                editor.apply();
-                                updateRows(true);
-                                getNotificationsController().updateServerNotificationsSettings(currentType);
-                            })
-                            .create()
-                    );
+                final boolean on = prefs.getBoolean("EnableReactionsMessages", true) && !prefs.getBoolean("EnableReactionsMessagesContacts", false);
+                SharedPreferences.Editor editor = prefs.edit();
+                editor.putBoolean("EnableReactionsMessages", !on);
+                if (!on) {
+                    editor.putBoolean("EnableReactionsMessagesContacts", false);
                 }
+                editor.apply();
+                updateRows(true);
+                getNotificationsController().updateServerNotificationsSettings(currentType);
             }
         });
         DefaultItemAnimator itemAnimator = new DefaultItemAnimator() {
@@ -1030,18 +994,15 @@ public class NotificationsCustomSettingsActivity extends BaseFragment implements
             items.add(ItemInner.asHeader(getString(R.string.NotifyMeAbout)));
             if (currentType == TYPE_REACTIONS_MESSAGES) {
                 messagesRow = items.size();
+                // LoogriGram: no contacts (2026-12-06). A stored My Contacts
+                // reads as off; see the click handler.
+                final boolean reactionsOn = prefs.getBoolean("EnableReactionsMessages", true) && !prefs.getBoolean("EnableReactionsMessagesContacts", false);
                 items.add(ItemInner.asCheck2(
                     BUTTON_MESSAGES_REACTIONS,
                     R.drawable.msg_markunread,
                     getString(R.string.NotifyMeAboutMessagesReactions),
-                    getString(
-                        !prefs.getBoolean("EnableReactionsMessages", true) ?
-                            R.string.NotifyFromNobody :
-                        prefs.getBoolean("EnableReactionsMessagesContacts", false) ?
-                            R.string.NotifyFromContacts :
-                            R.string.NotifyFromEveryone
-                    ),
-                    prefs.getBoolean("EnableReactionsMessages", true)
+                    getString(reactionsOn ? R.string.NotifyFromEveryone : R.string.NotifyFromNobody),
+                    reactionsOn
                 ));
                 items.add(ItemInner.asShadow(-1, null));
             } else {

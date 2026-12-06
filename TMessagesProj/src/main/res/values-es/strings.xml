@@ -407,10 +407,6 @@
     <string name="NotificationsServiceInfo">Vuelve a abrir la app al cerrarse. Activa esta opción para notificaciones más fiables.</string>
     <string name="NotificationsServiceConnection">Conexión en segundo plano</string>
     <string name="NotificationsServiceConnectionInfo">Mantiene una conexión en segundo plano de bajo impacto con Telegram para notificaciones más fiables.</string>
-    <string name="SortBy">Ordenar por</string>
-    <string name="ImportContacts">Importar contactos</string>
-    <string name="SortFirstName">Nombre</string>
-    <string name="SortLastName">Apellidos</string>
     <string name="LedColor">Color de la luz</string>
     <string name="PopupNotification">Notificación pop-up</string>
     <string name="NoPopup">Nunca mostrar</string>
@@ -430,7 +426,6 @@
     <string name="AutoDownloadOff">No</string>
     <string name="AutoDownloadOnUpToFor">Hasta %1$s para %2$s</string>
     <string name="AutoDownloadOnFor">Activada para %1$s</string>
-    <string name="AutoDownloadContacts">Contactos</string>
     <string name="AutoDownloadChannels">Canales</string>
     <string name="AutoDownloadLow">Bajo</string>
     <string name="AutoDownloadMedium">Medio</string>

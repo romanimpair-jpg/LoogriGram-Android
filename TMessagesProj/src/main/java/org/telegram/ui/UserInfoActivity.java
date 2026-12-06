@@ -182,21 +182,11 @@ public class UserInfoActivity extends UniversalFragment implements NotificationC
                     } else {
                         bioInfo = replaceArrows(AndroidUtilities.replaceSingleTag(formatString(R.string.EditProfileBioInfoEveryoneExcept, currentMinus), this::openBioSettings), true);
                     }
-                } else if (currentType == PrivacyControlActivity.TYPE_CONTACTS) {
-                    if (currentMinus <= 0 && currentPlus <= 0) {
-                        bioInfo = replaceArrows(AndroidUtilities.replaceSingleTag(getString(R.string.EditProfileBioInfoContacts), this::openBioSettings), true);
-                    } else {
-                        String extra = "";
-                        if (currentPlus > 0) {
-                            extra += "+" + currentPlus;
-                        }
-                        if (currentMinus > 0) {
-                            if (extra.length() > 0) extra += ", ";
-                            extra += "-" + currentMinus;
-                        }
-                        bioInfo = replaceArrows(AndroidUtilities.replaceSingleTag(formatString(R.string.EditProfileBioInfoContactsExtra, extra), this::openBioSettings), true);
-                    }
-                } else if (currentType == PrivacyControlActivity.TYPE_EVERYBODY) {
+                } else if (currentType == PrivacyControlActivity.TYPE_NOBODY || currentType == PrivacyControlActivity.TYPE_CONTACTS) {
+                    // LoogriGram: no contacts (2026-12-06). My Contacts said
+                    // "Your contacts can see your bio"; it reads as Nobody, as
+                    // in PrivacyControlActivity. Upstream tested TYPE_EVERYBODY
+                    // here a second time, so Nobody fell through to "Unknown".
                     if (currentPlus <= 0) {
                         bioInfo = replaceArrows(AndroidUtilities.replaceSingleTag(getString(R.string.EditProfileBioInfoNobody), this::openBioSettings), true);
                     } else {
@@ -361,18 +351,10 @@ public class UserInfoActivity extends UniversalFragment implements NotificationC
         if (!getContactsController().getLoadingPrivacyInfo(ContactsController.PRIVACY_RULES_TYPE_BIRTHDAY)) {
             ArrayList<TLRPC.PrivacyRule> rules = getContactsController().getPrivacyRules(ContactsController.PRIVACY_RULES_TYPE_BIRTHDAY);
             if (rules != null && birthdayInfo == null) {
-                String string = getString(R.string.EditProfileBirthdayInfoContacts);
-                if (!rules.isEmpty()) {
-                    for (int i = 0; i < rules.size(); ++i) {
-                        if (rules.get(i) instanceof TLRPC.TL_privacyValueAllowContacts) {
-                            string = getString(R.string.EditProfileBirthdayInfoContacts);
-                            break;
-                        }
-                        if (rules.get(i) instanceof TLRPC.TL_privacyValueAllowAll || rules.get(i) instanceof TLRPC.TL_privacyValueDisallowAll) {
-                            string = getString(R.string.EditProfileBirthdayInfo);
-                        }
-                    }
-                }
+                // LoogriGram: no contacts (2026-12-06). This said "Only your
+                // contacts can see your birthday" unless the rule was Everybody
+                // or Nobody; it points to the setting whatever the rule.
+                String string = getString(R.string.EditProfileBirthdayInfo);
                 birthdayInfo = AndroidUtilities.replaceArrows(AndroidUtilities.replaceSingleTag(string, () -> {
                     presentFragment(new PrivacyControlActivity(PrivacyControlActivity.PRIVACY_RULES_TYPE_BIRTHDAY));
                 }), true);

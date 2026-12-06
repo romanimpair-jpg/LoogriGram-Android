@@ -391,10 +391,6 @@
     <string name="NotificationsServiceInfo">Sofern die App beendet wurde, diese automatisch neu starten, um Benachrichtigungen zu gewährleisten.</string>
     <string name="NotificationsServiceConnection">Hintergrundverbindung</string>
     <string name="NotificationsServiceConnectionInfo">Nutzt eine batterieschonende Hintergrundverbindung zu Telegram, um Benachrichtigungen zu gewährleisten.</string>
-    <string name="SortBy">sortiert nach</string>
-    <string name="ImportContacts">Kontakte importieren</string>
-    <string name="SortFirstName">Vorname</string>
-    <string name="SortLastName">Nachname</string>
     <string name="LedColor">LED-Farbe</string>
     <string name="PopupNotification">Popup Mitteilungen</string>
     <string name="NoPopup">Kein Popup</string>
@@ -414,7 +410,6 @@
     <string name="AutoDownloadOff">Aus</string>
     <string name="AutoDownloadOnUpToFor">Bis zu %1$s für %2$s</string>
     <string name="AutoDownloadOnFor">Ein für %1$s</string>
-    <string name="AutoDownloadContacts">Kontakte</string>
     <string name="AutoDownloadChannels">Kanäle</string>
     <string name="AutoDownloadLow">Niedrig</string>
     <string name="AutoDownloadMedium">Mittel</string>

@@ -2349,10 +2349,6 @@
     <string name="NotificationsServiceInfo">Relaunch app when shut down. Enable for reliable notifications.</string>
     <string name="NotificationsServiceConnection">Background Connection</string>
     <string name="NotificationsServiceConnectionInfo">Keep a low impact background connection to Telegram for reliable notifications.</string>
-    <string name="SortBy">Sort By</string>
-    <string name="ImportContacts">Import Contacts</string>
-    <string name="SortFirstName">First name</string>
-    <string name="SortLastName">Last name</string>
     <string name="LedColor">LED Color</string>
     <string name="PopupNotification">Popup Notifications</string>
     <string name="NoPopup">No popup</string>
@@ -2372,7 +2368,6 @@
     <string name="AutoDownloadOff">Off</string>
     <string name="AutoDownloadOnUpToFor">Up to %1$s for %2$s</string>
     <string name="AutoDownloadOnFor">On for %1$s</string>
-    <string name="AutoDownloadContacts">Contacts</string>
     <string name="AutoDownloadChannels">Channels</string>
     <string name="AutoDownloadLow">Low</string>
     <string name="AutoDownloadMedium">Medium</string>
@@ -7021,8 +7016,6 @@
     <string name="EditProfileBioInfo2">A few words about you.</string>
     <string name="EditProfileBioInfoEveryone">Everyone can see your bio. **Change >**</string>
     <string name="EditProfileBioInfoEveryoneExcept">Everyone (except %d) can see your bio. **Change >**</string>
-    <string name="EditProfileBioInfoContacts">Your contacts can see your bio. **Change >**</string>
-    <string name="EditProfileBioInfoContactsExtra">Your contacts (%s) can see your bio. **Change >**</string>
     <string name="EditProfileBioInfoNobody">Nobody can see your bio. **Change >**</string>
     <string name="EditProfileBioInfoNobodyExcept">Nobody (except %d) can see your bio. **Change >**</string>
     <string name="EditProfileBioInfoUnknown">Choose who can see your bio in **Settings**.</string>
@@ -7030,7 +7023,6 @@
     <string name="EditProfileBirthdayText">Date of Birth</string>
     <string name="EditProfileBirthdayRemove">Remove Date of Birth</string>
     <string name="EditProfileBirthdayAdd">Add</string>
-    <string name="EditProfileBirthdayInfoContacts">Only your contacts can see your birthday. **Change >**</string>
     <string name="EditProfileBirthdayInfo">Choose who can see your birthday in **Settings.**</string>
     <string name="EditProfileBirthdayTitle">Date of Birth</string>
     <string name="EditProfileBirthdayButton">Save</string>
@@ -7140,14 +7132,10 @@
     <string name="NotifyMeAboutGroups">New Messages in Groups</string>
     <string name="NotifyMeAboutChannels">New Messages in Channels</string>
     <string name="NotifyMeAboutMessagesReactions">Reactions to My Messages</string>
-    <string name="NotifyFromContacts">From My Contacts</string>
     <string name="NotifyFromEveryone">From Everyone</string>
     <string name="NotifyFromNobody">Off</string>
     <string name="NotifyMoreOptions">More Options</string>
     <string name="NotifyLessOptions">Less Options</string>
-    <string name="NotifyAboutReactionsFrom">Notify about reactions from</string>
-    <string name="NotifyAboutReactionsFromContacts">My Contacts</string>
-    <string name="NotifyAboutReactionsFromEveryone">Everyone</string>
     <string name="StickerCreateEmpty">Create</string>
     <string name="NoChannelsTitle">No channels yet…</string>
     <string name="NoChannelsMessage">You are not subscribed to any channel.</string>

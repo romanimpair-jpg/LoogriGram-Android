@@ -4708,18 +4708,10 @@ public class AlertsCreator {
             final int currentAccount = UserConfig.selectedAccount;
             Runnable setText = () -> {
                 ArrayList<TLRPC.PrivacyRule> rules = ContactsController.getInstance(currentAccount).getPrivacyRules(ContactsController.PRIVACY_RULES_TYPE_BIRTHDAY);
-                String string = getString(R.string.EditProfileBirthdayInfoContacts);
-                if (rules != null && !rules.isEmpty()) {
-                    for (int i = 0; i < rules.size(); ++i) {
-                        if (rules.get(i) instanceof TLRPC.TL_privacyValueAllowContacts) {
-                            string = getString(R.string.EditProfileBirthdayInfoContacts);
-                            break;
-                        }
-                        if (rules.get(i) instanceof TLRPC.TL_privacyValueAllowAll || rules.get(i) instanceof TLRPC.TL_privacyValueDisallowAll) {
-                            string = getString(R.string.EditProfileBirthdayInfo);
-                        }
-                    }
-                }
+                // LoogriGram: no contacts (2026-12-06). This said "Only your
+                // contacts can see your birthday" unless the rule was Everybody
+                // or Nobody; it points to the setting whatever the rule.
+                String string = getString(R.string.EditProfileBirthdayInfo);
                 textView.setText(AndroidUtilities.replaceArrows(AndroidUtilities.replaceSingleTag(string, () -> {
                     if (rules == null) return;
                     BaseFragment fragment = LaunchActivity.getLastFragment();

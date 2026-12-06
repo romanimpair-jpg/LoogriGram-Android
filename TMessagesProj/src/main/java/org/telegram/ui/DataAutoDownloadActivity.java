@@ -710,15 +710,15 @@ public class DataAutoDownloadActivity extends BaseFragment {
 
                     int count = 0;
                     StringBuilder builder = new StringBuilder();
-                    for (int a = 0; a < preset.mask.length; a++) {
+                    // LoogriGram: no contacts (2026-12-06). Slot 0 was contacts
+                    // and mirrors private chats now (DownloadController.dropContacts),
+                    // so it is not named.
+                    for (int a = 1; a < preset.mask.length; a++) {
                         if ((preset.mask[a] & type) != 0) {
                             if (builder.length() != 0) {
                                 builder.append(", ");
                             }
                             switch (a) {
-                                case 0:
-                                    builder.append(LocaleController.getString(R.string.AutoDownloadContacts));
-                                    break;
                                 case 1:
                                     builder.append(LocaleController.getString(R.string.AutoDownloadPm));
                                     break;
@@ -732,7 +732,7 @@ public class DataAutoDownloadActivity extends BaseFragment {
                             count++;
                         }
                     }
-                    if (count == 4) {
+                    if (count == preset.mask.length - 1) {
                         builder.setLength(0);
                         if (position == photosRow) {
                             builder.append(LocaleController.getString(R.string.AutoDownloadOnAllChats));

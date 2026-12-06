@@ -443,10 +443,6 @@
     <string name="NotificationsServiceInfo">Riavvia l\'app quando terminata. Attiva per notifiche affidabili.</string>
     <string name="NotificationsServiceConnection">Connessione in background</string>
     <string name="NotificationsServiceConnectionInfo">Conserva una connessione a basso consumo con Telegram per notifiche affidabili.</string>
-    <string name="SortBy">Ordina per</string>
-    <string name="ImportContacts">Importa contatti</string>
-    <string name="SortFirstName">Nome</string>
-    <string name="SortLastName">Cognome</string>
     <string name="LedColor">Colore luce</string>
     <string name="PopupNotification">Notifica popup</string>
     <string name="NoPopup">Nessun popup</string>
@@ -466,7 +462,6 @@
     <string name="AutoDownloadOff">Disattivato</string>
     <string name="AutoDownloadOnUpToFor">Fino a %1$s per %2$s</string>
     <string name="AutoDownloadOnFor">Attivato per %1$s</string>
-    <string name="AutoDownloadContacts">Contatti</string>
     <string name="AutoDownloadChannels">Canali</string>
     <string name="AutoDownloadLow">Basso</string>
     <string name="AutoDownloadMedium">Medio</string>
