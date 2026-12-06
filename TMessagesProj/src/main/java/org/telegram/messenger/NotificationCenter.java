@@ -54,8 +54,8 @@ public class NotificationCenter {
     // Their ids are kept so the numbering of every event after them is
     // unchanged - these are array indices into observer lists.
     public static final int removedForceImportContactsStart = totalEvents++;
-    public static final int contactsDidLoad = totalEvents++;
-    public static final int contactsImported = totalEvents++;
+    // LoogriGram: contactsDidLoad and contactsImported went with the contact
+    // list (2026-12-06).
     public static final int removedHasNewContactsToImport = totalEvents++;
     public static final int chatDidCreated = totalEvents++;
     public static final int chatDidFailCreate = totalEvents++;

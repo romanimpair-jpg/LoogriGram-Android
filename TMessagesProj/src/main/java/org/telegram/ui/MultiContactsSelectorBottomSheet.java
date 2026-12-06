@@ -122,7 +122,7 @@ public class MultiContactsSelectorBottomSheet extends BottomSheetWithRecyclerLis
             ConnectionsManager.getInstance(currentAccount).cancelRequest(lastRequestId, true);
             lastRequestId = -1;
         }
-        BoostRepository.searchContactsLocally(query, filterBots != null && filterBots, users -> {
+        BoostRepository.searchPrivateChatsLocally(query, filterBots != null && filterBots, users -> {
             HashSet<Long> foundUserIds = new HashSet<>();
             foundUsers.clear();
             if (users != null) {

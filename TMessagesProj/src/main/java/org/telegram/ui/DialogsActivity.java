@@ -2797,7 +2797,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             messagesController.loadGlobalNotificationsSettings();
             messagesController.loadDialogs(0, 0, 100, true);
             messagesController.loadUserInfo(accountInstance.getUserConfig().getCurrentUser(), false, 0);
-            accountInstance.getContactsController().checkInviteText();
+            // LoogriGram: no invite text to fetch (2026-12-06), see ContactsController.
             accountInstance.getMediaDataController().checkAllMedia(false);
             AndroidUtilities.runOnUIThread(() -> accountInstance.getDownloadController().loadDownloadingFiles(), 200);
             for (String emoji : messagesController.diceEmojies) {

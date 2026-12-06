@@ -376,7 +376,6 @@ public class UsersSelectActivity extends BaseFragment implements NotificationCen
 
     @Override
     public boolean onFragmentCreate() {
-        NotificationCenter.getInstance(currentAccount).addObserver(this, NotificationCenter.contactsDidLoad);
         NotificationCenter.getInstance(currentAccount).addObserver(this, NotificationCenter.updateInterfaces);
         NotificationCenter.getInstance(currentAccount).addObserver(this, NotificationCenter.chatDidCreated);
         return super.onFragmentCreate();
@@ -385,7 +384,6 @@ public class UsersSelectActivity extends BaseFragment implements NotificationCen
     @Override
     public void onFragmentDestroy() {
         super.onFragmentDestroy();
-        NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.contactsDidLoad);
         NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.updateInterfaces);
         NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.chatDidCreated);
     }
@@ -661,8 +659,9 @@ public class UsersSelectActivity extends BaseFragment implements NotificationCen
                 }
             }
         };
-        emptyView.showProgress(ContactsController.getInstance(currentAccount).isLoadingContacts());
-        emptyView.title.setText(getString(R.string.NoContacts));
+        // LoogriGram: no contacts (2026-12-06). This showed progress while
+        // the contact list loaded and said "No contacts yet"; it lists chats.
+        emptyView.title.setText(getString(R.string.FilterNoChatsToDisplay));
         frameLayout.addView(emptyView);
 
         LinearLayoutManager linearLayoutManager = new LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false);
@@ -847,14 +846,7 @@ public class UsersSelectActivity extends BaseFragment implements NotificationCen
 
     @Override
     public void didReceivedNotification(int id, int account, Object... args) {
-        if (id == NotificationCenter.contactsDidLoad) {
-            if (emptyView != null) {
-                emptyView.showProgress(false);
-            }
-            if (adapter != null) {
-                adapter.notifyDataSetChanged();
-            }
-        } else if (id == NotificationCenter.updateInterfaces) {
+        if (id == NotificationCenter.updateInterfaces) {
             if (listView != null) {
                 int mask = (Integer) args[0];
                 int count = listView.getChildCount();
@@ -960,7 +952,7 @@ public class UsersSelectActivity extends BaseFragment implements NotificationCen
         adapter.searchDialogs(null);
         listView.setFastScrollVisible(true);
         listView.setVerticalScrollBarEnabled(false);
-        emptyView.title.setText(getString(R.string.NoContacts));
+        emptyView.title.setText(getString(R.string.FilterNoChatsToDisplay));
     }
 
     private void updateHint() {

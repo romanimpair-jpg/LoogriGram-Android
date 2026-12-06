@@ -489,7 +489,7 @@ public class MessagesStorage extends BaseController {
             "enc_chats",
             "channel_users_v2",
             "channel_admins_v3",
-            "contacts",
+            // LoogriGram: "contacts" held the contact list (2026-12-06).
             "dialog_photos",
             "dialog_settings",
             "web_recent_v3",
@@ -629,7 +629,7 @@ public class MessagesStorage extends BaseController {
         database.executeFast("CREATE TABLE enc_chats(uid INTEGER PRIMARY KEY, user INTEGER, name TEXT, data BLOB, g BLOB, authkey BLOB, ttl INTEGER, layer INTEGER, seq_in INTEGER, seq_out INTEGER, use_count INTEGER, exchange_id INTEGER, key_date INTEGER, fprint INTEGER, fauthkey BLOB, khash BLOB, in_seq_no INTEGER, admin_id INTEGER, mtproto_seq INTEGER)").stepThis().dispose();
         database.executeFast("CREATE TABLE channel_users_v2(did INTEGER, uid INTEGER, date INTEGER, data BLOB, PRIMARY KEY(did, uid))").stepThis().dispose();
         database.executeFast("CREATE TABLE channel_admins_v3(did INTEGER, uid INTEGER, data BLOB, PRIMARY KEY(did, uid))").stepThis().dispose();
-        database.executeFast("CREATE TABLE contacts(uid INTEGER PRIMARY KEY, mutual INTEGER)").stepThis().dispose();
+        // LoogriGram: no contacts table (2026-12-06), see DATABASE_TABLES.
         database.executeFast("CREATE TABLE dialog_photos(uid INTEGER, id INTEGER, num INTEGER, data BLOB, PRIMARY KEY (uid, id))").stepThis().dispose();
         database.executeFast("CREATE TABLE dialog_photos_count(uid INTEGER PRIMARY KEY, count INTEGER)").stepThis().dispose();
         database.executeFast("CREATE TABLE dialog_settings(did INTEGER PRIMARY KEY, flags INTEGER);").stepThis().dispose();
@@ -7702,99 +7702,16 @@ public class MessagesStorage extends BaseController {
         }
     }
 
-    public void putContacts(ArrayList<TLRPC.TL_contact> contacts, boolean deleteAll) {
-        if (contacts.isEmpty() && !deleteAll) {
-            return;
-        }
-        ArrayList<TLRPC.TL_contact> contactsCopy = new ArrayList<>(contacts);
-        storageQueue.postRunnable(() -> {
-            SQLitePreparedStatement state = null;
-            try {
-                if (deleteAll) {
-                    database.executeFast("DELETE FROM contacts WHERE 1").stepThis().dispose();
-                }
-                database.beginTransaction();
-                state = database.executeFast("REPLACE INTO contacts VALUES(?, ?)");
-                for (int a = 0; a < contactsCopy.size(); a++) {
-                    TLRPC.TL_contact contact = contactsCopy.get(a);
-                    state.requery();
-                    state.bindLong(1, contact.user_id);
-                    state.bindInteger(2, contact.mutual ? 1 : 0);
-                    state.step();
-                }
-                state.dispose();
-                state = null;
-                database.commitTransaction();
-            } catch (Exception e) {
-                checkSQLException(e);
-            } finally {
-                if (state != null) {
-                    state.dispose();
-                }
-                if (database != null) {
-                    database.commitTransaction();
-                }
-            }
-        });
-    }
-
-    public void deleteContacts(ArrayList<Long> uids) {
-        if (uids == null || uids.isEmpty()) {
-            return;
-        }
-        storageQueue.postRunnable(() -> {
-            try {
-                String ids = TextUtils.join(",", uids);
-                database.executeFast("DELETE FROM contacts WHERE uid IN(" + ids + ")").stepThis().dispose();
-            } catch (Exception e) {
-                checkSQLException(e);
-            }
-        });
-    }
-
     // LoogriGram: the cached phonebook is gone. applyPhoneBookUpdates,
     // putCachedPhoneBook and getCachedPhoneBook kept a copy of the phone's
     // address book in the user_contacts_v7 / user_phones_v7 tables, so a later
     // start could tell what had changed in it and upload only the difference.
     // Nothing reads the address book any more, so there is nothing to cache,
     // and the two tables go with the code - see ContactsController.
-
-
-
-    public void getContacts() {
-        storageQueue.postRunnable(() -> {
-            ArrayList<TLRPC.TL_contact> contacts = new ArrayList<>();
-            ArrayList<TLRPC.User> users = new ArrayList<>();
-            SQLiteCursor cursor = null;
-            try {
-                cursor = database.queryFinalized("SELECT * FROM contacts WHERE 1");
-                ArrayList<Long> uids = new ArrayList<>();
-                while (cursor.next()) {
-                    long userId = cursor.intValue(0);
-                    TLRPC.TL_contact contact = new TLRPC.TL_contact();
-                    contact.user_id = userId;
-                    contact.mutual = cursor.intValue(1) == 1;
-                    contacts.add(contact);
-                    uids.add(contact.user_id);
-                }
-                cursor.dispose();
-                cursor = null;
-
-                if (!uids.isEmpty()) {
-                    getUsersInternal(uids, users);
-                }
-            } catch (Exception e) {
-                contacts.clear();
-                users.clear();
-                checkSQLException(e);
-            } finally {
-                if (cursor != null) {
-                    cursor.dispose();
-                }
-            }
-            getContactsController().processLoadedContacts(contacts, users, 1);
-        });
-    }
+    //
+    // putContacts, deleteContacts and getContacts kept the contact list in
+    // the contacts table, which is no longer created either (2026-12-06, no
+    // contacts). An older database keeps the table, unread.
 
     public void getUnsentMessages(int count) {
         storageQueue.postRunnable(() -> {
@@ -17263,52 +17180,8 @@ public class MessagesStorage extends BaseController {
                 resultArrayNames.add(dialogSearchResult.name);
             }
 
-            if (dialogsType != DialogsActivity.DIALOGS_TYPE_ADD_USERS_TO && dialogsType != DialogsActivity.DIALOGS_TYPE_BOT_REQUEST_PEER && dialogsType != DialogsActivity.DIALOGS_TYPE_GROUPS_ONLY && dialogsType != DialogsActivity.DIALOGS_TYPE_CHANNELS_ONLY) {
-                cursor = getDatabase().queryFinalized("SELECT u.data, u.status, u.name, u.uid FROM users as u INNER JOIN contacts as c ON u.uid = c.uid");
-                while (cursor.next()) {
-                    long uid = cursor.longValue(3);
-                    if (dialogsResult.indexOfKey(uid) >= 0) {
-                        continue;
-                    }
-                    String name = cursor.stringValue(2);
-                    String tName = LocaleController.getInstance().getTranslitString(name);
-                    if (name.equals(tName)) {
-                        tName = null;
-                    }
-                    String username = null;
-                    int usernamePos = name.lastIndexOf(";;;");
-                    if (usernamePos != -1) {
-                        username = name.substring(usernamePos + 3);
-                    }
-                    int found = 0;
-                    for (String q : search) {
-                        if (name.startsWith(q) || name.contains(" " + q) || tName != null && (tName.startsWith(q) || tName.contains(" " + q))) {
-                            found = 1;
-                        } else if (username != null && username.startsWith(q)) {
-                            found = 2;
-                        }
-                        if (found != 0) {
-                            NativeByteBuffer data = cursor.byteBufferValue(0);
-                            if (data != null) {
-                                TLRPC.User user = TLRPC.User.TLdeserialize(data, data.readInt32(false), false);
-                                data.reuse();
-                                if (user.status != null) {
-                                    user.status.expires = cursor.intValue(1);
-                                }
-                                if (found == 1) {
-                                    resultArrayNames.add(AndroidUtilities.generateSearchName(user.first_name, user.last_name, q));
-                                } else {
-                                    resultArrayNames.add(AndroidUtilities.generateSearchName("@" + UserObject.getPublicUsername(user), null, "@" + q));
-                                }
-                                resultArray.add(user);
-                            }
-                            break;
-                        }
-                    }
-                }
-                cursor.dispose();
-                cursor = null;
-            }
+            // LoogriGram: no contacts (2026-12-06). Contacts we had no chat with
+            // were searched here too, from the contacts table.
         } catch (Exception e) {
             checkSQLException(e);
         } finally {

@@ -260,8 +260,6 @@
     <string name="NotificationActionPinnedMusicUser">%1$s님이 오디오 파일을 고정했습니다</string>
     <string name="SecretChatName">텔레그램</string>
     <!--contacts view-->
-    <string name="NoContacts">연락처 없음</string>
-    <string name="InviteText2">안녕하세요, 전 텔레그램이라는 메신저를 사용하고 있어요. 함께 사용해요! 여기서 다운로드하실 수 있어요.  %1$s</string>
     <string name="TodayAt">오늘</string>
     <string name="YesterdayAt">어제</string>
     <string name="TodayAtFormatted">%1$s</string>
@@ -566,13 +564,11 @@
     <string name="DebugMenuEnableLogs">로그 활성화</string>
     <string name="DebugMenuDisableLogs">로그 사용 안 함</string>
     <string name="DebugMenuImportContacts">연락처 가져오기</string>
-    <string name="DebugMenuReloadContacts">연락처 재동기화</string>
     <string name="DebugMenuResetDialogs">대화 초기화</string>
     <string name="DebugMenuReadAllDialogs">모든 대화 읽기</string>
     <string name="DebugMenuCheckAppUpdate">앱 업데이트 확인</string>
     <string name="DebugMenuEnableCamera">앱 안 카메라 사용</string>
     <string name="DebugMenuDisableCamera">앱 안 카메라 사용 안 함</string>
-    <string name="DebugMenuResetContacts">가져온 연락처 초기화</string>
     <string name="DebugMenuClearMediaCache">보내진 미디어 캐시 비우기</string>
     <string name="DebugMenuCallSettings">통화 설정</string>
     <string name="DebugMenuClearWebViewCache">웹뷰 캐시 비우기</string>

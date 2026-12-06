@@ -224,8 +224,6 @@
     <string name="AccAutoDeleteTimer">Auto-delete timer</string>
     <string name="HistoryClearedUndo">History cleared.</string>
     <string name="ChatsDeletedUndo">Chats deleted.</string>
-    <string name="ContactsDeletedUndo_one">%d contact deleted.</string>
-    <string name="ContactsDeletedUndo_other">%d contacts deleted.</string>
     <string name="ChatsMute">Mute</string>
     <string name="ChatsUnmute">Unmute</string>
     <string name="ChatDeletedUndo">Chat deleted</string>
@@ -1791,8 +1789,6 @@
     <string name="NotificationActionMissedCallConferenceOther_other">You missed a call from %2$s and %1$d others</string>
     <string name="SecretChatName">LoogriGram</string>
     <!--contacts view-->
-    <string name="NoContacts">No contacts yet</string>
-    <string name="InviteText2">Hey, I\'m using Telegram to chat. Join me! Download it here: %1$s</string>
     <string name="TodayAt">at</string>
     <string name="YesterdayAt">yesterday at</string>
     <string name="TodayAtFormatted">at %1$s</string>
@@ -1896,8 +1892,6 @@
     <string name="KickFromGroup">Remove from group</string>
     <!--contact info view-->
     <string name="ShareContact">Share contact</string>
-    <string name="ContactNotRegisteredTitle">Invite to Telegram</string>
-    <string name="ContactNotRegistered">%1$s is not on Telegram yet, would you like to invite them to join?</string>
     <string name="Invite">Invite</string>
     <string name="Block">BLOCK</string>
     <string name="BlockAndDeleteReplies">BLOCK AND DELETE REPLIES</string>
@@ -1945,7 +1939,6 @@
     <string name="HashtagCopied">Hashtag copied to clipboard.</string>
     <string name="BioCopied">Bio copied to clipboard.</string>
     <string name="BirthdayCopied">Birthday copied to clipboard.</string>
-    <string name="DeletedFromYourContacts">%s deleted from your contacts</string>
     <!--usernames-->
     <string name="Username">Username</string>
     <string name="UsernameAlso">also %1$s</string>
@@ -2494,13 +2487,11 @@
     <string name="DebugMenuLoginToast_one">Click %d more time to open debug menu.</string>
     <string name="DebugMenuLoginToast_other">Click %d more times to open debug menu.</string>
     <string name="DebugMenuImportContacts">Import Contacts</string>
-    <string name="DebugMenuReloadContacts">Reload Contacts</string>
     <string name="DebugMenuResetDialogs">Reset Dialogs</string>
     <string name="DebugMenuReadAllDialogs">Read all Chats</string>
     <string name="DebugMenuCheckAppUpdate">Check app update</string>
     <string name="DebugMenuEnableCamera">Enable in-app camera</string>
     <string name="DebugMenuDisableCamera">Disable in-app camera</string>
-    <string name="DebugMenuResetContacts">Reset Imported Contacts</string>
     <string name="DebugMenuClearMediaCache">Clear sent media cache</string>
     <string name="DebugMenuCallSettings">Call settings</string>
     <string name="DebugMenuClearWebViewCache">Clear WebView cache</string>
@@ -4480,8 +4471,6 @@
     <string name="OnlineCount_other">%1$d online</string>
     <string name="TelegramContacts_one">%1$d contact on Telegram</string>
     <string name="TelegramContacts_other">%1$d contacts on Telegram</string>
-    <string name="InviteTextNum_one">Hey, I\'m using Telegram to chat – and so are %1$d of our other contact. Join us! Download it here: %2$s</string>
-    <string name="InviteTextNum_other">Hey, I\'m using Telegram to chat – and so are %1$d of our other contacts. Join us! Download it here: %2$s</string>
     <string name="PeopleJoined_one">%1$d people joined</string>
     <string name="PeopleJoined_other">%1$d people joined</string>
     <string name="PeopleJoinedRemaining_one">%1$d remaining</string>
@@ -8320,8 +8309,6 @@
     <string name="PaidMessageSentTitle_other">%d messages sent!</string>
     <string name="PaidMessageSentSubtitle_one">You paid **%d** star.</string>
     <string name="PaidMessageSentSubtitle_other">You paid **%d** stars.</string>
-    <string name="ContactInfoIsNotContact">Not a contact</string>
-    <string name="ContactInfoIsContact">Contact</string>
     <string name="ContactInfoPhone">Phone number</string>
     <string name="ContactInfoPhoneFragment">Anonymous</string>
     <string name="ContactInfoLocation">Location</string>

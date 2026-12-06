@@ -3274,23 +3274,6 @@ public class AlertsCreator {
         baseFragment.showDialog(builder.create());
     }
 
-    public static void createContactInviteDialog(BaseFragment parentFragment, String fisrtName, String lastName, String phone) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(parentFragment.getParentActivity());
-        builder.setTitle(LocaleController.getString(R.string.ContactNotRegisteredTitle));
-        builder.setMessage(LocaleController.formatString("ContactNotRegistered", R.string.ContactNotRegistered, ContactsController.formatName(fisrtName, lastName)));
-        builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
-        builder.setPositiveButton(LocaleController.getString(R.string.Invite), (dialog, which) -> {
-            try {
-                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.fromParts("sms", phone, null));
-                intent.putExtra("sms_body", ContactsController.getInstance(parentFragment.getCurrentAccount()).getInviteText(1));
-                parentFragment.getParentActivity().startActivityForResult(intent, 500);
-            } catch (Exception e) {
-                FileLog.e(e);
-            }
-        });
-        parentFragment.showDialog(builder.create());
-    }
-
     public static ActionBarPopupWindow createSimplePopup(BaseFragment fragment, View popupView, View anhcorView, float x, float y) {
         if (fragment == null || anhcorView == null || popupView == null) {
             return null;

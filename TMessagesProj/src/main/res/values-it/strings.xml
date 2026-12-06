@@ -579,13 +579,11 @@
     <string name="DebugMenuEnableLogs">Attiva i log</string>
     <string name="DebugMenuDisableLogs">Disattiva i log</string>
     <string name="DebugMenuImportContacts">Importa contatti</string>
-    <string name="DebugMenuReloadContacts">Ricarica contatti</string>
     <string name="DebugMenuResetDialogs">Ripristina chat</string>
     <string name="DebugMenuReadAllDialogs">Segna tutte le chat come lette</string>
     <string name="DebugMenuCheckAppUpdate">Verifica aggiornamenti</string>
     <string name="DebugMenuEnableCamera">Attiva fotocamera in-app</string>
     <string name="DebugMenuDisableCamera">Disattiva fotocamera in-app</string>
-    <string name="DebugMenuResetContacts">Ripristina contatti importati</string>
     <string name="DebugMenuClearMediaCache">Cancella la cache dei media inviati</string>
     <string name="DebugMenuCallSettings">Impostazioni chiamata</string>
     <string name="DebugMenuClearWebViewCache">Cancella la cache WebView</string>

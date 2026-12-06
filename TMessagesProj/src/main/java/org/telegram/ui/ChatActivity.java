@@ -2630,7 +2630,6 @@ public class ChatActivity extends BaseFragment implements
             .add(NotificationCenter.messageSendError)
             .add(NotificationCenter.chatInfoDidLoad)
             .add(NotificationCenter.customStickerCreated)
-            .add(NotificationCenter.contactsDidLoad)
             .add(NotificationCenter.messagePlayingProgressDidChanged)
             .add(NotificationCenter.messagePlayingDidReset)
             .add(NotificationCenter.messagePlayingGoingToStop)
@@ -20521,11 +20520,6 @@ public class ChatActivity extends BaseFragment implements
                 if (chatAdapter != null) {
                     chatAdapter.notifyDataSetChanged(false);
                 }
-            }
-        } else if (id == NotificationCenter.contactsDidLoad) {
-            updateTopPanel(true);
-            if (!isThreadChat() && avatarContainer != null) {
-                avatarContainer.updateSubtitle();
             }
         } else if (id == NotificationCenter.encryptedChatUpdated) {
             TLRPC.EncryptedChat chat = (TLRPC.EncryptedChat) args[0];

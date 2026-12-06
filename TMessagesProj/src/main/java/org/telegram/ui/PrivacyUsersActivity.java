@@ -165,7 +165,8 @@ public class PrivacyUsersActivity extends BaseFragment implements NotificationCe
         if (currentType == TYPE_BLOCKED) {
             emptyView.setText(LocaleController.getString(R.string.NoBlocked));
         } else {
-            emptyView.setText(LocaleController.getString(R.string.NoContacts));
+            // LoogriGram: this said "No contacts yet" (2026-12-06).
+            emptyView.setText(LocaleController.getString(R.string.NoResult));
         }
         frameLayout.addView(emptyView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
 

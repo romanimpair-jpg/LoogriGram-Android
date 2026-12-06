@@ -247,8 +247,6 @@
     <string name="NotificationActionPinnedMusicUser">%1$s fixou um arquivo de áudio</string>
     <string name="SecretChatName">Telegram</string>
     <!--contacts view-->
-    <string name="NoContacts">Ainda não há contatos.</string>
-    <string name="InviteText2">Eu uso o Telegram para conversar. Baixa também: %1$s</string>
     <string name="TodayAt">às</string>
     <string name="YesterdayAt">ontem às</string>
     <string name="TodayAtFormatted">às %1$s</string>
@@ -554,13 +552,11 @@
     <string name="DebugMenuEnableLogs">Ativar Logs</string>
     <string name="DebugMenuDisableLogs">Desativar Logs</string>
     <string name="DebugMenuImportContacts">Importar Contatos</string>
-    <string name="DebugMenuReloadContacts">Recarregar Contatos</string>
     <string name="DebugMenuResetDialogs">Redefinir Chats</string>
     <string name="DebugMenuReadAllDialogs">Marcar todos os chats como lidos</string>
     <string name="DebugMenuCheckAppUpdate">Checar por atualização</string>
     <string name="DebugMenuEnableCamera">Ativar câmera no app</string>
     <string name="DebugMenuDisableCamera">Desativar a Câmera No App</string>
-    <string name="DebugMenuResetContacts">Restaurar Contatos Importados</string>
     <string name="DebugMenuClearMediaCache">Limpar cache de mídias enviadas</string>
     <string name="DebugMenuCallSettings">Configurações de chamada</string>
     <string name="DebugMenuClearWebViewCache">Limpar cache do WebView</string>

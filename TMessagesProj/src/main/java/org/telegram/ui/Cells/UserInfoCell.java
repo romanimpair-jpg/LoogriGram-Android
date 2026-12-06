@@ -25,7 +25,6 @@ import android.view.View;
 import androidx.annotation.NonNull;
 
 import org.telegram.messenger.AndroidUtilities;
-import org.telegram.messenger.ContactsController;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.Emoji;
 import org.telegram.messenger.FileLog;
@@ -59,7 +58,6 @@ public class UserInfoCell extends View implements NotificationCenter.Notificatio
     private long dialogId;
 
     private Text title;
-    private Text subtitle;
     private Text footer;
     private final ArrayList<Row> rows = new ArrayList<>();
     private Row groupsRow;
@@ -155,9 +153,9 @@ public class UserInfoCell extends View implements NotificationCenter.Notificatio
 
         height += dp(14);
         title = new Text(DialogObject.getName(dialogId), 14, AndroidUtilities.bold());
-        height += title.getHeight() + dp(3);
-        subtitle = new Text(getString(ContactsController.getInstance(currentAccount).isContact(dialogId) ? R.string.ContactInfoIsContact : R.string.ContactInfoIsNotContact), 14);
-        height += subtitle.getHeight() + dp(11);
+        // LoogriGram: no contacts (2026-12-06). A line under the name said
+        // whether they were in our contacts; its gap goes to the name.
+        height += title.getHeight() + dp(11);
 
         if (settings != null && settings.phone_country != null) {
             addRow(getString(R.string.ContactInfoPhone), getCountryWithFlag(settings.phone_country, 12, R.string.ContactInfoPhoneFragment), false);
@@ -212,7 +210,6 @@ public class UserInfoCell extends View implements NotificationCenter.Notificatio
         }
 
         width = Math.max(width, title.getWidth());
-        width = Math.max(width, subtitle.getWidth());
         width = Math.max(width, rowsWidth);
 
         width = Math.min(width + dp(32), maxWidth);
@@ -297,13 +294,8 @@ public class UserInfoCell extends View implements NotificationCenter.Notificatio
         title
             .ellipsize(width - dp(32))
             .draw(canvas, cx - title.getWidth() / 2.0f, title.getHeight() / 2.0f, Color.WHITE, 1.0f);
-        canvas.translate(0, title.getHeight() + dp(3));
-        Y += title.getHeight() + dp(3);
-        subtitle
-            .ellipsize(width - dp(32))
-            .draw(canvas, cx - subtitle.getWidth() / 2.0f, subtitle.getHeight() / 2.0f, Color.WHITE, 0.7f);
-        canvas.translate(0, subtitle.getHeight() + dp(11));
-        Y += subtitle.getHeight() + dp(11);
+        canvas.translate(0, title.getHeight() + dp(11));
+        Y += title.getHeight() + dp(11);
 
         for (int i = 0; i < rows.size(); ++i) {
             if (i > 0) {

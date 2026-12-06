@@ -16602,7 +16602,7 @@ public class MessagesController extends BaseController implements NotificationCe
         ArrayList<TLRPC.Update> updatesOnMainThread = null;
         ArrayList<TL_update.TL_updateFolderPeers> folderUpdates = null;
         ArrayList<TL_update.TL_updateEncryptedMessagesRead> tasks = null;
-        ArrayList<Long> contactsIds = null;
+        boolean peerSettingsUpdated = false;
         ArrayList<ImageLoader.MessageThumb> messageThumbs = null;
         HashMap<MessagesStorage.TopicKey, Integer> topicsReadOutbox = null;
         HashMap<MessagesStorage.TopicKey, Integer> topicsReadInbox = null;
@@ -17201,32 +17201,11 @@ public class MessagesController extends BaseController implements NotificationCe
                 }
                 updatesOnMainThread.add(baseUpdate);
             } else if (baseUpdate instanceof TL_update.TL_updatePeerSettings) {
-                TL_update.TL_updatePeerSettings update = (TL_update.TL_updatePeerSettings) baseUpdate;
-                if (contactsIds == null) {
-                    contactsIds = new ArrayList<>();
-                }
-                if (update.peer instanceof TLRPC.TL_peerUser) {
-                    TLRPC.User user = usersDict.get(update.peer.user_id);
-                    if (user != null) {
-                        if (user.contact) {
-                            int idx = contactsIds.indexOf(-update.peer.user_id);
-                            if (idx != -1) {
-                                contactsIds.remove(idx);
-                            }
-                            if (!contactsIds.contains(update.peer.user_id)) {
-                                contactsIds.add(update.peer.user_id);
-                            }
-                        } else {
-                            int idx = contactsIds.indexOf(update.peer.user_id);
-                            if (idx != -1) {
-                                contactsIds.remove(idx);
-                            }
-                            if (!contactsIds.contains(update.peer.user_id)) {
-                                contactsIds.add(-update.peer.user_id);
-                            }
-                        }
-                    }
-                }
+                // LoogriGram: no contacts (2026-12-06). This also listed who
+                // had become a contact or stopped being one, for
+                // ContactsController to keep the contact list current. What is
+                // left is the repaint, as a name shown can change with it.
+                peerSettingsUpdated = true;
                 if (updatesOnMainThread == null) {
                     updatesOnMainThread = new ArrayList<>();
                 }
@@ -17879,10 +17858,6 @@ public class MessagesController extends BaseController implements NotificationCe
         int interfaceUpdateMaskFinal = interfaceUpdateMask;
         boolean printChangedArg = printChanged;
 
-        if (contactsIds != null) {
-            getContactsController().processContactsUpdates(contactsIds, usersDict);
-        }
-
         if (pushMessages != null) {
             ArrayList<MessageObject> pushMessagesFinal = pushMessages;
             getMessagesStorage().getStorageQueue().postRunnable(() -> AndroidUtilities.runOnUIThread(() -> getNotificationsController().processNewMessages(pushMessagesFinal, true, false, null)));
@@ -17994,7 +17969,7 @@ public class MessagesController extends BaseController implements NotificationCe
         LongSparseArray<ArrayList<Integer>> ephemeralMessagesDeletedFinal = ephemeralMessagesDeletedArr;
         LongSparseArray<ArrayList<MessageObject>> scheduledMessagesFinal = scheduledMessages;
         ArrayList<TLRPC.ChatParticipants> chatInfoToUpdateFinal = chatInfoToUpdate;
-        ArrayList<Long> contactsIdsFinal = contactsIds;
+        boolean peerSettingsUpdatedFinal = peerSettingsUpdated;
         ArrayList<TLRPC.Update> updatesOnMainThreadFinal = updatesOnMainThread;
         ArrayList<ImageLoader.MessageThumb> updateMessageThumbs = messageThumbs;
         ArrayList<TL_update.TL_updateFolderPeers> folderUpdatesFinal = folderUpdates;
@@ -19049,7 +19024,7 @@ public class MessagesController extends BaseController implements NotificationCe
             if (printChangedArg) {
                 updateMask |= UPDATE_MASK_USER_PRINT;
             }
-            if (contactsIdsFinal != null) {
+            if (peerSettingsUpdatedFinal) {
                 updateMask |= UPDATE_MASK_NAME;
                 updateMask |= UPDATE_MASK_USER_PHONE;
             }

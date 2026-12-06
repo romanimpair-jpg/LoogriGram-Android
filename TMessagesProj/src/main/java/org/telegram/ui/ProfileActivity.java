@@ -1872,7 +1872,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 return false;
             }
 
-            getNotificationCenter().addObserver(this, NotificationCenter.contactsDidLoad);
             getNotificationCenter().addObserver(this, NotificationCenter.newSuggestionsAvailable);
             getNotificationCenter().addObserver(this, NotificationCenter.encryptedChatCreated);
             getNotificationCenter().addObserver(this, NotificationCenter.encryptedChatUpdated);
@@ -2118,7 +2117,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         backwardInitialValues = null;
         if (userId != 0) {
             getNotificationCenter().removeObserver(this, NotificationCenter.newSuggestionsAvailable);
-            getNotificationCenter().removeObserver(this, NotificationCenter.contactsDidLoad);
             getNotificationCenter().removeObserver(this, NotificationCenter.encryptedChatCreated);
             getNotificationCenter().removeObserver(this, NotificationCenter.encryptedChatUpdated);
             getNotificationCenter().removeObserver(this, NotificationCenter.blockedUsersDidLoad);
@@ -3886,8 +3884,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         CharSequence[] items;
                         items = new CharSequence[]{
                                 null, // LoogriGram: read the address book.
-                                getString(R.string.DebugMenuReloadContacts),
-                                getString(R.string.DebugMenuResetContacts),
+                                null, // LoogriGram: "Reload Contacts" and "Reset Imported
+                                null, // Contacts" went with the contact list (2026-12-06).
                                 getString(R.string.DebugMenuResetDialogs),
                                 BuildVars.DEBUG_VERSION ? null : BuildVars.LOGS_ENABLED ? getString("DebugMenuDisableLogs", R.string.DebugMenuDisableLogs) : getString("DebugMenuEnableLogs", R.string.DebugMenuEnableLogs),
                                 SharedConfig.inappCamera ? getString("DebugMenuDisableCamera", R.string.DebugMenuDisableCamera) : getString("DebugMenuEnableCamera", R.string.DebugMenuEnableCamera),
@@ -3927,11 +3925,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         };
 
                         builder.setItems(items, (dialog, which) -> {
-                            if (which == 1) { // Reload Contacts
-                                getContactsController().loadContacts(false, 0);
-                            } else if (which == 2) { // Reset Imported Contacts
-                                getContactsController().resetImportedContacts();
-                            } else if (which == 3) { // Reset Dialogs
+                            if (which == 3) { // Reset Dialogs
                                 getMessagesController().forceResetDialogs();
                             } else if (which == 4) { // Logs
                                 BuildVars.LOGS_ENABLED = !BuildVars.LOGS_ENABLED;
@@ -7744,7 +7738,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             chatInfo.online_count = (Integer) args[1];
             updateOnlineCount(true);
             updateProfileData(false);
-        } else if (id == NotificationCenter.contactsDidLoad || id == NotificationCenter.channelRightsUpdated) {
+        } else if (id == NotificationCenter.channelRightsUpdated) {
             createActionBarMenu(true);
         } else if (id == NotificationCenter.encryptedChatCreated) {
             if (creatingChat) {

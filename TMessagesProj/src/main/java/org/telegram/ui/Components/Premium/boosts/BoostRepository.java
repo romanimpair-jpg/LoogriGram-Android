@@ -5,7 +5,6 @@ import android.util.Pair;
 
 
 import org.telegram.messenger.AndroidUtilities;
-import org.telegram.messenger.ContactsController;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.MessagesStorage;
@@ -122,42 +121,34 @@ public class BoostRepository {
         });
     }
 
-    public static void searchContactsLocally(String query, boolean allowBots, Utilities.Callback<List<TLRPC.User>> onDone) {
+    // LoogriGram: no contacts (2026-12-06). This searched our contacts,
+    // loading them first when they were not; it searches the people we have
+    // private chats with now, the list MultiContactsSelectorBottomSheet shows.
+    public static void searchPrivateChatsLocally(String query, boolean allowBots, Utilities.Callback<List<TLRPC.User>> onDone) {
         final int currentAccount = UserConfig.selectedAccount;
         final ArrayList<TLRPC.User> users = new ArrayList<>();
-        final ArrayList<TLRPC.TL_contact> contacts = ContactsController.getInstance(currentAccount).contacts;
-        if (contacts == null || contacts.isEmpty()) {
-            ContactsController.getInstance(currentAccount).loadContacts(false, 0);
-        }
-        final MessagesController messagesController = MessagesController.getInstance(currentAccount);
         final String q = query.toLowerCase();
         final String qt = AndroidUtilities.translitSafe(q);
-        if (contacts != null) {
-            for (int i = 0; i < contacts.size(); ++i) {
-                final TLRPC.TL_contact contact = contacts.get(i);
-                if (contact != null) {
-                    final TLRPC.User user = messagesController.getUser(contact.user_id);
-                    if (user == null || !allowBots && user.bot || UserObject.isService(user.id) || UserObject.isUserSelf(user)) continue;
-                    final String u = UserObject.getUserName(user).toLowerCase();
-                    final String ut = AndroidUtilities.translitSafe(u);
-                    if (u.startsWith(q) || u.contains(" " + q) || ut.startsWith(qt) || ut.contains(" " + qt)) {
+        for (TLRPC.User user : MessagesController.getInstance(currentAccount).getPrivateChatUsers()) {
+            if (!allowBots && user.bot || UserObject.isUserSelf(user)) continue;
+            final String u = UserObject.getUserName(user).toLowerCase();
+            final String ut = AndroidUtilities.translitSafe(u);
+            if (u.startsWith(q) || u.contains(" " + q) || ut.startsWith(qt) || ut.contains(" " + qt)) {
+                users.add(user);
+            } else if (user.usernames != null) {
+                for (int j = 0; j < user.usernames.size(); ++j) {
+                    TLRPC.TL_username username = user.usernames.get(j);
+                    if (username == null || !username.active) continue;
+                    final String us = username.username.toLowerCase();
+                    if (us.startsWith(q) || us.contains("_" + q) || us.startsWith(qt) || us.contains(" " + qt)) {
                         users.add(user);
-                    } else if (user.usernames != null) {
-                        for (int j = 0; j < user.usernames.size(); ++j) {
-                            TLRPC.TL_username username = user.usernames.get(j);
-                            if (username == null || !username.active) continue;
-                            final String us = username.username.toLowerCase();
-                            if (us.startsWith(q) || us.contains("_" + q) || us.startsWith(qt) || us.contains(" " + qt)) {
-                                users.add(user);
-                                break;
-                            }
-                        }
-                    } else if (user.username != null) {
-                        final String us = user.username.toLowerCase();
-                        if (us.startsWith(q) || us.contains("_" + q) || us.startsWith(qt) || us.contains(" " + qt)) {
-                            users.add(user);
-                        }
+                        break;
                     }
+                }
+            } else if (user.username != null) {
+                final String us = user.username.toLowerCase();
+                if (us.startsWith(q) || us.contains("_" + q) || us.startsWith(qt) || us.contains(" " + qt)) {
+                    users.add(user);
                 }
             }
         }

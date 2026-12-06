@@ -1296,8 +1296,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         CharSequence[] items;
         items = new CharSequence[]{
                 null, // LoogriGram: "Import Contacts" read the address book.
-                getString(R.string.DebugMenuReloadContacts),
-                getString(R.string.DebugMenuResetContacts),
+                null, // LoogriGram: "Reload Contacts" and "Reset Imported
+                null, // Contacts" went with the contact list (2026-12-06).
                 getString(R.string.DebugMenuResetDialogs),
                 BuildVars.DEBUG_VERSION ? null : BuildVars.LOGS_ENABLED ? getString("DebugMenuDisableLogs", R.string.DebugMenuDisableLogs) : getString("DebugMenuEnableLogs", R.string.DebugMenuEnableLogs),
                 SharedConfig.inappCamera ? getString("DebugMenuDisableCamera", R.string.DebugMenuDisableCamera) : getString("DebugMenuEnableCamera", R.string.DebugMenuEnableCamera),
@@ -1341,11 +1341,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         };
 
         builder.setItems(items, (dialog, which) -> {
-            if (which == 1) { // Reload Contacts
-                getContactsController().loadContacts(false, 0);
-            } else if (which == 2) { // Reset Imported Contacts
-                getContactsController().resetImportedContacts();
-            } else if (which == 3) { // Reset Dialogs
+            if (which == 3) { // Reset Dialogs
                 getMessagesController().forceResetDialogs();
             } else if (which == 4) { // Logs
                 BuildVars.LOGS_ENABLED = !BuildVars.LOGS_ENABLED;
