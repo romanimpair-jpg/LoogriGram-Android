@@ -1043,7 +1043,6 @@
     <string name="AddOneMemberForwardMessages">عرض آخر 100 رسالة لـ **%1$s**</string>
     <string name="SendMessagesToText">هل ترغب في إرسال هذه الرسالة إلى **%1$s**؟</string>
     <string name="SendGameToText">هل ترغب في إرسال هذه اللعبة إلى **%1$s**؟</string>
-    <string name="SendContactToText">هل ترغب في إرسال جهة الاتصال هذه إلى **%1$s**؟</string>
     <string name="AreYouSureLogout">هل تريدون فعلًا تسجيل الخروج؟\n\nسيؤدي هذا إلى حذف كل محادثاتك السرية.\n\nيمكنك استخدام تيليجرام على كل أجهزتك في الوقت نفسه واستخدام عدة حسابات على نفس التطبيق.</string>
     <string name="DeleteFewChatsTitle">حذف %1$s</string>
     <string name="ClearFewChatsTitle">مسح %1$s</string>

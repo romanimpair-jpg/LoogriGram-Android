@@ -1035,7 +1035,6 @@
     <string name="AddOneMemberForwardMessages">Mostrar últimas 100 mensagens para **%1$s**</string>
     <string name="SendMessagesToText">Deseja enviar essa mensagem para **%1$s**?</string>
     <string name="SendGameToText">Deseja enviar esse jogo para **%1$s**?</string>
-    <string name="SendContactToText">Deseja enviar esse contato para **%1$s**?</string>
     <string name="AreYouSureLogout">Tem certeza de que desejar sair?\n\nIsso apagará todos os seus Chats Secretos.\n\nVocê pode usar o Telegram em todos os seus dispositivos ao mesmo tempo e várias contas no mesmo app.</string>
     <string name="DeleteFewChatsTitle">Apagar %1$s</string>
     <string name="ClearFewChatsTitle">Limpar %1$s</string>

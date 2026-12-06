@@ -936,7 +936,6 @@
     <string name="AddOneMemberForwardMessages">최근 메시지 100개를 **%1$s** 님에게 보이기</string>
     <string name="SendMessagesToText">**%1$s** 님에게 이 메시지를 보내시겠습니까?</string>
     <string name="SendGameToText">**%1$s** 님에게 이 게임을 공유하시겠습니까?</string>
-    <string name="SendContactToText">**%1$s** 님에게 이 연락처를 보내시겠습니까?</string>
     <string name="AreYouSureLogout">정말 로그아웃하시겠습니까?\n\n로그아웃시, 모든 비밀 대화가 사라지게 됩니다.\n\n회원님의 모든 기기에서 동시에, 하나의 앱에서 여러개의 텔레그램 계정을 사용할 수 있습니다.</string>
     <string name="DeleteFewChatsTitle">%1$s 삭제</string>
     <string name="ClearFewChatsTitle">%1$s 비우기</string>

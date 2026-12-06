@@ -99,10 +99,7 @@ public class ProfileActivity2 extends BaseFragment implements
     public boolean isTopic;
     public boolean isMain;
 
-    private boolean showAddToContacts;
     private String vcardPhone;
-    private String vcardFirstName;
-    private String vcardLastName;
 
     private TLRPC.EncryptedChat encryptedChat;
     private TLRPC.User user;
@@ -151,10 +148,7 @@ public class ProfileActivity2 extends BaseFragment implements
 
         this.topicId = arguments.getLong("topic_id", 0L);
         this.isMain = arguments.getBoolean("is_main", false);
-        this.showAddToContacts = arguments.getBoolean("show_add_to_contacts", true);
         this.vcardPhone = PhoneFormat.stripExceptNumbers(arguments.getString("vcard_phone"));
-        this.vcardFirstName = arguments.getString("vcard_first_name");
-        this.vcardLastName = arguments.getString("vcard_last_name");
 
         updateObservers(true);
 
@@ -509,9 +503,6 @@ public class ProfileActivity2 extends BaseFragment implements
                 }
                 if (userInfo.business_location != null) {
                     items.add(ProfileLocationCell.Factory.of(ID_BIZ_LOCATION, userInfo.business_location));
-                }
-                if (userInfo.note != null) {
-
                 }
             }
         } else if (chat != null) {

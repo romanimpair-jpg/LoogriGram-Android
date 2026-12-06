@@ -1927,7 +1927,6 @@
     <string name="KickFromGroup">Remove from group</string>
     <!--contact info view-->
     <string name="ShareContact">Share contact</string>
-    <string name="AddContact">Add to contacts</string>
     <string name="AddContactTitle">Add Contact</string>
     <string name="ContactNotRegisteredTitle">Invite to Telegram</string>
     <string name="ContactNotRegistered">%1$s is not on Telegram yet, would you like to invite them to join?</string>
@@ -3859,7 +3858,6 @@
     <string name="AddOneMemberForwardMessages">Show the last 100 messages to **%1$s**</string>
     <string name="SendMessagesToText">Do you want to send this message to **%1$s**?</string>
     <string name="SendGameToText">Do you want to share this game to **%1$s**?</string>
-    <string name="SendContactToText">Do you want to send this contact to **%1$s**?</string>
     <string name="AreYouSureLogout">Are you sure you want to log out?\n\nNote that you can seamlessly use Telegram on all your devices at once.\n\nRemember, logging out kills all your Secret Chats.</string>
     <string name="DeleteFewChatsTitle">Delete %1$s</string>
     <string name="ClearFewChatsTitle">Clear %1$s</string>
@@ -8889,10 +8887,6 @@
     <string name="TypeMessageAskBot">Ask %1$s</string>
     <string name="AddNotes">Add Notes...</string>
     <string name="AddNotesInfo">Notes are only visible to you.</string>
-    <string name="ProfileNotesRemoveTitle">Delete Note</string>
-    <string name="ProfileNotesRemoveText">Are you sure you want to remove the note?</string>
-    <string name="ProfileNotes">Notes</string>
-    <string name="ProfileNotesInfo">only visible to you</string>
     <string name="EphemeralMessageVisibleToYou">Only visible to you</string>
     <string name="EphemeralMessageVisibleToOther">Only visible to @%s</string>
     <string name="EphemeralMessageMenuHint">Only you see this message. It will disappear after you log in again.</string>

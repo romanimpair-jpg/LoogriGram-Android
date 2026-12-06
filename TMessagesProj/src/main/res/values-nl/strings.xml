@@ -888,7 +888,6 @@
     <string name="AddOneMemberForwardMessages">Laat de laatste 100 berichten aan **%1$s** zien.</string>
     <string name="SendMessagesToText">Bericht naar **%1$s** sturen?</string>
     <string name="SendGameToText">Spel met **%1$s** delen?</string>
-    <string name="SendContactToText">Contact naar **%1$s** sturen?</string>
     <string name="AreYouSureLogout">Weet je zeker dat je wilt uitloggen?\n\nDoor deze handeling worden al je geheime chats verwijderd.\n\nVergeet niet dat je Telegram naadloos op al je apparaten tegelijk kunt gebruiken en dat je meerdere accounts aan dezelfde app kunt toevoegen.</string>
     <string name="DeleteFewChatsTitle">Verwijder %1$s</string>
     <string name="ClearFewChatsTitle">Wis %1$s</string>

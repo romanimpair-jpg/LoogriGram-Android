@@ -31721,11 +31721,7 @@ public class ChatActivity extends BaseFragment implements
         if (user != null) {
             Bundle args = new Bundle();
             args.putLong("user_id", user.id);
-            args.putBoolean("show_add_to_contacts", true);
-            args.putString("vcard", vcard);
             args.putString("vcard_phone", phone);
-            args.putString("vcard_first_name", first_name);
-            args.putString("vcard_last_name", last_name);
             presentFragment(new ProfileActivity(args));
             return;
         }
