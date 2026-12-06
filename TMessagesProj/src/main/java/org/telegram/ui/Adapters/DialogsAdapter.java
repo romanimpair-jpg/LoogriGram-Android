@@ -33,9 +33,7 @@ import androidx.viewpager.widget.ViewPager;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.ChatObject;
-import org.telegram.messenger.ContactsController;
 import org.telegram.messenger.DialogObject;
-import org.telegram.messenger.FileLog;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
@@ -44,7 +42,6 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
 import org.telegram.messenger.support.LongSparseIntArray;
-import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_chatlists;
@@ -62,7 +59,6 @@ import org.telegram.ui.Cells.RequestPeerRequirementsCell;
 import org.telegram.ui.Cells.ShadowSectionCell;
 import org.telegram.ui.Cells.TextCell;
 import org.telegram.ui.Cells.TextInfoPrivacyCell;
-import org.telegram.ui.Cells.UserCell;
 import org.telegram.ui.Components.ArchiveHelp;
 import org.telegram.ui.Components.BlurredRecyclerView;
 import org.telegram.ui.Components.CombinedDrawable;
@@ -87,14 +83,12 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
             // t.me link rows; see updateItemList.
             VIEW_TYPE_DIVIDER = 3,
             VIEW_TYPE_EMPTY = 5,
-            VIEW_TYPE_USER = 6,
             VIEW_TYPE_HEADER = 7,
             VIEW_TYPE_SHADOW = 8,
     //            VIEW_TYPE_ARCHIVE = 9,
             VIEW_TYPE_LAST_EMPTY = 10,
             VIEW_TYPE_NEW_CHAT_HINT = 11,
             VIEW_TYPE_TEXT = 12,
-            VIEW_TYPE_CONTACTS_FLICKER = 13,
             VIEW_TYPE_HEADER_2 = 14,
             VIEW_TYPE_REQUIREMENTS = 15,
             VIEW_TYPE_REQUIRED_EMPTY = 16,
@@ -108,10 +102,11 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
 
     private Context mContext;
     private ArchiveHintCell archiveHintCell;
-    private ArrayList<TLRPC.TL_contact> onlineContacts;
-    private boolean forceUpdatingContacts;
+    // LoogriGram: no contacts (2026-12-06). With ten chats or fewer, our
+    // contacts not yet chatted with were listed below them ("Your contacts on
+    // Telegram"), with a loading list while they synced, and the welcome
+    // sticker shrank to make room for them.
     private int dialogsCount;
-    private int prevContactsCount;
     private int prevDialogsCount;
     private int dialogsType;
     private int folderId;
@@ -123,7 +118,6 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
     private int currentAccount;
     private boolean dialogsListFrozen;
     private boolean isReordering;
-    private long lastSortTime;
     private boolean collapsedView;
     private boolean firstUpdate = true;
     RecyclerListView recyclerListView;
@@ -258,7 +252,6 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
     private class ItemInternal extends AdapterWithDiffUtils.Item {
 
         TLRPC.Dialog dialog;
-        TLRPC.TL_contact contact;
         boolean isForumCell;
         private boolean pinned;
         private boolean isFolder;
@@ -369,22 +362,6 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
             stableId = stableIdPointer++;
         }
 
-        public ItemInternal(int viewTypeUser, TLRPC.TL_contact tl_contact) {
-            super(viewTypeUser, true);
-            contact = tl_contact;
-            if (contact != null) {
-                int currentId = dialogsStableIds.get(contact.user_id, -1);
-                if (currentId > 0) {
-                    stableId = currentId;
-                } else {
-                    stableId = stableIdPointer++;
-                    dialogsStableIds.put(contact.user_id, stableId);
-                }
-            } else {
-                stableId = stableIdPointer++;
-            }
-        }
-
         boolean compare(ItemInternal itemInternal) {
             if (viewType != itemInternal.viewType) {
                 return false;
@@ -398,9 +375,6 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
             if (viewType == VIEW_TYPE_HEADER_2) {
                 return dialog != null && itemInternal.dialog != null && dialog.id == itemInternal.dialog.id && dialog.isFolder == itemInternal.dialog.isFolder;
             }
-            if (viewType == VIEW_TYPE_USER) {
-                return contact != null && itemInternal.contact != null && contact.user_id == itemInternal.contact.user_id;
-            }
             if (viewType == VIEW_TYPE_EMPTY) {
                 return emptyType == itemInternal.emptyType;
             }
@@ -412,7 +386,7 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
 
         @Override
         public int hashCode() {
-            return Objects.hash(dialog, chat, contact, title);
+            return Objects.hash(dialog, chat, title);
         }
     }
 
@@ -431,66 +405,8 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
             return item.user;
         } else if (item.dialog != null) {
             return item.dialog;
-        } else if (item.contact != null) {
-            return MessagesController.getInstance(currentAccount).getUser(item.contact.user_id);
         }
         return null;
-    }
-
-    public void sortOnlineContacts(boolean notify) {
-        if (onlineContacts == null || notify && (SystemClock.elapsedRealtime() - lastSortTime) < 2000) {
-            return;
-        }
-        lastSortTime = SystemClock.elapsedRealtime();
-        try {
-            int currentTime = ConnectionsManager.getInstance(currentAccount).getCurrentTime();
-            MessagesController messagesController = MessagesController.getInstance(currentAccount);
-            Collections.sort(onlineContacts, (o1, o2) -> {
-                TLRPC.User user1 = messagesController.getUser(o2.user_id);
-                TLRPC.User user2 = messagesController.getUser(o1.user_id);
-                int status1 = 0;
-                int status2 = 0;
-                if (user1 != null) {
-                    if (user1.self) {
-                        status1 = currentTime + 50000;
-                    } else if (user1.status != null) {
-                        status1 = user1.status.expires;
-                    }
-                }
-                if (user2 != null) {
-                    if (user2.self) {
-                        status2 = currentTime + 50000;
-                    } else if (user2.status != null) {
-                        status2 = user2.status.expires;
-                    }
-                }
-                if (status1 > 0 && status2 > 0) {
-                    if (status1 > status2) {
-                        return 1;
-                    } else if (status1 < status2) {
-                        return -1;
-                    }
-                    return 0;
-                } else if (status1 < 0 && status2 < 0) {
-                    if (status1 > status2) {
-                        return 1;
-                    } else if (status1 < status2) {
-                        return -1;
-                    }
-                    return 0;
-                } else if (status1 < 0 && status2 > 0 || status1 == 0 && status2 != 0) {
-                    return -1;
-                } else if (status2 < 0 || status1 != 0) {
-                    return 1;
-                }
-                return 0;
-            });
-            if (notify) {
-                notifyDataSetChanged();
-            }
-        } catch (Exception e) {
-            FileLog.e(e);
-        }
     }
 
     public void setDialogsListFrozen(boolean frozen) {
@@ -599,7 +515,7 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
         int viewType = holder.getItemViewType();
         return viewType != VIEW_TYPE_FLICKER && viewType != VIEW_TYPE_EMPTY && viewType != VIEW_TYPE_DIVIDER &&
                 viewType != VIEW_TYPE_SHADOW && viewType != VIEW_TYPE_HEADER &&
-                viewType != VIEW_TYPE_LAST_EMPTY && viewType != VIEW_TYPE_NEW_CHAT_HINT && viewType != VIEW_TYPE_CONTACTS_FLICKER &&
+                viewType != VIEW_TYPE_LAST_EMPTY && viewType != VIEW_TYPE_NEW_CHAT_HINT &&
                 viewType != VIEW_TYPE_REQUIREMENTS && viewType != VIEW_TYPE_REQUIRED_EMPTY && viewType != VIEW_TYPE_ARCHIVE_FULLSCREEN && viewType != VIEW_TYPE_GRAY_SECTION;
     }
 
@@ -641,17 +557,9 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
                 view = new RequestPeerRequirementsCell(mContext);
                 break;
             case VIEW_TYPE_FLICKER:
-            case VIEW_TYPE_CONTACTS_FLICKER:
                 FlickerLoadingView flickerLoadingView = new FlickerLoadingView(mContext);
                 flickerLoadingView.setIsSingleCell(true);
-                int flickerType = viewType == VIEW_TYPE_CONTACTS_FLICKER ? FlickerLoadingView.CONTACT_TYPE : FlickerLoadingView.DIALOG_CELL_TYPE;
-                flickerLoadingView.setViewType(flickerType);
-                if (flickerType == FlickerLoadingView.CONTACT_TYPE) {
-                    flickerLoadingView.setIgnoreHeightCheck(true);
-                }
-                if (viewType == VIEW_TYPE_CONTACTS_FLICKER) {
-                    flickerLoadingView.setItemsCount((int) (AndroidUtilities.displaySize.y * 0.5f / AndroidUtilities.dp(64)));
-                }
+                flickerLoadingView.setViewType(FlickerLoadingView.DIALOG_CELL_TYPE);
                 view = flickerLoadingView;
                 break;
             case VIEW_TYPE_DIVIDER:
@@ -677,9 +585,6 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
                         onCreateGroupForThisClick();
                     }
                 };
-                break;
-            case VIEW_TYPE_USER:
-                view = new UserCell(mContext, 8, 0, false);
                 break;
             case VIEW_TYPE_HEADER_3:
                 view = new HeaderCell(mContext);
@@ -812,7 +717,7 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
         } else if (folderId == 1) {
             return DialogsEmptyCell.TYPE_FILTER_NO_CHATS_TO_DISPLAY;
         } else {
-            return onlineContacts != null ? DialogsEmptyCell.TYPE_WELCOME_WITH_CONTACTS : DialogsEmptyCell.TYPE_WELCOME_NO_CONTACTS;
+            return DialogsEmptyCell.TYPE_WELCOME_NO_CONTACTS;
         }
     }
 
@@ -945,37 +850,11 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
             }
             case VIEW_TYPE_EMPTY: {
                 DialogsEmptyCell cell = (DialogsEmptyCell) holder.itemView;
-                int fromDialogsEmptyType = lastDialogsEmptyType;
                 cell.setType(lastDialogsEmptyType = dialogsEmptyType(), isOnlySelect);
-                if (dialogsType != 7 && dialogsType != 8) {
-                    cell.setOnUtyanAnimationEndListener(() -> parentFragment.setScrollDisabled(false));
-                    cell.setOnUtyanAnimationUpdateListener(progress -> parentFragment.setContactsAlpha(progress));
-                    if (!cell.isUtyanAnimationTriggered() && dialogsCount == 0) {
-                        parentFragment.setContactsAlpha(0f);
-                        parentFragment.setScrollDisabled(true);
-                    }
-                    if (onlineContacts != null && fromDialogsEmptyType == DialogsEmptyCell.TYPE_WELCOME_NO_CONTACTS) {
-                        if (!cell.isUtyanAnimationTriggered()) {
-                            cell.startUtyanCollapseAnimation(true);
-                        }
-                    } else if (forceUpdatingContacts) {
-                        if (dialogsCount == 0) {
-                            cell.startUtyanCollapseAnimation(false);
-                        }
-                    } else if (cell.isUtyanAnimationTriggered() && lastDialogsEmptyType == DialogsEmptyCell.TYPE_WELCOME_NO_CONTACTS) {
-                        cell.startUtyanExpandAnimation();
-                    }
-                }
                 break;
             }
             case VIEW_TYPE_REQUIRED_EMPTY: {
                 ((DialogsRequestedEmptyCell) holder.itemView).set(requestPeerType);
-                break;
-            }
-            case VIEW_TYPE_USER: {
-                UserCell cell = (UserCell) holder.itemView;
-                TLRPC.User user = (TLRPC.User) getItem(i);
-                cell.setData(user, null, null, 0);
                 break;
             }
             case VIEW_TYPE_HEADER_3: {
@@ -985,18 +864,12 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
             }
             case VIEW_TYPE_HEADER: {
                 HeaderCell cell = (HeaderCell) holder.itemView;
-                if (
-                    dialogsType == DialogsActivity.DIALOGS_TYPE_IMPORT_HISTORY_GROUPS ||
-                    dialogsType == DialogsActivity.DIALOGS_TYPE_IMPORT_HISTORY_USERS ||
-                    dialogsType == DialogsActivity.DIALOGS_TYPE_IMPORT_HISTORY
-                ) {
-                    if (i == 0) {
-                        cell.setText(getString(R.string.ImportHeader));
-                    } else {
-                        cell.setText(getString(R.string.ImportHeaderContacts));
-                    }
+                // LoogriGram: the importer's header only; "Your contacts on
+                // Telegram" headed the contacts below few chats (2026-12-06).
+                if (i == 0) {
+                    cell.setText(getString(R.string.ImportHeader));
                 } else {
-                    cell.setText(getString(dialogsCount == 0 && forceUpdatingContacts ? R.string.ConnectingYourContacts : R.string.YourContacts));
+                    cell.setText(getString(R.string.ImportHeaderContacts));
                 }
                 break;
             }
@@ -1103,10 +976,6 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
             return item.chatlistUpdates;
         }
         return null;
-    }
-
-    public void setForceUpdatingContacts(boolean forceUpdatingContacts) {
-        this.forceUpdatingContacts = forceUpdatingContacts;
     }
 
     @Override
@@ -1389,9 +1258,6 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
                     }
                 }
                 dialogsHeight += size - 1;
-                if (onlineContacts != null) {
-                    dialogsHeight += onlineContacts.size() * AndroidUtilities.dp(58) + (onlineContacts.size() - 1) + AndroidUtilities.dp(52);
-                }
                 int archiveHeight = (hasArchive ? cellHeight + 1 : 0);
                 if (dialogsHeight < height) {
                     height = height - dialogsHeight + archiveHeight - paddingBottom;
@@ -1507,27 +1373,6 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
             return;
         }
 
-        if (dialogsType == 0 && folderId == 0 && messagesController.isDialogsEndReached(folderId) && !forceUpdatingContacts) {
-            if (messagesController.getAllFoldersDialogsCount() <= 10 && ContactsController.getInstance(currentAccount).doneLoadingContacts && !ContactsController.getInstance(currentAccount).contacts.isEmpty()) {
-                onlineContacts = new ArrayList<>(ContactsController.getInstance(currentAccount).contacts);
-                long selfId = UserConfig.getInstance(currentAccount).clientUserId;
-                for (int a = 0, N = onlineContacts.size(); a < N; a++) {
-                    long userId = onlineContacts.get(a).user_id;
-                    if (userId == selfId || messagesController.dialogs_dict.get(userId) != null) {
-                        onlineContacts.remove(a);
-                        a--;
-                        N--;
-                    }
-                }
-                if (onlineContacts.isEmpty()) {
-                    onlineContacts = null;
-                } else {
-                    sortOnlineContacts(false);
-                }
-            } else {
-                onlineContacts = null;
-            }
-        }
 
         final MessagesController.DialogFilter filter = getCurrentFilter();
         if ((filter == null || filter.isDefault()) && parentFragment != null && parentFragment.isReplyTo && parentFragment.replyMessageAuthor != 0) {
@@ -1590,45 +1435,12 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
             return;
         }
 
-        boolean stopUpdate = false;
-        if (dialogsCount == 0 && forceUpdatingContacts) {
-            isEmpty = true;
-            if (requestPeerType != null) {
-                itemInternals.add(new ItemInternal(VIEW_TYPE_REQUIRED_EMPTY));
-            } else {
-                itemInternals.add(new ItemInternal(VIEW_TYPE_EMPTY, dialogsEmptyType()));
-            }
-            itemInternals.add(new ItemInternal(VIEW_TYPE_SHADOW));
-            itemInternals.add(new ItemInternal(VIEW_TYPE_HEADER));
-            itemInternals.add(new ItemInternal(VIEW_TYPE_CONTACTS_FLICKER));
-        } else if (onlineContacts != null && !onlineContacts.isEmpty() && dialogsType != 7 && dialogsType != 8) {
-            if (dialogsCount == 0) {
-                isEmpty = true;
-                if (requestPeerType != null) {
-                    itemInternals.add(new ItemInternal(VIEW_TYPE_REQUIRED_EMPTY));
-                } else {
-                    itemInternals.add(new ItemInternal(VIEW_TYPE_EMPTY, dialogsEmptyType()));
-                }
-                itemInternals.add(new ItemInternal(VIEW_TYPE_SHADOW));
-                itemInternals.add(new ItemInternal(VIEW_TYPE_HEADER));
-            } else {
-                for (int k = 0; k < array.size(); k++) {
-                    itemInternals.add(new ItemInternal(VIEW_TYPE_DIALOG, array.get(k)));
-                }
-                itemInternals.add(new ItemInternal(VIEW_TYPE_SHADOW));
-                itemInternals.add(new ItemInternal(VIEW_TYPE_HEADER));
-            }
-            for (int k = 0; k < onlineContacts.size(); k++) {
-                itemInternals.add(new ItemInternal(VIEW_TYPE_USER, onlineContacts.get(k)));
-            }
-            itemInternals.add(new ItemInternal(VIEW_TYPE_LAST_EMPTY));
-            stopUpdate = true;
         // LoogriGram: a "Recently viewed" section stood here - t.me links the
         // server suggested for the referrer Google Play passed at install
         // (help.getRecentMeUrls). Play no longer sends that broadcast and this
         // app is not installed from Play, so the list could never fill; the
         // receiver, the referrer and the request are gone with it.
-        } else if (dialogsType == DialogsActivity.DIALOGS_TYPE_IMPORT_HISTORY_GROUPS || dialogsType == DialogsActivity.DIALOGS_TYPE_IMPORT_HISTORY) {
+        if (dialogsType == DialogsActivity.DIALOGS_TYPE_IMPORT_HISTORY_GROUPS || dialogsType == DialogsActivity.DIALOGS_TYPE_IMPORT_HISTORY) {
             itemInternals.add(new ItemInternal(VIEW_TYPE_HEADER));
             itemInternals.add(new ItemInternal(VIEW_TYPE_TEXT));
         } else if (dialogsType == DialogsActivity.DIALOGS_TYPE_IMPORT_HISTORY_USERS) {
@@ -1639,33 +1451,31 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
             itemInternals.add(new ItemInternal(VIEW_TYPE_TEXT));
         }
 
-        if (!stopUpdate) {
-            for (int k = 0; k < array.size(); k++) {
-                if (dialogsType == DialogsActivity.DIALOGS_TYPE_ADD_USERS_TO && array.get(k) instanceof DialogsActivity.DialogsHeader) {
-                    itemInternals.add(new ItemInternal(VIEW_TYPE_HEADER_2, array.get(k)));
-                } else {
-                    itemInternals.add(new ItemInternal(VIEW_TYPE_DIALOG, array.get(k)));
-                }
-            }
-
-            if (communityId == 0 && !forceShowEmptyCell && dialogsType != 7 && dialogsType != 8 && !MessagesController.getInstance(currentAccount).isDialogsEndReached(folderId)) {
-                if (dialogsCount != 0) {
-                    itemInternals.add(new ItemInternal(VIEW_TYPE_FLICKER));
-                }
-                itemInternals.add(new ItemInternal(VIEW_TYPE_LAST_EMPTY));
-            } else if (dialogsCount == 0) {
-                isEmpty = true;
-                if (requestPeerType != null) {
-                    itemInternals.add(new ItemInternal(VIEW_TYPE_REQUIRED_EMPTY));
-                } else {
-                    itemInternals.add(new ItemInternal(VIEW_TYPE_EMPTY, dialogsEmptyType()));
-                }
+        for (int k = 0; k < array.size(); k++) {
+            if (dialogsType == DialogsActivity.DIALOGS_TYPE_ADD_USERS_TO && array.get(k) instanceof DialogsActivity.DialogsHeader) {
+                itemInternals.add(new ItemInternal(VIEW_TYPE_HEADER_2, array.get(k)));
             } else {
-                if (folderId == 0 && dialogsCount > 10 && dialogsType == DialogsActivity.DIALOGS_TYPE_DEFAULT) {
-                    itemInternals.add(new ItemInternal(VIEW_TYPE_NEW_CHAT_HINT));
-                }
-                itemInternals.add(new ItemInternal(VIEW_TYPE_LAST_EMPTY));
+                itemInternals.add(new ItemInternal(VIEW_TYPE_DIALOG, array.get(k)));
             }
+        }
+
+        if (communityId == 0 && !forceShowEmptyCell && dialogsType != 7 && dialogsType != 8 && !MessagesController.getInstance(currentAccount).isDialogsEndReached(folderId)) {
+            if (dialogsCount != 0) {
+                itemInternals.add(new ItemInternal(VIEW_TYPE_FLICKER));
+            }
+            itemInternals.add(new ItemInternal(VIEW_TYPE_LAST_EMPTY));
+        } else if (dialogsCount == 0) {
+            isEmpty = true;
+            if (requestPeerType != null) {
+                itemInternals.add(new ItemInternal(VIEW_TYPE_REQUIRED_EMPTY));
+            } else {
+                itemInternals.add(new ItemInternal(VIEW_TYPE_EMPTY, dialogsEmptyType()));
+            }
+        } else {
+            if (folderId == 0 && dialogsCount > 10 && dialogsType == DialogsActivity.DIALOGS_TYPE_DEFAULT) {
+                itemInternals.add(new ItemInternal(VIEW_TYPE_NEW_CHAT_HINT));
+            }
+            itemInternals.add(new ItemInternal(VIEW_TYPE_LAST_EMPTY));
         }
 
         if (!messagesController.hiddenUndoChats.isEmpty()) {

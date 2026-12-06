@@ -602,8 +602,6 @@ public class LinkManager {
                 scrollTo("badgeNumberMutedRow");
             if ("count-unread-messages".equalsIgnoreCase(second))
                 scrollTo("badgeNumberMessagesRow");
-            if ("new-contacts".equalsIgnoreCase(second))
-                scrollTo("contactJoinedRow");
             if ("pinned-messages".equalsIgnoreCase(second))
                 scrollTo("pinnedMessageRow");
             if ("reset".equalsIgnoreCase(second))

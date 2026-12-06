@@ -58,7 +58,6 @@ public class UserConfig extends BaseController {
     public int lastMyLocationShareTime;
 
     public boolean notificationsSettingsLoaded;
-    public boolean notificationsSignUpSettingsLoaded;
     // LoogriGram: syncContacts recorded whether the user had agreed to upload
     // the phone's address book. Nothing reads the address book now, so the
     // setting has no meaning; the stored key is simply left unread.
@@ -148,7 +147,6 @@ public class UserConfig extends BaseController {
                     editor.putBoolean("suggestContacts", suggestContacts);
                     editor.putBoolean("hasSecureData", hasSecureData);
                     editor.putBoolean("notificationsSettingsLoaded4", notificationsSettingsLoaded);
-                    editor.putBoolean("notificationsSignUpSettingsLoaded", notificationsSignUpSettingsLoaded);
                     editor.putLong("autoDownloadConfigLoadTime", autoDownloadConfigLoadTime);
                     editor.putBoolean("hasValidDialogLoadIds", hasValidDialogLoadIds);
                     editor.putInt("sharingMyLocationUntil", sharingMyLocationUntil);
@@ -285,7 +283,6 @@ public class UserConfig extends BaseController {
             suggestContacts = preferences.getBoolean("suggestContacts", true);
             hasSecureData = preferences.getBoolean("hasSecureData", false);
             notificationsSettingsLoaded = preferences.getBoolean("notificationsSettingsLoaded4", false);
-            notificationsSignUpSettingsLoaded = preferences.getBoolean("notificationsSignUpSettingsLoaded", false);
             autoDownloadConfigLoadTime = preferences.getLong("autoDownloadConfigLoadTime", 0);
             hasValidDialogLoadIds = preferences.contains("2dialogsLoadOffsetId") || preferences.getBoolean("hasValidDialogLoadIds", false);
             sharingMyLocationUntil = preferences.getInt("sharingMyLocationUntil", 0);
@@ -438,7 +435,6 @@ public class UserConfig extends BaseController {
         lastSendMessageId = -210000;
         lastBroadcastId = -1;
         notificationsSettingsLoaded = false;
-        notificationsSignUpSettingsLoaded = false;
         migrateOffsetId = -1;
         migrateOffsetDate = -1;
         migrateOffsetUserId = -1;

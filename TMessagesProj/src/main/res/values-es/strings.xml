@@ -375,7 +375,6 @@
     <string name="MessagesSettings">Mensajes</string>
     <string name="SendByEnter">Enviar con la tecla Intro</string>
     <string name="Events">Eventos</string>
-    <string name="ContactJoined">Un contacto se unió a Telegram</string>
     <string name="PinnedMessages">Mensajes fijados</string>
     <string name="TranslateMessages">Traducir mensajes</string>
     <string name="ShowTranslateButton">Mostrar botón Traducir</string>

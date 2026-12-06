@@ -375,7 +375,6 @@
     <string name="MessagesSettings">الرسائل</string>
     <string name="SendByEnter">إرسال بمفتاح الإدخال</string>
     <string name="Events">الأحداث</string>
-    <string name="ContactJoined">انضمام جهة اتصال لتيليجرام</string>
     <string name="PinnedMessages">الرسائل المثبتة</string>
     <string name="TranslateMessages">ترجمة الرسائل</string>
     <string name="ShowTranslateButton">إظهار زر الترجمة</string>

@@ -8,9 +8,6 @@
 
 package org.telegram.ui.Cells;
 
-import android.animation.Animator;
-import android.animation.AnimatorListenerAdapter;
-import android.animation.ValueAnimator;
 import android.content.Context;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -21,7 +18,6 @@ import android.widget.TextView;
 
 import androidx.annotation.IntDef;
 import androidx.annotation.RawRes;
-import androidx.core.util.Consumer;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.LocaleController;
@@ -29,7 +25,6 @@ import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.BlurredRecyclerView;
-import org.telegram.ui.Components.Easings;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.RLottieImageView;
 import org.telegram.ui.Components.TextViewSwitcher;
@@ -39,8 +34,10 @@ import java.lang.annotation.RetentionPolicy;
 
 @SuppressWarnings("FieldCanBeLocal")
 public class DialogsEmptyCell extends LinearLayout {
+    // LoogriGram: TYPE_WELCOME_WITH_CONTACTS (1) shrank the welcome sticker
+    // ("utyan") to make room for the contacts listed under few chats, and
+    // pointed at the pencil button. No contacts (2026-12-06).
     public final static int TYPE_WELCOME_NO_CONTACTS = 0,
-        TYPE_WELCOME_WITH_CONTACTS = 1,
         TYPE_FILTER_NO_CHATS_TO_DISPLAY = 2,
         TYPE_FILTER_ADDING_CHATS = 3;
     private final static int TYPE_UNSPECIFIED = -1;
@@ -49,18 +46,10 @@ public class DialogsEmptyCell extends LinearLayout {
     @IntDef({
             TYPE_UNSPECIFIED,
             TYPE_WELCOME_NO_CONTACTS,
-            TYPE_WELCOME_WITH_CONTACTS,
             TYPE_FILTER_NO_CHATS_TO_DISPLAY,
             TYPE_FILTER_ADDING_CHATS
     })
     public @interface EmptyType {}
-
-    // Utyan is our special guest here
-    private float utyanCollapseProgress;
-    private Runnable onUtyanAnimationEndListener;
-    private Consumer<Float> onUtyanAnimationUpdateListener;
-    private boolean utyanAnimationTriggered;
-    private ValueAnimator utyanAnimator;
 
     private final RLottieImageView imageView;
     private final TextView titleView;
@@ -110,14 +99,6 @@ public class DialogsEmptyCell extends LinearLayout {
         addView(subtitleView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP | Gravity.LEFT, 52, 7, 52, 0));
     }
 
-    public void setOnUtyanAnimationEndListener(Runnable onUtyanAnimationEndListener) {
-        this.onUtyanAnimationEndListener = onUtyanAnimationEndListener;
-    }
-
-    public void setOnUtyanAnimationUpdateListener(Consumer<Float> onUtyanAnimationUpdateListener) {
-        this.onUtyanAnimationUpdateListener = onUtyanAnimationUpdateListener;
-    }
-
     public void setType(@EmptyType int value, boolean forward) {
         if (currentType == value) {
             return;
@@ -126,7 +107,6 @@ public class DialogsEmptyCell extends LinearLayout {
         String help;
         int icon;
         switch (currentType) {
-            case TYPE_WELCOME_WITH_CONTACTS:
             case TYPE_WELCOME_NO_CONTACTS:
                 icon = R.raw.utyan_newborn;
                 help = LocaleController.getString(R.string.NoChatsHelp);
@@ -153,19 +133,6 @@ public class DialogsEmptyCell extends LinearLayout {
         }
         if (icon != 0) {
             imageView.setVisibility(VISIBLE);
-            if (currentType == TYPE_WELCOME_WITH_CONTACTS) {
-                if (isUtyanAnimationTriggered()) {
-                    utyanCollapseProgress = 1f;
-                    String noChatsContactsHelp = LocaleController.getString(R.string.NoChatsContactsHelp);
-                    if (AndroidUtilities.isTablet() && !AndroidUtilities.isSmallTablet()) {
-                        noChatsContactsHelp = noChatsContactsHelp.replace('\n', ' ');
-                    }
-                    subtitleView.setText(noChatsContactsHelp, true);
-                    requestLayout();
-                } else {
-                    startUtyanCollapseAnimation(true);
-                }
-            }
             if (prevIcon != icon) {
                 imageView.setAnimation(icon, 100, 100);
                 imageView.playAnimation();
@@ -178,74 +145,6 @@ public class DialogsEmptyCell extends LinearLayout {
             help = help.replace('\n', ' ');
         }
         subtitleView.setText(help, false);
-    }
-
-    public boolean isUtyanAnimationTriggered() {
-        return utyanAnimationTriggered;
-    }
-
-    public void startUtyanExpandAnimation() {
-        if (utyanAnimator != null) {
-            utyanAnimator.cancel();
-        }
-        utyanAnimationTriggered = false;
-        utyanAnimator = ValueAnimator.ofFloat(utyanCollapseProgress, 0).setDuration(250);
-        utyanAnimator.setInterpolator(Easings.easeOutQuad);
-        utyanAnimator.addUpdateListener(animation -> {
-            utyanCollapseProgress = (float) animation.getAnimatedValue();
-            requestLayout();
-            if (onUtyanAnimationUpdateListener != null) {
-                onUtyanAnimationUpdateListener.accept(utyanCollapseProgress);
-            }
-        });
-        utyanAnimator.addListener(new AnimatorListenerAdapter() {
-            @Override
-            public void onAnimationEnd(Animator animation) {
-                if (onUtyanAnimationEndListener != null) {
-                    onUtyanAnimationEndListener.run();
-                }
-                if (animation == utyanAnimator) {
-                    utyanAnimator = null;
-                }
-            }
-        });
-        utyanAnimator.start();
-    }
-
-    public void startUtyanCollapseAnimation(boolean changeContactsHelp) {
-        if (utyanAnimator != null) {
-            utyanAnimator.cancel();
-        }
-        utyanAnimationTriggered = true;
-        if (changeContactsHelp) {
-            String noChatsContactsHelp = LocaleController.getString(R.string.NoChatsContactsHelp);
-            if (AndroidUtilities.isTablet() && !AndroidUtilities.isSmallTablet()) {
-                noChatsContactsHelp = noChatsContactsHelp.replace('\n', ' ');
-            }
-            subtitleView.setText(noChatsContactsHelp, true);
-        }
-
-        utyanAnimator = ValueAnimator.ofFloat(utyanCollapseProgress, 1).setDuration(250);
-        utyanAnimator.setInterpolator(Easings.easeOutQuad);
-        utyanAnimator.addUpdateListener(animation -> {
-            utyanCollapseProgress = (float) animation.getAnimatedValue();
-            requestLayout();
-            if (onUtyanAnimationUpdateListener != null) {
-                onUtyanAnimationUpdateListener.accept(utyanCollapseProgress);
-            }
-        });
-        utyanAnimator.addListener(new AnimatorListenerAdapter() {
-            @Override
-            public void onAnimationEnd(Animator animation) {
-                if (onUtyanAnimationEndListener != null) {
-                    onUtyanAnimationEndListener.run();
-                }
-                if (animation == utyanAnimator) {
-                    utyanAnimator = null;
-                }
-            }
-        });
-        utyanAnimator.start();
     }
 
     @Override
@@ -269,8 +168,8 @@ public class DialogsEmptyCell extends LinearLayout {
                 offset -= getTop() / 2;
             }
         }
-        if (currentType == TYPE_WELCOME_NO_CONTACTS || currentType == TYPE_WELCOME_WITH_CONTACTS) {
-            offset -= (int) ((ActionBar.getCurrentActionBarHeight() / 2f) * (1f - utyanCollapseProgress));
+        if (currentType == TYPE_WELCOME_NO_CONTACTS) {
+            offset -= (int) (ActionBar.getCurrentActionBarHeight() / 2f);
         }
         imageView.setTranslationY(offset);
         titleView.setTranslationY(offset);
@@ -289,12 +188,12 @@ public class DialogsEmptyCell extends LinearLayout {
             totalHeight = AndroidUtilities.displaySize.y - ActionBar.getCurrentActionBarHeight() - AndroidUtilities.statusBarHeight;
         }
 
-        return (int) (totalHeight + (AndroidUtilities.dp(320) - totalHeight) * utyanCollapseProgress);
+        return totalHeight;
     }
 
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-        if (currentType == TYPE_WELCOME_NO_CONTACTS || currentType == TYPE_WELCOME_WITH_CONTACTS) {
+        if (currentType == TYPE_WELCOME_NO_CONTACTS) {
             super.onMeasure(MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(measureUtyanHeight(heightMeasureSpec), MeasureSpec.EXACTLY));
         } else if (currentType == TYPE_FILTER_NO_CHATS_TO_DISPLAY || currentType == TYPE_FILTER_ADDING_CHATS) {
             int totalHeight;

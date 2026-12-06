@@ -94,7 +94,6 @@ import org.telegram.messenger.AccountInstance;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.AnimationNotificationsLocker;
 import org.telegram.messenger.ApplicationLoader;
-import org.telegram.messenger.BirthdayController;
 import org.telegram.messenger.BotWebViewVibrationEffect;
 import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.ChatObject;
@@ -444,8 +443,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private ViewPagerFixed.TabsView searchTabsView;
     private FiltersView filtersView;
 
-    private float contactsAlpha = 1f;
-    private ValueAnimator contactsAlphaAnimator;
     private ViewPage[] viewPages;
     private ActionBarMenuItem passcodeItem;
     private ActionBarMenuItem downloadsItem;
@@ -2727,7 +2724,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 .add(NotificationCenter.dialogFiltersUpdated)
                 .add(NotificationCenter.updateInterfaces)
                 .add(NotificationCenter.encryptedChatUpdated)
-                .add(NotificationCenter.contactsDidLoad)
                 .add(NotificationCenter.appDidLogout)
                 .add(NotificationCenter.openedChatChanged)
                 .add(NotificationCenter.notificationsSettingsUpdated)
@@ -2788,7 +2784,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             getMessagesController().loadFullChat(communityId, 0, true);
         }
 
-        BirthdayController.getInstance(currentAccount).check();
         additionNavigationBarHeight = hasMainTabs ? dp(MAIN_TABS_HEIGHT_WITH_MARGINS) : 0;
         additionFloatingButtonOffset = hasMainTabs ? dp(DialogsActivity.MAIN_TABS_HEIGHT + DialogsActivity.MAIN_TABS_MARGIN) : 0;
 
@@ -9303,45 +9298,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     communityAvatarImage.setForUserOrChat(community, communityAvatarDrawable);
                 }
             }
-            if (viewPages != null) {
-                for (int a = 0; a < viewPages.length; a++) {
-                    if ((mask & MessagesController.UPDATE_MASK_STATUS) != 0) {
-                        viewPages[a].dialogsAdapter.sortOnlineContacts(true);
-                    }
-                }
-            }
         } else if (id == NotificationCenter.appDidLogout) {
             dialogsLoaded[currentAccount] = false;
         } else if (id == NotificationCenter.encryptedChatUpdated) {
             updateVisibleRows(0);
-        } else if (id == NotificationCenter.contactsDidLoad) {
-            if (viewPages == null || dialogsListFrozen) {
-                return;
-            }
-            boolean wasVisible = false;
-            if (floatingButton3 != null) {
-                wasVisible = floatingButton3.getProgressVisible();
-                floatingButton3.setProgressVisible(false, true);
-            }
-            for (ViewPage page : viewPages) {
-                page.dialogsAdapter.setForceUpdatingContacts(false);
-            }
-            if (wasVisible) {
-                setContactsAlpha(0f);
-                animateContactsAlpha(1f);
-            }
-
-            boolean updateVisibleRows = false;
-            for (int a = 0; a < viewPages.length; a++) {
-                if (viewPages[a].isDefaultDialogType() && getMessagesController().getAllFoldersDialogsCount() <= 10) {
-                    viewPages[a].dialogsAdapter.notifyDataSetChanged();
-                } else {
-                    updateVisibleRows = true;
-                }
-            }
-            if (updateVisibleRows) {
-                updateVisibleRows(0);
-            }
         } else if (id == NotificationCenter.openedChatChanged) {
             if (viewPages == null) {
                 return;
@@ -9852,41 +9812,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
         floatingButtonHidden = hide;
         updateFloatingButtonVisibility(true);
-    }
-
-    public float getContactsAlpha() {
-        return contactsAlpha;
-    }
-
-    public void animateContactsAlpha(float alpha) {
-        if (contactsAlphaAnimator != null) {
-            contactsAlphaAnimator.cancel();
-        }
-
-        contactsAlphaAnimator = ValueAnimator.ofFloat(contactsAlpha, alpha).setDuration(250);
-        contactsAlphaAnimator.setInterpolator(CubicBezierInterpolator.DEFAULT);
-        contactsAlphaAnimator.addUpdateListener(animation -> setContactsAlpha((float) animation.getAnimatedValue()));
-        contactsAlphaAnimator.start();
-    }
-
-    public void setContactsAlpha(float alpha) {
-        contactsAlpha = alpha;
-        for (ViewPage p : viewPages) {
-            RecyclerListView listView = p.listView;
-            for (int i = 0; i < listView.getChildCount(); i++) {
-                View v = listView.getChildAt(i);
-                if (v != null && listView.getChildAdapterPosition(v) >= p.dialogsAdapter.getDialogsCount() + 1) {
-                    v.setAlpha(alpha);
-                }
-            }
-        }
-    }
-
-    public void setScrollDisabled(boolean disable) {
-        for (ViewPage p : viewPages) {
-            LinearLayoutManager llm = (LinearLayoutManager) p.listView.getLayoutManager();
-            llm.setScrollDisabled(disable);
-        }
     }
 
     private void updateDialogIndices() {

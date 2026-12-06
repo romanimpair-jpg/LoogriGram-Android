@@ -129,8 +129,6 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
     private int eventsSection2Row;
     private int eventsSectionRow;
     @Keep
-    private int contactJoinedRow;
-    @Keep
     private int pinnedMessageRow;
     private int otherSection2Row;
     private int otherSectionRow;
@@ -157,7 +155,6 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
 
     @Override
     public boolean onFragmentCreate() {
-        MessagesController.getInstance(currentAccount).loadSignUpNotificationsSettings();
         loadExceptions(null);
 
         if (UserConfig.getActivatedAccountsCount() > 1) {
@@ -201,7 +198,9 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
         callsSection2Row = rowCount++;
 
         eventsSectionRow = rowCount++;
-        contactJoinedRow = rowCount++;
+        // LoogriGram: "Contact joined Telegram" sat here, the server's
+        // contact sign-up notification switch. No contacts (2026-12-06);
+        // nothing is imported for anyone to join.
         pinnedMessageRow = rowCount++;
         otherSection2Row = rowCount++;
 
@@ -521,7 +520,6 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
                     reseting = true;
                     TL_account.resetNotifySettings req = new TL_account.resetNotifySettings();
                     ConnectionsManager.getInstance(currentAccount).sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
-                        getMessagesController().enableJoined = true;
                         reseting = false;
                         SharedPreferences preferences = MessagesController.getNotificationsSettings(currentAccount);
                         SharedPreferences.Editor editor = preferences.edit();
@@ -575,18 +573,6 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
                 enabled = preferences.getBoolean("EnableInAppPopup", true);
                 editor.putBoolean("EnableInAppPopup", !enabled);
                 editor.commit();
-            } else if (position == contactJoinedRow) {
-                SharedPreferences preferences = MessagesController.getNotificationsSettings(currentAccount);
-                SharedPreferences.Editor editor = preferences.edit();
-                enabled = preferences.getBoolean("EnableContactJoined", true);
-                MessagesController.getInstance(currentAccount).enableJoined = !enabled;
-                editor.putBoolean("EnableContactJoined", !enabled);
-                editor.commit();
-                TL_account.setContactSignUpNotification req = new TL_account.setContactSignUpNotification();
-                req.silent = enabled;
-                ConnectionsManager.getInstance(currentAccount).sendRequest(req, (response, error) -> {
-
-                });
             } else if (position == pinnedMessageRow) {
                 SharedPreferences preferences = MessagesController.getNotificationsSettings(currentAccount);
                 SharedPreferences.Editor editor = preferences.edit();
@@ -901,8 +887,6 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
                         checkCell.setTextAndCheck(getString(R.string.InAppPreview), preferences.getBoolean("EnableInAppPreview", true), true);
                     } else if (position == inappPriorityRow) {
                         checkCell.setTextAndValueAndCheck(getString(R.string.InAppPopup), getString(R.string.InAppPopupInfo), preferences.getBoolean("EnableInAppPopup", true), true, false);
-                    } else if (position == contactJoinedRow) {
-                        checkCell.setTextAndCheck(getString("ContactJoined", R.string.ContactJoined), preferences.getBoolean("EnableContactJoined", true), true);
                     } else if (position == pinnedMessageRow) {
                         // LoogriGram: default off; see NotificationsController.
                         checkCell.setTextAndCheck(getString("PinnedMessages", R.string.PinnedMessages), preferences.getBoolean("PinnedMessages", false), false);
@@ -1060,7 +1044,7 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
                     position == notificationsSectionRow || position == accountsSectionRow) {
                 return 0;
             } else if (position == inappSoundRow || position == inappVibrateRow || position == notificationsServiceConnectionRow ||
-                    position == inappPreviewRow || position == contactJoinedRow || position == pinnedMessageRow ||
+                    position == inappPreviewRow || position == pinnedMessageRow ||
                     position == notificationsServiceRow || position == badgeNumberMutedRow || position == badgeNumberMessagesRow ||
                     position == badgeNumberShowRow || position == inappPriorityRow || position == inchatSoundRow ||
                     position == androidAutoAlertRow || position == accountsAllRow) {

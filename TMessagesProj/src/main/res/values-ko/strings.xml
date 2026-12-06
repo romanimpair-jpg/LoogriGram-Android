@@ -401,7 +401,6 @@
     <string name="MessagesSettings">메시지</string>
     <string name="SendByEnter">엔터로 보내기</string>
     <string name="Events">이벤트</string>
-    <string name="ContactJoined">친구의 텔레그램 가입</string>
     <string name="PinnedMessages">메시지 고정</string>
     <string name="TranslateMessages">메시지 번역</string>
     <string name="ShowTranslateButton">번역 버튼 보기</string>

@@ -333,7 +333,6 @@ public class MessagesController extends BaseController implements NotificationCe
     public TLRPC.WebPage faqWebPage;
 
     private int loadingNotificationSettings;
-    private boolean loadingNotificationSignUpSettings;
 
     private int nextPromoInfoCheckTime;
     private boolean checkingPromoInfo;
@@ -462,7 +461,6 @@ public class MessagesController extends BaseController implements NotificationCe
         }
     };
 
-    public boolean enableJoined;
     public String linkPrefix;
     public int maxGroupCount;
     public int maxBroadcastCount = 100;
@@ -1644,7 +1642,6 @@ public class MessagesController extends BaseController implements NotificationCe
         translateController = new TranslateController(this);
 
         Utilities.globalQueue.postRunnable(() -> {
-            enableJoined = notificationsPreferences.getBoolean("EnableContactJoined", true);
             nextTosCheckTime = notificationsPreferences.getInt("nextTosCheckTime", 0);
         });
     }
@@ -10888,9 +10885,6 @@ public class MessagesController extends BaseController implements NotificationCe
                 }
             }));
         }
-        if (!getUserConfig().notificationsSignUpSettingsLoaded) {
-            loadSignUpNotificationsSettings();
-        }
     }
 
     public void reloadReactionsNotifySettings() {
@@ -10913,22 +10907,6 @@ public class MessagesController extends BaseController implements NotificationCe
                 getNotificationCenter().postNotificationName(NotificationCenter.notificationsSettingsUpdated);
             }
         }));
-    }
-
-    public void loadSignUpNotificationsSettings() {
-        if (!loadingNotificationSignUpSettings) {
-            loadingNotificationSignUpSettings = true;
-            TL_account.getContactSignUpNotification req = new TL_account.getContactSignUpNotification();
-            getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
-                loadingNotificationSignUpSettings = false;
-                SharedPreferences.Editor editor = notificationsPreferences.edit();
-                enableJoined = response instanceof TLRPC.TL_boolFalse;
-                editor.putBoolean("EnableContactJoined", enableJoined);
-                editor.commit();
-                getUserConfig().notificationsSignUpSettingsLoaded = true;
-                getUserConfig().saveConfig(false);
-            }));
-        }
     }
 
     public void forceResetDialogs() {

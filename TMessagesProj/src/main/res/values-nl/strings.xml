@@ -411,7 +411,6 @@
     <string name="MessagesSettings">Berichten</string>
     <string name="SendByEnter">Verzenden met enter</string>
     <string name="Events">Gebeurtenissen</string>
-    <string name="ContactJoined">Nieuw contact op Telegram</string>
     <string name="PinnedMessages">Vastgezette berichten</string>
     <string name="TranslateMessages">Berichten vertalen</string>
     <string name="ShowTranslateButton">Vertaalknop tonen</string>

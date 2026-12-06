@@ -359,7 +359,6 @@
     <string name="MessagesSettings">Nachrichten</string>
     <string name="SendByEnter">Mit Enter senden</string>
     <string name="Events">Ereignisse</string>
-    <string name="ContactJoined">Kontakt ist Telegram beigetreten</string>
     <string name="PinnedMessages">Angeheftete Nachrichten</string>
     <string name="TranslateMessages">Nachrichten übersetzen</string>
     <string name="ShowTranslateButton">Übersetzen-Knopf zeigen</string>
