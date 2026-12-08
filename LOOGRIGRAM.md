@@ -40,7 +40,7 @@ index and `commit-tree`, then push it to `dev`.
 |---|---|
 | Fork, CI, degoogling | Done. No Google bytecode in the APK, verified in the dex. The last Google-shaped code went on 2026-09-23/24: the Play install referrer and the four Chromecast stubs |
 | Latest release | `g4f8f0076` (full build run 47796918249, green, 2026-12-07): the contacts removal, steps 1-12 |
-| Pending build | Android: `01fcc47e`, `77744ee1`, `ef0732b2` (2026-12-08; compiled, runs 48028425611 and 48029311945): the GIF-labelled video fix, our name in formatted strings, the dead "Invoice Payment" switch. Desktop: nothing; its Latest, `gd49ecac` (full build 47849634718, 2026-12-07), has the contacts removal too |
+| Pending build | Android: `01fcc47e`, `77744ee1`, `ef0732b2` (2026-12-08; compiled, runs 48028425611 and 48029311945): the GIF-labelled video fix, our name in formatted strings, the dead "Invoice Payment" switch; and `9ec10663`, the CI's Gradle cache. Full build 48030733124 failed on Maven Central's HTTP 429, not on the code (trap 0n). Desktop: nothing; its Latest, `gd49ecac` (full build 47849634718, 2026-12-07), has the contacts removal too |
 | Premium pass | **Done** (2026-10-01). The Premium screens are deleted (`51d67433`), `UserConfig.isPremium()` is gone and every caller takes the non-Premium path, others' Premium changes nothing drawn (`b90da4f6`), limits are the free ones. The user's two exceptions stand: the Premium-users-only notice's wording, dimmed folders past the cap |
 | App name and icon | Done - launcher, in-app strings (56 more in `5bd6a07d`, 2 more in `a4a47c59` after a full re-sweep with desktop's `4a57609593`), the two wordmark screens, and the launcher icon: desktop's mark, one icon only (`037d897a`, built by `branding/make_android_icons.py`). The cloud pack, replayed over `strings.xml` at startup, would put "Telegram" back; `LocaleController.KEEP_COMPILED` lists the keys it may not touch (desktop: `KeepCompiledString`, which drops them where the pack is applied). Android checks at each read instead, through `useCloudString` since `77744ee1` (2026-12-08): the format methods had read the pack directly, so the version line under Settings still said "Telegram for Android" |
 | Contacts | **Gone**, phone and Telegram alike. The phonebook was never touched (permissions, account and sync adapter gone); Telegram contacts went on 2026-12-06/07, steps 1-12: no Add Contact, no contact list, no My Contacts option, one Delete All Contacts row. See "Telegram contacts: none either". Desktop mirrors it, its steps 1-8 (the last also drops its data export's contacts list, which Android has no counterpart of) |
@@ -385,6 +385,19 @@ Each of these was hit here. Do not relearn them.
    The output's last write (`stat -c %y`, to the nanosecond) came 485 ms
    after one. Upstream converts with no wake lock; `4081db1f` holds one.
    When a background task dies only on battery, look there first.
+0n. **No run had a Gradle cache, and Maven Central throttles shared
+   runners.** `setup-gradle` saves its cache only from the default branch
+   unless told otherwise, and every run is on `patches`, so each one fetched
+   every dependency. On 2026-12-08 full build 48030733124, then a validate,
+   died configuring `buildSrc` on HTTP 429 Too Many Requests from
+   repo.maven.apache.org (Kotlin 2.0.20), while two compiles an hour earlier
+   had got through: the throttling follows the runner's shared IP.
+   `9ec10663` sets `cache-read-only: false`. Keys end in the commit, and a run
+   that restores its own commit's key exactly saves nothing - so a run that
+   fails partway leaves its commit stuck with a partial cache. After a 429,
+   push a new commit, then warm the cache with a compile before a build.
+   There is no `verification-metadata.xml`: a mirror for Maven Central would
+   be trusted unchecked, which is the user's call, not a quick fix.
 
 1. **A dependency you remove may be supplying something unrelated.** Dropping
    `androidx.mediarouter` with Chromecast took `androidx.media` with it, which
