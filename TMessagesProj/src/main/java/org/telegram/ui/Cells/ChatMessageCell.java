@@ -11371,7 +11371,14 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             }
             seekBarWaveform.setMessageObject(messageObject);
             return 0;
-        } else if (MessageObject.isVideoDocument(documentAttach)) {
+        } else if (MessageObject.isVideoDocument(documentAttach) || messageObject.type == MessageObject.TYPE_VIDEO) {
+            // LoogriGram: a video message is a video here even when its document
+            // alone isn't one. getDocument() is the quality to play, and an
+            // animation over 1280 px - a video by isVideoDocument's rule - gets
+            // qualities at 1280 px or less, which isGifDocument takes for GIFs.
+            // The cell then drew "GIF", and didPressButton matched neither its GIF
+            // nor its video case: a press reloaded the thumbnail and spun forever.
+            // Upstream's bug, still in 13.4.4.
             documentAttachType = DOCUMENT_ATTACH_TYPE_VIDEO;
             if (!messageObject.needDrawBluredPreview()) {
                 updatePlayingMessageProgress();
