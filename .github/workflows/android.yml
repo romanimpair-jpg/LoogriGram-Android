@@ -198,6 +198,12 @@ jobs:
 
       - name: Set up Gradle.
         uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
+        with:
+          # setup-gradle saves its cache only from the default branch unless
+          # told otherwise, and every run here is on patches - so no run ever
+          # had a cache, each fetched every dependency from Maven Central, and
+          # on 2026-12-08 a full build was refused there with HTTP 429.
+          cache-read-only: false
 
       - name: Install Android SDK components.
         run: |
