@@ -1529,15 +1529,21 @@ public class LocaleController {
         return getStringInternal(key, null, 0, res);
     }
 
+    // LoogriGram: our own name comes from the compiled resource, never the
+    // cloud pack. The fallback key is checked too, or a key that misses in
+    // the pack under its own name could still pick "Telegram" up under the
+    // fallback's. Every read of the pack for a string goes through this; the
+    // format methods once read it directly, and the version line under
+    // Settings, a formatted TelegramVersion, said "Telegram for Android".
+    private static boolean useCloudString(String key, String fallback) {
+        return BuildVars.USE_CLOUD_STRINGS && !KEEP_COMPILED.contains(key) && (fallback == null || !KEEP_COMPILED.contains(fallback));
+    }
+
     private String getStringInternal(String key, String fallback, int fallbackRes, int res) {
-        // LoogriGram: our own name comes from the compiled resource, never the
-        // cloud pack. The fallback key is checked too, or a key that misses in
-        // the pack under its own name could still pick "Telegram" up under the
-        // fallback's.
-        final boolean keepCompiled = KEEP_COMPILED.contains(key) || (fallback != null && KEEP_COMPILED.contains(fallback));
-        String value = BuildVars.USE_CLOUD_STRINGS && !keepCompiled ? localeValues.get(key) : null;
+        final boolean cloud = useCloudString(key, fallback);
+        String value = cloud ? localeValues.get(key) : null;
         if (value == null) {
-            if (BuildVars.USE_CLOUD_STRINGS && !keepCompiled && fallback != null) {
+            if (cloud && fallback != null) {
                 value = localeValues.get(fallback);
             }
             if (value == null) {
@@ -1706,9 +1712,11 @@ public class LocaleController {
                 stringBuilder.insert(a, symbol);
             }
 
-            String value = BuildVars.USE_CLOUD_STRINGS ? getInstance().localeValues.get(param) : null;
+            // LoogriGram: see useCloudString.
+            final boolean cloud = useCloudString(param, key + "_other");
+            String value = cloud ? getInstance().localeValues.get(param) : null;
             if (value == null) {
-                value = BuildVars.USE_CLOUD_STRINGS ? getInstance().localeValues.get(key + "_other") : null;
+                value = cloud ? getInstance().localeValues.get(key + "_other") : null;
             }
             if (value == null) {
                 try {
@@ -1774,9 +1782,11 @@ public class LocaleController {
 
     public static String formatString(String key, String fallback, int res, int fallbackRes, Object... args) {
         try {
-            String value = BuildVars.USE_CLOUD_STRINGS ? getInstance().localeValues.get(key) : null;
+            // LoogriGram: see useCloudString.
+            final boolean cloud = useCloudString(key, fallback);
+            String value = cloud ? getInstance().localeValues.get(key) : null;
             if (value == null) {
-                if (BuildVars.USE_CLOUD_STRINGS && fallback != null) {
+                if (cloud && fallback != null) {
                     value = getInstance().localeValues.get(fallback);
                 }
                 if (value == null) {
@@ -1823,9 +1833,11 @@ public class LocaleController {
 
     public static CharSequence formatSpannable(String key, String fallback, int res, int fallbackRes, Object... args) {
         try {
-            String value = BuildVars.USE_CLOUD_STRINGS ? getInstance().localeValues.get(key) : null;
+            // LoogriGram: see useCloudString.
+            final boolean cloud = useCloudString(key, fallback);
+            String value = cloud ? getInstance().localeValues.get(key) : null;
             if (value == null) {
-                if (BuildVars.USE_CLOUD_STRINGS && fallback != null) {
+                if (cloud && fallback != null) {
                     value = getInstance().localeValues.get(fallback);
                 }
                 if (value == null) {
