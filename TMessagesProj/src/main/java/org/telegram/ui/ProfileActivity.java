@@ -3909,7 +3909,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                                 null, // LoogriGram: 23 switched the story camera's dual view.
                                 null, // LoogriGram: 24 switched the story viewer's videos to SurfaceView.
                                 BuildVars.DEBUG_PRIVATE_VERSION ? SharedConfig.photoViewerBlur ? "do not blur in photoviewer" : "blur in photoviewer" : null,
-                                !SharedConfig.payByInvoice ? "Enable Invoice Payment" : "Disable Invoice Payment",
+                                null, // LoogriGram: 26 switched "Invoice Payment", a flag nothing read.
                                 BuildVars.DEBUG_PRIVATE_VERSION ? "Update Attach Bots" : null,
                                 !SharedConfig.isUsingCamera2(currentAccount) ? "Use Camera 2 API" : "Use old Camera 1 API",
                                 BuildVars.DEBUG_VERSION ? "Clear Mini Apps Permissions and Files" : null,
@@ -4161,8 +4161,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                                 SharedConfig.toggleRoundCamera();
                             } else if (which == 25) {
                                 SharedConfig.togglePhotoViewerBlur();
-                            } else if (which == 26) {
-                                SharedConfig.togglePaymentByInvoice();
                             } else if (which == 27) {
                                 getMediaDataController().loadAttachMenuBots(false, true);
                             } else if (which == 28) {

@@ -136,14 +136,6 @@ public class SharedConfig {
         return allowPreparingHevcPlayers;
     }
 
-    public static void togglePaymentByInvoice() {
-        payByInvoice = !payByInvoice;
-        ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", Activity.MODE_PRIVATE)
-                .edit()
-                .putBoolean("payByInvoice", payByInvoice)
-                .apply();
-    }
-
     public static void togglePhotoViewerBlur() {
         photoViewerBlur = !photoViewerBlur;
         ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", Activity.MODE_PRIVATE)
@@ -261,7 +253,6 @@ public class SharedConfig {
     public static Boolean useCamera2Force;
     public static boolean useNewBlur;
     public static boolean photoViewerBlur = true;
-    public static boolean payByInvoice;
     private static int lastLocalId = -210000;
 
     public static String storageCacheDir;
@@ -656,7 +647,6 @@ public class SharedConfig {
             bigCameraForRound = preferences.getBoolean("bigCameraForRound", false);
             useNewBlur = preferences.getBoolean("useNewBlur", true);
             useCamera2Force = !preferences.contains("useCamera2Force_2") ? null : preferences.getBoolean("useCamera2Force_2", false);
-            payByInvoice = preferences.getBoolean("payByInvoice", false);
             photoViewerBlur = preferences.getBoolean("photoViewerBlur", true);
             callEncryptionHintDisplayedCount = preferences.getInt("callEncryptionHintDisplayedCount", 0);
             debugVideoQualities = preferences.getBoolean("debugVideoQualities", false);
