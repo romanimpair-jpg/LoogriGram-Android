@@ -97,6 +97,9 @@ set_target_properties(tlottie PROPERTIES
         IMPORTED_LOCATION ${CMAKE_HOME_DIRECTORY}/prebuild/${ANDROID_ABI}/libtlottie.a)
 
 #sqlite
+# LoogriGram: the official 3.54.1 amalgamation, the version upstream ships
+# (2026-12-09); 3.39.3 had 22 CVEs filed since. The files are unmodified, as
+# 3.39.3's were - check SQLITE_SOURCE_ID against sqlite.org.
 add_library(sqlite STATIC
         sqlite/sqlite3.c)
 target_compile_options(sqlite PUBLIC
@@ -167,6 +170,9 @@ target_compile_options(${NATIVE_LIB} PUBLIC
 target_compile_definitions(${NATIVE_LIB} PUBLIC
         BSD=1 NULL=0 SOCKLEN_T=socklen_t ANDROID_NDK DISABLE_IMPORTGL AVOID_TABLES ANDROID_TILE_BASED_DECODE __STDC_CONSTANT_MACROS ANDROID_ARMV6_IDCT OPUS_BUILD FIXED_POINT USE_ALLOCA restrict= __EMX__ LOCALE_NOT_USED HAVE_LRINT HAVE_LRINTF)
 
+# LoogriGram: opusfile is pinned at 0a4cd796df (2022-09-07), past v0.12, for
+# CVE-2022-47021 and five fixes in opusfile.c; no release has them yet, and
+# upstream still ships v0.12 (2026-12-09).
 target_sources(${NATIVE_LIB} PRIVATE
 
         third_party/xiph/opusfile/src/info.c
