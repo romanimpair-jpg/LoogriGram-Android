@@ -30,7 +30,7 @@
 
 #include <cstdint>
 #include <optional>
-#include <span>
+#include "api/array_view.h"
 #include <string>
 
 #include "absl/algorithm/container.h"
@@ -80,7 +80,7 @@ constexpr absl::string_view kDistrustedSpkiSha256[] = {
 
 // Returns the hex SHA-256 of `cert_der`'s SubjectPublicKeyInfo, or nullopt
 // on parse failure.
-std::optional<std::string> GetSpkiSha256(std::span<const uint8_t> cert_der) {
+std::optional<std::string> GetSpkiSha256(rtc::ArrayView<const uint8_t> cert_der) {
 #ifdef OPENSSL_IS_BORINGSSL
   // Extract SubjectPublicKeyInfo without re-encoding.
   CBS cbs;
@@ -331,7 +331,7 @@ bool VerifyPeerCertMatchesHost(SSL* ssl, absl::string_view host) {
 #endif  // !defined(OPENSSL_IS_BORINGSSL)
 }
 
-bool IsDistrustedCertificate(std::span<const uint8_t> cert_der) {
+bool IsDistrustedCertificate(rtc::ArrayView<const uint8_t> cert_der) {
   std::optional<std::string> spki_sha256 = GetSpkiSha256(cert_der);
   if (!spki_sha256) {
     // Fail closed, see the comment in the header.

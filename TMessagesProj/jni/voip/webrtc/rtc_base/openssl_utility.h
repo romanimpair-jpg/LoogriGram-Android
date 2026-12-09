@@ -14,7 +14,7 @@
 #include <openssl/ossl_typ.h>
 
 #include <cstdint>
-#include <span>
+#include "api/array_view.h"
 #include <string>
 
 #include "absl/strings/string_view.h"
@@ -50,7 +50,10 @@ bool VerifyPeerCertMatchesHost(SSL* ssl, absl::string_view host);
 // certificates must be DER-encoded, and a lenient custom verifier could
 // otherwise accept a BER re-encoding of a distrusted certificate whose outer
 // SEQUENCE (not covered by the issuer's signature) this parser rejects.
-bool IsDistrustedCertificate(std::span<const uint8_t> cert_der);
+// LoogriGram: rtc::ArrayView where the backport (WebRTC 7796203a9c, via
+// tg_owt c309069c2e) has std::span: this copy builds as C++17, which has
+// none, and broke full build 48269567945.
+bool IsDistrustedCertificate(rtc::ArrayView<const uint8_t> cert_der);
 
 // Logs all the errors in the OpenSSL errror queue from the current thread. A
 // prefix can be provided for context.

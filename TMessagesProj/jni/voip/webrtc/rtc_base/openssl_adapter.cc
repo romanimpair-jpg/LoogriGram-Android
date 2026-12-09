@@ -26,7 +26,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
-#include <span>
+#include "api/array_view.h"
 
 // Use CRYPTO_BUFFER APIs if available and we have no dependency on X509
 // objects.
@@ -203,7 +203,7 @@ namespace {
 bool ContainsDistrustedCertificate(const STACK_OF(CRYPTO_BUFFER) * chain) {
   for (size_t i = 0; i < sk_CRYPTO_BUFFER_num(chain); ++i) {
     const CRYPTO_BUFFER* cert = sk_CRYPTO_BUFFER_value(chain, i);
-    if (openssl::IsDistrustedCertificate(std::span<const uint8_t>(
+    if (openssl::IsDistrustedCertificate(rtc::ArrayView<const uint8_t>(
             CRYPTO_BUFFER_data(cert), CRYPTO_BUFFER_len(cert)))) {
       return true;
     }
@@ -220,7 +220,7 @@ bool ContainsDistrustedCertificate(STACK_OF(X509) * chain) {
       return true;
     }
     bool distrusted = openssl::IsDistrustedCertificate(
-        std::span<const uint8_t>(der, static_cast<size_t>(der_len)));
+        rtc::ArrayView<const uint8_t>(der, static_cast<size_t>(der_len)));
     OPENSSL_free(der);
     if (distrusted) {
       return true;
