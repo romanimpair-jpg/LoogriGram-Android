@@ -70,9 +70,6 @@ public class LinkManager {
 
         final String scheme = uri.getScheme();
 
-        if ("tonsite".equalsIgnoreCase(scheme))
-            return handleTonsite(uri);
-
         if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme))
             return handleHttp(uri);
 
@@ -80,11 +77,6 @@ public class LinkManager {
             return handleTg(uri);
 
         return false;
-    }
-
-    private boolean handleTonsite(Uri uri) {
-        Browser.openUrl(activity, uri);
-        return true;
     }
 
     private boolean handleHttp(Uri uri) {

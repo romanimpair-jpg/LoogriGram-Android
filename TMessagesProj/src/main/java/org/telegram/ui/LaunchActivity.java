@@ -1864,13 +1864,6 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                         final String scheme = data.getScheme();
                         if (scheme != null) {
                             switch (scheme) {
-                                case "tonsite":
-                                    Browser.openUrl(this, data);
-                                    intent.setAction(null);
-                                    if (progress != null) {
-                                        progress.end();
-                                    }
-                                    return false;
                                 case "http":
                                 case "https": {
                                     String host = data.getHost().toLowerCase();

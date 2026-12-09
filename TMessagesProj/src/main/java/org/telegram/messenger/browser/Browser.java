@@ -20,6 +20,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.widget.Toast;
 
 import org.telegram.messenger.AccountInstance;
 import org.telegram.messenger.AndroidUtilities;
@@ -310,6 +311,10 @@ public class Browser {
         if (context == null || uri == null) {
             return;
         }
+        if (isTonLink(uri.toString())) {
+            Toast.makeText(context, LocaleController.getString(R.string.LoogriGramLinkUnsupported), Toast.LENGTH_SHORT).show();
+            return;
+        }
         final int currentAccount = UserConfig.selectedAccount;
         boolean[] forceBrowser = new boolean[]{false};
         boolean internalUri = isInternalUri(uri, forceBrowser);
@@ -394,7 +399,7 @@ public class Browser {
                     .appendQueryParameter("autologin_token", autologin_token)
                     .build();
             }
-            if (allowCustom && !(uri != null && MessagesController.getInstance(currentAccount).isWebBrowserOpenInApp(uri.toString()) || isInstantViewOpen()) && MessagesController.getInstance(currentAccount).isWebBrowserUseCustomTabs() && !internalUri && !scheme.equals("tel") && !isTonsite(uri.toString())) {
+            if (allowCustom && !(uri != null && MessagesController.getInstance(currentAccount).isWebBrowserOpenInApp(uri.toString()) || isInstantViewOpen()) && MessagesController.getInstance(currentAccount).isWebBrowserUseCustomTabs() && !internalUri && !scheme.equals("tel")) {
                 if (forceBrowser[0] || !openInExternalApp(context, uri.toString(), false) || !hasAppToOpen(context, uri.toString())) {
                     if (MessagesController.getInstance(currentAccount).authDomains.contains(host)) {
                         Intent intent = new Intent(Intent.ACTION_VIEW, uri);
@@ -432,9 +437,7 @@ public class Browser {
                 allowInAppBrowser && BubbleActivity.instance == null &&
                 (uri != null && MessagesController.getInstance(currentAccount).isWebBrowserOpenInApp(uri.toString()) || isInstantViewOpen()) &&
                 TextUtils.isEmpty(browserPackage) &&
-                (uri.getScheme() == null || "https".equals(uri.getScheme()) || "http".equals(uri.getScheme()) || "tonsite".equals(uri.getScheme()))
-                ||
-                isTonsite(uri.toString())
+                (uri.getScheme() == null || "https".equals(uri.getScheme()) || "http".equals(uri.getScheme()))
             );
             final boolean isIntentScheme = uri.getScheme() != null && uri.getScheme().equalsIgnoreCase("intent");
             if (internalUri && LaunchActivity.instance != null) {
@@ -546,36 +549,25 @@ public class Browser {
         return false;
     }
 
-    public static boolean isTonsite(String url) {
+    // LoogriGram: TON links are refused outright (the user, 2026-12-10), as on
+    // desktop: ton:// payment links, tonsite:// links and .ton and .adnl
+    // addresses. openUrl turns every one away.
+    public static boolean isTonLink(String url) {
+        if (url == null) {
+            return false;
+        }
         String domain = AndroidUtilities.getHostAuthority(url, true);
         if (domain != null && (domain.endsWith(".ton") || domain.endsWith(".adnl"))) {
             return true;
         }
-        Uri uri = Uri.parse(url);
-        if (uri.getScheme() != null && uri.getScheme().equalsIgnoreCase("tonsite")) {
-            return true;
-        }
-        return false;
-    }
-
-    private static Pattern domainPattern;
-    public static boolean isTonsitePunycode(String url) {
-        if (domainPattern == null) domainPattern = Pattern.compile("^[a-zA-Z0-9\\-\\_\\.]+\\.[a-zA-Z0-9\\-\\_]+$");
-        String domain = AndroidUtilities.getHostAuthority(url, true);
-        if (domain != null && (domain.endsWith(".ton") || domain.endsWith(".adnl"))) {
-            return !domainPattern.matcher(domain).matches();
-        }
-        Uri uri = Uri.parse(url);
-        if (uri.getScheme() != null && uri.getScheme().equalsIgnoreCase("tonsite")) {
-            return !domainPattern.matcher(uri.getScheme()).matches();
-        }
-        return false;
+        final String scheme = Uri.parse(url).getScheme();
+        return scheme != null && (scheme.equalsIgnoreCase("ton") || scheme.equalsIgnoreCase("tonsite"));
     }
 
     public static boolean openInExternalApp(Context context, String url, boolean allowIntent) {
         if (url == null) return false;
         try {
-            if (isTonsite(url) || isInternalUrl(url, null)) return false;
+            if (isInternalUrl(url, null)) return false;
             Uri uri = Uri.parse(url);
             url = Browser.replace(
                 uri,

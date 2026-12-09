@@ -576,7 +576,6 @@ public class MessagesController extends BaseController implements NotificationCe
     public int factcheckLengthLimit;
     // LoogriGram: botPreviewMediasMax (bot_preview_medias_max) sat here; bot
     // previews are removed, as on desktop, and the key is no longer read.
-    public String tonProxyAddress;
     // LoogriGram: stargiftsBlocked, starsUsdSellRate1000 (the Stars-to-dollar rate)
     // and the gift button flags giftAttachMenuIcon and giftTextFieldIcon sat here
     // and below. No reader is left.
@@ -1502,7 +1501,6 @@ public class MessagesController extends BaseController implements NotificationCe
         factcheckLengthLimit = mainPreferences.getInt("factcheckLengthLimit", 1024);
         webAppAllowedProtocols = mainPreferences.getStringSet("webAppAllowedProtocols", new HashSet<>(Arrays.asList("http", "https")));
         ignoreRestrictionReasons = mainPreferences.getStringSet("ignoreRestrictionReasons", new HashSet<>(Arrays.asList()));
-        tonProxyAddress = mainPreferences.getString("tonProxyAddress", "magic.org");
         botVerificationDescriptionLengthLimit = mainPreferences.getInt("botVerificationDescriptionLengthLimit", 70);
         stargiftsCraftAttributesPermilles = Arrays.stream(mainPreferences.getString("stargiftsCraftAttributesPermilles", "90,,80,200,,70,190,460,,60,180,450,1000").split(",,"))
                 .map(r -> Arrays.stream(r.split(","))
@@ -3310,17 +3308,6 @@ public class MessagesController extends BaseController implements NotificationCe
                         if ((int) num.value != factcheckLengthLimit) {
                             factcheckLengthLimit = (int) num.value;
                             editor.putInt("factcheckLengthLimit", factcheckLengthLimit);
-                            changed = true;
-                        }
-                    }
-                    break;
-                }
-                case "ton_proxy_address": {
-                    if (value.value instanceof TLRPC.TL_jsonString) {
-                        TLRPC.TL_jsonString str = (TLRPC.TL_jsonString) value.value;
-                        if (!TextUtils.equals(str.value, tonProxyAddress)) {
-                            tonProxyAddress = str.value;
-                            editor.putString("tonProxyAddress", tonProxyAddress);
                             changed = true;
                         }
                     }
