@@ -11,6 +11,7 @@ import android.os.Build;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -85,6 +86,16 @@ public class LoogriGramUpdate {
 
     /** An APK far smaller than this is an error page, not a build. */
     private static final long MIN_APK_SIZE = 1024 * 1024;
+
+    /**
+     * Nothing we publish comes close: a build is about 45 MB. A download past
+     * this is stopped rather than left to fill the storage. Desktop stops its
+     * own at 512 MB.
+     */
+    private static final long MAX_APK_SIZE = 256 * 1024 * 1024L;
+
+    /** The release information is a few kilobytes; a reply past this is not read. */
+    private static final int MAX_RELEASE_INFO_SIZE = 1024 * 1024;
 
     private static volatile LoogriGramUpdate instance;
 
@@ -390,6 +401,9 @@ public class LoogriGramUpdate {
                 long written = 0;
                 int read;
                 while ((read = in.read(buffer)) > 0) {
+                    if (written + read > MAX_APK_SIZE) {
+                        throw new Exception("download past " + MAX_APK_SIZE + " bytes");
+                    }
                     out.write(buffer, 0, read);
                     written += read;
                     if (total > 0) {
@@ -437,15 +451,21 @@ public class LoogriGramUpdate {
         });
     }
 
+    // Decoded once at the end: decoding each chunk split any character that
+    // straddled two of them.
     private static String readAll(InputStream in) throws Exception {
-        final StringBuilder builder = new StringBuilder();
-        final byte[] buffer = new byte[16 * 1024];
-        int read;
-        while ((read = in.read(buffer)) > 0) {
-            builder.append(new String(buffer, 0, read, "UTF-8"));
+        try (InputStream input = in) {
+            final ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            final byte[] buffer = new byte[16 * 1024];
+            int read;
+            while ((read = input.read(buffer)) > 0) {
+                if (bytes.size() + read > MAX_RELEASE_INFO_SIZE) {
+                    throw new Exception("release information past " + MAX_RELEASE_INFO_SIZE + " bytes");
+                }
+                bytes.write(buffer, 0, read);
+            }
+            return bytes.toString("UTF-8");
         }
-        in.close();
-        return builder.toString();
     }
 
     private static boolean startsWithZipMagic(File file) {
