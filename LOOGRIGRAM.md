@@ -168,6 +168,19 @@ gh workflow run "Android." --repo romanimpair-jpg/LoogriGram-Android \
 | `validate` | 2m | secrets, submodules, NDK/CMake install, Gradle config |
 | `compile` | 4m | every source file type-checks; **no native build** |
 | `build` | 22m | full arm64 APK, ~48 MB |
+| `prebuilts` | 4m | rebuilds `jni/ffmpeg/arm64-v8a/*.a` and `include/` from the submodules; uploads them, publishes nothing |
+
+`prebuilts` (2026-12-09, `c9d852016`) runs upstream's own `build_opus.sh` and
+merged FFmpeg/libvpx/dav1d script for arm64-v8a with pinned tools (Python
+3.14.7, meson 1.12.0, pkgconf 3.0.7.post0, the SDK's CMake and ninja),
+compares each archive with the committed one and uploads the result as the
+`prebuilts-arm64-v8a` artifact; committing it is a separate step. Like
+`compile`, it needs no asking. Its first run, 48264271627, reproduced the
+committed libraries: opus byte for byte, the rest member for member with the
+same exported symbols, differing only in strings - the build directory in
+FFmpeg's and libvpx's configure line, and the version, which `git describe`
+gives as a bare hash in CI's tagless shallow checkout (`45f19104` for
+`n8.1.2-30-g45f1910444`, `54706fc` for dav1d's `1.5.4-0-g54706fc6`).
 
 `compile` exists because javac has no dependency on `externalNativeBuild`, so a
 typo costs four minutes instead of twenty-two. **Use it** - freely, it needs no
