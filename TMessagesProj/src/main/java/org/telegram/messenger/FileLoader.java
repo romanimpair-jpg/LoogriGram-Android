@@ -1478,7 +1478,12 @@ public class FileLoader extends BaseController {
 
     public static String fixFileName(String fileName) {
         if (fileName != null) {
-            fileName = fileName.replaceAll("[\u0001-\u001f<>\u202E:\"/\\\\|?*\u007f]+", "").trim();
+            // LoogriGram: every bidi control character goes, as desktop strips
+            // them (upstream 31fe90fa79 and lib_base 42a0e5d, 2026-12-10): ALM,
+            // the marks, embeddings, overrides and isolates. Only the
+            // right-to-left override was removed, and the others can disguise
+            // an extension just as well.
+            fileName = fileName.replaceAll("[\u0001-\u001f<>؜‎‏‪-‮⁦-⁩:\"/\\\\|?*\u007f]+", "").trim();
         }
         return fileName;
     }
