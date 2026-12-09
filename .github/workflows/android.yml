@@ -8,11 +8,13 @@ name: Android.
 #   compile  - Java only, no native build; catches a typo without paying for
 #              ffmpeg and friends, which is most of the wall clock
 #   build    - full build, produces the APK artifact
+#   prebuilts - rebuilds the static FFmpeg, libvpx, dav1d and opus that the
+#              native build links, and uploads them as an artifact; no APK
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'validate | compile | build'
+        description: 'validate | compile | build | prebuilts'
         required: true
         default: validate
         type: choice
@@ -20,6 +22,7 @@ on:
           - validate
           - compile
           - build
+          - prebuilts
       config:
         description: 'Release is what we ship. Debug is unsigned-ish, larger and unused.'
         required: true
@@ -197,6 +200,7 @@ jobs:
           java-version: '17.0.20+101'
 
       - name: Set up Gradle.
+        if: inputs.mode != 'prebuilts'
         uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
         with:
           # setup-gradle saves its cache only from the default branch unless
@@ -249,7 +253,83 @@ jobs:
             exit 1
           fi
 
+      # LoogriGram: the prebuilts mode (2026-12-09). The native build links
+      # FFmpeg, libvpx, dav1d and opus as static libraries committed under
+      # TMessagesProj/jni/ffmpeg/<abi>/, which upstream built on its own
+      # machines and nothing here ever rebuilt. This builds them from the
+      # pinned submodules with upstream's own two scripts, for arm64-v8a only -
+      # the one ABI we compile (TMessagesProj/build.gradle) - compares them
+      # with the committed ones and uploads them; committing them is a
+      # separate, deliberate step. Python and meson are what upstream's own
+      # prebuilt environment recorded (13.4.6, prebuild/build_env.txt); cmake
+      # and ninja are the SDK's pinned CMake package.
+      - name: Python for the prebuilts.
+        if: inputs.mode == 'prebuilts'
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.14.7'
+
+      - name: Build the prebuilt libraries.
+        if: inputs.mode == 'prebuilts'
+        run: |
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          TOOLS="$RUNNER_TEMP/prebuilt-tools"
+          python -m venv "$TOOLS"
+          printf '%s\n' \
+            'meson==1.12.0 --hash=sha256:71f133147fa0fcfe8f4df49fa1045771064947834538409e5d97b3613aac8b4e' \
+            'pkgconf==3.0.7.post0 --hash=sha256:bd3ee4b5294a888d58462324cb83b7c0bc7150cc15b64b36aaf983e4b0ab90d5' \
+            > "$TOOLS/requirements.txt"
+          "$TOOLS/bin/python" -m pip install --quiet --no-deps --require-hashes -r "$TOOLS/requirements.txt"
+          [ -e "$TOOLS/bin/pkg-config" ] || ln -s pkgconf "$TOOLS/bin/pkg-config"
+          export PATH="$TOOLS/bin:$SDK/cmake/$CMAKE_VERSION/bin:$PATH"
+          export ANDROID_NDK_HOME="$SDK/ndk/$NDK_VERSION"
+          for tool in python3 meson pkg-config ninja cmake; do
+            where="$(command -v "$tool" || true)"
+            case "$where" in
+              "$TOOLS"/*|"$SDK/cmake/$CMAKE_VERSION"/*)
+                echo "$tool -> $where ($("$where" --version 2>&1 | head -1))" ;;
+              *) echo "::error::$tool resolves outside the pinned tools: '$where'"; exit 1 ;;
+            esac
+          done
+          bash TMessagesProj/jni/ffmpeg/build_opus.sh
+          ABIS=arm64-v8a PACKAGE_DIR="$RUNNER_TEMP/prebuilts" \
+            bash TMessagesProj/jni/ffmpeg/build_ffmpeg_libvpx_dav1d_android_ndk27_merged.sh
+
+      - name: Compare with the committed prebuilts.
+        if: inputs.mode == 'prebuilts'
+        run: |
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          BIN="$SDK/ndk/$NDK_VERSION/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          NEW="$RUNNER_TEMP/prebuilts"
+          OLD="TMessagesProj/jni/ffmpeg"
+          count() { { diff <(sort -u "$1") <(sort -u "$2") || true; } | grep -c '^[<>]' || true; }
+          for f in "$NEW"/arm64-v8a/*.a; do
+            name="$(basename "$f")"
+            old="$OLD/arm64-v8a/$name"
+            if [ ! -f "$old" ]; then echo "$name: new, not committed"; continue; fi
+            if cmp -s "$f" "$old"; then echo "$name: identical"; continue; fi
+            "$BIN/llvm-ar" t "$old" > "$RUNNER_TEMP/m.old"; "$BIN/llvm-ar" t "$f" > "$RUNNER_TEMP/m.new"
+            "$BIN/llvm-nm" --defined-only --extern-only -j "$old" 2>/dev/null > "$RUNNER_TEMP/s.old" || true
+            "$BIN/llvm-nm" --defined-only --extern-only -j "$f" 2>/dev/null > "$RUNNER_TEMP/s.new" || true
+            echo "$name: differs - $(stat -c%s "$old") -> $(stat -c%s "$f") bytes;" \
+              "$(count "$RUNNER_TEMP/m.old" "$RUNNER_TEMP/m.new") member and" \
+              "$(count "$RUNNER_TEMP/s.old" "$RUNNER_TEMP/s.new") exported-symbol differences"
+          done
+          { diff -rq "$OLD/include" "$NEW/include" || true; } > "$RUNNER_TEMP/headers.diff"
+          echo "headers: $(wc -l < "$RUNNER_TEMP/headers.diff") differences"
+          head -40 "$RUNNER_TEMP/headers.diff"
+
+      - name: Upload the prebuilts.
+        if: inputs.mode == 'prebuilts'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: prebuilts-arm64-v8a
+          path: ${{ runner.temp }}/prebuilts
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Inject API credentials.
+        if: inputs.mode != 'prebuilts'
         env:
           TG_API_ID: ${{ secrets.TG_API_ID }}
           TG_API_HASH: ${{ secrets.TG_API_HASH }}
@@ -274,6 +354,7 @@ jobs:
           fi
 
       - name: Install signing keystore.
+        if: inputs.mode != 'prebuilts'
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
