@@ -9593,7 +9593,7 @@
     <string name="LoogriGramOtherAdminRights">Other administrator rights</string>
     <!-- LoogriGram: a refused link (Browser.openUrl): TON links for now;
          desktop's "lng_open_link_unsupported". -->
-    <string name="LoogriGramLinkUnsupported">LoogriGram can't open this link.</string>
+    <string name="LoogriGramLinkUnsupported">LoogriGram can\'t open this link.</string>
     <!-- LoogriGram: the bad-proxy notice (LaunchActivity), desktop's wording
          since upstream 3b8baf09ba; it replaces "UseProxyTelegramError". -->
     <string name="LoogriGramProxyMisconfigured">The proxy you are using is not configured correctly. Do you want to disable it and use your system connection settings?</string>
