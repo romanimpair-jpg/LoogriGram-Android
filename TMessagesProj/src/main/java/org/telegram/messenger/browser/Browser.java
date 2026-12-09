@@ -56,6 +56,7 @@ import java.lang.ref.WeakReference;
 import java.net.IDN;
 import java.net.URLEncoder;
 import java.util.List;
+import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -218,6 +219,22 @@ public class Browser {
             return prefixMatcher.group(1);
         }
         return null;
+    }
+
+    // LoogriGram: a link with any scheme but http, https or tg asks before it
+    // opens, as desktop's do since upstream 52e7023776 - mailto too, which
+    // desktop asks about as well. Android hands other schemes to whatever app
+    // claims them. Phone numbers keep their own Call/Copy sheet.
+    public static boolean isUnusualScheme(String url) {
+        if (url == null) {
+            return false;
+        }
+        final String scheme = Uri.parse(url).getScheme();
+        if (scheme == null) {
+            return false;
+        }
+        final String lower = scheme.toLowerCase(Locale.ROOT);
+        return !lower.equals("http") && !lower.equals("https") && !lower.equals("tg");
     }
 
     public static boolean urlMustNotHaveConfirmation(String url) {

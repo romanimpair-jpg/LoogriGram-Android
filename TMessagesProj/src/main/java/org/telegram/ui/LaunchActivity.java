@@ -6356,9 +6356,21 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                     builder.setPositiveButton(LocaleController.getString(R.string.OK), null);
                 }
             } else if (reason == 3) {
+                // LoogriGram: the notice said the proxy "will be disabled", and
+                // nothing disabled it. It asks now, as desktop's does since
+                // upstream 3b8baf09ba: Disable connects without the proxy,
+                // through whatever the system uses; Cancel keeps it.
                 builder.setTitle(LocaleController.getString(R.string.Proxy));
-                builder.setMessage(LocaleController.getString(R.string.UseProxyTelegramError));
-                builder.setPositiveButton(LocaleController.getString(R.string.OK), null);
+                builder.setMessage(LocaleController.getString(R.string.LoogriGramProxyMisconfigured));
+                builder.setPositiveButton(LocaleController.getString(R.string.Disable), (dialog, which) -> {
+                    MessagesController.getGlobalMainSettings().edit()
+                        .putBoolean("proxy_enabled", false)
+                        .putBoolean("proxy_enabled_calls", false)
+                        .apply();
+                    ConnectionsManager.setProxySettings(false, "", 0, "", "", "");
+                    NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.proxySettingsChanged);
+                });
+                builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
                 proxyErrorDialog = showAlertDialog(builder);
                 return;
             }

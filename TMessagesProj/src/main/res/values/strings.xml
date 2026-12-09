@@ -2529,7 +2529,6 @@
     <string name="UseProxyUsername">Username</string>
     <string name="UseProxySocks5">SOCKS5 Proxy</string>
     <string name="UseProxyTelegram">MTProto Proxy</string>
-    <string name="UseProxyTelegramError">The proxy you are using is not configured correctly and will be disabled. Please find another one.</string>
     <string name="UseProxySponsor">Proxy sponsor</string>
     <string name="UseProxySponsorInfo">This channel is shown by your proxy server. To remove this channel from your chat list, disable the proxy in LoogriGram Settings.</string>
     <string name="UseProxyInfo">SOCKS5 proxy settings.</string>
@@ -9592,6 +9591,9 @@
          confirmation before a chat is sent to it (RequestPeerRequirementsCell);
          desktop's "lng_request_peer_rights_other". -->
     <string name="LoogriGramOtherAdminRights">Other administrator rights</string>
+    <!-- LoogriGram: the bad-proxy notice (LaunchActivity), desktop's wording
+         since upstream 3b8baf09ba; it replaces "UseProxyTelegramError". -->
+    <string name="LoogriGramProxyMisconfigured">The proxy you are using is not configured correctly. Do you want to disable it and use your system connection settings?</string>
     <!-- LoogriGram: no contacts (2026-12-06). Privacy and Security keeps one
          row that deletes every contact the account still holds on the server;
          upstream called it "Delete Synced Contacts" and said Sync Contacts

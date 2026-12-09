@@ -32140,7 +32140,9 @@ public class ChatActivity extends BaseFragment implements
                 }
             } else {
                 boolean forceAlert = url instanceof URLSpanReplacement;
-                if (url instanceof URLSpanReplacement && (urlFinal == null || !urlFinal.startsWith("mailto:")) || AndroidUtilities.shouldShowUrlInAlert(urlFinal)) {
+                // LoogriGram: a hidden mailto link asks as well, and so does any
+                // link with an unusual scheme (Browser.isUnusualScheme).
+                if (url instanceof URLSpanReplacement || AndroidUtilities.shouldShowUrlInAlert(urlFinal) || Browser.isUnusualScheme(urlFinal)) {
                     if (openLinkInternally(urlFinal, cell, url, messageObject != null ? messageObject.getId() : 0)) {
                         return;
                     }
