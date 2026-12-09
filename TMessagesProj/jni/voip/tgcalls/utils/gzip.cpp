@@ -74,6 +74,9 @@ absl::optional<std::vector<uint8_t>> gunzipData(std::vector<uint8_t> const &data
         output.resize(data.size() * 2);
         while (status == Z_OK) {
             if (sizeLimit > 0 && stream.total_out > sizeLimit) {
+                // LoogriGram: Release zlib state when the decompression limit is hit
+                // (tgcalls 6d5ce9010f), ported 2026-12-09.
+                inflateEnd(&stream);
                 return absl::nullopt;
             }
 
@@ -87,10 +90,14 @@ absl::optional<std::vector<uint8_t>> gunzipData(std::vector<uint8_t> const &data
         if (inflateEnd(&stream) == Z_OK) {
             if (status == Z_STREAM_END) {
                 output.resize(stream.total_out);
-            } else if (sizeLimit > 0 && output.size() > sizeLimit) {
-                return absl::nullopt;
             }
         }
+    }
+
+    // LoogriGram: Enforce gzip size limits when decompression finishes
+    // (tgcalls 1c236c09f8), ported 2026-12-09.
+    if (sizeLimit > 0 && output.size() > sizeLimit) {
+        return absl::nullopt;
     }
 
     return output;

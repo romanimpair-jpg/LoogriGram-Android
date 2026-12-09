@@ -66,6 +66,13 @@ absl::optional<SsrcGroup> SsrcGroup_parse(json11::Json::object const &object) {
         }
     }
 
+    // LoogriGram: Don't accept empty ssrc groups (tgcalls 1dc071fa68),
+    // ported 2026-12-09.
+    if (result.ssrcs.empty()) {
+        RTC_LOG(LS_ERROR) << "Signaling: ssrc group must contain at least one ssrc";
+        return absl::nullopt;
+    }
+
     return result;
 }
 
