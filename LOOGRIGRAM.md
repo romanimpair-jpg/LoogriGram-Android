@@ -49,8 +49,8 @@ dependency freeze below; it does not end it.
 |---|---|
 | Fork, CI, degoogling | Done. No Google bytecode in the APK, verified in the dex. The last Google-shaped code went on 2026-09-23/24: the Play install referrer and the four Chromecast stubs |
 | Latest release | `g9c3f3e53` (full build run 48183913709, green, 2026-12-09): the security fixes below. Before it, `gea4cdc2a` (2026-12-08): the GIF-labelled video fix, our name in formatted strings, the dead "Invoice Payment" switch, the CI's Gradle cache |
-| Pending build | **The WebRTC security batch on both clients (2026-12-09), not built yet**: Android `7e99f624c`, desktop `3c6ba7ff72`. Android's part is all native, so only a full build checks it |
-| Security fixes | From a CVE audit of both clients (2026-12-09); the user asked for "all of the reasonably painless" ones. Done, released in `g9c3f3e53`: upstream's tgcalls fix for NebuSec's call bug - answering a one-to-one call could run code, 8.6.2-12.10.3, fixed upstream in 12.10.4, no CVE (`68ebf8ed6`); SQLite 3.39.3 -> 3.54.1, upstream's version, 22 CVEs, none reachable (`379af4bd7`); opusfile v0.12 -> `0a4cd796df` for CVE-2022-47021, which upstream still lacks (described in `379af4bd7`, but the pin itself landed in `68ebf8ed6`). WebRTC, not built yet: desktop's move to tg_owt `a9d098a` (upstream's last before M159) brought 18 security and trust fixes, and the 16 that apply here were ported by hand - they applied exactly, both copies being early-2024 WebRTC - each marked with a `LoogriGram:` line (`7e99f624c`; desktop `3c6ba7ff72`). Not mirrored: the desktop capturer's fix (not compiled here), three build fixes, and leaving the root certificates out, because with BoringSSL that define moves the TLS verifier to a different code path. Open, each bigger: the prebuilt FFmpeg (8.1.2+30; 8.1.4 has 755 fuzzing fixes, about 135 in parts we build), libvpx 1.16.0 (CVE-2026-2447) and dav1d, all in `jni/ffmpeg/<abi>/*.a` that CI does not rebuild; tgcalls' seven security commits since desktop's pin, which desktop can only take through a fork of tgcalls; WebRTC's M159 move |
+| Pending build | **Security work on both clients (2026-12-09), not built yet**: the WebRTC batch (Android `7e99f624c`, desktop `3c6ba7ff72`) and Android's new prebuilt FFmpeg, libvpx and dav1d (`5e0201d11`). All native, so only a full build checks it |
+| Security fixes | From a CVE audit of both clients (2026-12-09); the user asked for "all of the reasonably painless" ones. Done, released in `g9c3f3e53`: upstream's tgcalls fix for NebuSec's call bug - answering a one-to-one call could run code, 8.6.2-12.10.3, fixed upstream in 12.10.4, no CVE (`68ebf8ed6`); SQLite 3.39.3 -> 3.54.1, upstream's version, 22 CVEs, none reachable (`379af4bd7`); opusfile v0.12 -> `0a4cd796df` for CVE-2022-47021, which upstream still lacks (described in `379af4bd7`, but the pin itself landed in `68ebf8ed6`). WebRTC, not built yet: desktop's move to tg_owt `a9d098a` (upstream's last before M159) brought 18 security and trust fixes, and the 16 that apply here were ported by hand - they applied exactly, both copies being early-2024 WebRTC - each marked with a `LoogriGram:` line (`7e99f624c`; desktop `3c6ba7ff72`). Not mirrored: the desktop capturer's fix (not compiled here), three build fixes, and leaving the root certificates out, because with BoringSSL that define moves the TLS verifier to a different code path. Prebuilt libraries, not built yet: FFmpeg 8.1.2+30 -> n8.1.4 (755 fuzzing fixes, about 135 in parts we build), libvpx v1.16.0 -> v1.17.0 (CVE-2026-2447), dav1d 1.5.4 -> 1.5.5, built by the new `prebuilts` mode from the repinned submodules (`2d46b8523`, libraries `5e0201d11`); same API, no exported symbol lost. Open, each bigger: tgcalls' seven security commits since desktop's pin, which desktop can only take through a fork of tgcalls; WebRTC's M159 move |
 | Premium pass | **Done** (2026-10-01). The Premium screens are deleted (`51d67433`), `UserConfig.isPremium()` is gone and every caller takes the non-Premium path, others' Premium changes nothing drawn (`b90da4f6`), limits are the free ones. The user's two exceptions stand: the Premium-users-only notice's wording, dimmed folders past the cap |
 | App name and icon | Done - launcher, in-app strings (56 more in `5bd6a07d`, 2 more in `a4a47c59` after a full re-sweep with desktop's `4a57609593`), the two wordmark screens, and the launcher icon: desktop's mark, one icon only (`037d897a`, built by `branding/make_android_icons.py`). The cloud pack, replayed over `strings.xml` at startup, would put "Telegram" back; `LocaleController.KEEP_COMPILED` lists the keys it may not touch (desktop: `KeepCompiledString`, which drops them where the pack is applied). Android checks at each read instead, through `useCloudString` since `77744ee1` (2026-12-08): the format methods had read the pack directly, so the version line under Settings still said "Telegram for Android" |
 | Contacts | **Gone**, phone and Telegram alike. The phonebook was never touched (permissions, account and sync adapter gone); Telegram contacts went on 2026-12-06/07, steps 1-12: no Add Contact, no contact list, no My Contacts option, one Delete All Contacts row. See "Telegram contacts: none either". Desktop mirrors it, its steps 1-8 (the last also drops its data export's contacts list, which Android has no counterpart of) |
@@ -180,7 +180,16 @@ committed libraries: opus byte for byte, the rest member for member with the
 same exported symbols, differing only in strings - the build directory in
 FFmpeg's and libvpx's configure line, and the version, which `git describe`
 gives as a bare hash in CI's tagless shallow checkout (`45f19104` for
-`n8.1.2-30-g45f1910444`, `54706fc` for dav1d's `1.5.4-0-g54706fc6`).
+`n8.1.2-30-g45f1910444`, `54706fc` for dav1d's `1.5.4-0-g54706fc6`). The
+mode now fetches the tags at each pinned commit first, so they read as
+upstream's do. Its second run, 48267582941, built the security update
+committed as `5e0201d11` (see Status).
+
+**Only arm64-v8a is rebuilt.** `jni/ffmpeg/{armeabi-v7a,x86,x86_64}` keep
+upstream's FFmpeg 8.1.2+30, libvpx 1.16.0 and dav1d 1.5.4, which no longer
+match `jni/ffmpeg/include`. Nothing builds them (`TMessagesProj/build.gradle`
+compiles arm64-v8a only); an ABI added there needs its libraries rebuilt
+first, and the x86 ones need a pinned NASM in this mode.
 
 `compile` exists because javac has no dependency on `externalNativeBuild`, so a
 typo costs four minutes instead of twenty-two. **Use it** - freely, it needs no
@@ -201,7 +210,8 @@ as on desktop; `2c60b2fb`, 2026-10-04, read from `g55475fe4`'s run
 by commit SHA, NDK 27.2.12479018, CMake 3.22.1, build-tools 36.0.0, Gradle
 8.11.1, no dynamic dependency versions, native sources at submodule commits.
 Changed on purpose since, for security (2026-12-09, see Status): SQLite
-3.54.1 and opusfile `0a4cd796df`.
+3.54.1, opusfile `0a4cd796df`, and the prebuilt libraries' FFmpeg n8.1.4,
+libvpx v1.17.0 and dav1d 1.5.5.
 The image's own tools are pinned too (`24a508d9`, 2026-10-04, the user's
 "pin everything"): `sdkmanager` is command-line tools 12.0 (build 11076708),
 the GitHub CLI 2.101.0, both downloaded and checked against fixed SHA-256s
