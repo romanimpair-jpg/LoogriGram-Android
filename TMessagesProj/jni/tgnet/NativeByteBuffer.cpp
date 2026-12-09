@@ -152,7 +152,9 @@ bool NativeByteBuffer::hasRemaining() {
 
 void NativeByteBuffer::skip(uint32_t length) {
     if (!calculateSizeOnly) {
-        if (_position + length > _limit) {
+        // LoogriGram: A bound that cannot wrap round (upstream 13.2.1),
+        // ported 2026-12-09.
+        if (length > _limit - _position) {
             return;
         }
         _position += length;

@@ -155,7 +155,9 @@ public:
             grease[a] = (uint8_t) ((grease[a] & 0xf0) + 0x0A);
         }
         for (size_t i = 1; i < MAX_GREASE; i += 2) {
-            if (grease[i] == grease[i + 1]) {
+            // LoogriGram: Compare each pair, never past the end (upstream
+            // 8f7613c78), ported 2026-12-09.
+            if (grease[i] == grease[i - 1]) {
                 grease[i] ^= 0x10;
             }
         }

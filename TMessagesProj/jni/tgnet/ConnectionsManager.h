@@ -106,6 +106,9 @@ private:
     void registerForInternalPushUpdates();
     void processRequestQueue(uint32_t connectionType, uint32_t datacenterId);
     void authorizeOnMovingDatacenter();
+    // LoogriGram: Upstream 13.4.4's, for the rpc_result check.
+    bool acceptsMigrateError(uint32_t fromDatacenterId, uint32_t toDatacenterId);
+    static uint32_t parseMigrateError(const std::string &text);
     void authorizedOnMovingDatacenter();
     Datacenter *getDatacenterWithId(uint32_t datacenterId);
     std::unique_ptr<TLObject> wrapInLayer(TLObject *object, Datacenter *datacenter, Request *baseRequest);
@@ -126,6 +129,8 @@ private:
     void attachConnection(ConnectionSocket *connection);
     void detachConnection(ConnectionSocket *connection);
     TLObject *TLdeserialize(TLObject *request, uint32_t bytes, NativeByteBuffer *data);
+    // LoogriGram: TLdeserialize's body, under its nesting bound (upstream 13.2.1).
+    TLObject *TLdeserializeInternal(TLObject *request, uint32_t bytes, NativeByteBuffer *data);
     TLObject *getRequestWithMessageId(int64_t messageId);
     void onDatacenterHandshakeComplete(Datacenter *datacenter, HandshakeType type, int32_t timeDiff);
     void onDatacenterExportAuthorizationComplete(Datacenter *datacenter);
@@ -184,6 +189,8 @@ private:
     std::map<int32_t, int32_t> guidsByRequests;
     std::map<int64_t, int64_t> resendRequests;
     Datacenter *deserializingDatacenter;
+    // LoogriGram: TLdeserialize's nesting (upstream 13.2.1).
+    uint32_t deserializeDepth = 0;
 
     std::string proxyUser = "";
     std::string proxyPassword = "";

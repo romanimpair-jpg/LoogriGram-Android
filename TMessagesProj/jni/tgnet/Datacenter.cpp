@@ -1257,6 +1257,9 @@ bool Datacenter::decryptServerResponse(int64_t keyId, uint8_t *key, uint8_t *dat
     memcpy(&messageLength, data + 28, sizeof(uint32_t));
     uint32_t paddingLength = length - (messageLength + 32);
 
+    // LoogriGram: Reject empty encrypted message bodies, as desktop does
+    // (tdesktop 05c2c7b431), ported 2026-12-09.
+    error |= (messageLength < 4);
     error |= (messageLength > length - 32);
     error |= (paddingLength < 12);
     error |= (paddingLength > 1024);

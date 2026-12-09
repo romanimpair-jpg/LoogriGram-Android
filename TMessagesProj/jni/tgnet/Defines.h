@@ -18,6 +18,8 @@
 
 #define USE_DEBUG_SESSION false
 #define READ_BUFFER_SIZE 1024 * 1024 * 2
+// LoogriGram: ConnectionsManager::TLdeserialize's nesting bound (upstream 13.2.1).
+#define MAX_DESERIALIZE_DEPTH 16
 //#define DEBUG_VERSION
 #define PFS_ENABLED 1
 #define DEFAULT_DATACENTER_ID INT_MAX

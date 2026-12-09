@@ -995,6 +995,10 @@ void ConnectionsManager::onConnectionDataReceived(Connection *connection, Native
                 if (delegate != nullptr) {
                     delegate->onUnparsedMessageReceived(messageId, data, connection->getConnectionType(), instanceNum);
                 }
+                // LoogriGram: A message handed on unparsed counts as processed
+                // too, so a repeat of it is dropped (upstream 13.4.4), ported
+                // 2026-12-09.
+                connection->addProcessedMessageId(messageId);
             }
         } else {
             if (LOGS_ENABLED) DEBUG_D("connection(%p, account%u, dc%u, type %d) received unprocessed packet on 0x%" PRIx64, connection, instanceNum, datacenter->getDatacenterId(), connection->getConnectionType(), req_msg_id);
@@ -1044,7 +1048,21 @@ TLObject *ConnectionsManager::getRequestWithMessageId(int64_t messageId) {
     return nullptr;
 }
 
+// LoogriGram: Bound the nesting (upstream 13.2.1), ported 2026-12-09: a
+// container holds messages that can be containers, and an unencrypted
+// handshake reply is parsed the same way.
 TLObject *ConnectionsManager::TLdeserialize(TLObject *request, uint32_t bytes, NativeByteBuffer *data) {
+    if (deserializeDepth >= MAX_DESERIALIZE_DEPTH) {
+        if (LOGS_ENABLED) DEBUG_E("too deep nesting in deserialize");
+        return nullptr;
+    }
+    deserializeDepth++;
+    TLObject *object = TLdeserializeInternal(request, bytes, data);
+    deserializeDepth--;
+    return object;
+}
+
+TLObject *ConnectionsManager::TLdeserializeInternal(TLObject *request, uint32_t bytes, NativeByteBuffer *data) {
     bool error = false;
     uint32_t position = data->position();
     uint32_t constructor = data->readUint32(&error);
@@ -1066,6 +1084,12 @@ TLObject *ConnectionsManager::TLdeserialize(TLObject *request, uint32_t bytes, N
             auto apiRequest = dynamic_cast<TL_api_request *>(request);
             if (apiRequest != nullptr) {
                 object = apiRequest->deserializeResponse(data, bytes, instanceNum, error);
+                // LoogriGram: Drop a response that failed its bounds (upstream
+                // 13.2.1), ported 2026-12-09.
+                if (object != nullptr && error) {
+                    delete object;
+                    object = nullptr;
+                }
                 if (LOGS_ENABLED) DEBUG_D("api request constructor 0x%x, don't parse", constructor);
             } else {
                 object = request->deserializeResponse(data, constructor, instanceNum, error);
@@ -1237,7 +1261,6 @@ void ConnectionsManager::processServerResponse(TLObject *message, int64_t messag
         }
 
         bool hasResult = response->result != nullptr;
-        bool ignoreResult = false;
         if (hasResult) {
             TLObject *object = response->result.get();
             if (LOGS_ENABLED) DEBUG_D("message_id %lld connection(%p, account%u, dc%u, type %d) received rpc_result with %s", (long long) messageId, connection, instanceNum, datacenter->getDatacenterId(), connection->getConnectionType(), typeid(*object).name());
@@ -1245,36 +1268,34 @@ void ConnectionsManager::processServerResponse(TLObject *message, int64_t messag
         RpcError *error = hasResult ? dynamic_cast<RpcError *>(response->result.get()) : nullptr;
         if (error != nullptr) {
             if (LOGS_ENABLED) DEBUG_E("message_id %lld req_msg_id %lld connection(%p, account%u, dc%u, type %d) rpc error %d: %s", (long long) messageId, (long long) resultMid, connection, instanceNum, datacenter->getDatacenterId(), connection->getConnectionType(), error->error_code, error->error_message.c_str());
-            if (error->error_code == 303) {
-                uint32_t migrateToDatacenterId = DEFAULT_DATACENTER_ID;
-
-                static std::vector<std::string> migrateErrors = {"NETWORK_MIGRATE_", "PHONE_MIGRATE_", "USER_MIGRATE_"};
-
-                size_t count = migrateErrors.size();
-                for (uint32_t a = 0; a < count; a++) {
-                    std::string &possibleError = migrateErrors[a];
-                    if (error->error_message.find(possibleError) != std::string::npos) {
-                        std::string num = error->error_message.substr(possibleError.size(), error->error_message.size() - possibleError.size());
-                        auto val = (uint32_t) atoi(num.c_str());
-                        migrateToDatacenterId = val;
-                    }
-                }
-
-                if (migrateToDatacenterId != DEFAULT_DATACENTER_ID) {
-                    ignoreResult = true;
-                    moveToDatacenter(migrateToDatacenterId);
-                }
-            }
         }
 
         uint32_t retryRequestsFromDatacenter = DEFAULT_DATACENTER_ID - 1;
         uint32_t retryRequestsConnections = 0;
 
-        if (!ignoreResult) {
+        // LoogriGram: An answer counts only from the datacenter its request
+        // went to, and a 303 moves the home datacenter only when the home
+        // datacenter sends it for one of its requests (upstream 13.4.4),
+        // ported 2026-12-09. A CDN holds the key of its own connection: it
+        // could answer requests sent to the master, and any 303 from anywhere
+        // moved the home datacenter. A req_msg_id of 0 matched requests
+        // waiting to be resent.
+        if (resultMid != 0) {
             for (auto iter = runningRequests.begin(); iter != runningRequests.end(); iter++) {
                 Request *request = iter->get();
                 if (!request->respondsToMessageId(resultMid)) {
                     continue;
+                }
+                if (request->sentDatacenterId != datacenter->getDatacenterId()) {
+                    if (LOGS_ENABLED) DEBUG_E("connection(%p, account%u, dc%u) rpc_result for request %d sent to dc%u, ignored", connection, instanceNum, datacenter->getDatacenterId(), request->requestToken, request->sentDatacenterId);
+                    break;
+                }
+                if (error != nullptr && error->error_code == 303) {
+                    uint32_t migrateToDatacenterId = parseMigrateError(error->error_message);
+                    if (migrateToDatacenterId != DEFAULT_DATACENTER_ID && acceptsMigrateError(datacenter->getDatacenterId(), migrateToDatacenterId)) {
+                        moveToDatacenter(migrateToDatacenterId);
+                        break;
+                    }
                 }
                 if (LOGS_ENABLED) DEBUG_D("got response for request %p, req_id = %d - %s (messageId = 0x%" PRIx64 ")", request->rawRequest, request->requestToken, typeid(*request->rawRequest).name(), request->messageId);
                 bool discardResponse = false;
@@ -2662,6 +2683,8 @@ void ConnectionsManager::processRequestQueue(uint32_t connectionTypes, uint32_t 
             networkMessage->needQuickAck = (request->requestFlags & RequestFlagNeedQuickAck) != 0;
 
             request->connectionToken = connection->getConnectionToken();
+            // LoogriGram: For the rpc_result check (upstream 13.4.4).
+            request->sentDatacenterId = requestDatacenter->getDatacenterId();
             switch (requestConnectionType) {
                 case ConnectionTypeGeneric:
                     addMessageToDatacenter(requestDatacenter->getDatacenterId(), networkMessage, genericMessagesToDatacenters);
@@ -2922,6 +2945,8 @@ void ConnectionsManager::processRequestQueue(uint32_t connectionTypes, uint32_t 
         request->startTime = currentTime;
         request->startTimeMillis = currentTimeMillis;
         request->connectionToken = connection->getConnectionToken();
+        // LoogriGram: For the rpc_result check (upstream 13.4.4).
+        request->sentDatacenterId = requestDatacenter->getDatacenterId();
 
         auto networkMessage = new NetworkMessage();
         networkMessage->message = std::make_unique<TL_message>();
@@ -3472,6 +3497,31 @@ void ConnectionsManager::moveToDatacenter(uint32_t datacenterId) {
     Datacenter *currentDatacenter = getDatacenterWithId(currentDatacenterId);
     clearRequestsForDatacenter(currentDatacenter, HandshakeTypeAll);
     authorizeOnMovingDatacenter();
+}
+
+// LoogriGram: Upstream 13.4.4's, ported 2026-12-09, for the rpc_result
+// check: the three migrate errors only as a prefix, and a move only from the
+// home datacenter and never to or from a CDN.
+uint32_t ConnectionsManager::parseMigrateError(const std::string &text) {
+    static std::vector<std::string> migrateErrors = {"NETWORK_MIGRATE_", "PHONE_MIGRATE_", "USER_MIGRATE_"};
+    for (auto &possibleError : migrateErrors) {
+        if (text.rfind(possibleError, 0) == 0) {
+            return (uint32_t) atoi(text.substr(possibleError.size()).c_str());
+        }
+    }
+    return DEFAULT_DATACENTER_ID;
+}
+
+bool ConnectionsManager::acceptsMigrateError(uint32_t fromDatacenterId, uint32_t toDatacenterId) {
+    if (fromDatacenterId != currentDatacenterId) {
+        return false;
+    }
+    Datacenter *from = getDatacenterWithId(fromDatacenterId);
+    if (from == nullptr || from->isCdnDatacenter) {
+        return false;
+    }
+    Datacenter *to = getDatacenterWithId(toDatacenterId);
+    return to == nullptr || !to->isCdnDatacenter;
 }
 
 void ConnectionsManager::authorizeOnMovingDatacenter() {

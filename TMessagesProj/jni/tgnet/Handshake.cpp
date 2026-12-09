@@ -414,6 +414,14 @@ void Handshake::processHandshakeResponse_resPQ(TLObject *message, int64_t messag
 
         authServerNonce = new ByteArray(result->server_nonce.get());
 
+        // LoogriGram: Reject a pq that is not 8 bytes (upstream 13.0.0),
+        // ported 2026-12-09.
+        if (result->pq == nullptr || result->pq->length != 8) {
+            if (LOGS_ENABLED) DEBUG_E("account%u dc%u handshake: invalid pq length, type = %d", currentDatacenter->instanceNum, currentDatacenter->datacenterId, handshakeType);
+            beginHandshake(false);
+            return;
+        }
+
         uint64_t pq = ((uint64_t) (result->pq->bytes[0] & 0xff) << 56) |
                       ((uint64_t) (result->pq->bytes[1] & 0xff) << 48) |
                       ((uint64_t) (result->pq->bytes[2] & 0xff) << 40) |
@@ -598,6 +606,16 @@ void Handshake::processHandshakeResponse_serverDHParams(TLObject *message, int64
 
         TL_server_DH_params_ok *result = (TL_server_DH_params_ok *) message;
 
+        // LoogriGram: Reject an encrypted DH answer that is too short or not
+        // whole AES blocks (upstream 13.0.0), ported 2026-12-09.
+        if (result->encrypted_answer == nullptr ||
+            result->encrypted_answer->length < SHA_DIGEST_LENGTH ||
+            result->encrypted_answer->length % AES_BLOCK_SIZE != 0) {
+            if (LOGS_ENABLED) DEBUG_E("account%u dc%u handshake: invalid encrypted DH params length, type = %d", currentDatacenter->instanceNum, currentDatacenter->datacenterId, handshakeType);
+            beginHandshake(false);
+            return;
+        }
+
         NativeByteBuffer *tmpAesKeyAndIv = BuffersStorage::getInstance().getFreeBuffer(84);
 
         NativeByteBuffer *newNonceAndServerNonce = BuffersStorage::getInstance().getFreeBuffer(authNewNonce->length + authServerNonce->length);
@@ -622,8 +640,10 @@ void Handshake::processHandshakeResponse_serverDHParams(TLObject *message, int64
         Datacenter::aesIgeEncryption(result->encrypted_answer->bytes, tmpAesKeyAndIv->bytes(), tmpAesKeyAndIv->bytes() + 32, false, false, result->encrypted_answer->length);
 
         bool hashVerified = false;
-        for (uint32_t i = 0; i < 16; i++) {
-            SHA1(result->encrypted_answer->bytes + SHA_DIGEST_LENGTH, result->encrypted_answer->length - i - SHA_DIGEST_LENGTH, tmpAesKeyAndIv->bytes() + 64);
+        // LoogriGram: Never hash past the answer (upstream 13.0.0), ported
+        // 2026-12-09.
+        for (uint32_t i = 0; i < 16 && SHA_DIGEST_LENGTH + i <= result->encrypted_answer->length; i++) {
+            SHA1(result->encrypted_answer->bytes + SHA_DIGEST_LENGTH, result->encrypted_answer->length - SHA_DIGEST_LENGTH - i, tmpAesKeyAndIv->bytes() + 64);
             if (!memcmp(tmpAesKeyAndIv->bytes() + 64, result->encrypted_answer->bytes, SHA_DIGEST_LENGTH)) {
                 hashVerified = true;
                 break;
@@ -642,8 +662,19 @@ void Handshake::processHandshakeResponse_serverDHParams(TLObject *message, int64
         TL_server_DH_inner_data *dhInnerData = TL_server_DH_inner_data::TLdeserialize(answerWithHash, constructor, currentDatacenter->instanceNum, error);
         delete answerWithHash;
 
-        if (error) {
+        // LoogriGram: Reject missing or incomplete DH params (upstream
+        // 13.0.0), ported 2026-12-09.
+        if (error || dhInnerData == nullptr) {
             if (LOGS_ENABLED) DEBUG_E("account%u dc%u handshake: can't parse decoded DH params, type = %d", currentDatacenter->instanceNum, currentDatacenter->datacenterId, handshakeType);
+            beginHandshake(false);
+            return;
+        }
+
+        if (dhInnerData->nonce == nullptr ||
+            dhInnerData->server_nonce == nullptr ||
+            dhInnerData->dh_prime == nullptr ||
+            dhInnerData->g_a == nullptr) {
+            if (LOGS_ENABLED) DEBUG_E("account%u dc%u handshake: incomplete decoded DH params, type = %d", currentDatacenter->instanceNum, currentDatacenter->datacenterId, handshakeType);
             beginHandshake(false);
             return;
         }
