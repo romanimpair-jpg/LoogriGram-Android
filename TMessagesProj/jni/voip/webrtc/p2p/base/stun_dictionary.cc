@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <deque>
 #include <utility>
+#include <vector>
 
 #include "rtc_base/logging.h"
 
@@ -103,6 +104,9 @@ StunDictionaryView::ParseDelta(const StunByteStringAttribute& delta) {
   }
 
   // Now read all the attributes
+  // LoogriGram: Reject duplicate keys in STUN dictionary updates (WebRTC
+  // ec367874c2, via tg_owt a9d098a8f1), ported 2026-12-09.
+  std::vector<uint16_t> seen_keys;
   std::deque<std::unique_ptr<StunAttribute>> attrs;
   while (buf.Length()) {
     uint16_t key, length, value_type;
@@ -110,6 +114,11 @@ StunDictionaryView::ParseDelta(const StunByteStringAttribute& delta) {
       return webrtc::RTCError(webrtc::RTCErrorType::INVALID_PARAMETER,
                               "Failed to read attribute key");
     }
+    if (std::find(seen_keys.begin(), seen_keys.end(), key) != seen_keys.end()) {
+      return webrtc::RTCError(webrtc::RTCErrorType::INVALID_PARAMETER,
+                              "Duplicate key in delta");
+    }
+    seen_keys.push_back(key);
     if (!buf.ReadUInt16(&length)) {
       return webrtc::RTCError(webrtc::RTCErrorType::INVALID_PARAMETER,
                               "Failed to read attribute length");
@@ -329,15 +338,22 @@ std::unique_ptr<StunByteStringAttribute> StunDictionaryWriter::CreateDelta() {
 // Apply a delta ack, i.e prune list of pending changes.
 void StunDictionaryWriter::ApplyDeltaAck(const StunUInt64Attribute& ack) {
   uint64_t acked_version = ack.value();
-  auto entries_to_remove = std::remove_if(
-      pending_.begin(), pending_.end(),
-      [acked_version](const auto& p) { return p.first <= acked_version; });
 
-  // remove tombstones.
-  for (auto it = entries_to_remove; it != pending_.end(); ++it) {
-    tombstones_.erase((*it).second->type());
+  // remove tombstones of the acked entries. This must be done before
+  // std::remove_if, which leaves unspecified (in practice: still pending)
+  // elements in the tail instead of the removed ones.
+  // LoogriGram: Fix possible use-after-free on GOOG_DELTA_ACK (tg_owt
+  // e2d0e88d1b), ported 2026-12-09.
+  for (const auto& p : pending_) {
+    if (p.first <= acked_version) {
+      tombstones_.erase(p.second->type());
+    }
   }
-  pending_.erase(entries_to_remove, pending_.end());
+  pending_.erase(
+      std::remove_if(
+          pending_.begin(), pending_.end(),
+          [acked_version](const auto& p) { return p.first <= acked_version; }),
+      pending_.end());
 }
 
 // Check if a key has a pending change (i.e a change

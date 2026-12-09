@@ -598,6 +598,12 @@ std::vector<RtpEncodingParameters> GetSendEncodingsFromRemoteDescription(
   // This is a remote description, the parameters we are after should appear
   // as receive streams.
   for (const auto& alternatives : simulcast.receive_layers()) {
+    if (result.size() >= kMaxSimulcastStreams) {
+      RTC_LOG(LS_WARNING)
+          << "Excessive simulcast layers in remote description. Clamping to "
+          << kMaxSimulcastStreams;
+      break;
+    }
     RTC_DCHECK(!alternatives.empty());
     // There is currently no way to specify or choose from alternatives.
     // We will always use the first alternative, which is the most preferred.
@@ -2183,7 +2189,9 @@ void SdpOfferAnswerHandler::ApplyRemoteDescriptionUpdateTransceiverState(
       // direction.
       transceiver->set_current_direction(local_direction);
       // 2.2.8.1.11.[3-6]: Set the transport internal slots.
-      if (transceiver->mid()) {
+      // LoogriGram: Clear channels before removing stopped transceivers (WebRTC
+      // 82df4ce422, via tg_owt d1cf250ea7), ported 2026-12-09.
+      if (transceiver->mid() && !transceiver->stopped()) {
         auto dtls_transport = LookupDtlsTransportByMid(
             context_->network_thread(), transport_controller_s(),
             *transceiver->mid());
@@ -3930,7 +3938,7 @@ RTCError SdpOfferAnswerHandler::UpdateTransceiverChannel(
   RTC_DCHECK(IsUnifiedPlan());
   RTC_DCHECK(transceiver);
   cricket::ChannelInterface* channel = transceiver->internal()->channel();
-  if (content.rejected) {
+  if (content.rejected || transceiver->internal()->stopped()) {
     if (channel) {
       transceiver->internal()->ClearChannel();
     }
@@ -4954,6 +4962,7 @@ void SdpOfferAnswerHandler::RemoveStoppedTransceivers() {
       RTC_LOG(LS_INFO)
           << "Dropping stopped transceiver that was never associated";
     }
+    transceiver->internal()->ClearChannel();
     transceivers()->Remove(transceiver);
   }
 }
