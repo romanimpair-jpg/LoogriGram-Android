@@ -22,7 +22,7 @@ One switch in the tab bar, where the Contacts tab used to be.
 
 - **Ads.** No sponsored messages in channels, in the video player, or above search results.
 - **Telemetry that isn't needed to use Telegram.** Per-message reading time, and view-count reporting from channels.
-- **Everything to do with money, in either direction.** Premium subscriptions and upsells, Stars, TON, gifts, giveaways, paid media, paid posts, paid reactions, paid messages, boosts, Telegram Business, payments and channel earnings. Messages that carry a gift, a giveaway, a payment or a price stay in your history but aren't shown. Chats with people who charge per message are locked, with a note explaining why.
+- **Everything to do with money, in either direction.** Premium subscriptions and upsells, Stars, TON, gifts, giveaways, paid media, paid posts, paid reactions, paid messages, boosts, Telegram Business, payments and channel earnings. Messages that carry a gift, a giveaway, a payment or a price stay in your history but aren't shown. Chats with people who charge per message are locked, with a note explaining why. TON links aren't opened either: neither `ton://` payment links nor TON Sites (`tonsite://` and `.ton` addresses), whether you tap one in a chat, in the built-in browser or anywhere else.
 - **Premium is shown for nobody.** Everyone looks the same: no Premium badges, emoji statuses, collectible colours or decorated profiles on anyone, and no Premium-only tools in the interface. Limits that Telegram's servers enforce on free accounts still apply.
 - **Stories**, entirely: the strip, avatar rings, profile tabs, the camera and editor, the viewer and statistics. Messages that carry a story are hidden. Replies to a story keep their text.
 - **AI compose**, **AI summaries** of long messages (the button on them that swapped the text for a summary), the **article editor**, **large animated emoji**, the **greeting sticker** in empty chats, and **emoji and sticker suggestions** above the message field.
@@ -69,6 +69,8 @@ Security fixes from newer Telegram releases, and from the desktop app's, are car
 
 - A notification's Reply button disappears once the app is locked with your passcode, and a reply sent from an older notification is refused until you unlock.
 - Before a chat is sent to a bot that wants to be its admin, the confirmation names every right the bot would get, including the story rights and any others.
+- A link with an unusual scheme (`mailto:` and the like, anything but a web or Telegram link) asks before it opens another app.
+- When your proxy turns out to be misconfigured, the app asks whether to disable it. It used to say it would disable it, and didn't.
 
 ## Installing and updating
 
