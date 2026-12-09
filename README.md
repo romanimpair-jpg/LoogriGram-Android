@@ -63,6 +63,13 @@ One switch in the tab bar, where the Contacts tab used to be.
 - Verified, scam and fake badges. They're warnings, not purchases.
 - The proxy sponsor channel, because it discloses who runs the proxy.
 
+### Security
+
+Security fixes from newer Telegram releases, and from the desktop app's, are carried over without the rest of those releases. Most change nothing you'd notice. These do:
+
+- A notification's Reply button disappears once the app is locked with your passcode, and a reply sent from an older notification is refused until you unlock.
+- Before a chat is sent to a bot that wants to be its admin, the confirmation names every right the bot would get, including the story rights and any others.
+
 ## Installing and updating
 
 1. Download `LoogriGram.apk` from the [latest release](https://github.com/romanimpair-jpg/LoogriGram-Android/releases/latest).
