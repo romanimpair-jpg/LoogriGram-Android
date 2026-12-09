@@ -25,6 +25,17 @@ public class WearReplyReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         ApplicationLoader.postInitApplication();
+        // LoogriGram: a reply from a notification posted before the app locked
+        // is refused while it is locked, as desktop refuses one (upstream
+        // c67d345ae2). Posting the notifications again ends the reply's
+        // spinner, and they come back without a Reply action.
+        if (AndroidUtilities.needShowPasscode() || SharedConfig.isWaitingForPasscodeEnter) {
+            final int account = intent.getIntExtra("currentAccount", 0);
+            if (UserConfig.isValidAccount(account)) {
+                NotificationsController.getInstance(account).showNotifications();
+            }
+            return;
+        }
         Bundle remoteInput = RemoteInput.getResultsFromIntent(intent);
         if (remoteInput == null) {
             return;

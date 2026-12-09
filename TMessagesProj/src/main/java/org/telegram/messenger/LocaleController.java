@@ -19,6 +19,7 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.icu.text.RelativeDateTimeFormatter;
+import android.net.Uri;
 import android.os.Build;
 import android.telephony.TelephonyManager;
 import android.text.Spannable;
@@ -57,6 +58,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.TimeZone;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class LocaleController {
 
@@ -1539,24 +1541,63 @@ public class LocaleController {
         return BuildVars.USE_CLOUD_STRINGS && !KEEP_COMPILED.contains(key) && (fallback == null || !KEEP_COMPILED.contains(fallback));
     }
 
-    private String getStringInternal(String key, String fallback, int fallbackRes, int res) {
-        final boolean cloud = useCloudString(key, fallback);
-        String value = cloud ? localeValues.get(key) : null;
-        if (value == null) {
-            if (cloud && fallback != null) {
-                value = localeValues.get(fallback);
+    // LoogriGram: the pack's value for key (or for its fallback), or null when
+    // the compiled string has to be used: for our own name (useCloudString),
+    // and for a web address that the pack would replace with anything but an
+    // http or https address with a host. Anyone can make a language pack and
+    // share it; one must not point the app's links at a file or another app.
+    // Desktop checks the same at the links it opens (upstream 83196be6ec);
+    // checking here covers every link, the ones set into text as well.
+    private static String cloudValue(String key, String fallback, int res) {
+        if (!useCloudString(key, fallback)) {
+            return null;
+        }
+        final LocaleController instance = getInstance();
+        String value = instance.localeValues.get(key);
+        if (value == null && fallback != null) {
+            value = instance.localeValues.get(fallback);
+        }
+        if (value != null && res != 0 && isWebUrlResource(res) && !isWebUrl(value)) {
+            return null;
+        }
+        return value;
+    }
+
+    private static final ConcurrentHashMap<Integer, Boolean> webUrlResources = new ConcurrentHashMap<>();
+
+    private static boolean isWebUrlResource(int res) {
+        Boolean result = webUrlResources.get(res);
+        if (result == null) {
+            boolean url;
+            try {
+                url = isWebUrl(ApplicationLoader.applicationContext.getString(res));
+            } catch (Exception e) {
+                url = false;
             }
-            if (value == null) {
-                try {
-                    value = ApplicationLoader.applicationContext.getString(res);
-                } catch (Exception e) {
-                    if (fallbackRes != 0) {
-                        try {
-                            value = ApplicationLoader.applicationContext.getString(fallbackRes);
-                        } catch (Exception ignored) {}
-                    }
-                    FileLog.e(e);
+            webUrlResources.put(res, result = url);
+        }
+        return result;
+    }
+
+    private static boolean isWebUrl(String value) {
+        final Uri uri = Uri.parse(value);
+        final String scheme = uri.getScheme();
+        return ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) && !TextUtils.isEmpty(uri.getHost());
+    }
+
+    private String getStringInternal(String key, String fallback, int fallbackRes, int res) {
+        // LoogriGram: see cloudValue.
+        String value = cloudValue(key, fallback, res);
+        if (value == null) {
+            try {
+                value = ApplicationLoader.applicationContext.getString(res);
+            } catch (Exception e) {
+                if (fallbackRes != 0) {
+                    try {
+                        value = ApplicationLoader.applicationContext.getString(fallbackRes);
+                    } catch (Exception ignored) {}
                 }
+                FileLog.e(e);
             }
         }
         if (value == null) {
@@ -1782,29 +1823,23 @@ public class LocaleController {
 
     public static String formatString(String key, String fallback, int res, int fallbackRes, Object... args) {
         try {
-            // LoogriGram: see useCloudString.
-            final boolean cloud = useCloudString(key, fallback);
-            String value = cloud ? getInstance().localeValues.get(key) : null;
+            // LoogriGram: see cloudValue.
+            String value = cloudValue(key, fallback, res);
             if (value == null) {
-                if (cloud && fallback != null) {
-                    value = getInstance().localeValues.get(fallback);
-                }
-                if (value == null) {
-                    if (res != 0) {
-                        try {
-                            value = ApplicationLoader.applicationContext.getString(res);
-                        } catch (Exception e) {
-                            if (fallbackRes != 0) {
-                                try {
-                                    value = ApplicationLoader.applicationContext.getString(fallbackRes);
-                                } catch (Exception ignored) {}
-                            }
+                if (res != 0) {
+                    try {
+                        value = ApplicationLoader.applicationContext.getString(res);
+                    } catch (Exception e) {
+                        if (fallbackRes != 0) {
+                            try {
+                                value = ApplicationLoader.applicationContext.getString(fallbackRes);
+                            } catch (Exception ignored) {}
                         }
-                    } else if (fallbackRes != 0) {
-                        try {
-                            value = ApplicationLoader.applicationContext.getString(fallbackRes);
-                        } catch (Exception ignored) {}
                     }
+                } else if (fallbackRes != 0) {
+                    try {
+                        value = ApplicationLoader.applicationContext.getString(fallbackRes);
+                    } catch (Exception ignored) {}
                 }
             }
 
@@ -1833,29 +1868,23 @@ public class LocaleController {
 
     public static CharSequence formatSpannable(String key, String fallback, int res, int fallbackRes, Object... args) {
         try {
-            // LoogriGram: see useCloudString.
-            final boolean cloud = useCloudString(key, fallback);
-            String value = cloud ? getInstance().localeValues.get(key) : null;
+            // LoogriGram: see cloudValue.
+            String value = cloudValue(key, fallback, res);
             if (value == null) {
-                if (cloud && fallback != null) {
-                    value = getInstance().localeValues.get(fallback);
-                }
-                if (value == null) {
-                    if (res != 0) {
-                        try {
-                            value = ApplicationLoader.applicationContext.getString(res);
-                        } catch (Exception e) {
-                            if (fallbackRes != 0) {
-                                try {
-                                    value = ApplicationLoader.applicationContext.getString(fallbackRes);
-                                } catch (Exception ignored) {}
-                            }
+                if (res != 0) {
+                    try {
+                        value = ApplicationLoader.applicationContext.getString(res);
+                    } catch (Exception e) {
+                        if (fallbackRes != 0) {
+                            try {
+                                value = ApplicationLoader.applicationContext.getString(fallbackRes);
+                            } catch (Exception ignored) {}
                         }
-                    } else if (fallbackRes != 0) {
-                        try {
-                            value = ApplicationLoader.applicationContext.getString(fallbackRes);
-                        } catch (Exception ignored) {}
                     }
+                } else if (fallbackRes != 0) {
+                    try {
+                        value = ApplicationLoader.applicationContext.getString(fallbackRes);
+                    } catch (Exception ignored) {}
                 }
             }
 

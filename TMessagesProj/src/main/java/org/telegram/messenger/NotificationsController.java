@@ -4718,7 +4718,10 @@ public class NotificationsController extends BaseController implements Notificat
             // LoogriGram: no Reply action for a user we cannot write to - one who
             // charges per message or takes only Premium senders. It used to hide the
             // action for any chat with a price, which is not a thing we pay.
-            if ((!isChannel || isSupergroup) && canReply && !SharedConfig.isWaitingForPasscodeEnter && selfUserId != dialogId && !UserObject.isReplyUser(dialogId) && !(dialogId > 0 && DialogObject.isPremiumBlocked(MessagesController.getInstance(currentAccount).isUserContactBlocked(dialogId, true)))) {
+            // LoogriGram: and none while the app is locked or its lock is due -
+            // the test that hides the text - not only while the passcode screen
+            // is up; desktop closes its reply boxes on lock (upstream c67d345ae2).
+            if ((!isChannel || isSupergroup) && canReply && !waitingForPasscode && selfUserId != dialogId && !UserObject.isReplyUser(dialogId) && !(dialogId > 0 && DialogObject.isPremiumBlocked(MessagesController.getInstance(currentAccount).isUserContactBlocked(dialogId, true)))) {
                 Intent replyIntent = new Intent(ApplicationLoader.applicationContext, WearReplyReceiver.class);
                 replyIntent.putExtra("dialog_id", dialogId);
                 replyIntent.putExtra("max_id", maxId);

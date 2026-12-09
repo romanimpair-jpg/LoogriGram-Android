@@ -169,6 +169,29 @@ public class RequestPeerRequirementsCell extends LinearLayout {
         if (rights.manage_topics && !isChannel) {
             array.add(Requirement.make(1, LocaleController.getString(R.string.ManageTopicsPermission)));
         }
+        // LoogriGram: every right a bot would get is named before a chat is
+        // sent to it, as desktop names them (upstream eaab67ee31): the story
+        // rights too, and anything else as other administrator rights.
+        if (rights.post_stories) {
+            array.add(Requirement.make(1, LocaleController.getString(R.string.EventLogPromotedPostStories)));
+        }
+        if (rights.edit_stories) {
+            array.add(Requirement.make(1, LocaleController.getString(R.string.EventLogPromotedEditStories)));
+        }
+        if (rights.delete_stories) {
+            array.add(Requirement.make(1, LocaleController.getString(R.string.EventLogPromotedDeleteStories)));
+        }
+        final boolean otherRights = rights.other
+            || rights.manage_direct_messages
+            || rights.manage_ranks
+            || rights.manage_linked_peers
+            || rights.manage_welcome_messages
+            || (isChannel
+                ? (rights.ban_users || rights.pin_messages || rights.anonymous || rights.manage_topics)
+                : (rights.post_messages || rights.edit_messages));
+        if (otherRights) {
+            array.add(Requirement.make(1, LocaleController.getString(R.string.LoogriGramOtherAdminRights)));
+        }
 
         if (array.size() == 1) {
             return array.get(0).text.toString().toLowerCase();
