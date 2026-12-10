@@ -6176,39 +6176,6 @@ public class MediaDataController extends BaseController {
     private static final int MAX_LEGACY_STYLE_ENTITIES_COUNT = 100;
     private static final int MAX_LEGACY_STYLE_RUNS_COUNT = 100;
     private static final int MAX_LEGACY_STYLE_PROCESSING_STEPS = 10_000;
-    public static final int MAX_LINKS_COUNT = 250;
-
-    public static void addAnimatedEmojiSpans(ArrayList<TLRPC.MessageEntity> entities, CharSequence messageText, Paint.FontMetricsInt fontMetricsInt) {
-        if (!(messageText instanceof Spannable) || entities == null) {
-            return;
-        }
-        Spannable spannable = (Spannable) messageText;
-        AnimatedEmojiSpan[] emojiSpans = spannable.getSpans(0, spannable.length(), AnimatedEmojiSpan.class);
-        for (int j = 0; j < emojiSpans.length; ++j) {
-            AnimatedEmojiSpan span = emojiSpans[j];
-            if (span != null) {
-                spannable.removeSpan(span);
-            }
-        }
-        for (int i = 0; i < entities.size(); ++i) {
-            TLRPC.MessageEntity messageEntity = entities.get(i);
-            if (messageEntity instanceof TLRPC.TL_messageEntityCustomEmoji) {
-                TLRPC.TL_messageEntityCustomEmoji entity = (TLRPC.TL_messageEntityCustomEmoji) messageEntity;
-
-                int start = messageEntity.offset;
-                int end = messageEntity.offset + messageEntity.length;
-                if (start < end && end <= spannable.length()) {
-                    AnimatedEmojiSpan span;
-                    if (entity.document != null) {
-                        span = new AnimatedEmojiSpan(entity.document, fontMetricsInt);
-                    } else {
-                        span = new AnimatedEmojiSpan(entity.document_id, fontMetricsInt);
-                    }
-                    spannable.setSpan(span, start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                }
-            }
-        }
-    }
 
     public static ArrayList<TextStyleSpan.TextStyleRun> getTextStyleRuns(ArrayList<TLRPC.MessageEntity> entities, CharSequence text, int allowedFlags) {
         if (entities != null && entities.size() > MAX_LEGACY_STYLE_ENTITIES_COUNT) {
