@@ -592,7 +592,8 @@ public class MessagesController extends BaseController implements NotificationCe
     public int stargiftsConvertPeriodMax;
     public boolean videoIgnoreAltDocuments;
     public boolean disableBotFullscreenBlur;
-    public String tonBlockchainExplorerUrl;
+    // LoogriGram: tonBlockchainExplorerUrl (ton_blockchain_explorer_url) sat
+    // here; TON links are refused outright and no reader was left.
     public int stargiftsPinnedToTopLimit;
     public long freezeSinceDate;
     public long freezeUntilDate;
@@ -1467,7 +1468,6 @@ public class MessagesController extends BaseController implements NotificationCe
         stargiftsConvertPeriodMax = mainPreferences.getInt("stargiftsConvertPeriodMax", isTest ? 300 : 90 * 86400);
         videoIgnoreAltDocuments = mainPreferences.getBoolean("videoIgnoreAltDocuments", false);
         disableBotFullscreenBlur = mainPreferences.getBoolean("disableBotFullscreenBlur", false);
-        tonBlockchainExplorerUrl = mainPreferences.getString("tonBlockchainExplorerUrl", "https://tonviewer.com/");
         stargiftsPinnedToTopLimit = mainPreferences.getInt("stargiftsPinnedToTopLimit", 6);
         freezeSinceDate = mainPreferences.getLong("freezeSinceDate", 0L);
         freezeUntilDate = mainPreferences.getLong("freezeUntilDate", 0L);
@@ -3093,17 +3093,6 @@ public class MessagesController extends BaseController implements NotificationCe
                         if (bool.value != disableBotFullscreenBlur) {
                             disableBotFullscreenBlur = bool.value;
                             editor.putBoolean("disableBotFullscreenBlur", disableBotFullscreenBlur);
-                            changed = true;
-                        }
-                    }
-                    break;
-                }
-                case "ton_blockchain_explorer_url": {
-                    if (value.value instanceof TLRPC.TL_jsonString) {
-                        TLRPC.TL_jsonString str = (TLRPC.TL_jsonString) value.value;
-                        if (!TextUtils.equals(str.value, tonBlockchainExplorerUrl)) {
-                            tonBlockchainExplorerUrl = str.value;
-                            editor.putString("tonBlockchainExplorerUrl", tonBlockchainExplorerUrl);
                             changed = true;
                         }
                     }
