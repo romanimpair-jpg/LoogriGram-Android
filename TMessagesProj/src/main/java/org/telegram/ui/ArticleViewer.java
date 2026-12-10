@@ -4412,7 +4412,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
                                 Uri uri = Utilities.uriParseSafe(query);
                                 if (spans.length > 0 && start == 0 && end > 0 || uri != null && uri.getScheme() != null) {
                                     if (uri != null && uri.getScheme() == null && uri.getHost() == null && uri.getPath() != null) {
-                                        query = Browser.replace(uri, "https", null, uri.getPath(), "/");
+                                        query = Browser.replace(uri, "https", null, uri.getEncodedPath(), "/");
                                     }
                                     page.getWebView().loadUrl(query);
                                 } else {
@@ -4451,7 +4451,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
                         if (uri != null && TextUtils.equals(uri.getScheme(), "javascript")) return;
                         if (spans.length > 0 && start == 0 && end > 0 || uri != null && uri.getScheme() != null) {
                             if (uri != null && uri.getScheme() == null && uri.getHost() == null && uri.getPath() != null) {
-                                url = Browser.replace(uri, "https", null, uri.getPath(), "/");
+                                url = Browser.replace(uri, "https", null, uri.getEncodedPath(), "/");
                             }
                             page.getWebView().loadUrl(url);
                         } else {
@@ -9600,7 +9600,13 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
 
                 @Override
                 protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-                    tableLayout.measure(MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(widthMeasureSpec) - getPaddingLeft() - getPaddingRight(), MeasureSpec.UNSPECIFIED), heightMeasureSpec);
+                    final int tableWidthSpec = MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(widthMeasureSpec) - getPaddingLeft() - getPaddingRight(), MeasureSpec.UNSPECIFIED);
+                    try {
+                        tableLayout.measure(tableWidthSpec, heightMeasureSpec);
+                    } catch (IllegalArgumentException e) {
+                        dropTable(e);
+                        tableLayout.measure(tableWidthSpec, heightMeasureSpec);
+                    }
                     setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), tableLayout.getMeasuredHeight());
                 }
             };
@@ -9687,24 +9693,37 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
                 }
             }
 
-            for (int r = 0, size = currentBlock.rows.size(); r < size; r++) {
-                TL_iv.pageTableRow row = currentBlock.rows.get(r);
-                int cols = 0;
-                for (int c = 0, size2 = row.cells.size(); c < size2; c++) {
-                    TL_iv.pageTableCell cell = row.cells.get(c);
-                    int colspan = (cell.colspan != 0 ? cell.colspan : 1);
-                    int rowspan = (cell.rowspan != 0 ? cell.rowspan : 1);
-                    if (cell.text != null) {
-                        tableLayout.addChild(cell, cols, r, colspan);
-                    } else {
-                        tableLayout.addChild(cols, r, colspan, rowspan);
+            try {
+                for (int r = 0, size = currentBlock.rows.size(); r < size; r++) {
+                    TL_iv.pageTableRow row = currentBlock.rows.get(r);
+                    int cols = 0;
+                    for (int c = 0, size2 = row.cells.size(); c < size2; c++) {
+                        TL_iv.pageTableCell cell = row.cells.get(c);
+                        int colspan = (cell.colspan != 0 ? cell.colspan : 1);
+                        int rowspan = (cell.rowspan != 0 ? cell.rowspan : 1);
+                        if (cell.text != null) {
+                            tableLayout.addChild(cell, cols, r, colspan);
+                        } else {
+                            tableLayout.addChild(cols, r, colspan, rowspan);
+                        }
+                        cols += colspan;
                     }
-                    cols += colspan;
                 }
+                tableLayout.setColumnCount(maxCols);
+            } catch (IllegalArgumentException e) {
+                dropTable(e);
             }
-            tableLayout.setColumnCount(maxCols);
             firstLayout = true;
             requestLayout();
+        }
+
+        // LoogriGram: a malformed table (bad spans, too large a grid) makes TableLayout throw
+        // while it is built or measured; the table is dropped instead of crashing the viewer
+        // (as upstream's RichMessageLayout), 2026-12-10.
+        private void dropTable(IllegalArgumentException e) {
+            FileLog.e(e);
+            tableLayout.removeAllChildrens();
+            tableLayout.setColumnCount(0);
         }
 
         @Override

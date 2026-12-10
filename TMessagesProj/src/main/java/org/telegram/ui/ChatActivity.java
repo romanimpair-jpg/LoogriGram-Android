@@ -10562,8 +10562,10 @@ public class ChatActivity extends BaseFragment implements
                     try {
                         intent.putExtra(Intent.EXTRA_STREAM, FileProvider.getUriForFile(getParentActivity(), ApplicationLoader.getApplicationId() + ".provider", file));
                         intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                    } catch (Exception ignore) {
-                        intent.putExtra(Intent.EXTRA_STREAM, Uri.fromFile(file));
+                    } catch (Exception e) {
+                        // LoogriGram: no file:// fallback - it crashes on Android 7+ and hands
+                        // out the file's path (upstream 12.10.6), ported 2026-12-10.
+                        FileLog.e(e);
                     }
                 } else {
                     intent.putExtra(Intent.EXTRA_STREAM, Uri.fromFile(file));
@@ -31678,18 +31680,7 @@ public class ChatActivity extends BaseFragment implements
                 if (timestamp >= 0) {
                     builder.setTitle(AndroidUtilities.formatDuration(timestamp, false));
                 } else {
-                    String formattedUrl = str;
-                    try {
-                        try {
-                            Uri uri = Uri.parse(formattedUrl);
-                            formattedUrl = Browser.replaceHostname(uri, Browser.IDN_toUnicode(uri.getHost()), null);
-                        } catch (Exception e) {
-                            FileLog.e(e, false);
-                        }
-                        formattedUrl = URLDecoder.decode(formattedUrl.replaceAll("\\+", "%2b"), "UTF-8");
-                    } catch (Exception e) {
-                        FileLog.e(e);
-                    }
+                    String formattedUrl = Browser.formatUrlForDisplay(str, true);
                     builder.setTitle(formattedUrl);
                     builder.setTitleMultipleLines(true);
                 }
@@ -39230,18 +39221,7 @@ public class ChatActivity extends BaseFragment implements
             s.setSpan(span, 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             dialog.setScrim(cell, span, s);
         } else if (span instanceof URLSpanReplacement) {
-            String formattedUrl = ((URLSpanReplacement) span).getURL();
-            try {
-                try {
-                    Uri uri = Uri.parse(formattedUrl);
-                    formattedUrl = Browser.replaceHostname(uri, Browser.IDN_toUnicode(uri.getHost()), null);
-                } catch (Exception e) {
-                    FileLog.e(e, false);
-                }
-                formattedUrl = URLDecoder.decode(formattedUrl.replaceAll("\\+", "%2b"), "UTF-8");
-            } catch (Exception e) {
-                FileLog.e(e);
-            }
+            String formattedUrl = Browser.formatUrlForDisplay(((URLSpanReplacement) span).getURL(), true);
             if (formattedUrl.length() > 204) {
                 formattedUrl = formattedUrl.substring(0, 204) + "…";
             }

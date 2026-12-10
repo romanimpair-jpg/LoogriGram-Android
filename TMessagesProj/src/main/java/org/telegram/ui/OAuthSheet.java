@@ -115,7 +115,7 @@ public class OAuthSheet {
             } else {
                 final BaseFragment fragment = LaunchActivity.getSafeLastFragment();
                 if (fragment == null) return;
-                Browser.openUrlInSystemBrowser(fragment.getContext(), r.url);
+                Browser.openUrlInSystemBrowser(fragment.getContext(), r.url, true);
             }
             return;
         } else if (result instanceof TLRPC.TL_urlAuthResultDefault) {
@@ -319,11 +319,18 @@ public class OAuthSheet {
         layout.addView(buttonsLayout, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.FILL_HORIZONTAL, 12, 12, 12, 8));
 
         final BottomSheet sheet = b.create();
+        // LoogriGram: while the login request is in flight, the account switcher, Decline
+        // and swipe-to-dismiss are ignored (upstream 13.0.0), ported 2026-12-10.
+        sheet.setDelegate(new BottomSheet.BottomSheetDelegate() {
+            @Override public boolean canDismiss() {
+                return !login.isLoading();
+            }
+        });
         sheet.setBackgroundColor(fragment.getThemedColor(Theme.key_windowBackgroundGray));
 
         final String[] selectedMatchCode = new String[] { matchCode };
         final Utilities.Callback<Integer> switchAccount = account -> {
-            if (selectedAccount[0] == account) return;
+            if (selectedAccount[0] == account || login.isLoading() || cancel.isLoading()) return;
 
             final AlertDialog progressDialog = new AlertDialog(ApplicationLoader.applicationContext, AlertDialog.ALERT_TYPE_SPINNER);
             progressDialog.showDelayed(200);
@@ -371,6 +378,7 @@ public class OAuthSheet {
         });
         final boolean[] processed = new boolean[1];
         cancel.setOnClickListener(v -> {
+            if (login.isLoading()) return;
             if (request == null || TextUtils.isEmpty(request.url)) {
                 processed[0] = true;
                 sheet.dismiss();
@@ -418,6 +426,7 @@ public class OAuthSheet {
             req.share_phone_number = allowPhoneNumber[0];
 
             ConnectionsManager.getInstance(selectedAccount[0]).sendRequestTyped(req, AndroidUtilities::runOnUIThread, (res, err) -> {
+                login.setLoading(false);
                 processed[0] = true;
                 sheet.dismiss();
                 if (err != null) {

@@ -1720,18 +1720,10 @@ public class AlertsCreator {
             return;
         }
 
-        String urlFinal;
-        if (punycode) {
-            try {
-                Uri uri = Uri.parse(url);
-                urlFinal = Browser.replaceHostname(uri, Browser.IDN_toUnicode(uri.getHost()), null);
-            } catch (Exception e) {
-                FileLog.e(e, false);
-                urlFinal = url;
-            }
-        } else {
-            urlFinal = url;
-        }
+        // LoogriGram: invisible and right-to-left characters stay %-encoded in the link shown
+        // (upstream 13.2.1), ported 2026-12-10. Unlike upstream, a link not asked to show its
+        // host in Unicode is still shown exactly as sent, so nothing else on screen changes.
+        final String urlFinal = punycode ? Browser.formatUrlForDisplay(url, true) : url;
 
         final Runnable open = () -> Browser.openUrl(context, Uri.parse(url), inlineReturn == 0, tryTelegraph, progress);
         final AlertDialog[] dialog = new AlertDialog[1];
