@@ -316,6 +316,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -7345,7 +7346,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                 }
             }
 
-            final boolean showSendAsFile = !canEdit && !isCurrentVideo && !captionEdit.hasTimer();
+            final boolean showSendAsFile = !canEdit && !isCurrentVideo && !captionEdit.hasTimer() && !hasVideoEditsLostAsDocument();
             final boolean showSchedule = !canEdit && canScheduleMessage && !hasTtl;
             final boolean showWithoutSound = !(canEdit && canReplace) && !userIsSelf;
             final boolean multipleSelected = placeProvider != null && placeProvider.getSelectedCount() > 1;
@@ -9576,6 +9577,37 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
             }
         }
         return result;
+    }
+
+    // LoogriGram: no "send as file" while it would drop a selected video's edits (upstream 13.0.3), ported 2026-12-10.
+    // Sending as a document sends the original video without its VideoEditedInfo. Unlike upstream the option
+    // still needs !isCurrentVideo, so the current item is a photo here and only the rest of the selection counts.
+    private boolean hasVideoEditsLostAsDocument() {
+        final Object current = currentIndex >= 0 && currentIndex < imagesArrLocals.size() ? imagesArrLocals.get(currentIndex) : null;
+        // providers without selection (e.g. external share) send every item; with an empty selection only the current one is sent
+        final HashMap<Object, Object> selectedPhotos = placeProvider != null ? placeProvider.getSelectedPhotos() : null;
+        final Collection<Object> toSend = selectedPhotos != null ? selectedPhotos.values() : imagesArrLocals;
+        for (Object object : toSend) {
+            if (object != current && object instanceof MediaController.MediaEditState && hasVideoEditsLostAsDocument((MediaController.MediaEditState) object)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // upstream's MediaEditState.hasVideoEditsLostAsDocument(), kept here to leave MediaController alone
+    private static boolean hasVideoEditsLostAsDocument(MediaController.MediaEditState state) {
+        if (!state.isVideo) {
+            return false;
+        }
+        if (state.editedInfo != null && (state.editedInfo.muted || state.editedInfo.startTime > 0 || state.editedInfo.endTime > 0)) {
+            return true;
+        }
+        return state.cropState != null && !state.cropState.isEmpty()
+            || state.savedFilterState != null
+            || state.paintPath != null
+            || state.mediaEntities != null && !state.mediaEntities.isEmpty()
+            || state.coverPath != null;
     }
 
     private VideoEditedInfo getCurrentVideoEditedInfo() {
