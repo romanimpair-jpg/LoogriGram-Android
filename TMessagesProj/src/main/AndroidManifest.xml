@@ -380,12 +380,6 @@
             android:foregroundServiceType="dataSync"
         />
         <service
-            android:name=".LocationSharingService"
-            android:enabled="true"
-            android:exported="true"
-            android:foregroundServiceType="location|dataSync"
-        />
-        <service
             android:name=".voip.VoIPService"
             android:enabled="true"
             android:exported="false"
@@ -447,8 +441,6 @@
         <receiver android:name=".LoogriGramInstallReceiver" android:exported="false" />
 
         <receiver android:name=".WearReplyReceiver" android:enabled="true"/>
-
-        <receiver android:name=".StopLiveLocationReceiver" android:enabled="true"/>
 
         <receiver android:name=".PopupReplyReceiver" android:enabled="true"/>
 
