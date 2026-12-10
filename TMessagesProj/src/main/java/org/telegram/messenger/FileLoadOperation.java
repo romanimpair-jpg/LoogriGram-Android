@@ -156,7 +156,6 @@ public class FileLoadOperation {
     private int maxDownloadRequests = 4;
     private int maxDownloadRequestsBig = 4;
     private int bigFileSizeFrom = 10 * 1024 * 1024;
-    private int maxCdnParts = (int) (FileLoader.DEFAULT_MAX_FILE_SIZE / downloadChunkSizeBig);
 
     //load small parts for stream
     private int downloadChunkSizeAnimation = 1024 * 128;
@@ -294,7 +293,6 @@ public class FileLoadOperation {
             maxDownloadRequests = 4;
             maxDownloadRequestsBig = 4;
         }
-        maxCdnParts = (int) (FileLoader.DEFAULT_MAX_FILE_SIZE / downloadChunkSizeBig);
     }
 
     public FileLoadOperation(ImageLocation imageLocation, Object parent, String extension, long size) {
@@ -1742,6 +1740,17 @@ public class FileLoadOperation {
         }
     }
 
+    // LoogriGram: whether a 128 KB CDN block has passed its hash check (2026-12-10).
+    private boolean isCdnPartChecked(long cdnCheckPart) {
+        for (int a = 0, size = notCheckedCdnRanges.size(); a < size; a++) {
+            final Range range = notCheckedCdnRanges.get(a);
+            if (range.start <= cdnCheckPart && cdnCheckPart <= range.end) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     private void requestFileOffsets(long offset) {
         if (requestingCdnOffsets) {
             return;
@@ -1818,13 +1827,18 @@ public class FileLoadOperation {
                 }
                 int currentBytesSize = bytes.limit();
                 if (isCdn) {
-                    long cdnCheckPart = requestInfo.offset / cdnChunkCheckSize;
-                    long fileOffset = cdnCheckPart * cdnChunkCheckSize;
-                    TLRPC.TL_fileHash hash = cdnHashes != null ? cdnHashes.get(fileOffset) : null;
-                    if (hash == null) {
-                        delayRequestInfo(requestInfo);
-                        requestFileOffsets(fileOffset);
-                        return true;
+                    // LoogriGram: every 128 KB block the part covers needs its hash, not
+                    // only the block it starts in - with 512 KB parts three blocks in four
+                    // were never checked, so a CDN could alter them unnoticed (upstream
+                    // has the same code). Verified below, after the write. 2026-12-10.
+                    final long partEnd = requestInfo.offset + currentBytesSize;
+                    for (long cdnCheckPart = requestInfo.offset / cdnChunkCheckSize; cdnCheckPart * cdnChunkCheckSize < partEnd; cdnCheckPart++) {
+                        final long fileOffset = cdnCheckPart * cdnChunkCheckSize;
+                        if (!isCdnPartChecked(cdnCheckPart) && (cdnHashes == null || cdnHashes.get(fileOffset) == null)) {
+                            delayRequestInfo(requestInfo);
+                            requestFileOffsets(fileOffset);
+                            return true;
+                        }
                     }
                 }
 
@@ -1927,57 +1941,54 @@ public class FileLoadOperation {
                         FileLog.d(fileName + " notLoadedBytesRanges=" + notLoadedBytesRanges);
                     }
                     if (isCdn) {
-                        long cdnCheckPart = requestInfo.offset / cdnChunkCheckSize;
-
-                        int size = notCheckedCdnRanges.size();
-                        Range range;
-                        boolean checked = true;
-                        for (int a = 0; a < size; a++) {
-                            range = notCheckedCdnRanges.get(a);
-                            if (range.start <= cdnCheckPart && cdnCheckPart <= range.end) {
-                                checked = false;
-                                break;
-                            }
-                        }
-                        if (!checked) {
-                            long fileOffset = cdnCheckPart * cdnChunkCheckSize;
-                            long availableSize = getDownloadedLengthFromOffsetInternal(notLoadedBytesRanges, fileOffset, cdnChunkCheckSize);
-                            if (availableSize != 0 && (availableSize == cdnChunkCheckSize || totalBytesCount > 0 && availableSize == totalBytesCount - fileOffset || totalBytesCount <= 0 && finishedDownloading)) {
-                                TLRPC.TL_fileHash hash = cdnHashes.get(fileOffset);
-                                if (fileReadStream == null) {
-                                    cdnCheckBytes = new byte[cdnChunkCheckSize];
-                                    fileReadStream = new RandomAccessFile(cacheFileTemp, "r");
-                                }
-                                fileReadStream.seek(fileOffset);
-                                if (BuildVars.DEBUG_VERSION && availableSize > Integer.MAX_VALUE) {
-                                    throw new RuntimeException("!!!");
-                                }
-                                fileReadStream.readFully(cdnCheckBytes, 0, (int) availableSize);
-
-                                if (encryptFile) {
-                                    long offset = fileOffset / 16;
-                                    encryptIv[15] = (byte) (offset & 0xff);
-                                    encryptIv[14] = (byte) ((offset >> 8) & 0xff);
-                                    encryptIv[13] = (byte) ((offset >> 16) & 0xff);
-                                    encryptIv[12] = (byte) ((offset >> 24) & 0xff);
-                                    Utilities.aesCtrDecryptionByteArray(cdnCheckBytes, encryptKey, encryptIv, 0, availableSize, 0);
-                                }
-
-                                byte[] sha256 = Utilities.computeSHA256(cdnCheckBytes, 0, availableSize);
-                                if (!Arrays.equals(sha256, hash.hash)) {
-                                    if (BuildVars.LOGS_ENABLED) {
-                                        if (location != null) {
-                                            FileLog.e("invalid cdn hash " + location + " id = " + location.id + " local_id = " + location.local_id + " access_hash = " + location.access_hash + " volume_id = " + location.volume_id + " secret = " + location.secret);
-                                        } else if (webLocation != null) {
-                                            FileLog.e("invalid cdn hash  " + webLocation + " id = " + fileName);
-                                        }
+                        // LoogriGram: verify every block the part covers, see the hash
+                        // requirement where the part was received.
+                        final long cdnPartEnd = requestInfo.offset + currentBytesSize;
+                        for (long cdnCheckPart = requestInfo.offset / cdnChunkCheckSize; cdnCheckPart * cdnChunkCheckSize < cdnPartEnd; cdnCheckPart++) {
+                            if (!isCdnPartChecked(cdnCheckPart)) {
+                                long fileOffset = cdnCheckPart * cdnChunkCheckSize;
+                                long availableSize = getDownloadedLengthFromOffsetInternal(notLoadedBytesRanges, fileOffset, cdnChunkCheckSize);
+                                if (availableSize != 0 && (availableSize == cdnChunkCheckSize || totalBytesCount > 0 && availableSize == totalBytesCount - fileOffset || totalBytesCount <= 0 && finishedDownloading)) {
+                                    TLRPC.TL_fileHash hash = cdnHashes.get(fileOffset);
+                                    if (hash == null) {
+                                        onFail(false, 0);
+                                        return false;
                                     }
-                                    onFail(false, 0);
-                                    cacheFileTemp.delete();
-                                    return false;
+                                    if (fileReadStream == null) {
+                                        cdnCheckBytes = new byte[cdnChunkCheckSize];
+                                        fileReadStream = new RandomAccessFile(cacheFileTemp, "r");
+                                    }
+                                    fileReadStream.seek(fileOffset);
+                                    if (BuildVars.DEBUG_VERSION && availableSize > Integer.MAX_VALUE) {
+                                        throw new RuntimeException("!!!");
+                                    }
+                                    fileReadStream.readFully(cdnCheckBytes, 0, (int) availableSize);
+
+                                    if (encryptFile) {
+                                        long offset = fileOffset / 16;
+                                        encryptIv[15] = (byte) (offset & 0xff);
+                                        encryptIv[14] = (byte) ((offset >> 8) & 0xff);
+                                        encryptIv[13] = (byte) ((offset >> 16) & 0xff);
+                                        encryptIv[12] = (byte) ((offset >> 24) & 0xff);
+                                        Utilities.aesCtrDecryptionByteArray(cdnCheckBytes, encryptKey, encryptIv, 0, availableSize, 0);
+                                    }
+
+                                    byte[] sha256 = Utilities.computeSHA256(cdnCheckBytes, 0, availableSize);
+                                    if (!Arrays.equals(sha256, hash.hash)) {
+                                        if (BuildVars.LOGS_ENABLED) {
+                                            if (location != null) {
+                                                FileLog.e("invalid cdn hash " + location + " id = " + location.id + " local_id = " + location.local_id + " access_hash = " + location.access_hash + " volume_id = " + location.volume_id + " secret = " + location.secret);
+                                            } else if (webLocation != null) {
+                                                FileLog.e("invalid cdn hash  " + webLocation + " id = " + fileName);
+                                            }
+                                        }
+                                        onFail(false, 0);
+                                        cacheFileTemp.delete();
+                                        return false;
+                                    }
+                                    cdnHashes.remove(fileOffset);
+                                    addPart(notCheckedCdnRanges, cdnCheckPart, cdnCheckPart + 1, false);
                                 }
-                                cdnHashes.remove(fileOffset);
-                                addPart(notCheckedCdnRanges, cdnCheckPart, cdnCheckPart + 1, false);
                             }
                         }
                     }
@@ -2500,7 +2511,10 @@ public class FileLoadOperation {
                         isCdn = true;
                         if (notCheckedCdnRanges == null) {
                             notCheckedCdnRanges = new ArrayList<>();
-                            notCheckedCdnRanges.add(new Range(0, maxCdnParts));
+                            // LoogriGram: the list counts 128 KB blocks, so it is sized from the
+                            // file; maxCdnParts counted download parts, which are up to 512 KB,
+                            // and left every block past 500 MB counted as checked. 2026-12-10.
+                            notCheckedCdnRanges.add(new Range(0, (Math.max(FileLoader.DEFAULT_MAX_FILE_SIZE, totalBytesCount) + cdnChunkCheckSize - 1) / cdnChunkCheckSize));
                         }
                         cdnDatacenterId = res.dc_id;
                         cdnIv = res.encryption_iv;
