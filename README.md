@@ -71,6 +71,7 @@ Security fixes from newer Telegram releases, and from the desktop app's, are car
 - Before a chat is sent to a bot that wants to be its admin, the confirmation names every right the bot would get, including the story rights and any others.
 - A link with an unusual scheme (`mailto:` and the like, anything but a web or Telegram link) asks before it opens another app.
 - When your proxy turns out to be misconfigured, the app asks whether to disable it. It used to say it would disable it, and didn't.
+- An image larger than 4096 pixels on a side opens scaled down, so zooming in shows less detail than the file has.
 
 ## Installing and updating
 
