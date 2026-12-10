@@ -447,6 +447,10 @@ public class OAuthSheet {
             if (login.isLoading() || cancel.isLoading()) return;
             if (r.request_phone_number) {
                 final TLRPC.User selectedSelf = UserConfig.getInstance(selectedAccount[0]).getCurrentUser();
+                if (selectedSelf == null) {
+                    sheet.dismiss();
+                    return;
+                }
                 new AlertDialog.Builder(context, fragment.getResourceProvider())
                     .setTitle(getString(R.string.BotAuthPhoneNumber))
                     .setMessage(AndroidUtilities.replaceTags(formatString(R.string.BotAuthPhoneNumberText, bot && !is_app ? UserObject.getUserName(r.bot) : domain, PhoneFormat.getInstance().format("+" + selectedSelf.phone).replaceAll(" ", " "))))
@@ -464,7 +468,23 @@ public class OAuthSheet {
                 beforeAccept.run();
             }
         });
+        // LoogriGram: the sheet's account can be logged out while it is open
+        // (another device ends the session). Its user then reads null - the
+        // phone-number prompt above dereferenced it - and the request would
+        // go out on a logged-out account, so the sheet closes instead, as
+        // desktop's URL login prompt does (8af963bdfb).
+        final NotificationCenter.NotificationCenterDelegate logoutObserver = (id, account, args) -> {
+            if (id == NotificationCenter.appDidLogout) {
+                sheet.dismiss();
+            }
+        };
+        final Runnable showSheet = () -> {
+            NotificationCenter.getInstance(currentAccount).addObserver(logoutObserver, NotificationCenter.appDidLogout);
+            showing = sheet;
+            sheet.show();
+        };
         sheet.setOnDismissListener(d -> {
+            NotificationCenter.getInstance(currentAccount).removeObserver(logoutObserver, NotificationCenter.appDidLogout);
             showing = null;
             if (showingMatchCodes[0] != null) {
                 showingMatchCodes[0].dismiss();
@@ -478,8 +498,7 @@ public class OAuthSheet {
         }
 
         if (!r.match_codes_first || r.match_codes.isEmpty() || !TextUtils.isEmpty(selectedMatchCode[0])) {
-            showing = sheet;
-            sheet.show();
+            showSheet.run();
         } else {
             showing = showMatchCodeSheet(context, currentAccount, r.match_codes, domain, code -> {
                 final AlertDialog progressDialog = new AlertDialog(context, AlertDialog.ALERT_TYPE_SPINNER);
@@ -491,8 +510,7 @@ public class OAuthSheet {
                 ConnectionsManager.getInstance(currentAccount).sendRequestTyped(req, AndroidUtilities::runOnUIThread, (res, err) -> {
                     progressDialog.dismiss();
                     if (res instanceof TLRPC.TL_boolTrue) {
-                        showing = sheet;
-                        sheet.show();
+                        showSheet.run();
                     } else {
                         if (showing != null) {
                             showing.dismiss();
