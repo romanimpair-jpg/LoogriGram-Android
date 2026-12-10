@@ -143,9 +143,10 @@ public class ArchiveSettingsActivity extends BaseFragment implements Notificatio
         // shows only while it is on, to turn it off. Upstream drew it padlocked
         // and offered Premium on a tap.
         if (canArchiveNonContacts() || settings != null && settings.archive_and_mute_new_noncontact_peers) {
-            items.add(new ItemInner(VIEW_TYPE_HEADER, 6, LocaleController.getString("NewChatsFromNonContacts")));
+            // LoogriGram: "New chats" and its note without "non-contacts", as in Privacy (2026-12-10).
+            items.add(new ItemInner(VIEW_TYPE_HEADER, 6, LocaleController.getString(R.string.LoogriGramNewChats)));
             items.add(new ItemInner(VIEW_TYPE_CHECK, 7, LocaleController.getString("NewChatsFromNonContactsCheck")));
-            items.add(new ItemInner(VIEW_TYPE_SHADOW, 8, LocaleController.getString("ArchiveAndMuteInfo")));
+            items.add(new ItemInner(VIEW_TYPE_SHADOW, 8, LocaleController.getString(R.string.LoogriGramArchiveAndMuteInfo)));
         }
 
         if (adapter == null) {

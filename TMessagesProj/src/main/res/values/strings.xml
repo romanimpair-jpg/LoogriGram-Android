@@ -9610,5 +9610,6 @@
     <!-- LoogriGram: Privacy and Security's archive switch; upstream said "from
          non-contacts", which with no contacts is everyone new. The header
          above it already says "unknown users". -->
-    <string name="LoogriGramArchiveAndMuteInfo">Automatically archive and mute new chats, groups and channels from unknown users.</string>
+    <string name="LoogriGramArchiveAndMuteInfo">Automatically archive and mute new chats, groups and channels.</string>
+    <string name="LoogriGramNewChats">New chats</string>
 </resources>

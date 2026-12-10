@@ -1143,7 +1143,9 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
                     } else if (position == contactsSectionRow) {
                         headerCell.setText(getString("Contacts", R.string.Contacts));
                     } else if (position == newChatsHeaderRow) {
-                        headerCell.setText(getString("NewChatsFromNonContacts", R.string.NewChatsFromNonContacts));
+                        // LoogriGram: "New chats", not "from unknown users": everyone is one here
+                        // since contacts went (the user, 2026-12-10; desktop 38596b0cf4).
+                        headerCell.setText(getString(R.string.LoogriGramNewChats));
                     }
                     break;
                 case 3:

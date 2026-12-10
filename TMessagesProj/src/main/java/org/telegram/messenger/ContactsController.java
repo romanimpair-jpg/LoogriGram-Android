@@ -201,6 +201,7 @@ public class ContactsController extends BaseController {
                 if (error == null) {
                     globalPrivacySettings = (TLRPC.GlobalPrivacySettings) response;
                     loadingGlobalSettings = 2;
+                    turnArchiveAndMuteOffOnce(globalPrivacySettings);
                 } else {
                     loadingGlobalSettings = 0;
                 }
@@ -462,6 +463,33 @@ public class ContactsController extends BaseController {
             getMessagesController().putUsers(saved.users, false);
             getMessagesController().putChats(saved.chats, false);
             setPrivacyRules(saved.rules, PRIVACY_RULES_TYPE_LASTSEEN);
+        }));
+    }
+
+    // LoogriGram: archiving and muting new chats "from non-contacts" would take
+    // every new chat here, everyone being one since contacts went, so it is
+    // switched off once per account; the toggle stays, renamed, for whoever
+    // wants it (the user, 2026-12-10; desktop 38596b0cf4). Recorded only once
+    // the server has it off, so a failed request tries again next time.
+    private void turnArchiveAndMuteOffOnce(TLRPC.GlobalPrivacySettings current) {
+        final SharedPreferences preferences = MessagesController.getMainSettings(currentAccount);
+        if (preferences.getBoolean("archiveMuteOffApplied", false)) {
+            return;
+        }
+        if (!current.archive_and_mute_new_noncontact_peers) {
+            preferences.edit().putBoolean("archiveMuteOffApplied", true).apply();
+            return;
+        }
+        final TL_account.setGlobalPrivacySettings req = new TL_account.setGlobalPrivacySettings();
+        req.settings = current;
+        req.settings.archive_and_mute_new_noncontact_peers = false;
+        getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
+            if (error == null) {
+                preferences.edit().putBoolean("archiveMuteOffApplied", true).apply();
+                getNotificationCenter().postNotificationName(NotificationCenter.privacyRulesUpdated);
+            } else {
+                FileLog.e("LoogriGram: could not switch archive and mute off: " + error.text);
+            }
         }));
     }
 
