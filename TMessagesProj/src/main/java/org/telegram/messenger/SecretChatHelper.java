@@ -1363,10 +1363,9 @@ public class SecretChatHelper extends BaseController {
     }
 
     private void resendMessages(int startSeq, int endSeq, TLRPC.EncryptedChat encryptedChat) {
-        if (encryptedChat == null || endSeq - startSeq < 0) {
-            return;
-        }
-        if (endSeq - startSeq > 10000) {
+        // LoogriGram: bound a peer's resend range; near MAX_VALUE the loop wrapped into an OOM (upstream 12.10.4), ported 2026-12-10.
+        final long range = (long) endSeq - startSeq;
+        if (encryptedChat == null || startSeq < 0 || endSeq < 0 || endSeq >= Integer.MAX_VALUE || range < 0 || range > 10_000L) {
             return;
         }
         getMessagesStorage().getStorageQueue().postRunnable(() -> {
@@ -1374,6 +1373,9 @@ public class SecretChatHelper extends BaseController {
                 int sSeq = startSeq;
                 if (encryptedChat.admin_id == getUserConfig().getClientUserId() && sSeq % 2 == 0) {
                     sSeq++;
+                }
+                if (sSeq > endSeq) {
+                    return;
                 }
 
                 SQLiteCursor cursor = getMessagesStorage().getDatabase().queryFinalized(String.format(Locale.US, "SELECT uid FROM requested_holes WHERE uid = %d AND ((seq_out_start >= %d AND %d <= seq_out_end) OR (seq_out_start >= %d AND %d <= seq_out_end))", encryptedChat.id, sSeq, sSeq, endSeq, endSeq));
@@ -1386,8 +1388,8 @@ public class SecretChatHelper extends BaseController {
                 long dialog_id = DialogObject.makeEncryptedDialogId(encryptedChat.id);
                 SparseArray<TLRPC.Message> messagesToResend = new SparseArray<>();
                 ArrayList<TLRPC.Message> messages = new ArrayList<>();
-                for (int a = sSeq; a <= endSeq; a += 2) {
-                    messagesToResend.put(a, null);
+                for (long seq = sSeq; seq <= endSeq; seq += 2L) {
+                    messagesToResend.put((int) seq, null);
                 }
                 cursor = getMessagesStorage().getDatabase().queryFinalized(String.format(Locale.US, "SELECT m.data, r.random_id, s.seq_in, s.seq_out, m.ttl, s.mid FROM messages_seq as s LEFT JOIN randoms_v2 as r ON r.mid = s.mid LEFT JOIN messages_v2 as m ON m.mid = s.mid WHERE m.uid = %d AND m.out = 1 AND s.seq_out >= %d AND s.seq_out <= %d ORDER BY seq_out ASC", dialog_id, sSeq, endSeq));
                 while (cursor.next()) {

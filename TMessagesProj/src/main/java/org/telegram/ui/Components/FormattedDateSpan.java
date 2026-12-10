@@ -114,6 +114,10 @@ public class FormattedDateSpan extends URLSpan {
 
             final int start = ssb.getSpanStart(span);
             final int end = ssb.getSpanEnd(span);
+            if (start < 0 || end < start) {
+                // LoogriGram: skip a split span an earlier replace detached (upstream 13.4.0), ported 2026-12-10.
+                continue;
+            }
             final String toReplace = apply ? LocaleController.formatEntityFormattedDate(span.entity) : span.originalText;
 
             ssb.removeSpan(span);

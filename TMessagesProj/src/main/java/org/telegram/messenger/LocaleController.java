@@ -46,7 +46,9 @@ import org.xmlpull.v1.XmlPullParser;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileWriter;
+import java.io.FileOutputStream;
+import java.io.OutputStreamWriter;
+import java.nio.charset.StandardCharsets;
 import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -1203,10 +1205,11 @@ public class LocaleController {
     }
 
     private HashMap<String, String> getLocaleFileStrings(File file) {
-        return getLocaleFileStrings(file, false);
+        return getLocaleFileStrings(file, false, false);
     }
 
-    private HashMap<String, String> getLocaleFileStrings(File file, boolean preserveEscapes) {
+    // nullOnError: null instead of an empty map on a parse error, so it is never merged and saved
+    private HashMap<String, String> getLocaleFileStrings(File file, boolean preserveEscapes, boolean nullOnError) {
         FileInputStream stream = null;
         reloadLastFile = false;
         FileLog.d("getLocaleFileStrings: reloadLastFile = false");
@@ -1236,7 +1239,7 @@ public class LocaleController {
                         if (value != null) {
                             value = value.trim();
                             if (preserveEscapes) {
-                                value = value.replace("<", "&lt;").replace(">", "&gt;").replace("'", "\\'").replace("& ", "&amp; ");
+                                value = escapeXmlText(value, false);
                             } else {
                                 value = value.replace("\\n", "\n");
                                 value = value.replace("\\", "");
@@ -1273,6 +1276,9 @@ public class LocaleController {
             FileLog.e(e);
             FileLog.d("getLocaleFileStrings: error, reloadLastFile = true;");
             reloadLastFile = true;
+            if (nullOnError) {
+                return null;
+            }
         } finally {
             try {
                 if (stream != null) {
@@ -1850,6 +1856,12 @@ public class LocaleController {
             }
         } catch (Exception e) {
             FileLog.e(e);
+            if (res != 0) {
+                // LoogriGram: broken placeholders fall back to the built-in string (upstream 13.2.0), ported 2026-12-10.
+                try {
+                    return String.format(ApplicationLoader.applicationContext.getString(res), args);
+                } catch (Exception ignore) {}
+            }
             return "LOC_ERR: " + key;
         }
     }
@@ -3139,11 +3151,94 @@ public class LocaleController {
         }
     }
 
+    // LoogriGram: escape langpack strings fully, never merge onto an unreadable file, replace it only
+    // once the new one reads back - one odd string wiped the pack (upstream 13.2.1), ported 2026-12-10.
     private String escapeString(String str) {
-        if (str.contains("[CDATA")) {
-            return str;
+        return escapeXmlText(str, true);
+    }
+
+    // makes str safe as xml element text; with fromServer, CDATA sections and valid entity
+    // references are kept as they are, so these strings read back the same as before
+    private static String escapeXmlText(String str, boolean fromServer) {
+        final int length = str.length();
+        StringBuilder builder = null;
+        for (int i = 0; i < length; i++) {
+            final char c = str.charAt(i);
+            String replacement = null;
+            int skip = 0;
+            if (c == '<') {
+                if (fromServer && str.startsWith("<![CDATA[", i)) {
+                    final int end = str.indexOf("]]>", i + 9);
+                    if (end >= 0) {
+                        skip = end + 3 - i - 1;
+                    } else {
+                        replacement = "&lt;";
+                    }
+                } else {
+                    replacement = "&lt;";
+                }
+            } else if (c == '>') {
+                replacement = "&gt;";
+            } else if (c == '&') {
+                if (!fromServer || !isXmlReference(str, i)) {
+                    replacement = "&amp;";
+                }
+            } else if (Character.isHighSurrogate(c) && i + 1 < length && Character.isLowSurrogate(str.charAt(i + 1))) {
+                skip = 1;
+            } else if (!isXmlChar(c)) {
+                replacement = "";
+            }
+            if (replacement != null && builder == null) {
+                builder = new StringBuilder(length + 16);
+                builder.append(str, 0, i);
+            }
+            if (builder != null) {
+                if (replacement != null) {
+                    builder.append(replacement);
+                } else {
+                    builder.append(str, i, i + skip + 1);
+                }
+            }
+            i += skip;
         }
-        return str.replace("<", "&lt;").replace(">", "&gt;").replace("& ", "&amp; ");
+        return builder != null ? builder.toString() : str;
+    }
+
+    private static boolean isXmlChar(int c) {
+        return c == 0x9 || c == 0xA || c == 0xD || c >= 0x20 && c <= 0xD7FF || c >= 0xE000 && c <= 0xFFFD || c >= 0x10000 && c <= 0x10FFFF;
+    }
+
+    private static boolean isXmlReference(String str, int ampersand) {
+        final int end = str.indexOf(';', ampersand + 1);
+        if (end < 0 || end - ampersand > 9) {
+            return false;
+        }
+        final String name = str.substring(ampersand + 1, end);
+        switch (name) {
+            case "amp":
+            case "lt":
+            case "gt":
+            case "quot":
+            case "apos":
+                return true;
+        }
+        if (name.length() < 2 || name.charAt(0) != '#') {
+            return false;
+        }
+        final boolean hex = name.charAt(1) == 'x';
+        final int start = hex ? 2 : 1;
+        if (start >= name.length()) {
+            return false;
+        }
+        int codePoint = 0;
+        for (int i = start; i < name.length(); i++) {
+            final int digit = Character.digit(name.charAt(i), hex ? 16 : 10);
+            if (digit < 0 || name.charAt(i) > 'f') {
+                return false;
+            }
+            codePoint = codePoint * (hex ? 16 : 10) + digit;
+        }
+        return isXmlChar(codePoint);
     }
 
     public void saveRemoteLocaleStringsForCurrentLocale(final TLRPC.TL_langPackDifference difference, int currentAccount) {
@@ -3193,7 +3288,13 @@ public class LocaleController {
                 values = new HashMap<>();
             } else {
                 FileLog.d("saveRemoteLocaleStrings: difference is from version " + difference.from_version + " ours " + localeInfo.version + " (base version " + localeInfo.baseLangCode + ")");
-                values = getLocaleFileStrings(finalFile, true);
+                values = finalFile.exists() ? getLocaleFileStrings(finalFile, true, true) : null;
+                if (values == null) {
+                    // merging onto a missing or unreadable file would drop all its other strings
+                    FileLog.d("saveRemoteLocaleStrings: can't read " + finalFile + ", reload the whole langpack");
+                    applyRemoteLanguage(localeInfo, type == 0 ? localeInfo.shortName : localeInfo.baseLangCode, true, currentAccount, onDone);
+                    return;
+                }
             }
             for (int a = 0; a < difference.strings.size(); a++) {
                 TLRPC.LangPackString string = difference.strings.get(a);
@@ -3210,15 +3311,30 @@ public class LocaleController {
                     values.remove(string.key);
                 }
             }
-            FileLog.d("save locale file to " + finalFile);
-            BufferedWriter writer = new BufferedWriter(new FileWriter(finalFile));
-            writer.write("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n");
-            writer.write("<resources>\n");
-            for (HashMap.Entry<String, String> entry : values.entrySet()) {
-                writer.write(String.format("<string name=\"%1$s\">%2$s</string>\n", entry.getKey(), entry.getValue()));
+            final File tempFile = new File(finalFile.getPath() + ".tmp");
+            FileLog.d("save locale file to " + tempFile);
+            final FileOutputStream stream = new FileOutputStream(tempFile);
+            try {
+                BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(stream, StandardCharsets.UTF_8));
+                writer.write("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n");
+                writer.write("<resources>\n");
+                for (HashMap.Entry<String, String> entry : values.entrySet()) {
+                    writer.write(String.format("<string name=\"%1$s\">%2$s</string>\n", entry.getKey(), entry.getValue()));
+                }
+                writer.write("</resources>");
+                writer.flush();
+                stream.getFD().sync();
+            } finally {
+                stream.close();
             }
-            writer.write("</resources>");
-            writer.close();
+            if (getLocaleFileStrings(tempFile, false, true) == null || !tempFile.renameTo(finalFile)) {
+                FileLog.e("saveRemoteLocaleStrings: new locale file unreadable or not moved into place, keep " + finalFile);
+                tempFile.delete();
+                if (onDone != null) {
+                    onDone.run();
+                }
+                return;
+            }
             boolean hasBase = localeInfo.hasBaseLang();
             final HashMap<String, String> valuesToSet = getLocaleFileStrings(hasBase ? localeInfo.getPathToBaseFile() : localeInfo.getPathToFile());
             if (hasBase) {

@@ -9618,18 +9618,25 @@ public class Theme {
             } else {
                 opts.inSampleSize = (int) scaleFactor;
             }
+            // LoogriGram: cap decode and upscale at twice the screen's pixels (upstream 13.4.0), ported 2026-12-10.
+            final long maxPixels = 2L * AndroidUtilities.displaySize.x * AndroidUtilities.displaySize.y;
+            int capSample = 1;
+            while ((long) (opts.outWidth / capSample) * (opts.outHeight / capSample) > maxPixels) {
+                capSample *= 2;
+            }
+            opts.inSampleSize = Math.max(opts.inSampleSize, capSample);
             stream.getChannel().position(offset);
             Bitmap bitmap = BitmapFactory.decodeStream(stream, null, opts);
             if (bitmap.getWidth() < w_filter || bitmap.getHeight() < h_filter) {
                 float scale = Math.max((float) w_filter / bitmap.getWidth(), (float) h_filter / bitmap.getHeight());
-                if (scale >= 1.02f) {
+                if (scale >= 1.02f && (double) bitmap.getWidth() * bitmap.getHeight() * scale * scale <= maxPixels) {
                     Bitmap scaledBitmap = Bitmap.createScaledBitmap(bitmap, (int) (bitmap.getWidth() * scale), (int) (bitmap.getHeight() * scale), true);
                     bitmap.recycle();
                     return scaledBitmap;
                 }
             }
             return bitmap;
-        } catch (Exception e) {
+        } catch (Throwable e) {
             FileLog.e(e);
         } finally {
             try {

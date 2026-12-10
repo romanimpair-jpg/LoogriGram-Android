@@ -38,6 +38,14 @@ public class GroupCallMessagesController extends BaseController {
         final long callId = update.call.id;
         final long fromId = DialogObject.getPeerDialogId(update.message.from_id);
         final long id = update.message.id;
+
+        // LoogriGram: an E2E conference takes only (authenticated) encrypted messages, and caps
+        // what they decrypt to below (upstream 13.4.0, 13.0.0), ported 2026-12-10.
+        final VoIPService service = VoIPService.getSharedInstance();
+        if (service != null && service.getAccount() == currentAccount && service.isConference()) {
+            return;
+        }
+
         if (getUserConfig().clientUserId == fromId) {
             return;
         }
@@ -59,13 +67,13 @@ public class GroupCallMessagesController extends BaseController {
             TLRPC.TL_groupCallMessage result = null;
             try {
                 final byte[] decrypted = groupCallMessageDecrypt(callId, fromId, encrypted);
-                if (decrypted != null) {
+                if (decrypted != null && decrypted.length <= 8192) {
                     final String jsonString = new String(decrypted);
                     final JSONObject jsonObject = new JSONObject(jsonString);
 
                     result = TLRPC.TL_groupCallMessage.TLJsonDeserialize(new TLJsonParser(jsonObject));
                 }
-            } catch (Exception e) {
+            } catch (Exception | StackOverflowError e) {
                 FileLog.e(e);
             }
 
