@@ -1378,94 +1378,9 @@ public class AlertsCreator {
         }
     }
 
-    public static void showBlockReportSpamAlert(BaseFragment fragment, long dialog_id, TLRPC.User currentUser, TLRPC.Chat currentChat, TLRPC.EncryptedChat encryptedChat, boolean isLocation, TLRPC.ChatFull chatInfo, MessagesStorage.IntCallback callback, Theme.ResourcesProvider resourcesProvider) {
-        if (fragment == null || fragment.getParentActivity() == null) {
-            return;
-        }
-        AccountInstance accountInstance = fragment.getAccountInstance();
-        AlertDialog.Builder builder = new AlertDialog.Builder(fragment.getParentActivity(), resourcesProvider);
-        CharSequence reportText;
-        CheckBoxCell[] cells;
-        SharedPreferences preferences = MessagesController.getNotificationsSettings(fragment.getCurrentAccount());
-        boolean showReport = encryptedChat != null || preferences.getBoolean("dialog_bar_report" + dialog_id, false);
-        if (currentUser != null) {
-            builder.setTitle(LocaleController.formatString("BlockUserTitle", R.string.BlockUserTitle, UserObject.getFirstName(currentUser)));
-            builder.setMessage(replaceTags(LocaleController.formatString("BlockUserAlert", R.string.BlockUserAlert, UserObject.getFirstName(currentUser))));
-            reportText = LocaleController.getString(R.string.BlockContact);
-
-            cells = new CheckBoxCell[2];
-            LinearLayout linearLayout = new LinearLayout(fragment.getParentActivity());
-            linearLayout.setOrientation(LinearLayout.VERTICAL);
-            for (int a = 0; a < 2; a++) {
-                if (a == 0 && !showReport) {
-                    continue;
-                }
-                cells[a] = new CheckBoxCell(fragment.getParentActivity(), 1, resourcesProvider);
-                cells[a].setBackgroundDrawable(Theme.getSelectorDrawable(false));
-                cells[a].setTag(a);
-                if (a == 0) {
-                    cells[a].setText(LocaleController.getString(R.string.DeleteReportSpam), "", true, false);
-                } else {
-                    cells[a].setText(LocaleController.formatString("DeleteThisChat", R.string.DeleteThisChat), "", true, false);
-                }
-                cells[a].setPadding(LocaleController.isRTL ? dp(16) : dp(8), 0, LocaleController.isRTL ? dp(8) : dp(16), 0);
-                linearLayout.addView(cells[a], LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
-                cells[a].setOnClickListener(v -> {
-                    Integer num = (Integer) v.getTag();
-                    cells[num].setChecked(!cells[num].isChecked(), true);
-                });
-            }
-            builder.setView(linearLayout);
-        } else {
-            cells = null;
-            if (currentChat != null && isLocation) {
-                builder.setTitle(LocaleController.getString(R.string.ReportUnrelatedGroup));
-                if (chatInfo != null && chatInfo.location instanceof TLRPC.TL_channelLocation) {
-                    TLRPC.TL_channelLocation location = (TLRPC.TL_channelLocation) chatInfo.location;
-                    builder.setMessage(replaceTags(LocaleController.formatString("ReportUnrelatedGroupText", R.string.ReportUnrelatedGroupText, location.address)));
-                } else {
-                    builder.setMessage(LocaleController.getString(R.string.ReportUnrelatedGroupTextNoAddress));
-                }
-            } else {
-                builder.setTitle(LocaleController.getString(R.string.ReportSpamTitle));
-                if (ChatObject.isChannel(currentChat) && !currentChat.megagroup) {
-                    builder.setMessage(LocaleController.getString(R.string.ReportSpamAlertChannel));
-                } else {
-                    builder.setMessage(LocaleController.getString(R.string.ReportSpamAlertGroup));
-                }
-            }
-            reportText = LocaleController.getString(R.string.ReportChat);
-        }
-        builder.setPositiveButton(reportText, (dialogInterface, i) -> {
-            if (currentUser != null) {
-                accountInstance.getMessagesController().blockPeer(currentUser.id);
-            }
-            if (cells == null || cells[0] != null && cells[0].isChecked()) {
-                accountInstance.getMessagesController().reportSpam(dialog_id, currentUser, currentChat, encryptedChat, currentChat != null && isLocation);
-            }
-            if (cells == null || cells[1].isChecked()) {
-                if (currentChat != null) {
-                    if (ChatObject.isNotInChat(currentChat)) {
-                        accountInstance.getMessagesController().deleteDialog(dialog_id, 0);
-                    } else {
-                        accountInstance.getMessagesController().deleteParticipantFromChat(-dialog_id, accountInstance.getMessagesController().getUser(accountInstance.getUserConfig().getClientUserId()));
-                    }
-                } else {
-                    accountInstance.getMessagesController().deleteDialog(dialog_id, 0);
-                }
-                callback.run(1);
-            } else {
-                callback.run(0);
-            }
-        });
-        builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
-        AlertDialog dialog = builder.create();
-        fragment.showDialog(dialog);
-        TextView button = (TextView) dialog.getButton(DialogInterface.BUTTON_POSITIVE);
-        if (button != null) {
-            button.setTextColor(Theme.getColor(Theme.key_text_RedBold));
-        }
-    }
+    // LoogriGram: no showBlockReportSpamAlert - the chat bar's Report spam /
+    // Block user that opened it is gone; every user is new here since contacts
+    // went (the user, 2026-12-10).
 
     public static void showCustomNotificationsDialog(BaseFragment parentFragment, long did, int topicId, int globalType, ArrayList<NotificationsSettingsActivity.NotificationException> exceptions, int currentAccount, MessagesStorage.IntCallback callback) {
         showCustomNotificationsDialog(parentFragment, did, topicId, globalType, exceptions, currentAccount, callback, null);

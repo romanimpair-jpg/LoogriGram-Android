@@ -5998,7 +5998,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 }
             }
         }
-        showNextSupportedSuggestion();
         Bulletin.addDelegate(this, new Bulletin.Delegate() {
             @Override
             public void onBottomOffsetChange(float offset) {
@@ -8067,7 +8066,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     long did = selectedDialogs.get(a);
                     if (report) {
                         TLRPC.User u = getMessagesController().getUser(did);
-                        getMessagesController().reportSpam(did, u, null, null, false);
+                        getMessagesController().reportSpam(did, u);
                     }
                     if (delete) {
                         getMessagesController().deleteDialog(did, 0, true);
@@ -9403,7 +9402,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         } else if (id == NotificationCenter.filterSettingsUpdated) {
             showFiltersHint();
         } else if (id == NotificationCenter.newSuggestionsAvailable) {
-            showNextSupportedSuggestion();
             updateDialogsHint();
             checkEmailConfig();
         // LoogriGram: forceImportContactsStart put the chat list into its
@@ -9521,44 +9519,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     View databaseMigrationHint;
 
-    private String showingSuggestion;
-
-    private void showNextSupportedSuggestion() {
-        if (showingSuggestion != null) {
-            return;
-        }
-        for (String suggestion : getMessagesController().pendingSuggestions) {
-            if (showSuggestion(suggestion)) {
-                showingSuggestion = suggestion;
-                return;
-            }
-        }
-    }
-
-    private void onSuggestionDismiss() {
-        if (showingSuggestion == null) {
-            return;
-        }
-        getMessagesController().removeSuggestion(0, showingSuggestion);
-        showingSuggestion = null;
-        showNextSupportedSuggestion();
-    }
-
-    private boolean showSuggestion(String suggestion) {
-        if ("AUTOARCHIVE_POPULAR".equals(suggestion)) {
-            AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
-            builder.setTitle(LocaleController.getString(R.string.HideNewChatsAlertTitle));
-            builder.setMessage(AndroidUtilities.replaceTags(LocaleController.getString(R.string.HideNewChatsAlertText)));
-            builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
-            builder.setPositiveButton(LocaleController.getString(R.string.GoToSettings), (dialog, which) -> {
-                presentFragment(new PrivacySettingsActivity());
-                AndroidUtilities.scrollToFragmentRow(parentLayout, "newChatsRow");
-            });
-            showDialog(builder.create(), dialog -> onSuggestionDismiss());
-            return true;
-        }
-        return false;
-    }
+    // LoogriGram: the only suggestion shown here was AUTOARCHIVE_POPULAR,
+    // urging "Archive and Mute" on for chats from non-contacts - everyone is
+    // one here since contacts went (the user, 2026-12-10; desktop
+    // 38596b0cf4). The suggestion machinery went with it.
 
     private void showFiltersHint() {
         if (askingForPermissions || !getMessagesController().dialogFiltersLoaded || !getMessagesController().showFiltersTooltip || filterTabsView == null || !getMessagesController().getDialogFilters().isEmpty() || isPaused || !getUserConfig().filtersLoaded || inPreviewMode) {

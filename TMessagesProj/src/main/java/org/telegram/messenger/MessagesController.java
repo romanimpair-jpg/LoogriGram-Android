@@ -270,7 +270,6 @@ public class MessagesController extends BaseController implements NotificationCe
     private final LongSparseArray<ChatObject.Call> groupCalls = new LongSparseArray<>();
     private final LongSparseArray<ChatObject.Call> groupCallsByChatId = new LongSparseArray<>();
     public VoIPDebugToSend voipDebug;
-    private final LongSparseArray<TLRPC.PeerSettings> userPeerSettings = new LongSparseArray<>();
     private HashSet<Long> loadingFullUsers = new HashSet<>();
     private LongSparseLongArray loadedFullUsers = new LongSparseLongArray();
     private HashSet<Long> loadingFullChats = new HashSet<>();
@@ -6344,49 +6343,21 @@ public class MessagesController extends BaseController implements NotificationCe
         }
     }
 
-    public void reportSpam(final long dialogId, TLRPC.User currentUser, TLRPC.Chat currentChat, TLRPC.EncryptedChat currentEncryptedChat, boolean geo) {
-        if (currentUser == null && currentChat == null && currentEncryptedChat == null) {
+    // LoogriGram: only the chat list's Block reports spam now, and only a user;
+    // the chat bar's reports of a group, a secret chat or a location group are
+    // gone - every user is new here since contacts went (the user, 2026-12-10).
+    public void reportSpam(final long dialogId, TLRPC.User currentUser) {
+        if (currentUser == null) {
             return;
         }
         SharedPreferences.Editor editor = notificationsPreferences.edit();
         editor.putInt("dialog_bar_vis3" + dialogId, 3);
         editor.commit();
-        if (DialogObject.isEncryptedDialog(dialogId)) {
-            if (currentEncryptedChat == null || currentEncryptedChat.access_hash == 0) {
-                return;
-            }
-            TLRPC.TL_messages_reportEncryptedSpam req = new TLRPC.TL_messages_reportEncryptedSpam();
-            req.peer = new TLRPC.TL_inputEncryptedChat();
-            req.peer.chat_id = currentEncryptedChat.id;
-            req.peer.access_hash = currentEncryptedChat.access_hash;
-            getConnectionsManager().sendRequest(req, (response, error) -> {
+        TLRPC.TL_messages_reportSpam req = new TLRPC.TL_messages_reportSpam();
+        req.peer = getInputPeer(currentUser.id);
+        getConnectionsManager().sendRequest(req, (response, error) -> {
 
-            }, ConnectionsManager.RequestFlagFailOnServerErrors);
-        } else {
-            if (geo) {
-                TL_account.reportPeer req = new TL_account.reportPeer();
-                if (currentChat != null) {
-                    req.peer = getInputPeer(-currentChat.id);
-                } else if (currentUser != null) {
-                    req.peer = getInputPeer(currentUser.id);
-                }
-                req.message = "";
-                req.reason = new TLRPC.TL_inputReportReasonGeoIrrelevant();
-                getConnectionsManager().sendRequest(req, (response, error) -> {
-
-                }, ConnectionsManager.RequestFlagFailOnServerErrors);
-            } else {
-                TLRPC.TL_messages_reportSpam req = new TLRPC.TL_messages_reportSpam();
-                if (currentChat != null) {
-                    req.peer = getInputPeer(-currentChat.id);
-                } else if (currentUser != null) {
-                    req.peer = getInputPeer(currentUser.id);
-                }
-                getConnectionsManager().sendRequest(req, (response, error) -> {
-
-                }, ConnectionsManager.RequestFlagFailOnServerErrors);
-            }
-        }
+        }, ConnectionsManager.RequestFlagFailOnServerErrors);
     }
 
     private void savePeerSettings(long dialogId, TLRPC.PeerSettings settings, boolean update) {
@@ -6410,32 +6381,19 @@ public class MessagesController extends BaseController implements NotificationCe
         // LoogriGram: add_contact, share_contact and need_contacts_exception
         // were kept for the contact bar and ContactAddActivity, gone with
         // contacts (2026-12-06).
+        // LoogriGram: block_contact, report_geo and autoarchived fed the chat
+        // bar's Block user, location report and Unarchive, and the settings
+        // were kept whole for a new user's info card - all gone, as every user
+        // is new here since contacts went (the user, 2026-12-10); geo_distance
+        // had no reader left. report_spam still decides whether the chat list's
+        // Block offers to report.
         editor.putBoolean("dialog_bar_report" + dialogId, settings.report_spam);
-        editor.putBoolean("dialog_bar_block" + dialogId, settings.block_contact);
-        editor.putBoolean("dialog_bar_location" + dialogId, settings.report_geo);
-        editor.putBoolean("dialog_bar_archived" + dialogId, settings.autoarchived);
         editor.putBoolean("dialog_bar_invite" + dialogId, settings.invite_members);
         editor.putString("dialog_bar_chat_with_admin_title" + dialogId, settings.request_chat_title);
         editor.putBoolean("dialog_bar_chat_with_channel" + dialogId, settings.request_chat_broadcast);
         editor.putInt("dialog_bar_chat_with_date" + dialogId, settings.request_chat_date);
-        if (notificationsPreferences.getInt("dialog_bar_distance" + dialogId, -1) != -2) {
-            if ((settings.flags & 64) != 0) {
-                editor.putInt("dialog_bar_distance" + dialogId, settings.geo_distance);
-            } else {
-                editor.remove("dialog_bar_distance" + dialogId);
-            }
-        }
         editor.apply();
-        userPeerSettings.put(dialogId, settings);
         getNotificationCenter().postNotificationName(NotificationCenter.peerSettingsDidLoad, dialogId);
-    }
-
-    public TLRPC.PeerSettings getPeerSettings(long dialogId) {
-        TLRPC.UserFull userFull = getUserFull(dialogId);
-        if (userFull != null && userFull.settings != null) {
-            return userFull.settings;
-        }
-        return userPeerSettings.get(dialogId);
     }
 
     public void loadPeerSettings(TLRPC.User currentUser, TLRPC.Chat currentChat) {
@@ -15848,7 +15806,9 @@ public class MessagesController extends BaseController implements NotificationCe
                         updateInterfaceWithMessages(-chatId, pushMessages, 0);
                         getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload);
                     }
-                    getNotificationCenter().postNotificationName(NotificationCenter.didLoadChatInviter, chatId, res.participant.inviter_id);
+                    // LoogriGram: no didLoadChatInviter - nothing shows who
+                    // added us any more; every user is new here since contacts
+                    // went (the user, 2026-12-10).
                 });
             }
         });
@@ -22077,94 +22037,9 @@ public class MessagesController extends BaseController implements NotificationCe
         AndroidUtilities.runOnUIThread(this.sendReportMessageDeliver);
     }
 
-    public final android.util.LongSparseArray<CommonChatsList> commonChats = new android.util.LongSparseArray<>();
-    public CommonChatsList getCommonChats(long dialogId) {
-        return getCommonChats(dialogId, true);
-    }
-    public CommonChatsList getCommonChats(long dialogId, boolean create) {
-        CommonChatsList list = commonChats.get(dialogId);
-        if (list == null && create) {
-            commonChats.put(dialogId, list = new CommonChatsList(currentAccount, dialogId));
-        }
-        return list;
-    }
-
-    public static class CommonChatsList {
-
-        public final int currentAccount;
-        public final long dialogId;
-
-        public CommonChatsList(int currentAccount, long dialogId) {
-            this(currentAccount, dialogId, true);
-        }
-        public CommonChatsList(int currentAccount, long dialogId, boolean load) {
-            this.currentAccount = currentAccount;
-            this.dialogId = dialogId;
-            if (load) load();
-        }
-
-        public boolean loading;
-        public boolean endReached;
-        public ArrayList<TLRPC.Chat> chats = new ArrayList<>();
-        public int currentRequestId = -1;
-        public int totalCount;
-
-        public boolean shown;
-
-        public void invalidate(boolean load) {
-            if (currentRequestId != -1) {
-                ConnectionsManager.getInstance(currentAccount).cancelRequest(currentRequestId, true);
-                currentRequestId = -1;
-            }
-            loading = false;
-            chats.clear();
-            endReached = false;
-            if (load || shown) load();
-        }
-
-        public void load() {
-            if (loading || endReached) return;
-
-            boolean first = chats.isEmpty();
-            loading = true;
-            TLRPC.TL_messages_getCommonChats req = new TLRPC.TL_messages_getCommonChats();
-            req.user_id = MessagesController.getInstance(currentAccount).getInputUser(dialogId);
-            req.max_id = chats.isEmpty() ? 0 : chats.get(chats.size() - 1).id;
-            req.limit = first ? 15 : 30;
-            final int[] reqId = new int[1];
-            reqId[0] = currentRequestId = ConnectionsManager.getInstance(currentAccount).sendRequest(req, (res, err) -> AndroidUtilities.runOnUIThread(() -> {
-                if (reqId[0] != currentRequestId) return;
-                loading = false;
-                currentRequestId = -1;
-                if (res instanceof TLRPC.messages_Chats) {
-                    final TLRPC.messages_Chats rez = (TLRPC.messages_Chats) res;
-                    MessagesController.getInstance(currentAccount).putChats(rez.chats, false);
-
-                    if (first) {
-                        chats.clear();
-                    }
-                    chats.addAll(rez.chats);
-                    totalCount = rez instanceof TLRPC.TL_messages_chatsSlice ? rez.count : rez.chats.size();
-                    endReached = chats.size() >= totalCount;
-                } else {
-                    endReached = true;
-                }
-                NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.commonChatsLoaded, dialogId, MessagesController.CommonChatsList.this);
-            }));
-        }
-
-        public void cancel() {
-            if (currentRequestId != -1) {
-                ConnectionsManager.getInstance(currentAccount).cancelRequest(currentRequestId, true);
-                currentRequestId = -1;
-            }
-            loading = false;
-        }
-
-        public int getCount() {
-            return totalCount;
-        }
-    }
+    // LoogriGram: no CommonChatsList - only a new user's info card counted
+    // common groups through it; every user is new here since contacts went (the
+    // user, 2026-12-10).
 
     public boolean isFrozen() {
         return freezeSinceDate != 0 && freezeUntilDate != 0;

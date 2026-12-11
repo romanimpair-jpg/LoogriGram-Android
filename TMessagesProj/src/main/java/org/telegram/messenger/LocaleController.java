@@ -8,7 +8,6 @@
 
 package org.telegram.messenger;
 
-import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.AndroidUtilities.formatWholeNumber;
 
 import android.app.Activity;
@@ -25,7 +24,6 @@ import android.telephony.TelephonyManager;
 import android.text.Spannable;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
-import android.text.TextPaint;
 import android.text.TextUtils;
 import android.text.format.DateFormat;
 import android.text.format.DateUtils;
@@ -2625,52 +2623,9 @@ public class LocaleController {
         return "LOC_ERR";
     }
 
-    public static String formatRelativeDate(long dateDiffSeconds) {
-        try {
-            final long min = dateDiffSeconds / 60;
-            final long hours = min / 60;
-            final long days = hours / 24;
-            final long months = days / 30;
-            final long years = days / 365;
-
-            if (years >= 1) {
-                if (years == 1) {
-                    return getString(R.string.YearAgo);
-                } else {
-                    return formatPluralStringComma("YearsAgo", (int) years);
-                }
-            } else if (months >= 1) {
-                if (months == 1) {
-                    return getString(R.string.MonthAgo);
-                } else {
-                    return formatPluralStringComma("MonthsAgo", (int) months);
-                }
-            } else if (days >= 1) {
-                if (days == 1) {
-                    return getString(R.string.DayAgo);
-                } else {
-                    return formatPluralStringComma("DaysAgo", (int) days);
-                }
-            } else if (hours >= 1) {
-                if (hours == 1) {
-                    return getString(R.string.HourAgo);
-                } else {
-                    return formatPluralStringComma("HoursAgo", (int) hours);
-                }
-            } else if (min >= 1) {
-                if (min == 1) {
-                    return getString(R.string.MinuteAgo);
-                } else {
-                    return formatPluralStringComma("MinutesAgo", (int) min);
-                }
-            } else {
-                return getString(R.string.LessMinuteAgo);
-            }
-        } catch (Exception e) {
-            FileLog.e(e);
-        }
-        return "LOC_ERR";
-    }
+    // LoogriGram: no formatRelativeDate - only a new user's "changed name /
+    // photo N ago" lines used it; every user is new here since contacts went
+    // (the user, 2026-12-10).
 
     public static String formatDateCallLog(long date) {
         try {
@@ -4554,29 +4509,9 @@ public class LocaleController {
         return name;
     }
 
-    public static CharSequence getCountryWithFlag(String code, int textSizeDp) {
-        return getCountryWithFlag(code, textSizeDp, R.string.Fragment);
-    }
-
-    public static CharSequence getCountryWithFlag(String code, int textSizeDp, int fragmentResId) {
-        final SpannableStringBuilder sb = new SpannableStringBuilder();
-        final String flag = LocaleController.getLanguageFlag(code);
-
-        if (!TextUtils.isEmpty(flag)) {
-            sb.append(flag).append(" ");
-        }
-
-        String countryName = getCountryName(code, fragmentResId);
-        if (!TextUtils.isEmpty(countryName)) {
-            sb.append(countryName);
-        } else {
-            sb.append(code);
-        }
-
-        final TextPaint paint = new TextPaint();
-        paint.setTextSize(dp(textSizeDp));
-        return Emoji.replaceEmoji(sb, paint.getFontMetricsInt(), true);
-    }
+    // LoogriGram: no getCountryWithFlag - only a new user's info card showed a
+    // phone number's country; every user is new here since contacts went (the
+    // user, 2026-12-10).
 
     public static String getCountryName(String code) {
         return getCountryName(code, R.string.Fragment);

@@ -5346,19 +5346,9 @@ public class NotificationsController extends BaseController implements Notificat
     public static final int SETTING_MUTE_UNMUTE = 4;
     public static final int SETTING_MUTE_CUSTOM = 5;
 
-    public void clearDialogNotificationsSettings(long did, long topicId) {
-        SharedPreferences preferences = getAccountInstance().getNotificationsSettings();
-        SharedPreferences.Editor editor = preferences.edit();
-        String prefKey =  NotificationsController.getSharedPrefKey(did, topicId);
-        editor.remove("notify2_" + prefKey).remove("custom_" + prefKey);
-        getMessagesStorage().setDialogFlags(did, 0);
-        TLRPC.Dialog dialog = getMessagesController().dialogs_dict.get(did);
-        if (dialog != null) {
-            dialog.notify_settings = new TLRPC.TL_peerNotifySettings();
-        }
-        editor.commit();
-        getNotificationsController().updateServerNotificationsSettings(did, topicId,true);
-    }
+    // LoogriGram: no clearDialogNotificationsSettings - only the chat bar's
+    // Unarchive reset an auto-archived chat's mute with it; every user is new
+    // here since contacts went (the user, 2026-12-10).
 
     public void setDialogNotificationsSettings(long dialog_id, long topicId, int setting) {
         SharedPreferences preferences = getAccountInstance().getNotificationsSettings();

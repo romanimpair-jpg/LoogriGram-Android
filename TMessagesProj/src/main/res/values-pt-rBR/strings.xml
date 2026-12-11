@@ -909,8 +909,6 @@
     <string name="ActionUserWithinRadius">un1 está a %1$s de você</string>
     <string name="ActionUserWithinYouRadius">Você está a %1$s de un1</string>
     <string name="ActionUserWithinOtherRadius">un1 está agora a %1$s de un2</string>
-    <string name="ActionUserInvitedToGroup">un1 convidou você para este grupo</string>
-    <string name="ActionUserInvitedToChannel">un1 convidou você para este canal</string>
     <string name="ActionGroupCallStarted">un1 iniciou um chat de vídeo</string>
     <string name="ActionGroupCallStartedByYou">Você iniciou um chat de vídeo</string>
     <string name="ActionGroupCallScheduled">Chat de vídeo agendado para %1$s</string>

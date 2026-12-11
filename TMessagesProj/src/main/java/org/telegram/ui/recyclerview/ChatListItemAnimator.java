@@ -27,7 +27,6 @@ import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Cells.BotHelpCell;
 import org.telegram.ui.Cells.ChatActionCell;
 import org.telegram.ui.Cells.ChatMessageCell;
-import org.telegram.ui.Cells.UserInfoCell;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.Components.ChatGreetingsView;
 import org.telegram.ui.Components.CubicBezierInterpolator;
@@ -740,9 +739,8 @@ public class ChatListItemAnimator extends DefaultItemAnimator {
         }else if (holder.itemView instanceof BotHelpCell) {
             BotHelpCell botInfo = (BotHelpCell) holder.itemView;
             botInfo.setAnimating(true);
-        } else if (holder.itemView instanceof UserInfoCell) {
-            UserInfoCell cell = (UserInfoCell) holder.itemView;
-            cell.setAnimating(true);
+            // LoogriGram: no new user's info card - every user is new here
+            // since contacts went (the user, 2026-12-10).
         } else {
             if (deltaX == 0 && deltaY == 0) {
                 dispatchMoveFinished(holder);
@@ -797,24 +795,8 @@ public class ChatListItemAnimator extends DefaultItemAnimator {
                 }
             });
             animatorSet.playTogether(valueAnimator);
-        } else if (activity != null && holder.itemView instanceof UserInfoCell) {
-            UserInfoCell cell = (UserInfoCell) holder.itemView ;
-            float animateFrom = cell.getTranslationY();
-
-            ValueAnimator valueAnimator = ValueAnimator.ofFloat(0, 1f);
-            valueAnimator.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
-                @Override
-                public void onAnimationUpdate(ValueAnimator valueAnimator) {
-                    float v = (float) valueAnimator.getAnimatedValue();
-                    float top = (recyclerListView.getMeasuredHeight() - activity.getChatListViewPadding() - activity.blurredViewBottomOffset) / 2f - cell.getMeasuredHeight() / 2f + activity.getChatListViewPadding();
-                    float animateTo = 0;
-                    if (cell.getTop() > top) {
-                        animateTo = top - cell.getTop();
-                    }
-                    cell.setTranslationY(animateFrom * (1f - v) + animateTo * v);
-                }
-            });
-            animatorSet.playTogether(valueAnimator);
+            // LoogriGram: no new user's info card - every user is new here
+            // since contacts went (the user, 2026-12-10).
         } else if (holder.itemView instanceof ChatMessageCell) {
             ChatMessageCell chatMessageCell = (ChatMessageCell) holder.itemView;
             ChatMessageCell.TransitionParams params = chatMessageCell.getTransitionParams();
@@ -1210,15 +1192,8 @@ public class ChatListItemAnimator extends DefaultItemAnimator {
             } else {
                 view.setTranslationY(0);
             }
-        } else if (view instanceof UserInfoCell) {
-            UserInfoCell cell = (UserInfoCell) view;
-            int top = recyclerListView.getMeasuredHeight() / 2 - view.getMeasuredHeight() / 2;
-            cell.setAnimating(false);
-            if (view.getTop() > top) {
-                view.setTranslationY(top - view.getTop());
-            } else {
-                view.setTranslationY(0);
-            }
+            // LoogriGram: no new user's info card - every user is new here
+            // since contacts went (the user, 2026-12-10).
         } else if (view instanceof ChatMessageCell) {
             ((ChatMessageCell) view).getTransitionParams().resetAnimation();
             ((ChatMessageCell) view).setAnimationOffsetX(0f);

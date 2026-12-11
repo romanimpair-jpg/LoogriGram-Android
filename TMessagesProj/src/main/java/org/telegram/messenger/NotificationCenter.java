@@ -134,7 +134,6 @@ public class NotificationCenter {
     public static final int didVerifyMessagesStickers = totalEvents++;
     public static final int scheduledMessagesUpdated = totalEvents++;
     public static final int newSuggestionsAvailable = totalEvents++;
-    public static final int didLoadChatInviter = totalEvents++;
     public static final int didLoadChatAdmins = totalEvents++;
     public static final int historyImportProgressChanged = totalEvents++;
     public static final int stickersImportProgressChanged = totalEvents++;
@@ -222,7 +221,6 @@ public class NotificationCenter {
     public static final int botStarsTransactionsLoaded = totalEvents++;
     public static final int updateAllMessages = totalEvents++;
     public static final int botDownloadsUpdate = totalEvents++;
-    public static final int commonChatsLoaded = totalEvents++;
     public static final int appConfigUpdated = totalEvents++;
     public static final int activeAuctionsUpdated = totalEvents++;
     public static final int conferenceEmojiUpdated = totalEvents++;

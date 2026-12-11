@@ -233,7 +233,6 @@ import org.telegram.ui.Cells.IMessageCell;
 import org.telegram.ui.Cells.MentionCell;
 import org.telegram.ui.Cells.ProfileChannelCell;
 import org.telegram.ui.Cells.TextSelectionHelper;
-import org.telegram.ui.Cells.UserInfoCell;
 import org.telegram.ui.Components.*;
 import org.telegram.ui.Components.FloatingDebug.FloatingDebugController;
 import org.telegram.ui.Components.FloatingDebug.FloatingDebugProvider;
@@ -343,8 +342,6 @@ public class ChatActivity extends BaseFragment implements
     protected TLRPC.User currentUser;
     protected TLRPC.EncryptedChat currentEncryptedChat;
     private boolean userBlocked;
-
-    private long chatInviterId;
 
     //private static final LongSparseArray<ArrayList<ChatMessageCell>> chatMessageCellsCache = new LongSparseArray<ArrayList<ChatMessageCell>>();
 
@@ -478,13 +475,12 @@ public class ChatActivity extends BaseFragment implements
     public ChatAttachAlert chatAttachAlert;
     @Nullable
     private FrameLayout topChatPanelView;
-    // LoogriGram: no longer adds a contact or shares our number (2026-12-06):
-    // it is the bar's Unarchive or Add Members.
+    // LoogriGram: the bar only offers a new group's Add Members. It no longer
+    // adds a contact or shares our number (2026-12-06), and its Report spam,
+    // Block user and Unarchive are gone - every user is new here since contacts
+    // went (the user, 2026-12-10).
     @Nullable
-    private TextView addToContactsButton;
-    private boolean addToContactsButtonArchive;
-    @Nullable
-    private TextView reportSpamButton;
+    private TextView addMembersButton;
     @Nullable
     private TextView restartTopicButton;
     @Nullable
@@ -492,7 +488,7 @@ public class ChatActivity extends BaseFragment implements
     private TextView addProfilePictureButton;
     public TopicsTabsView topicsTabs;
     @Nullable
-    private ImageView closeReportSpam;
+    private ImageView closeTopChatPanel;
     private TextView chatWithAdminTextView;
     private FragmentContextView fragmentContextView;
     private FrameLayout fragmentContextViewWrapper;
@@ -544,7 +540,6 @@ public class ChatActivity extends BaseFragment implements
     private ChatActionCell floatingDateView;
     private TopicSeparator.Cell floatingTopicSeparator;
     private float intoTopViewTop;
-    private ChatActionCell infoTopView;
     private int hideDateDelay = 500;
     public InstantCameraView instantCameraView;
     private View overlayView;
@@ -1057,7 +1052,6 @@ public class ChatActivity extends BaseFragment implements
     private float contentPanTranslationT;
     private float floatingDateViewOffset;
     private float floatingTopicViewOffset;
-    private float topViewOffset;
     private boolean forceHistoryEmpty;
     private boolean invalidateChatListViewTopPadding;
     private long activityResumeTime;
@@ -2588,7 +2582,6 @@ public class ChatActivity extends BaseFragment implements
                     .add(NotificationCenter.commentsRead)
                     .add(NotificationCenter.changeRepliesCounter)
                     .add(NotificationCenter.messagesRead)
-                    .add(NotificationCenter.didLoadChatInviter)
                     .add(NotificationCenter.groupCallUpdated);
             } else {
                 observersGroup.add(NotificationCenter.threadMessagesRead);
@@ -2745,7 +2738,6 @@ public class ChatActivity extends BaseFragment implements
             if (ChatObject.isChannel(currentChat) && !getMessagesController().isChannelAdminsLoaded(currentChat.id) && !ChatObject.isMonoForum(currentChat)) {
                 getMessagesController().loadChannelAdmins(currentChat.id, true);
             }
-            fillInviterId(false);
             if (chatMode != MODE_PINNED) {
                 getMessagesStorage().loadChatInfo(currentChat.id, ChatObject.isChannel(currentChat), null, true, false, startLoadFromMessageId);
             }
@@ -2956,32 +2948,9 @@ public class ChatActivity extends BaseFragment implements
         getMessagesController().checkSensitive(this, dialog_id, load, this::finishFragment);
     }
 
-    private void fillInviterId(boolean load) {
-        if (currentChat == null || chatInfo == null || ChatObject.isNotInChat(currentChat) || currentChat.creator) {
-            return;
-        }
-        if (chatInfo.inviterId != 0) {
-            chatInviterId = chatInfo.inviterId;
-            return;
-        }
-        if (chatInfo.participants != null) {
-            if (chatInfo.participants.self_participant != null) {
-                chatInviterId = chatInfo.participants.self_participant.inviter_id;
-                return;
-            }
-            long selfId = getUserConfig().getClientUserId();
-            for (int a = 0, N = chatInfo.participants.participants.size(); a < N; a++) {
-                TLRPC.ChatParticipant participant = chatInfo.participants.participants.get(a);
-                if (participant.user_id == selfId) {
-                    chatInviterId = participant.inviter_id;
-                    return;
-                }
-            }
-        }
-        if (load && chatInviterId == 0) {
-            getMessagesController().checkChatInviter(currentChat.id, false);
-        }
-    }
+    // LoogriGram: no lookup of who added us to a group (fillInviterId) - it
+    // only fed the "X invited you" pill over the report bar, both gone; every
+    // user is new here since contacts went (the user, 2026-12-10).
 
     private void hideUndoViews() {
         if (undoView != null) {
@@ -3301,7 +3270,6 @@ public class ChatActivity extends BaseFragment implements
         }
         scheduledOrNoSoundHint = null;
         scheduledHint = null;
-        infoTopView = null;
         aspectRatioFrameLayout = null;
         videoTextureView = null;
         mediaBanTooltip = null;
@@ -5232,16 +5200,8 @@ public class ChatActivity extends BaseFragment implements
                             }
                         }
                         break;
-                    } else if (child instanceof UserInfoCell) {
-                        UserInfoCell cell = (UserInfoCell) child;
-                        float top = (getMeasuredHeight() - chatListViewPaddingTop - blurredViewBottomOffset) / 2 - child.getMeasuredHeight() / 2 + chatListViewPaddingTop;
-                        if (!cell.animating() && !chatListView.fastScrollAnimationRunning) {
-                            if (child.getTop() > top) {
-                                child.setTranslationY(top - child.getTop());
-                            } else {
-                                child.setTranslationY(0);
-                            }
-                        }
+                        // LoogriGram: no new user's info card - every user is
+                        // new here since contacts went (the user, 2026-12-10).
                     } else if (child instanceof ChatMessageCell) {
                         ChatMessageCell cell = (ChatMessageCell) child;
                         MessageObject.GroupedMessages group = cell.getCurrentMessagesGroup();
@@ -6643,10 +6603,9 @@ public class ChatActivity extends BaseFragment implements
         undoView = null;
         topUndoView = null;
         topChatPanelView = null;
-        reportSpamButton = null;
-        addToContactsButton = null;
+        addMembersButton = null;
         restartTopicButton = null;
-        closeReportSpam = null;
+        closeTopChatPanel = null;
         translateButton = null;
         addProfilePictureButton = null;
         topicsTabs = null;
@@ -7826,12 +7785,10 @@ public class ChatActivity extends BaseFragment implements
                             showBottomOverlayProgress(true, true);
                             getMessagesController().addUserToChat(currentChat.id, getUserConfig().getCurrentUser(), 0, null, ChatActivity.this, null);
                             NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.closeSearchByActiveAction);
-
-                            if (hasReportSpam() && reportSpamButton.getTag(R.id.object_tag) != null) {
-                                SharedPreferences preferences = MessagesController.getNotificationsSettings(currentAccount);
-                                preferences.edit().putInt("dialog_bar_vis3" + dialog_id, 3).commit();
-                                getNotificationCenter().postNotificationName(NotificationCenter.peerSettingsDidLoad, dialog_id);
-                            }
+                            // LoogriGram: joining no longer closes a location
+                            // group's report bar, which is gone - every user is
+                            // new here since contacts went (the user,
+                            // 2026-12-10).
                         }
                     } else {
                         toggleMute(true);
@@ -7882,7 +7839,6 @@ public class ChatActivity extends BaseFragment implements
         updateSecretStatus();
         updateTopPanel(false);
         updatePinnedMessageView(false);
-        updateInfoTopView(false);
 
         chatScrollHelper = new RecyclerAnimationScrollHelper(chatListView, chatLayoutManager) {
             @Override
@@ -8406,30 +8362,11 @@ public class ChatActivity extends BaseFragment implements
                     width -= dp(SIDE_MENU_WIDTH);
                     leftMargin += dp(32);
                 }
-                if (addToContactsButton != null && addToContactsButton.getVisibility() == VISIBLE && reportSpamButton != null && reportSpamButton.getVisibility() == VISIBLE) {
-                    width = (width - dp(31)) / 2;
-                }
                 ignoreLayout = true;
-                if (reportSpamButton != null && reportSpamButton.getVisibility() == VISIBLE) {
-                    FrameLayout.LayoutParams layoutParams = (FrameLayout.LayoutParams) reportSpamButton.getLayoutParams();
+                if (addMembersButton != null && addMembersButton.getVisibility() == VISIBLE) {
+                    FrameLayout.LayoutParams layoutParams = (FrameLayout.LayoutParams) addMembersButton.getLayoutParams();
                     layoutParams.width = width;
-                    if (addToContactsButton != null && addToContactsButton.getVisibility() == VISIBLE) {
-                        reportSpamButton.setPadding(dp(4), 0, dp(4), 0);
-                        layoutParams.leftMargin = leftMargin + width;
-                        layoutParams.width -= dp(15);
-                    } else {
-                        reportSpamButton.setPadding(dp(48), 0, dp(48), 0);
-                        layoutParams.leftMargin = leftMargin;
-                    }
-                }
-                if (addToContactsButton != null && addToContactsButton.getVisibility() == VISIBLE) {
-                    FrameLayout.LayoutParams layoutParams = (FrameLayout.LayoutParams) addToContactsButton.getLayoutParams();
-                    layoutParams.width = width;
-                    if (reportSpamButton != null && reportSpamButton.getVisibility() == VISIBLE) {
-                        addToContactsButton.setPadding(dp(11), 0, dp(4), 0);
-                    } else {
-                        addToContactsButton.setPadding(dp(48), 0, dp(48), 0);
-                    }
+                    addMembersButton.setPadding(dp(48), 0, dp(48), 0);
                     layoutParams.leftMargin = leftMargin;
                 }
                 ignoreLayout = false;
@@ -8451,65 +8388,34 @@ public class ChatActivity extends BaseFragment implements
         topPanelLayout.setPriority(topChatPanelView, 2);
         topPanelLayout.setDebugName(topChatPanelView, "top chat panel view");
 
-        reportSpamButton = new TextView(getContext());
-        reportSpamButton.setTextColor(getThemedColor(Theme.key_text_RedBold));
-        reportSpamButton.setBackground(Theme.createInsetRoundRectDrawable(getThemedColor(Theme.key_text_RedBold) & 0x19ffffff, dp(18), dp(4)));
-        reportSpamButton.setTag(Theme.key_text_RedBold);
-        reportSpamButton.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
-        reportSpamButton.setTypeface(AndroidUtilities.bold());
-        reportSpamButton.setSingleLine(true);
-        reportSpamButton.setMaxLines(1);
-        reportSpamButton.setGravity(Gravity.CENTER);
-        topChatPanelView.addView(reportSpamButton, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.LEFT | Gravity.TOP));
-        reportSpamButton.setOnClickListener(v2 -> AlertsCreator.showBlockReportSpamAlert(ChatActivity.this, dialog_id, currentUser, currentChat, currentEncryptedChat, reportSpamButton.getTag(R.id.object_tag) != null, chatInfo, param -> {
-            if (param == 0) {
-                updateTopPanel(true);
-            } else {
-                finishFragment();
-            }
-        }, themeDelegate));
-
-
-        addToContactsButton = new TextView(getContext());
-        addToContactsButton.setTextColor(getThemedColor(Theme.key_chat_addContact));
-        addToContactsButton.setVisibility(View.GONE);
-        addToContactsButton.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
-        addToContactsButton.setTypeface(AndroidUtilities.bold());
-        addToContactsButton.setSingleLine(true);
-        addToContactsButton.setMaxLines(1);
-        addToContactsButton.setPadding(AndroidUtilities.dp(4), 0, AndroidUtilities.dp(4), 0);
-        addToContactsButton.setGravity(Gravity.CENTER);
-        addToContactsButton.setBackground(Theme.createInsetRoundRectDrawable(getThemedColor(Theme.key_chat_addContact) & 0x19ffffff, dp(18), dp(4)));
-        topChatPanelView.addView(addToContactsButton, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.LEFT | Gravity.TOP));
-        addToContactsButton.setOnClickListener(v -> {
-            if (addToContactsButtonArchive) {
-                getMessagesController().addDialogToFolder(dialog_id, 0, 0, 0);
-                createUndoView();
-                undoView.showWithAction(dialog_id, UndoView.ACTION_CHAT_UNARCHIVED, null);
-                SharedPreferences preferences = MessagesController.getNotificationsSettings(currentAccount);
-                SharedPreferences.Editor editor = preferences.edit();
-                editor.putBoolean("dialog_bar_archived" + dialog_id, false);
-                editor.putBoolean("dialog_bar_block" + dialog_id, false);
-                editor.putBoolean("dialog_bar_report" + dialog_id, false);
-                editor.commit();
-                updateTopPanel(false);
-                getNotificationsController().clearDialogNotificationsSettings(dialog_id, getTopicId());
-            } else if (addToContactsButton.getTag() != null && (Integer) addToContactsButton.getTag() == 4) {
-                if (chatInfo != null && chatInfo.participants != null) {
-                    LongSparseArray<TLObject> users = new LongSparseArray<>();
-                    for (int a = 0; a < chatInfo.participants.participants.size(); a++) {
-                        users.put(chatInfo.participants.participants.get(a).user_id, null);
-                    }
-                    long chatId = chatInfo.id;
-                    InviteMembersBottomSheet bottomSheet = new InviteMembersBottomSheet(getContext(), currentAccount, users, chatInfo.id, ChatActivity.this, themeDelegate);
-                    bottomSheet.setDelegate((users1, fwdCount) -> {
-                        getMessagesController().addUsersToChat(currentChat, ChatActivity.this, users1, fwdCount, null, null, null);
-                        getMessagesController().hidePeerSettingsBar(dialog_id, currentUser, currentChat);
-                        updateTopPanel(true);
-                        updateInfoTopView(true);
-                    });
-                    bottomSheet.show();
+        // LoogriGram: no Report spam / Block user button, nor the alert it
+        // opened, and no Unarchive on the button below - every user is new here
+        // since contacts went (the user, 2026-12-10).
+        addMembersButton = new TextView(getContext());
+        addMembersButton.setTextColor(getThemedColor(Theme.key_chat_addContact));
+        addMembersButton.setVisibility(View.GONE);
+        addMembersButton.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
+        addMembersButton.setTypeface(AndroidUtilities.bold());
+        addMembersButton.setSingleLine(true);
+        addMembersButton.setMaxLines(1);
+        addMembersButton.setPadding(AndroidUtilities.dp(4), 0, AndroidUtilities.dp(4), 0);
+        addMembersButton.setGravity(Gravity.CENTER);
+        addMembersButton.setBackground(Theme.createInsetRoundRectDrawable(getThemedColor(Theme.key_chat_addContact) & 0x19ffffff, dp(18), dp(4)));
+        topChatPanelView.addView(addMembersButton, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.LEFT | Gravity.TOP));
+        addMembersButton.setOnClickListener(v -> {
+            if (chatInfo != null && chatInfo.participants != null) {
+                LongSparseArray<TLObject> users = new LongSparseArray<>();
+                for (int a = 0; a < chatInfo.participants.participants.size(); a++) {
+                    users.put(chatInfo.participants.participants.get(a).user_id, null);
                 }
+                long chatId = chatInfo.id;
+                InviteMembersBottomSheet bottomSheet = new InviteMembersBottomSheet(getContext(), currentAccount, users, chatInfo.id, ChatActivity.this, themeDelegate);
+                bottomSheet.setDelegate((users1, fwdCount) -> {
+                    getMessagesController().addUsersToChat(currentChat, ChatActivity.this, users1, fwdCount, null, null, null);
+                    getMessagesController().hidePeerSettingsBar(dialog_id, currentUser, currentChat);
+                    updateTopPanel(true);
+                });
+                bottomSheet.show();
             }
         });
 
@@ -8536,21 +8442,20 @@ public class ChatActivity extends BaseFragment implements
             updateTopPanel(true);
         });
 
-        closeReportSpam = new ImageView(getContext());
-        closeReportSpam.setImageResource(R.drawable.miniplayer_close);
-        closeReportSpam.setContentDescription(LocaleController.getString(R.string.Close));
-        closeReportSpam.setBackground(Theme.createCircleSelectorDrawable(getThemedColor(Theme.key_listSelector), 0, 0));
-        closeReportSpam.setColorFilter(new PorterDuffColorFilter(getThemedColor(Theme.key_chat_topPanelClose), PorterDuff.Mode.MULTIPLY));
-        closeReportSpam.setScaleType(ImageView.ScaleType.CENTER);
-        topChatPanelView.addView(closeReportSpam, LayoutHelper.createFrame(34, 34, Gravity.RIGHT | Gravity.TOP, 0, 5, 5, 0));
-        closeReportSpam.setOnClickListener(v -> {
+        closeTopChatPanel = new ImageView(getContext());
+        closeTopChatPanel.setImageResource(R.drawable.miniplayer_close);
+        closeTopChatPanel.setContentDescription(LocaleController.getString(R.string.Close));
+        closeTopChatPanel.setBackground(Theme.createCircleSelectorDrawable(getThemedColor(Theme.key_listSelector), 0, 0));
+        closeTopChatPanel.setColorFilter(new PorterDuffColorFilter(getThemedColor(Theme.key_chat_topPanelClose), PorterDuff.Mode.MULTIPLY));
+        closeTopChatPanel.setScaleType(ImageView.ScaleType.CENTER);
+        topChatPanelView.addView(closeTopChatPanel, LayoutHelper.createFrame(34, 34, Gravity.RIGHT | Gravity.TOP, 0, 5, 5, 0));
+        closeTopChatPanel.setOnClickListener(v -> {
             long did = dialog_id;
             if (currentEncryptedChat != null) {
                 did = currentUser.id;
             }
             getMessagesController().hidePeerSettingsBar(did, currentUser, currentChat);
             updateTopPanel(true);
-            updateInfoTopView(true);
         });
     }
 
@@ -9781,76 +9686,9 @@ public class ChatActivity extends BaseFragment implements
         pinnedMessagesItem.setVisibility(pinnedMessageIds.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
-    private Animator infoTopViewAnimator;
-
-    private void updateInfoTopView(boolean animated) {
-        if (contentView == null) {
-            return;
-        }
-        SharedPreferences preferences = MessagesController.getNotificationsSettings(currentAccount);
-
-        CharSequence text = null;
-        View.OnClickListener onClickListener = null;
-        if (currentChat != null && chatInviterId != 0) {
-            boolean show = preferences.getInt("dialog_bar_vis3" + dialog_id, 0) == 2;
-            boolean showReport = preferences.getBoolean("dialog_bar_report" + dialog_id, false);
-            boolean showBlock = preferences.getBoolean("dialog_bar_block" + dialog_id, false);
-            if (show && (showReport || showBlock)) {
-                TLRPC.User user = getMessagesController().getUser(chatInviterId);
-                if (user != null) {
-                    text = ChatObject.isChannel(currentChat) && !currentChat.megagroup ? LocaleController.getString(R.string.ActionUserInvitedToChannel) : LocaleController.getString(R.string.ActionUserInvitedToGroup);
-                    text = MessageObject.replaceWithLink(text, "un1", user);
-                    onClickListener = (v) -> {
-                        Bundle args = new Bundle();
-                        args.putLong("user_id", chatInviterId);
-                        presentFragment(new ProfileActivity(args));
-                    };
-                }
-            } else {
-                hideInfoView();
-            }
-        }
-        if (text != null) {
-            if (infoTopViewAnimator != null) {
-                infoTopViewAnimator.cancel();
-            }
-            if (infoTopView == null) {
-                infoTopView = new ChatActionCell(contentView.getContext(), false, themeDelegate);
-                infoTopView.setCustomText(text);
-                infoTopView.setInvalidateColors(true);
-                infoTopView.setOnClickListener(onClickListener);
-                contentView.addView(infoTopView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP | Gravity.CENTER_HORIZONTAL, 0, 0, 0, 0));
-            }
-            if (animated) {
-                if (infoTopView.getTag() == null) {
-                    ValueAnimator a = ValueAnimator.ofFloat(0, 1f);
-                    infoTopView.setTag(1);
-                    infoTopView.setAlpha(0f);
-                    View distanceTopViewFinal = infoTopView;
-                    a.addUpdateListener(animation -> {
-                        float alpha = (float) animation.getAnimatedValue();
-                        topViewOffset = (alpha) * AndroidUtilities.dp(30);
-                        invalidateChatListViewTopPadding();
-                        distanceTopViewFinal.setAlpha(alpha);
-                    });
-                    a.addListener(new AnimatorListenerAdapter() {
-                        @Override
-                        public void onAnimationEnd(Animator animation) {
-                            topViewOffset = AndroidUtilities.dp(30);
-                            invalidateChatListViewTopPadding();
-                        }
-                    });
-                    a.setDuration(150);
-                    infoTopViewAnimator = a;
-                    a.start();
-                }
-            } else {
-                infoTopView.setTag(1);
-                topViewOffset = AndroidUtilities.dp(30);
-                invalidateChatListViewTopPadding();
-            }
-        }
-    }
+    // LoogriGram: no "X invited you" pill over a group whose report bar showed
+    // (updateInfoTopView) - every user is new here since contacts went (the
+    // user, 2026-12-10).
 
     private void checkTopUndoView() {
         if (topUndoView != null) {
@@ -10250,40 +10088,8 @@ public class ChatActivity extends BaseFragment implements
         }
     }
 
-    private void hideInfoView() {
-        if (infoTopViewAnimator != null) {
-            infoTopViewAnimator.cancel();
-        }
-        if (infoTopView != null && infoTopView.getTag() != null) {
-            infoTopView.setTag(null);
-            View topViewFinal = infoTopView;
-            ValueAnimator a = ValueAnimator.ofFloat(1f, 0);
-            a.addUpdateListener(animation -> {
-                float alpha = (float) animation.getAnimatedValue();
-                topViewOffset = (alpha) * AndroidUtilities.dp(30);
-                invalidateChatListViewTopPadding();
-                invalidateMessagesVisiblePart();
-                topViewFinal.setAlpha(alpha);
-            });
-            a.addListener(new AnimatorListenerAdapter() {
-                @Override
-                public void onAnimationEnd(Animator animation) {
-                    topViewOffset = 0;
-                    if (animation == infoTopViewAnimator) {
-                        ViewGroup parent = (ViewGroup) topViewFinal.getParent();
-                        if (parent != null) {
-                            parent.removeView(topViewFinal);
-                        }
-                        infoTopView = null;
-                        infoTopViewAnimator = null;
-                    }
-                }
-            });
-            a.setDuration(150);
-            infoTopViewAnimator = a;
-            a.start();
-        }
-    }
+    // LoogriGram: hideInfoView() went with the "X invited you" pill - every
+    // user is new here since contacts went (the user, 2026-12-10).
 
     private void updateChatListViewTopPadding() {
         if (!invalidateChatListViewTopPadding || chatListView == null || (fixedKeyboardHeight > 0 && searchExpandProgress == 0)) {
@@ -10305,12 +10111,6 @@ public class ChatActivity extends BaseFragment implements
         float searchExpandOffset = 0;
         if (searchExpandProgress != 0 && chatActivityEnterView != null && chatActivityEnterView.getVisibility() == View.VISIBLE) {
             chatListViewPaddingTop -= (searchExpandOffset = searchExpandProgress * (chatActivityEnterView.getMeasuredHeight() - AndroidUtilities.dp(searchContainerHeight)));
-        }
-
-        if (infoTopView != null) {
-            infoTopView.setTranslationY(chatListView.getTranslationY() + chatListViewPaddingTop + topViewOffset - dp(30));
-            chatListViewPaddingTop += topViewOffset;
-            chatListViewPaddingVisibleOffset += topViewOffset;
         }
 
         if (floatingDateView != null) {
@@ -11158,9 +10958,9 @@ public class ChatActivity extends BaseFragment implements
         return mergeDialogId;
     }
 
-    public boolean hasReportSpam() {
-        return topChatPanelView != null && topPanelLayout != null && topPanelLayout.isViewVisible(topChatPanelView) && reportSpamButton.getVisibility() != View.GONE;
-    }
+    // LoogriGram: no hasReportSpam() - the bar's Report spam is gone, so a
+    // profile's Block no longer offers to report as well - every user is new
+    // here since contacts went (the user, 2026-12-10).
 
     public void setChatInvite(TLRPC.ChatInvite invite) {
         chatInvite = invite;
@@ -14299,8 +14099,8 @@ public class ChatActivity extends BaseFragment implements
                 view.invalidate();
             } else if (view instanceof ChatLoadingCell) {
                 ((ChatLoadingCell) view).setVisiblePart(visibleTop, visibleBackgroundHeight);
-            } else if (view instanceof UserInfoCell) {
-                ((UserInfoCell) view).setVisiblePart(visibleTop, visibleBackgroundHeight);
+                // LoogriGram: no new user's info card - every user is new here
+                // since contacts went (the user, 2026-12-10).
             } else if (view instanceof BotAskCell) {
                 ((BotAskCell) view).setVisiblePart(visibleTop, visibleBackgroundHeight);
             }
@@ -16560,7 +16360,7 @@ public class ChatActivity extends BaseFragment implements
                     childTop -= windowInsetsStateHolder.getCurrentMaxBottomInset() + dp(9);
                 } else if (child == gifHintTextView || child == voiceHintTextView || child == mediaBanTooltip || child == emojiHintTextView) {
                     childTop -= inputFieldHeight;
-                } else if (child == chatListView || child == chatListThanosEffect || child == floatingDateView || child == floatingTopicSeparator || child == infoTopView || child == pinnedPill) {
+                } else if (child == chatListView || child == chatListThanosEffect || child == floatingDateView || child == floatingTopicSeparator || child == pinnedPill) {
                     // LoogriGram: the pinned messages pill rides on the list's
                     // top padding, as the floating date does, so it must not
                     // get the action bar's height added a second time.
@@ -19410,9 +19210,8 @@ public class ChatActivity extends BaseFragment implements
                         }
                     } else if (chatAdapter.loadingUpRow >= 0 && endReached[loadIndex] && (loadIndex == 0 && mergeDialogId == 0 || loadIndex == 1)) {
                         chatAdapter.notifyItemRemoved(chatAdapter.loadingUpRow);
-                        if (chatAdapter.userInfoRow >= 0 && unreadMessageObject != null && messages.indexOf(unreadMessageObject) >= messages.size() - 2) {
-                            chatLayoutManager.scrollToPositionWithOffset(chatAdapter.userInfoRow, 0, false);
-                        }
+                        // LoogriGram: no new user's info card - every user is
+                        // new here since contacts went (the user, 2026-12-10).
                     } else {
                         chatAdapter.notifyDataSetChanged(true);
                     }
@@ -20334,16 +20133,10 @@ public class ChatActivity extends BaseFragment implements
     }
 
     private void didReceivedNotification4(int id, int account, final Object... args) {
-        if (id == NotificationCenter.didLoadChatInviter) {
-            long chatId = (Long) args[0];
-            if (dialog_id == -chatId && chatInviterId == 0) {
-                chatInviterId = (Long) args[1];
-                if (chatInfo != null) {
-                    chatInfo.inviterId = chatInviterId;
-                }
-                updateInfoTopView(openAnimationStartTime != 0 && SystemClock.elapsedRealtime() >= openAnimationStartTime + 150);
-            }
-        } else if (id == NotificationCenter.chatInfoDidLoad) {
+        // LoogriGram: no didLoadChatInviter - nothing shows who added us to a
+        // group any more; every user is new here since contacts went (the user,
+        // 2026-12-10).
+        if (id == NotificationCenter.chatInfoDidLoad) {
             TLRPC.ChatFull chatFull = (TLRPC.ChatFull) args[0];
             if (currentChat != null && chatFull.id == currentChat.id) {
                 checkGroupEmojiPackHint();
@@ -20393,10 +20186,8 @@ public class ChatActivity extends BaseFragment implements
                 }
                 boolean animated = openAnimationStartTime != 0 && SystemClock.elapsedRealtime() >= openAnimationStartTime + 150;
                 checkActionBarMenu(animated);
-                if (chatInviterId == 0) {
-                    fillInviterId(true);
-                    updateInfoTopView(animated);
-                }
+                // LoogriGram: the "X invited you" pill is gone - every user is
+                // new here since contacts went (the user, 2026-12-10).
                 if (chatActivityEnterView != null) {
                     chatActivityEnterView.setChatInfo(chatInfo);
                     chatActivityEnterView.checkChannelRights();
@@ -21582,12 +21373,10 @@ public class ChatActivity extends BaseFragment implements
         } else if (id == NotificationCenter.peerSettingsDidLoad) {
             long did = (Long) args[0];
             if (did == dialog_id || currentUser != null && currentUser.id == did) {
+                // LoogriGram: the settings no longer feed an "X invited you"
+                // pill or a new user's info card - every user is new here since
+                // contacts went (the user, 2026-12-10).
                 updateTopPanel(!paused);
-                updateInfoTopView(true);
-
-                if (chatAdapter != null) {
-                    chatAdapter.updateRowsSafe();
-                }
             }
         } else if (id == NotificationCenter.newDraftReceived) {
             long did = (Long) args[0];
@@ -23403,7 +23192,6 @@ public class ChatActivity extends BaseFragment implements
 
                 if (obj.isOut() && !(obj.messageOwner.action instanceof TLRPC.TL_messageActionTodoCompletions || obj.messageOwner.action instanceof TLRPC.TL_messageActionTodoAppendTasks) && !obj.messageOwner.from_scheduled) {
                     removeUnreadPlane(true);
-                    hideInfoView();
                     hasFromMe = true;
                 }
 
@@ -23999,8 +23787,6 @@ public class ChatActivity extends BaseFragment implements
                 int prevHintRow2 = chatAdapter.hintRow2;
                 int prevLoadingUpRow = chatAdapter.loadingUpRow;
                 int prevLoadingDownRow = chatAdapter.loadingDownRow;
-                int prevUserNameTimeRow = chatAdapter.userNameTimeRow;
-                int prevUserPhotoTimeRow = chatAdapter.userPhotoTimeRow;
                 for (int a = 0, N = removedIndexes.size(); a < N; a++) {
                     final int pos = removedIndexes.get(a);
                     chatAdapter.notifyItemRemoved(pos, thanosMessagesIndexes.contains(pos));
@@ -24019,12 +23805,6 @@ public class ChatActivity extends BaseFragment implements
                         chatAdapter.notifyItemRemoved(0);
                     }
                     if (prevHintRow2 >= 0) {
-                        chatAdapter.notifyItemRemoved(0);
-                    }
-                    if (prevUserNameTimeRow >= 0) {
-                        chatAdapter.notifyItemRemoved(0);
-                    }
-                    if (prevUserPhotoTimeRow >= 0) {
                         chatAdapter.notifyItemRemoved(0);
                     }
                 } else {
@@ -24194,20 +23974,12 @@ public class ChatActivity extends BaseFragment implements
                         messages.remove(index);
                         int prevLoadingUpRow = chatAdapter.loadingUpRow;
                         int prevLoadingDownRow = chatAdapter.loadingDownRow;
-                        int prevUserNameTimeRow = chatAdapter.userNameTimeRow;
-                        int prevUserPhotoTimeRow = chatAdapter.userPhotoTimeRow;
                         chatAdapter.notifyItemRemoved(chatAdapter.messagesStartRow + index);
                         if (messages.isEmpty()) {
                             if (prevLoadingUpRow >= 0) {
                                 chatAdapter.notifyItemRemoved(0);
                             }
                             if (prevLoadingDownRow >= 0) {
-                                chatAdapter.notifyItemRemoved(0);
-                            }
-                            if (prevUserNameTimeRow >= 0) {
-                                chatAdapter.notifyItemRemoved(0);
-                            }
-                            if (prevUserPhotoTimeRow >= 0) {
                                 chatAdapter.notifyItemRemoved(0);
                             }
                         }
@@ -24220,20 +23992,12 @@ public class ChatActivity extends BaseFragment implements
                             messages.remove(index);
                             int prevLoadingUpRow = chatAdapter.loadingUpRow;
                             int prevLoadingDownRow = chatAdapter.loadingDownRow;
-                            int prevUserNameTimeRow = chatAdapter.userNameTimeRow;
-                            int prevUserPhotoTimeRow = chatAdapter.userPhotoTimeRow;
                             chatAdapter.notifyItemRemoved(chatAdapter.messagesStartRow + index);
                             if (messages.isEmpty()) {
                                 if (prevLoadingUpRow >= 0) {
                                     chatAdapter.notifyItemRemoved(0);
                                 }
                                 if (prevLoadingDownRow >= 0) {
-                                    chatAdapter.notifyItemRemoved(0);
-                                }
-                                if (prevUserNameTimeRow >= 0) {
-                                    chatAdapter.notifyItemRemoved(0);
-                                }
-                                if (prevUserPhotoTimeRow >= 0) {
                                     chatAdapter.notifyItemRemoved(0);
                                 }
                             }
@@ -25899,31 +25663,22 @@ public class ChatActivity extends BaseFragment implements
         }
     }
 
-    private boolean shownRestartTopic, shownTranslateTopic;
+    private boolean shownRestartTopic;
     public static final boolean DEBUG_TOP_PANELS = false;
     public void updateTopPanel(boolean animated) {
         if (chatMode != 0 && chatMode != MODE_SUGGESTIONS || topPanelLayout == null) {
             return;
         }
         SharedPreferences preferences = MessagesController.getNotificationsSettings(currentAccount);
-        boolean show;
         long did = dialog_id;
         if (currentEncryptedChat != null) {
-            // LoogriGram: no contacts (2026-12-06); a secret chat someone else
-            // started offered the bar unless they were one.
-            show = currentEncryptedChat.admin_id != getUserConfig().getClientUserId();
             did = currentUser.id;
-            int vis = preferences.getInt("dialog_bar_vis3" + did, 0);
-            if (show && (vis == 1 || vis == 3)) {
-                show = false;
-            }
-        } else {
-            show = preferences.getInt("dialog_bar_vis3" + did, 0) == 2 || DEBUG_TOP_PANELS;
         }
-        boolean showReport = preferences.getBoolean("dialog_bar_report" + did, false) || DEBUG_TOP_PANELS;
-        boolean showBlock = preferences.getBoolean("dialog_bar_block" + did, false) || DEBUG_TOP_PANELS;
-        boolean showArchive = preferences.getBoolean("dialog_bar_archived" + dialog_id, false) || DEBUG_TOP_PANELS;
-        boolean showGeo = preferences.getBoolean("dialog_bar_location" + did, false);
+        // LoogriGram: the bar no longer offers Report spam, Block user or
+        // Unarchive, in a secret chat or a location group either - every user
+        // is new here since contacts went (the user, 2026-12-10). A new group's
+        // Add Members is all it shows.
+        boolean show = preferences.getInt("dialog_bar_vis3" + did, 0) == 2 || DEBUG_TOP_PANELS;
         String chatWithAdmin = preferences.getString("dialog_bar_chat_with_admin_title" + did, null);
         boolean chatWithAdminChannel = preferences.getBoolean("dialog_bar_chat_with_channel" + did, false);
         int chatWithAdminDate = preferences.getInt("dialog_bar_chat_with_date" + did, 0);
@@ -25932,7 +25687,7 @@ public class ChatActivity extends BaseFragment implements
         // fee" link, and no fee items in a channel's direct messages menu -
         // nothing here ever sets a price, so there is nothing to waive.
         if (UserObject.isBotForum(currentUser)) {
-            show = showReport = showGeo = showBlock = showArchive = showAddMembersToGroup = false;
+            show = showAddMembersToGroup = false;
         }
 
         boolean showRestartTopic = !isInPreviewMode() && forumTopic != null && forumTopic.closed && !forumTopic.hidden && ChatObject.canManageTopic(currentAccount, currentChat, forumTopic);
@@ -25950,11 +25705,8 @@ public class ChatActivity extends BaseFragment implements
         if (showRestartTopic) {
             shownRestartTopic = true;
         }
-        if (showTranslate) {
-            shownTranslateTopic = true;
-        }
-        boolean showRestartTopic1 = (showRestartTopic || shownRestartTopic) && !(showReport || showBlock || showGeo);
-        if (show || showReport || showBlock || showGeo || showTranslate || showRestartTopic1) {
+        boolean showRestartTopic1 = showRestartTopic || shownRestartTopic;
+        if (show || showTranslate || showRestartTopic1) {
             createTopPanel();
             if (topChatPanelView == null) {
                 return;
@@ -25969,15 +25721,8 @@ public class ChatActivity extends BaseFragment implements
         if (showAddProfilePicture) {
             createAddProfilePictureButton();
         }
-        if ((shownTranslateTopic || shownRestartTopic) && !show) {
-            showReport = showGeo = showBlock = showArchive = showAddMembersToGroup = false;
-            show = true;
-        }
-        if (reportSpamButton != null) {
-            reportSpamButton.setVisibility(showReport || showBlock || showGeo ? View.VISIBLE : View.GONE);
-        }
-        if (closeReportSpam != null) {
-            closeReportSpam.setVisibility(showRestartTopic1 || showTranslate && !(showReport || showBlock || showGeo) ? View.GONE : View.VISIBLE);
+        if (closeTopChatPanel != null) {
+            closeTopChatPanel.setVisibility(showRestartTopic1 || showTranslate ? View.GONE : View.VISIBLE);
         }
         if (topPanelLayout != null) {
             topPanelLayout.setViewVisible(restartTopicButton, showRestartTopic1, animated);
@@ -25988,11 +25733,7 @@ public class ChatActivity extends BaseFragment implements
         if (!showRestartTopic) {
             shownRestartTopic = false;
         }
-        if (!showTranslate) {
-            shownTranslateTopic = false;
-        }
 
-        addToContactsButtonArchive = false;
         TLRPC.User user = currentUser != null ? getMessagesController().getUser(currentUser.id) : null;
         boolean isChatWithAdmin = false;
         if (user != null && !TextUtils.isEmpty(chatWithAdmin)) {
@@ -26019,85 +25760,26 @@ public class ChatActivity extends BaseFragment implements
             } else {
                 str = LocaleController.formatString("ChatWithChannelAdmin", R.string.ChatWithChannelAdmin, user.first_name, chatWithAdmin);
             }
-            reportSpamButton.setVisibility(View.GONE);
-            addToContactsButton.setVisibility(View.GONE);
+            addMembersButton.setVisibility(View.GONE);
             chatWithAdminTextView.setText(AndroidUtilities.replaceTags(str));
         } else if (showAddMembersToGroup) {
             createTopPanel();
             if (topChatPanelView == null) {
                 return;
             }
-            addToContactsButton.setVisibility(View.VISIBLE);
-            addToContactsButton.setText(LocaleController.getString(R.string.GroupAddMembers));
-            addToContactsButton.setTag(4);
-            addToContactsButton.setTextColor(getThemedColor(Theme.key_chat_addContact));
-            Theme.setSelectorDrawableColor(addToContactsButton.getBackground(), getThemedColor(Theme.key_chat_addContact) & 0x19ffffff, true);
-            reportSpamButton.setTag(Theme.key_chat_addContact);
-        } else if (user != null) {
-            // LoogriGram: no contacts (2026-12-06, the user's request). A
-            // stranger's chat offered ADD CONTACT here, and one with someone
-            // who had added us SHARE MY PHONE NUMBER (contacts.acceptContact),
-            // each with a matching item in the menu. An archived chat still
-            // offers Unarchive.
-            if (showArchive && !UserObject.isReplyUser(user) && !user.self) {
-                createTopPanel();
-                if (topChatPanelView == null) {
-                    return;
-                }
-                addToContactsButtonArchive = true;
-                addToContactsButton.setText(LocaleController.getString(R.string.Unarchive));
-                addToContactsButton.setTag(3);
-                addToContactsButton.setVisibility(View.VISIBLE);
-            } else if (addToContactsButton != null) {
-                addToContactsButton.setVisibility(View.GONE);
-            }
-            if (reportSpamButton != null) {
-                reportSpamButton.setText(LocaleController.getString(R.string.ReportSpamUserNoCaps));
-            }
-        } else {
-            if (showGeo) {
-                createTopPanel();
-                if (topChatPanelView == null) {
-                    return;
-                }
-                reportSpamButton.setText(LocaleController.getString(R.string.ReportSpamLocationNoCaps));
-                reportSpamButton.setTag(R.id.object_tag, 1);
-                reportSpamButton.setTextColor(getThemedColor(Theme.key_chat_addContact));
-                Theme.setSelectorDrawableColor(reportSpamButton.getBackground(), getThemedColor(Theme.key_chat_addContact) & 0x19ffffff, true);
-                reportSpamButton.setTag(Theme.key_chat_addContact);
-            } else {
-                if (showArchive) {
-                    createTopPanel();
-                    if (topChatPanelView == null) {
-                        return;
-                    }
-                    addToContactsButtonArchive = true;
-                    addToContactsButton.setText(LocaleController.getString(R.string.Unarchive));
-                    addToContactsButton.setTag(3);
-                    addToContactsButton.setVisibility(View.VISIBLE);
-                    reportSpamButton.setText(LocaleController.getString(R.string.ReportSpamNoCaps));
-                } else {
-                    if (addToContactsButton != null) {
-                        addToContactsButton.setVisibility(View.GONE);
-                    }
-                    if (reportSpamButton != null) {
-                        reportSpamButton.setText(LocaleController.getString(R.string.ReportSpamAndLeaveNoCaps));
-                    }
-                }
-                if (reportSpamButton != null) {
-                    reportSpamButton.setTag(R.id.object_tag, null);
-                    reportSpamButton.setTextColor(getThemedColor(Theme.key_text_RedBold));
-                    Theme.setSelectorDrawableColor(reportSpamButton.getBackground(), getThemedColor(Theme.key_text_RedBold) & 0x19ffffff, true);
-                    reportSpamButton.setTag(Theme.key_text_RedBold);
-                }
-            }
+            addMembersButton.setVisibility(View.VISIBLE);
+            addMembersButton.setText(LocaleController.getString(R.string.GroupAddMembers));
+            addMembersButton.setTextColor(getThemedColor(Theme.key_chat_addContact));
+            Theme.setSelectorDrawableColor(addMembersButton.getBackground(), getThemedColor(Theme.key_chat_addContact) & 0x19ffffff, true);
+        } else if (addMembersButton != null) {
+            addMembersButton.setVisibility(View.GONE);
         }
 
         if (topPanelLayout != null) {
             topPanelLayout.setViewVisible(chatWithAdminTextView, isChatWithAdmin, animated);
         }
 
-        if (userBlocked || ((addToContactsButton == null || addToContactsButton.getVisibility() == View.GONE) && (reportSpamButton == null || reportSpamButton.getVisibility() == View.GONE))) {
+        if (userBlocked || addMembersButton == null || addMembersButton.getVisibility() == View.GONE) {
             show = false;
         }
 
@@ -32255,11 +31937,8 @@ public class ChatActivity extends BaseFragment implements
         private int hintRow2 = -5;
         private int botInfoRow = -5;
         private int botInfoEmptyRow = -5;
-        private int userInfoRow = -5;
         private int loadingUpRow = -5;
         private int loadingDownRow = -5;
-        private int userPhotoTimeRow = -5;
-        private int userNameTimeRow = -5;
 
         private int botForumStartThreadRow = -5;
 
@@ -32306,23 +31985,18 @@ public class ChatActivity extends BaseFragment implements
         public void updateRowsSafe() {
             int prevRowCount = rowCount;
             int prevBotInfoRow = botInfoRow;
-            int prevUserInfoRow = userInfoRow;
             int prevHintRow = hintRow;
             int prevHintRow2 = hintRow2;
             int prevLoadingUpRow = loadingUpRow;
             int prevLoadingDownRow = loadingDownRow;
             int prevMessagesStartRow = messagesStartRow;
             int prevMessagesEndRow = messagesEndRow;
-            int prevUserPhotoTimeRow = userPhotoTimeRow;
-            int prevUserNameTimeRow = userNameTimeRow;
             int prevBotForumStartThreadRow = botForumStartThreadRow;
             updateRowsInternal();
             if (prevRowCount != rowCount || prevBotInfoRow != botInfoRow ||
                 prevLoadingUpRow != loadingUpRow || prevLoadingDownRow != loadingDownRow ||
                 prevMessagesStartRow != messagesStartRow || prevMessagesEndRow != messagesEndRow ||
-                prevHintRow != hintRow || prevHintRow2 != hintRow2 || prevUserInfoRow != userInfoRow ||
-                prevUserPhotoTimeRow != userPhotoTimeRow ||
-                prevUserNameTimeRow != userNameTimeRow ||
+                prevHintRow != hintRow || prevHintRow2 != hintRow2 ||
                 prevBotForumStartThreadRow != botForumStartThreadRow
             ) {
                 notifyDataSetChanged(false);
@@ -32348,9 +32022,6 @@ public class ChatActivity extends BaseFragment implements
             }
             hintRow2 = -5;
             botInfoRow = -5;
-            userInfoRow = -5;
-            userPhotoTimeRow = -5;
-            userNameTimeRow = -5;
             botForumStartThreadRow = -5;
 
             if (needBotForumInfoRow()) {
@@ -32367,26 +32038,11 @@ public class ChatActivity extends BaseFragment implements
                 rowCount += messages.size();
                 messagesEndRow = rowCount;
 
-                if (currentUser != null && !UserObject.isBot(currentUser) && !UserObject.isReplyUser(currentUser) && !UserInfoCell.isEmpty(getMessagesController().getPeerSettings(currentUser.id)) && !MessagesController.isSupportUser(currentUser) && chatMode == MODE_DEFAULT && endReached[0]) {
-                    final TLRPC.PeerSettings peerSettings = getMessagesController().getPeerSettings(currentUser.id);
-                    if (peerSettings.name_change_date != 0 && peerSettings.photo_change_date != 0) {
-                        if (peerSettings.name_change_date < peerSettings.photo_change_date) {
-                            userNameTimeRow = rowCount++;
-                            userPhotoTimeRow = rowCount++;
-                        } else {
-                            userPhotoTimeRow = rowCount++;
-                            userNameTimeRow = rowCount++;
-                        }
-                    } else {
-                        if (peerSettings.name_change_date != 0) {
-                            userNameTimeRow = rowCount++;
-                        }
-                        if (peerSettings.photo_change_date != 0) {
-                            userPhotoTimeRow = rowCount++;
-                        }
-                    }
-                    userInfoRow = rowCount++;
-                } else if ((UserObject.isReplyUser(currentUser) || currentUser != null && currentUser.bot && !MessagesController.isSupportUser(currentUser) && chatMode == MODE_DEFAULT) && endReached[0]) {
+                // LoogriGram: no card on a new user's chat (phone country,
+                // registration month, common groups) nor its "changed name" and
+                // "changed photo" lines - every user is new here since contacts
+                // went (the user, 2026-12-10).
+                if ((UserObject.isReplyUser(currentUser) || currentUser != null && currentUser.bot && !MessagesController.isSupportUser(currentUser) && chatMode == MODE_DEFAULT) && endReached[0]) {
                     botInfoRow = rowCount++;
                 }
 
@@ -32406,9 +32062,9 @@ public class ChatActivity extends BaseFragment implements
                 messagesStartRow = 0;
                 messagesEndRow = 0;
 
-                if (currentUser != null && !UserObject.isBot(currentUser) && !UserObject.isReplyUser(currentUser) && !UserInfoCell.isEmpty(getMessagesController().getPeerSettings(currentUser.id)) && !MessagesController.isSupportUser(currentUser) && chatMode == MODE_DEFAULT) {
-                    userInfoRow = rowCount++;
-                } else if (UserObject.isReplyUser(currentUser) || currentUser != null && currentUser.bot && !MessagesController.isSupportUser(currentUser) && chatMode == MODE_DEFAULT) {
+                // LoogriGram: no new user's info card - every user is new here
+                // since contacts went (the user, 2026-12-10).
+                if (UserObject.isReplyUser(currentUser) || currentUser != null && currentUser.bot && !MessagesController.isSupportUser(currentUser) && chatMode == MODE_DEFAULT) {
                     botInfoRow = rowCount++;
                 }
             }
@@ -32451,12 +32107,6 @@ public class ChatActivity extends BaseFragment implements
                 return 3;
             } else if (position == hintRow) {
                 return 4;
-            } else if (position == userInfoRow) {
-                return 6;
-            } else if (position == userPhotoTimeRow) {
-                return 7;
-            } else if (position == userNameTimeRow) {
-                return 8;
             } else if (position == botForumStartThreadRow) {
                 return 9;
             } else if (position == hintRow2) {
@@ -32741,10 +32391,8 @@ public class ChatActivity extends BaseFragment implements
                 });
             } else if (viewType == 4) {
                 view = new ChatLoadingCell(mContext, contentView, themeDelegate);
-            } else if (viewType == 6) {
-                view = new UserInfoCell(mContext, currentAccount, themeDelegate);
-            } else if (viewType == 7) {
-                view = new ChatActionCell(mContext, false, themeDelegate);
+                // LoogriGram: no new user's info card - every user is new here
+                // since contacts went (the user, 2026-12-10).
             } else if (viewType == 8) {
                 view = new BotAskCell(mContext, currentAccount, themeDelegate) {
                     @Override
@@ -32785,23 +32433,11 @@ public class ChatActivity extends BaseFragment implements
             } else if (position == botForumStartThreadRow) {
                 BotAskCell cell = (BotAskCell) holder.itemView;
                 cell.setDialogId(getDialogId());
-            } else if (position == userInfoRow) {
-                UserInfoCell infoView = (UserInfoCell) holder.itemView;
-                final long dialogId = currentEncryptedChat != null ? currentEncryptedChat.user_id : getDialogId();
-                infoView.set(dialogId, getMessagesController().getPeerSettings(dialogId));
             } else if (position == loadingDownRow || position == loadingUpRow) {
                 ChatLoadingCell loadingCell = (ChatLoadingCell) holder.itemView;
                 loadingCell.setProgressVisible(loadsCount > 1);
-            } else if (position == userNameTimeRow) {
-                final TLRPC.PeerSettings settings = getMessagesController().getPeerSettings(getDialogId());
-                if (settings == null) return;
-                ChatActionCell actionCell = (ChatActionCell) holder.itemView;
-                actionCell.setCustomText(LocaleController.formatString(R.string.ContactInfoUserUpdatedName, LocaleController.formatRelativeDate(getConnectionsManager().getCurrentTime() - settings.name_change_date)));
-            } else if (position == userPhotoTimeRow) {
-                final TLRPC.PeerSettings settings = getMessagesController().getPeerSettings(getDialogId());
-                if (settings == null) return;
-                ChatActionCell actionCell = (ChatActionCell) holder.itemView;
-                actionCell.setCustomText(LocaleController.formatString(R.string.ContactInfoUserUpdatedPhoto, LocaleController.formatRelativeDate(getConnectionsManager().getCurrentTime() - settings.photo_change_date)));
+                // LoogriGram: no new user's info card - every user is new here
+                // since contacts went (the user, 2026-12-10).
             } else if (position == hintRow) {
                 ChatActionCell actionCell = (ChatActionCell) holder.itemView;
                 createHint2MessageObject();
@@ -33373,10 +33009,6 @@ public class ChatActivity extends BaseFragment implements
                 return messages.get(position - messagesStartRow).contentType;
             } else if (position == botInfoRow) {
                 return 3;
-            } else if (position == userInfoRow) {
-                return 6;
-            } else if (position == userNameTimeRow || position == userPhotoTimeRow) {
-                return 7;
             } else if (position == botForumStartThreadRow) {
                 return 8;
             }
@@ -36929,10 +36561,8 @@ public class ChatActivity extends BaseFragment implements
         }
     };
 
-    public void openThisProfile() {
-        if (avatarContainer == null) return;
-        avatarContainer.openProfile(true);
-    }
+    // LoogriGram: no openThisProfile() - only a new user's info card used it;
+    // every user is new here since contacts went (the user, 2026-12-10).
 
     private void openUserProfile(long uid) {
         if (uid < 0) {
@@ -37679,10 +37309,8 @@ public class ChatActivity extends BaseFragment implements
         themeDescriptions.add(new ThemeDescription(pinnedMessageTextView, ThemeDescription.FLAG_TEXTCOLOR, null, null, null, null, Theme.key_chat_topPanelMessage));
         themeDescriptions.add(new ThemeDescription(alertNameTextView, ThemeDescription.FLAG_TEXTCOLOR, null, null, null, null, Theme.key_chat_topPanelTitle));
         themeDescriptions.add(new ThemeDescription(alertTextView, ThemeDescription.FLAG_TEXTCOLOR, null, null, null, null, Theme.key_chat_topPanelMessage));
-        themeDescriptions.add(new ThemeDescription(closeReportSpam, ThemeDescription.FLAG_IMAGECOLOR, null, null, null, null, Theme.key_chat_topPanelClose));
-        themeDescriptions.add(new ThemeDescription(addToContactsButton, ThemeDescription.FLAG_TEXTCOLOR, null, null, null, null, Theme.key_chat_addContact));
-        themeDescriptions.add(new ThemeDescription(reportSpamButton, ThemeDescription.FLAG_TEXTCOLOR | ThemeDescription.FLAG_CHECKTAG, null, null, null, null, Theme.key_text_RedBold));
-        themeDescriptions.add(new ThemeDescription(reportSpamButton, ThemeDescription.FLAG_TEXTCOLOR | ThemeDescription.FLAG_CHECKTAG, null, null, null, null, Theme.key_chat_addContact));
+        themeDescriptions.add(new ThemeDescription(closeTopChatPanel, ThemeDescription.FLAG_IMAGECOLOR, null, null, null, null, Theme.key_chat_topPanelClose));
+        themeDescriptions.add(new ThemeDescription(addMembersButton, ThemeDescription.FLAG_TEXTCOLOR, null, null, null, null, Theme.key_chat_addContact));
 
         themeDescriptions.add(new ThemeDescription(replyCloseImageView, ThemeDescription.FLAG_IMAGECOLOR, null, null, null, null, Theme.key_glass_defaultIcon));
         themeDescriptions.add(new ThemeDescription(null, 0, null, null, null, selectedBackgroundDelegate, Theme.key_chat_replyPanelName));
@@ -37736,8 +37364,6 @@ public class ChatActivity extends BaseFragment implements
 
         themeDescriptions.add(new ThemeDescription(floatingDateView, 0, null, null, null, null, Theme.key_chat_serviceText));
         themeDescriptions.add(new ThemeDescription(floatingDateView, 0, null, null, null, null, Theme.key_chat_serviceBackground));
-        themeDescriptions.add(new ThemeDescription(infoTopView, 0, null, null, null, null, Theme.key_chat_serviceText));
-        themeDescriptions.add(new ThemeDescription(infoTopView, 0, null, null, null, null, Theme.key_chat_serviceBackground));
 
         themeDescriptions.add(new ThemeDescription(null, 0, null, null, null, selectedBackgroundDelegate, Theme.key_chat_attachIcon));
         themeDescriptions.add(new ThemeDescription(null, 0, null, null, null, selectedBackgroundDelegate, Theme.key_chat_attachGalleryBackground));

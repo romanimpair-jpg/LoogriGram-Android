@@ -556,7 +556,9 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
                 if (UserObject.isBotForum(user)) {
                     args.putLong("topic_id", parentFragment.getTopicId());
                 }
-                args.putBoolean("reportSpam", parentFragment.hasReportSpam());
+                // LoogriGram: no "reportSpam" for the profile's Block - the
+                // chat's report bar is gone; every user is new here since
+                // contacts went (the user, 2026-12-10).
                 args.putInt("actionBarColor", getThemedColor(Theme.key_actionBarDefault));
                 final ProfileActivity fragment = new ProfileActivity(args, sharedMediaPreloader);
                 if (!monoforum) {

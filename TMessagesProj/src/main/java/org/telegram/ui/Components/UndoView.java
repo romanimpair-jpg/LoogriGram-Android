@@ -127,7 +127,9 @@ public class UndoView extends FrameLayout {
     public final static int ACTION_ADDED_TO_FOLDER = 20;
     public final static int ACTION_REMOVED_FROM_FOLDER = 21;
     public final static int ACTION_PROFILE_PHOTO_CHANGED = 22;
-    public final static int ACTION_CHAT_UNARCHIVED = 23;
+    // LoogriGram: no ACTION_CHAT_UNARCHIVED (23) - only the chat bar's
+    // Unarchive showed it; every user is new here since contacts went (the
+    // user, 2026-12-10).
     public final static int ACTION_PROXIMITY_SET = 24;
     public final static int ACTION_PROXIMITY_REMOVED = 25;
     public final static int ACTION_CLEAR_FEW = 26;
@@ -343,7 +345,7 @@ public class UndoView extends FrameLayout {
                 currentAction == ACTION_ARCHIVE_PINNED || currentAction == ACTION_PROXY_ADDED || currentAction == ACTION_OWNER_TRANSFERED_CHANNEL ||
                 currentAction == ACTION_OWNER_TRANSFERED_GROUP || currentAction == ACTION_QUIZ_CORRECT || currentAction == ACTION_QUIZ_INCORRECT || currentAction == ACTION_CACHE_WAS_CLEARED ||
                 currentAction == ACTION_ADDED_TO_FOLDER || currentAction == ACTION_REMOVED_FROM_FOLDER || currentAction == ACTION_PROFILE_PHOTO_CHANGED ||
-                currentAction == ACTION_CHAT_UNARCHIVED || currentAction == ACTION_VOIP_MUTED || currentAction == ACTION_VOIP_UNMUTED || currentAction == ACTION_VOIP_REMOVED || currentAction == ACTION_VOIP_KICKED ||
+                currentAction == ACTION_VOIP_MUTED || currentAction == ACTION_VOIP_UNMUTED || currentAction == ACTION_VOIP_REMOVED || currentAction == ACTION_VOIP_KICKED ||
                 currentAction == ACTION_VOIP_LINK_COPIED || currentAction == ACTION_VOIP_INVITED || currentAction == ACTION_VOIP_MUTED_FOR_YOU || currentAction == ACTION_VOIP_UNMUTED_FOR_YOU ||
                 currentAction == ACTION_REPORT_SENT || currentAction == ACTION_VOIP_USER_CHANGED || currentAction == ACTION_VOIP_CAN_NOW_SPEAK || currentAction == ACTION_VOIP_RECORDING_STARTED ||
                 currentAction == ACTION_VOIP_RECORDING_FINISHED || currentAction == ACTION_VOIP_SOUND_MUTED || currentAction == ACTION_VOIP_SOUND_UNMUTED ||
@@ -772,10 +774,6 @@ public class UndoView extends FrameLayout {
                         }
                     }
                 }
-                subInfoText = null;
-                icon = R.raw.contact_check;
-            } else if (action == ACTION_CHAT_UNARCHIVED) {
-                infoText = LocaleController.getString(R.string.ChatWasMovedToMainList);
                 subInfoText = null;
                 icon = R.raw.contact_check;
             } else if (action == ACTION_ARCHIVE_HIDDEN) {

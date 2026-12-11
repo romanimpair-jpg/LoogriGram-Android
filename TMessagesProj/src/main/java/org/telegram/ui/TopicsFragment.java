@@ -14,8 +14,6 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
-import android.graphics.PorterDuff;
-import android.graphics.PorterDuffColorFilter;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.drawable.BitmapDrawable;
@@ -147,8 +145,6 @@ import java.util.concurrent.CountDownLatch;
 
 public class TopicsFragment extends BaseFragment implements NotificationCenter.NotificationCenterDelegate, ChatActivityInterface, RightSlidingDialogContainer.BaseFragmentWithFullscreen, MainTabsActivity.TabFragmentDelegate {
 
-    private final static int BOTTOM_BUTTON_TYPE_JOIN = 0;
-    private final static int BOTTOM_BUTTON_TYPE_REPORT = 1;
     final long chatId;
     ArrayList<Item> forumTopics = new ArrayList<>();
 
@@ -208,7 +204,6 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
     TLRPC.ChatFull chatFull;
     boolean canShowCreateTopic;
     private UnreadCounterTextView bottomOverlayChatText;
-    private int bottomButtonType;
     private TopicsRecyclerView recyclerListView;
     private RecyclerAnimationScrollHelper scrollHelper;
     private ItemTouchHelper itemTouchHelper;
@@ -289,7 +284,6 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
 
     private DialogsActivityTopPanelLayout topPanelLayout;
     private boolean canShowProgress;
-    private ImageView closeReportSpam;
 
     @Override
     public View getFullscreenView() {
@@ -1360,40 +1354,15 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
         bottomOverlayChatText = new UnreadCounterTextView(context);
         bottomOverlayContainer.addView(bottomOverlayChatText);
         contentView.addView(bottomOverlayContainer, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 51, Gravity.BOTTOM));
-        bottomOverlayChatText.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (bottomButtonType == BOTTOM_BUTTON_TYPE_REPORT) {
-                    AlertsCreator.showBlockReportSpamAlert(TopicsFragment.this, -chatId, null, getCurrentChat(), null, false, chatFull, param -> {
-                        if (param == 0) {
-                            updateChatInfo();
-                        } else {
-                            finishFragment();
-                        }
-                    }, getResourceProvider());
-                } else {
-                    joinToGroup();
-                }
-            }
-        });
+        // LoogriGram: the bottom bar only joins; its Report spam and leave for
+        // a forum we were added to, and the close button beside it, are gone -
+        // every user is new here since contacts went (the user, 2026-12-10).
+        bottomOverlayChatText.setOnClickListener(v -> joinToGroup());
 
         bottomOverlayProgress = new RadialProgressView(context, themeDelegate);
         bottomOverlayProgress.setSize(AndroidUtilities.dp(22));
         bottomOverlayProgress.setVisibility(View.INVISIBLE);
         bottomOverlayContainer.addView(bottomOverlayProgress, LayoutHelper.createFrame(30, 30, Gravity.CENTER));
-
-        closeReportSpam = new ImageView(context);
-        closeReportSpam.setImageResource(R.drawable.miniplayer_close);
-        closeReportSpam.setContentDescription(getString(R.string.Close));
-        closeReportSpam.setBackground(Theme.AdaptiveRipple.circle(getThemedColor(Theme.key_chat_topPanelClose)));
-        closeReportSpam.setColorFilter(new PorterDuffColorFilter(getThemedColor(Theme.key_chat_topPanelClose), PorterDuff.Mode.MULTIPLY));
-        closeReportSpam.setScaleType(ImageView.ScaleType.CENTER);
-        bottomOverlayContainer.addView(closeReportSpam, LayoutHelper.createFrame(36, 36, Gravity.RIGHT | Gravity.TOP, 0, 6, 2, 0));
-        closeReportSpam.setOnClickListener(v -> {
-            getMessagesController().hidePeerSettingsBar(-chatId, null, getCurrentChat());
-            updateChatInfo();
-        });
-        closeReportSpam.setVisibility(View.GONE);
 
         updateChatInfo();
 
@@ -2544,11 +2513,8 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
             avatarContainer.setChatAvatar(chatLocal);
         }
 
-        long dialog_id = -chatId;
-        SharedPreferences preferences = MessagesController.getNotificationsSettings(currentAccount);
-        boolean show = preferences.getInt("dialog_bar_vis3" + dialog_id, 0) == 2;
-        boolean showReport = preferences.getBoolean("dialog_bar_report" + (-chatId), false);
-        boolean showBlock = preferences.getBoolean("dialog_bar_block" + (-chatId), false);
+        // LoogriGram: no Report spam and leave bar - every user is new here
+        // since contacts went (the user, 2026-12-10).
 
         if (!openedForSelect) {
             if (chatLocal != null) {
@@ -2589,7 +2555,6 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
             bottomOverlayChatText.setEnabled(false);
             AndroidUtilities.updateViewVisibilityAnimated(bottomOverlayProgress, false, 0.5f, animated);
             AndroidUtilities.updateViewVisibilityAnimated(bottomOverlayChatText, true, 0.5f, animated);
-            setButtonType(BOTTOM_BUTTON_TYPE_JOIN);
         } else if (chatLocal != null && !openedForSelect && (ChatObject.isNotInChat(chatLocal) || getMessagesController().isJoiningChannel(chatLocal.id))) {
             bottomPannelVisibleLocal = true;
 
@@ -2608,17 +2573,6 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
 
             AndroidUtilities.updateViewVisibilityAnimated(bottomOverlayProgress, showProgress, 0.5f, animated);
             AndroidUtilities.updateViewVisibilityAnimated(bottomOverlayChatText, !showProgress, 0.5f, animated);
-            setButtonType(BOTTOM_BUTTON_TYPE_JOIN);
-        } else if (show && (showBlock || showReport)) {
-            bottomOverlayChatText.setText(getString(R.string.ReportSpamAndLeaveNoCaps));
-            bottomOverlayChatText.setClickable(true);
-            bottomOverlayChatText.setEnabled(true);
-
-            AndroidUtilities.updateViewVisibilityAnimated(bottomOverlayProgress, false, 0.5f, false);
-            AndroidUtilities.updateViewVisibilityAnimated(bottomOverlayChatText, true, 0.5f, false);
-
-            setButtonType(BOTTOM_BUTTON_TYPE_REPORT);
-            bottomPannelVisibleLocal = true;
         } else {
             bottomPannelVisibleLocal = false;
         }
@@ -2664,15 +2618,6 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
         archiveSubmenu.setVisibility(ChatFiling.canArchive(currentAccount, dialogId) ? View.VISIBLE : View.GONE);
         archiveSubmenu.setTextAndIcon(getString(archived ? R.string.Unarchive : R.string.Archive), archived ? R.drawable.msg_unarchive : R.drawable.msg_archive);
         addToFolderSubmenu.setVisibility(ChatFiling.canAddToFolder(currentAccount, dialogId) ? View.VISIBLE : View.GONE);
-    }
-
-    private void setButtonType(int bottomButtonType) {
-        if (this.bottomButtonType != bottomButtonType) {
-            this.bottomButtonType = bottomButtonType;
-            bottomOverlayChatText.setTextColorKey(bottomButtonType == BOTTOM_BUTTON_TYPE_JOIN ? Theme.key_chat_fieldOverlayText : Theme.key_text_RedBold);
-            closeReportSpam.setVisibility(bottomButtonType == BOTTOM_BUTTON_TYPE_REPORT ? View.VISIBLE : View.GONE);
-            updateChatInfo();
-        }
     }
 
     private void updateSubtitle() {

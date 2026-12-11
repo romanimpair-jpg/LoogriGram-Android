@@ -10,7 +10,6 @@ package org.telegram.messenger;
 
 import android.app.Activity;
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.text.TextUtils;
 import android.util.SparseArray;
 import android.util.SparseIntArray;
@@ -205,11 +204,9 @@ public class SecretChatHelper extends BaseController {
             dialog.last_message_date = update.date;
             getMessagesController().putEncryptedChat(newChat, false);
             AndroidUtilities.runOnUIThread(() -> {
-                if (dialog.folder_id == 1) {
-                    SharedPreferences.Editor editor = MessagesController.getNotificationsSettings(currentAccount).edit();
-                    editor.putBoolean("dialog_bar_archived" + dialog_id, true);
-                    editor.commit();
-                }
+                // LoogriGram: an auto-archived secret chat no longer flags the
+                // chat bar's Unarchive, which is gone - every user is new here
+                // since contacts went (the user, 2026-12-10).
                 getMessagesController().dialogs_dict.put(dialog.id, dialog);
                 getMessagesController().allDialogs.add(dialog);
                 getMessagesController().sortDialogs(null);

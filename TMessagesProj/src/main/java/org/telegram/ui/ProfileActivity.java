@@ -394,7 +394,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private long dialogId;
     private boolean creatingChat;
     private boolean userBlocked;
-    private boolean reportSpam;
     private long mergeDialogId;
     private boolean expandPhoto;
     private boolean needSendMessage;
@@ -402,7 +401,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private boolean isTopic;
     private boolean openSimilar;
     public boolean myProfile;
-    public boolean openCommonChats;
 
     private boolean scrolling;
 
@@ -1848,9 +1846,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         reportReactionMessageId = arguments.getInt("report_reaction_message_id", 0);
         reportReactionFromDialogId = arguments.getLong("report_reaction_from_dialog_id", 0);
         vcardPhone = PhoneFormat.stripExceptNumbers(arguments.getString("vcard_phone"));
-        reportSpam = arguments.getBoolean("reportSpam", false);
         myProfile = arguments.getBoolean("my_profile", false);
-        openCommonChats = arguments.getBoolean("open_common", false);
         hasMainTabs = arguments.getBoolean("hasMainTabs", false);
         if (!expandPhoto) {
             expandPhoto = arguments.getBoolean("expandPhoto", false);
@@ -3094,9 +3090,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
         final ArrayList<Integer> users = chatInfo != null && chatInfo.participants != null && chatInfo.participants.participants.size() > 5 ? sortedUsers : null;
         int initialTab = -1;
-        if (openCommonChats) {
-            initialTab = SharedMediaLayout.TAB_COMMON_GROUPS;
-        } else if (openSimilar) {
+        // LoogriGram: nothing opens a profile on its common groups now - only a
+        // new user's info card did; every user is new here since contacts went
+        // (the user, 2026-12-10).
+        if (openSimilar) {
             initialTab = SharedMediaLayout.TAB_RECOMMENDED_CHANNELS;
         } else if (users != null) {
             initialTab = SharedMediaLayout.TAB_GROUPUSERS;
@@ -4224,7 +4221,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             }
         });
 
-        if (openSimilar || openCommonChats) {
+        if (openSimilar) {
             updateRowsIds();
             scrollToSharedMedia();
             savedScrollToSharedMedia = true;
@@ -5152,34 +5149,25 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     BulletinFactory.createBanBulletin(ProfileActivity.this, false).show();
                 }
             } else {
-                if (reportSpam) {
-                    AlertsCreator.showBlockReportSpamAlert(ProfileActivity.this, userId, user, null, currentEncryptedChat, false, null, param -> {
-                        if (param == 1) {
-                            getNotificationCenter().removeObserver(ProfileActivity.this, NotificationCenter.closeChats);
-                            getNotificationCenter().postNotificationName(NotificationCenter.closeChats);
-                            playProfileAnimation = 0;
-                            finishFragment();
-                        } else {
-                            getNotificationCenter().postNotificationName(NotificationCenter.peerSettingsDidLoad, userId);
-                        }
-                    }, resourcesProvider);
-                } else {
-                    AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity(), resourcesProvider);
-                    builder.setTitle(LocaleController.getString(R.string.BlockUser));
-                    builder.setMessage(AndroidUtilities.replaceTags(formatString("AreYouSureBlockContact2", R.string.AreYouSureBlockContact2, ContactsController.formatName(user.first_name, user.last_name))));
-                    builder.setPositiveButton(LocaleController.getString(R.string.BlockContact), (dialogInterface, i) -> {
-                        getMessagesController().blockPeer(userId);
-                        if (BulletinFactory.canShowBulletin(ProfileActivity.this)) {
-                            BulletinFactory.createBanBulletin(ProfileActivity.this, true).show();
-                        }
-                    });
-                    builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
-                    AlertDialog dialog = builder.create();
-                    showDialog(dialog);
-                    TextView button = (TextView) dialog.getButton(DialogInterface.BUTTON_POSITIVE);
-                    if (button != null) {
-                        button.setTextColor(getThemedColor(Theme.key_text_RedBold));
+                // LoogriGram: Block always asks plainly; the block-and-report
+                // alert it showed while the chat's report bar was up is gone -
+                // every user is new here since contacts went (the user,
+                // 2026-12-10).
+                AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity(), resourcesProvider);
+                builder.setTitle(LocaleController.getString(R.string.BlockUser));
+                builder.setMessage(AndroidUtilities.replaceTags(formatString("AreYouSureBlockContact2", R.string.AreYouSureBlockContact2, ContactsController.formatName(user.first_name, user.last_name))));
+                builder.setPositiveButton(LocaleController.getString(R.string.BlockContact), (dialogInterface, i) -> {
+                    getMessagesController().blockPeer(userId);
+                    if (BulletinFactory.canShowBulletin(ProfileActivity.this)) {
+                        BulletinFactory.createBanBulletin(ProfileActivity.this, true).show();
                     }
+                });
+                builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
+                AlertDialog dialog = builder.create();
+                showDialog(dialog);
+                TextView button = (TextView) dialog.getButton(DialogInterface.BUTTON_POSITIVE);
+                if (button != null) {
+                    button.setTextColor(getThemedColor(Theme.key_text_RedBold));
                 }
             }
         } else {

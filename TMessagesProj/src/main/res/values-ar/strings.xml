@@ -931,8 +931,6 @@
     <string name="ActionUserWithinRadius">un1 الآن على بعد %1$s منك</string>
     <string name="ActionUserWithinYouRadius">أنت الآن على بعد %1$s من un1</string>
     <string name="ActionUserWithinOtherRadius">الآن un1 على بعد %1$s منك un2</string>
-    <string name="ActionUserInvitedToGroup">دعاك un1 إلى هذه المجموعة</string>
-    <string name="ActionUserInvitedToChannel">دعاك un1 إلى هذه القناة</string>
     <string name="ActionGroupCallStarted">بدأ un1 محادثة&#160;مرئية</string>
     <string name="ActionGroupCallStartedByYou">أنت بدأت محادثة&#160;مرئية</string>
     <string name="ActionGroupCallScheduled">تمت جدولة المحادثة المرئية إلى %1$s</string>
