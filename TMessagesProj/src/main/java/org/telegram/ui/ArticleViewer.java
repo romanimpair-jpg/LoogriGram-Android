@@ -15480,13 +15480,15 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
         public void attach(PageLayout pageLayout) {
             if (pageLayout == null) return;
 
+            // LoogriGram: a browser page is never origin-locked; the lock is now
+            // stated with each URL (upstream 12.10.2), ported 2026-12-10.
             if (webView != null) {
                 webView.onResume();
-                pageLayout.webViewContainer.replaceWebView(UserConfig.selectedAccount, webView, proxy);
+                pageLayout.webViewContainer.replaceWebView(UserConfig.selectedAccount, webView, proxy, lastUrl, false);
                 pageLayout.setWebBgColor(true, actionBarColor);
                 pageLayout.setWebBgColor(false, backgroundColor);
             } else if (lastUrl != null) {
-                pageLayout.webViewContainer.loadUrl(UserConfig.selectedAccount, lastUrl);
+                pageLayout.webViewContainer.loadUrl(UserConfig.selectedAccount, lastUrl, false);
             }
         }
         

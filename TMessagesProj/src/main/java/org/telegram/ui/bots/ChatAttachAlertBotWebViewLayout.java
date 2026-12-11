@@ -553,10 +553,9 @@ public class ChatAttachAlertBotWebViewLayout extends ChatAttachAlert.AttachAlert
             if (response instanceof TLRPC.TL_webViewResultUrl) {
                 TLRPC.TL_webViewResultUrl resultUrl = (TLRPC.TL_webViewResultUrl) response;
                 queryId = resultUrl.query_id;
-                if (resultUrl.same_origin) {
-                    webViewContainer.setTrustedOrigin(resultUrl.url);
-                }
-                webViewContainer.loadUrl(currentAccount, resultUrl.url);
+                // LoogriGram: the origin lock goes in with the URL (upstream
+                // 12.10.2), ported 2026-12-10.
+                webViewContainer.loadUrl(currentAccount, resultUrl.url, resultUrl.same_origin);
 
                 AndroidUtilities.runOnUIThread(pollRunnable);
             }

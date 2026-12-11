@@ -940,6 +940,10 @@ public class BottomSheetTabs extends FrameLayout {
         public BotWebViewContainer.MyWebView webView;
         public View view2;
         public Object proxy;
+        // LoogriGram: a minimized mini app keeps its origin lock until restored
+        // (upstream 12.10.2), ported 2026-12-10.
+        public boolean sameOrigin;
+        public String trustedOrigin;
         public int viewWidth, viewHeight;
         public int viewScroll;
         public boolean expanded;

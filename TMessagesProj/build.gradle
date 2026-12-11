@@ -74,6 +74,13 @@ dependencies {
     implementation "androidx.sharetarget:sharetarget:1.2.0"
     implementation 'androidx.interpolator:interpolator:1.0.0'
     implementation 'androidx.biometric:biometric:1.1.0'
+    // LoogriGram: upstream's, from 12.10.2, ported 2026-12-10 and pinned to its
+    // version. Mini apps talk to the app through its WebMessageListener, which
+    // says which origin sent each message, instead of addJavascriptInterface,
+    // which every frame of the page could call anonymously. Plain AndroidX, no
+    // Play Services; its own dependencies (annotation, annotation-experimental,
+    // core, jspecify) already come with androidx.core at equal or newer versions.
+    implementation 'androidx.webkit:webkit:1.14.0'
     implementation "androidx.credentials:credentials:1.6.0-alpha04"
     // LoogriGram: androidx.car.app is gone with Android Auto. Everything it
     // supplied transitively that this tree imports - lifecycle, fragment,
