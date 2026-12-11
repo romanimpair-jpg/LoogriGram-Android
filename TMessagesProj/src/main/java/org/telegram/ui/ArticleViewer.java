@@ -5024,7 +5024,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
         textSelectionHelper.setParentView(pages[0].listView);
         if (MessagesController.getInstance(currentAccount).getTranslateController().isContextTranslateEnabled()) {
             textSelectionHelper.setOnTranslate((text, fromLang, toLang, onAlertDismiss) -> {
-                TranslateAlert2.showAlert(parentActivity, parentFragment, currentAccount, fromLang, toLang, text, null, false, null, onAlertDismiss);
+                TranslateAlert2.showAlert(parentActivity, parentFragment, currentAccount, fromLang, toLang, text, null, null, onAlertDismiss);
 //                final TranslateAlert3 alert =
 //                    new TranslateAlert3(parentActivity, parentFragment != null ? parentFragment.getResourceProvider() : getResourcesProvider())
 //                        .setText(fromLang, text);

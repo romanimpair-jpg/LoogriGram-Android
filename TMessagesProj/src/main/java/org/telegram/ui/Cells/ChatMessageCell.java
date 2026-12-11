@@ -26,7 +26,6 @@ import android.animation.ObjectAnimator;
 import android.animation.PropertyValuesHolder;
 import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
-import android.app.Activity;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
@@ -83,7 +82,6 @@ import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.view.ViewStructure;
-import android.view.Window;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityManager;
 import android.view.accessibility.AccessibilityNodeInfo;
@@ -112,7 +110,6 @@ import org.telegram.messenger.DownloadController;
 import org.telegram.messenger.Emoji;
 import org.telegram.messenger.FileLoader;
 import org.telegram.messenger.FileLog;
-import org.telegram.messenger.FlagSecureReason;
 import org.telegram.messenger.ImageLoader;
 import org.telegram.messenger.ImageLocation;
 import org.telegram.messenger.ImageReceiver;
@@ -1672,7 +1669,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     private AnimatedFloat roundVideoPlayPipFloat = new AnimatedFloat(this, 200, CubicBezierInterpolator.EASE_OUT);
     private Paint roundVideoPipPaint;
 
-    private FlagSecureReason flagSecure;
+    // LoogriGram: the screenshot block for protected and view-once messages is gone -
+    // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
 
     public boolean makeVisibleAfterChange;
 
@@ -5888,9 +5886,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         reactionsLayoutInBubble.onDetachFromWindow();
         statusDrawableAnimationInProgress = false;
 
-        if (flagSecure != null) {
-            flagSecure.detach();
-        }
+        // LoogriGram: no screenshot block to lift -
+        // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
 
         if (mediaSpoilerEffect2 != null) {
             mediaSpoilerEffect2.detach(this);
@@ -5992,10 +5989,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             toSeekBarProgress = showSeekbar ? 1f : 0f;
         }
         reactionsLayoutInBubble.onAttachToWindow();
-        if (flagSecure != null) {
-            flagSecure.attach();
-        }
-        updateFlagSecure();
+        // LoogriGram: no screenshot block to apply -
+        // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
 
         if (mediaSpoilerEffect2 != null) {
             if (mediaSpoilerEffect2.destroyed) {
@@ -9949,7 +9944,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
 
         highlightCaptionToSetStart = highlightCaptionToSetEnd = -1;
 
-        updateFlagSecure();
+        // LoogriGram: no screenshot block to re-check for the new message -
+        // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
     }
 
     public void checkPollFileState() {
@@ -10679,26 +10675,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         return LiteMode.isEnabled(LiteMode.FLAG_ANIMATED_STICKERS_CHAT);
     }
 
-    private void updateFlagSecure() {
-        if (flagSecure == null) {
-            Activity activity = AndroidUtilities.findActivity(getContext());
-            Window window = activity == null ? null : activity.getWindow();
-            if (window != null) {
-                flagSecure = new FlagSecureReason(window, () ->
-                    currentMessageObject != null && currentMessageObject.messageOwner != null && (
-                        currentMessageObject.messageOwner.noforwards && !currentMessageObject.isEphemeral() ||
-                        currentMessageObject.isVoiceOnce()
-                    )
-                );
-                if (attachedToWindow) {
-                    flagSecure.attach();
-                }
-            }
-        }
-        if (flagSecure != null) {
-            flagSecure.invalidate();
-        }
-    }
+    // LoogriGram: updateFlagSecure, the per-message screenshot block, is gone -
+    // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
 
     public void checkVideoPlayback(boolean allowStart, Bitmap thumb) {
         if (currentMessageObject.isVideo()) {

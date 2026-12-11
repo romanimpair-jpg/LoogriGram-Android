@@ -4181,7 +4181,8 @@ public class SharedMediaLayout extends FrameLayout implements NotificationCenter
             if (userInfo != null) {
                 if (profileActivity.getMessagesController().isUserNoForwards(userInfo)) {
                     if (fwdRestrictedHint != null) {
-                        fwdRestrictedHint.setText(getString(R.string.ForwardsRestrictedInfoUser));
+                        // LoogriGram: only forwarding is refused now, copying is not (the user, 2026-12-10), so these hints are ours: Telegram's cloud text says both.
+                        fwdRestrictedHint.setText(getString(R.string.LoogriGramForwardsRestrictedUser));
                         fwdRestrictedHint.showForView(v, true);
                     }
                     return;
@@ -4191,8 +4192,8 @@ public class SharedMediaLayout extends FrameLayout implements NotificationCenter
                 TLRPC.Chat chat = profileActivity.getMessagesController().getChat(info.id);
                 if (profileActivity.getMessagesController().isChatNoForwards(chat)) {
                     if (fwdRestrictedHint != null) {
-                        fwdRestrictedHint.setText(ChatObject.isChannel(chat) && !chat.megagroup ? getString(R.string.ForwardsRestrictedInfoChannel) :
-                                getString(R.string.ForwardsRestrictedInfoGroup));
+                        fwdRestrictedHint.setText(ChatObject.isChannel(chat) && !chat.megagroup ? getString(R.string.LoogriGramForwardsRestrictedChannel) :
+                                getString(R.string.LoogriGramForwardsRestrictedGroup));
                         fwdRestrictedHint.showForView(v, true);
                     }
                     return;
@@ -4200,7 +4201,7 @@ public class SharedMediaLayout extends FrameLayout implements NotificationCenter
             }
             if (hasNoforwardsMessage()) {
                 if (fwdRestrictedHint != null) {
-                    fwdRestrictedHint.setText(getString("ForwardsRestrictedInfoBot", R.string.ForwardsRestrictedInfoBot));
+                    fwdRestrictedHint.setText(getString(R.string.LoogriGramForwardsRestrictedBot));
                     fwdRestrictedHint.showForView(v, true);
                 }
                 return;

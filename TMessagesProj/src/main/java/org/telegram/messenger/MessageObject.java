@@ -976,8 +976,10 @@ public class MessageObject {
             return h;
         }
 
-        public void layoutCode(String lng, int codeLength, boolean noforwards) {
-            hasCodeCopyButton = codeLength >= 75 && !noforwards;
+        // LoogriGram: a long code block's Copy button is no longer withheld from protected messages -
+        // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
+        public void layoutCode(String lng, int codeLength) {
+            hasCodeCopyButton = codeLength >= 75;
             if (hasCodeCopyButton) {
                 copyText = new Text(getString(R.string.CopyCode).toUpperCase(), SharedConfig.fontSize - 3, AndroidUtilities.bold());
                 copyIcon = ApplicationLoader.applicationContext.getResources().getDrawable(R.drawable.msg_copy).mutate();
@@ -7560,11 +7562,8 @@ public class MessageObject {
             return;
         }
         boolean hasUrls = applyEntities();
-        boolean noforwards = messageOwner != null && messageOwner.noforwards;
-        if (!noforwards) {
-            final long dialogId = getDialogId();
-            noforwards = MessagesController.getInstance(currentAccount).isPeerNoForwards(dialogId);
-        }
+        // LoogriGram: no protected flag worked out for the code blocks' Copy button -
+        // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
 
         textLayoutBlocks = new ArrayList<>();
         textWidth = 0;
@@ -7758,7 +7757,7 @@ public class MessageObject {
                     block.padBottom = dp(7);
                 }
             } else if (block.code) {
-                block.layoutCode(range.language, range.end - range.start, noforwards);
+                block.layoutCode(range.language, range.end - range.start);
                 block.padTop = dp(4) + block.languageHeight + (block.first ? 0 : dp(5));
                 block.padBottom = dp(4) + (block.last ? 0 : dp(7)) + (block.hasCodeCopyButton ? dp(38) : 0);
             }
@@ -8043,11 +8042,8 @@ public class MessageObject {
         public TextLayoutBlocks(MessageObject messageObject, @NonNull CharSequence text, TextPaint textPaint, int width) {
             this.text = text;
             textWidth = 0;
-            boolean noforwards = messageObject != null && messageObject.messageOwner != null && messageObject.messageOwner.noforwards;
-            if (messageObject != null && !noforwards) {
-                final long dialogId = messageObject.getDialogId();
-                noforwards = MessagesController.getInstance(messageObject.currentAccount).isPeerNoForwards(dialogId);
-            }
+            // LoogriGram: no protected flag worked out for the code blocks' Copy button -
+            // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
 
             hasCode = text instanceof Spanned && ((Spanned) text).getSpans(0, text.length(), CodeHighlighting.Span.class).length > 0;
             hasQuote = text instanceof Spanned && ((Spanned) text).getSpans(0, text.length(), QuoteSpan.QuoteStyleSpan.class).length > 0;
@@ -8209,7 +8205,7 @@ public class MessageObject {
                         block.padBottom = dp(7);
                     }
                 } else if (block.code) {
-                    block.layoutCode(range.language, range.end - range.start, noforwards);
+                    block.layoutCode(range.language, range.end - range.start);
                     block.padTop = dp(4) + block.languageHeight + (block.first ? 0 : dp(5));
                     block.padBottom = dp(4) + (block.last ? 0 : dp(7)) + (block.hasCodeCopyButton ? dp(38) : 0);
                 }

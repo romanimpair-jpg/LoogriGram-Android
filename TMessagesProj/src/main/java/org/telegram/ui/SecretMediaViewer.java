@@ -353,8 +353,8 @@ public class SecretMediaViewer implements NotificationCenter.NotificationCenterD
     private boolean videoWatchedOneTime;
     private boolean closeVideoAfterWatch;
     private boolean isVideo;
-    private long openTime;
-    private long closeTime;
+    // LoogriGram: the open/close times the screenshot detector read are gone -
+    // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
     private boolean disableShowCheck;
     private PhotoViewer.PhotoViewerProvider currentProvider;
     private int videoWidth, videoHeight;
@@ -967,8 +967,8 @@ public class SecretMediaViewer implements NotificationCenter.NotificationCenterD
                 WindowManager.LayoutParams.FLAG_LAYOUT_INSET_DECOR |
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE |
                 WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS;
-        windowLayoutParams.flags |= WindowManager.LayoutParams.FLAG_SECURE;
-        AndroidUtilities.logFlagSecure();
+        // LoogriGram: self-destructing media no longer blocks screenshots -
+        // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
         centerImage.setParentView(containerView);
         centerImage.setForceCrossfade(true);
 
@@ -1387,8 +1387,8 @@ public class SecretMediaViewer implements NotificationCenter.NotificationCenterD
         this.onClose = onClose;
 
         currentProvider = provider;
-        openTime = System.currentTimeMillis();
-        closeTime = 0;
+        // LoogriGram: no open time kept for the screenshot detector -
+        // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
         isActionBarVisible = true;
         isPhotoVisible = true;
         draggingDown = false;
@@ -1963,13 +1963,8 @@ public class SecretMediaViewer implements NotificationCenter.NotificationCenterD
         return photoAnimationInProgress != 0;
     }
 
-    public long getOpenTime() {
-        return openTime;
-    }
-
-    public long getCloseTime() {
-        return closeTime;
-    }
+    // LoogriGram: getOpenTime and getCloseTime, read only by the screenshot detector, are gone -
+    // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
 
     public MessageObject getCurrentMessageObject() {
         return currentMessageObject;
@@ -2008,7 +2003,8 @@ public class SecretMediaViewer implements NotificationCenter.NotificationCenterD
             velocityTracker.recycle();
             velocityTracker = null;
         }
-        closeTime = System.currentTimeMillis();
+        // LoogriGram: no close time kept for the screenshot detector -
+        // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
         final PhotoViewer.PlaceProviderObject object;
         if (currentProvider == null || currentMessageObject.messageOwner.media.photo instanceof TLRPC.TL_photoEmpty || currentMessageObject.messageOwner.media.document instanceof TLRPC.TL_documentEmpty) {
             object = null;

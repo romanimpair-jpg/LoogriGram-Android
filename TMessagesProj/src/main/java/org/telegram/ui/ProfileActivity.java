@@ -127,7 +127,6 @@ import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.Emoji;
 import org.telegram.messenger.FileLoader;
 import org.telegram.messenger.FileLog;
-import org.telegram.messenger.FlagSecureReason;
 import org.telegram.messenger.ImageLoader;
 import org.telegram.messenger.ImageLocation;
 import org.telegram.messenger.ImageReceiver;
@@ -432,7 +431,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private Animator searchViewTransition;
     private boolean searchMode;
 
-    private FlagSecureReason flagSecure;
+    // LoogriGram: the screenshot block for secret and protected chats' profiles is gone -
+    // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
 
     private HashMap<Integer, Integer> positionToOffset = new HashMap<>();
 
@@ -1860,9 +1860,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             if (dialogId != 0) {
                 currentEncryptedChat = getMessagesController().getEncryptedChat(DialogObject.getEncryptedChatId(dialogId));
             }
-            if (flagSecure != null) {
-                flagSecure.invalidate();
-            }
+            // LoogriGram: no screenshot block to re-check -
+            // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
             TLRPC.User user = getMessagesController().getUser(userId);
             if (user == null) {
                 return false;
@@ -1914,9 +1913,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     return false;
                 }
             }
-            if (flagSecure != null) {
-                flagSecure.invalidate();
-            }
+            // LoogriGram: no screenshot block to re-check -
+            // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
 
             if (currentChat.megagroup) {
                 getChannelParticipants(true);
@@ -2212,18 +2210,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         return actionBar;
     }
 
-    @Override
-    public void setParentLayout(INavigationLayout layout) {
-        super.setParentLayout(layout);
-
-        if (flagSecure != null) {
-            flagSecure.detach();
-            flagSecure = null;
-        }
-        if (layout != null && layout.getParentActivity() != null) {
-            flagSecure = new FlagSecureReason(layout.getParentActivity().getWindow(), () -> currentEncryptedChat != null || isPeerNoForwards());
-        }
-    }
+    // LoogriGram: setParentLayout only set up the screenshot block; the override is gone -
+    // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
 
     @Override
     public View createView(Context context) {
@@ -2755,11 +2743,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     isPulledDown = true;
                     NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.needCheckSystemBarColors, true);
                     if (otherItem != null) {
-                        if (!isPeerNoForwards()) {
-                            otherItem.showSubItem(gallery_menu_save);
-                        } else {
-                            otherItem.hideSubItem(gallery_menu_save);
-                        }
+                        // LoogriGram: Save to Gallery is no longer hidden for a protected chat's photos -
+                        // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
+                        otherItem.showSubItem(gallery_menu_save);
                         if (imageUpdater != null) {
                             otherItem.showSubItem(edit_avatar);
                             otherItem.showSubItem(delete_avatar);
@@ -5050,9 +5036,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     BulletinFactory.showError(err);
                 }
             }
-            if (flagSecure != null) {
-                flagSecure.invalidate();
-            }
+            // LoogriGram: no screenshot block to re-check -
+            // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
         });
     }
 
@@ -6302,7 +6287,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     })
                     .addIf(withTranslate[0], R.drawable.msg_translate, getString(R.string.TranslateMessage), () -> {
                         if (!AndroidUtilities.isContextSafe(getContext())) return;
-                        TranslateAlert2.showAlert(getContext(), this, currentAccount, fromLanguage[0], toLang, finalText, null, false, span -> {
+                        TranslateAlert2.showAlert(getContext(), this, currentAccount, fromLanguage[0], toLang, finalText, null, span -> {
                             if (span != null) {
                                 openUrl(span.getURL(), null);
                                 return true;
@@ -7117,11 +7102,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 if (allowPullingDown && (openingAvatar || expandProgress >= 0.33f)) {
                     if (!isPulledDown) {
                         if (otherItem != null) {
-                            if (!isPeerNoForwards()) {
-                                otherItem.showSubItem(gallery_menu_save);
-                            } else {
-                                otherItem.hideSubItem(gallery_menu_save);
-                            }
+                            // LoogriGram: Save to Gallery is no longer hidden for a protected chat's photos -
+                            // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
+                            otherItem.showSubItem(gallery_menu_save);
                             if (imageUpdater != null) {
                                 otherItem.showSubItem(add_photo);
                                 otherItem.showSubItem(edit_avatar);
@@ -7742,9 +7725,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             if (currentEncryptedChat != null && chat.id == currentEncryptedChat.id) {
                 currentEncryptedChat = chat;
                 updateListAnimated(false);
-                if (flagSecure != null) {
-                    flagSecure.invalidate();
-                }
+                // LoogriGram: no screenshot block to re-check -
+                // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
             }
         } else if (id == NotificationCenter.blockedUsersDidLoad) {
             boolean oldValue = userBlocked;
@@ -7804,9 +7786,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     currentChat = newChat;
                     createActionBarMenu(true);
                 }
-                if (flagSecure != null) {
-                    flagSecure.invalidate();
-                }
+                // LoogriGram: no screenshot block to re-check -
+                // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
                 if (currentChat.megagroup && (loadChannelParticipants || !byChannelUsers)) {
                     getChannelParticipants(true);
                 }
@@ -8142,9 +8123,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 }
             }
         }
-        if (flagSecure != null) {
-            flagSecure.attach();
-        }
+        // LoogriGram: no screenshot block to apply -
+        // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
         updateItemsUsername();
         needLayout(false);
     }
@@ -8158,9 +8138,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         if (imageUpdater != null) {
             imageUpdater.onPause();
         }
-        if (flagSecure != null) {
-            flagSecure.detach();
-        }
+        // LoogriGram: no screenshot block to lift -
+        // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
         if (sharedMediaLayout != null) {
             sharedMediaLayout.onPause();
         }
@@ -9713,9 +9692,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             } else {
                 chat = currentChat;
             }
-            if (flagSecure != null) {
-                flagSecure.invalidate();
-            }
+            // LoogriGram: no screenshot block to re-check -
+            // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
 
             // LoogriGram: the profile colour and background emoji were read here; see TopView.
 
@@ -10301,9 +10279,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         } else {
             otherItem.addSubItem(gallery_menu_save, R.drawable.msg_gallery, LocaleController.getString(R.string.SaveToGallery));
         }
-        if (isPeerNoForwards()) {
-            otherItem.hideSubItem(gallery_menu_save);
-        }
+        // LoogriGram: Save to Gallery is no longer hidden for a protected chat's photos -
+        // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
 
         if (userId != 0 && !isBot && !myProfile) {
             otherItem.addSubItem(report, R.drawable.msg_report, LocaleController.getString(R.string.ReportBot)).setColors(getThemedColor(Theme.key_text_RedRegular), getThemedColor(Theme.key_text_RedRegular));
@@ -11950,10 +11927,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 @Override
                 public void onClick(@NonNull View view) {
                     String urlFinal = getMessagesController().linkPrefix + "/" + usernameRaw;
-                    if (currentChat == null || !currentChat.noforwards) {
-                        AndroidUtilities.addToClipboard(urlFinal);
-                        undoView.showWithAction(0, UndoView.ACTION_USERNAME_COPIED, null);
-                    }
+                    // LoogriGram: a username's link is copied in protected chats too -
+                    // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
+                    AndroidUtilities.addToClipboard(urlFinal);
+                    undoView.showWithAction(0, UndoView.ACTION_USERNAME_COPIED, null);
                 }
 
                 @Override
@@ -13931,11 +13908,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     }
 
 
-    public boolean isPeerNoForwards() {
-        return currentChat != null ?
-            getMessagesController().isChatNoForwards(currentChat) :
-            getMessagesController().isUserNoForwards(userInfo);
-    }
+    // LoogriGram: isPeerNoForwards, read only by the screenshot block and the Save to Gallery check, is gone -
+    // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
 
 
     @Override

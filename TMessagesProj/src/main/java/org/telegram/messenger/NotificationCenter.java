@@ -180,7 +180,8 @@ public class NotificationCenter {
     public static final int recordStopped = totalEvents++;
     public static final int recordPaused = totalEvents++;
     public static final int recordResumed = totalEvents++;
-    public static final int screenshotTook = totalEvents++;
+    // LoogriGram: screenshotTook is gone with the screenshot detector that posted it -
+    // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
     public static final int albumsDidLoad = totalEvents++;
     public static final int audioDidSent = totalEvents++;
     public static final int audioRecordTooShort = totalEvents++;

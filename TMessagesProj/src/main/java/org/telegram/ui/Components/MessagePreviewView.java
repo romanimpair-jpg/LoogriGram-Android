@@ -302,8 +302,9 @@ public class MessagePreviewView extends FrameLayout {
 
                 @Override
                 protected boolean canCopy() {
-                    if (isReplyToRichMessage()) return false;
-                    return messagePreviewParams == null || !messagePreviewParams.noforwards;
+                    // LoogriGram: Copy is no longer refused for a protected or secret message -
+                    // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
+                    return !isReplyToRichMessage();
                 }
 
                 @Override

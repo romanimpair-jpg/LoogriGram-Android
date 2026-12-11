@@ -648,10 +648,10 @@ public class ProfileActivity2 extends BaseFragment implements
             @Override
             public void onClick(@NonNull View view) {
                 String urlFinal = getMessagesController().linkPrefix + "/" + usernameRaw;
-                if (chat == null || !chat.noforwards) {
-                    AndroidUtilities.addToClipboard(urlFinal);
-                    BulletinFactory.of(ProfileActivity2.this).createCopyBulletin(getString(R.string.UsernameCopied)).show();
-                }
+                // LoogriGram: a username's link is copied in protected chats too -
+                // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
+                AndroidUtilities.addToClipboard(urlFinal);
+                BulletinFactory.of(ProfileActivity2.this).createCopyBulletin(getString(R.string.UsernameCopied)).show();
             }
 
             @Override

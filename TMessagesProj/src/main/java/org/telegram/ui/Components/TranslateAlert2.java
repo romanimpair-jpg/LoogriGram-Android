@@ -27,7 +27,6 @@ import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.WindowManager;
 import android.view.animation.LinearInterpolator;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -998,18 +997,8 @@ public class TranslateAlert2 extends BottomSheet implements NotificationCenter.N
         this.onLinkPress = onLinkPress;
     }
 
-    public void setNoforwards(boolean noforwards) {
-        if (textView != null) {
-            textView.setTextIsSelectable(!noforwards);
-        }
-        if (noforwards) {
-            getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
-            AndroidUtilities.logFlagSecure();
-        } else {
-            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
-            AndroidUtilities.logFlagSecure();
-        }
-    }
+    // LoogriGram: setNoforwards, which blocked screenshots and selection of a protected message's translation, is gone -
+    // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
 
     @Override
     protected boolean canDismissWithSwipe() {
@@ -1737,7 +1726,9 @@ public class TranslateAlert2 extends BottomSheet implements NotificationCenter.N
         }
     }
 
-    public static TranslateAlert2 showAlert(Context context, BaseFragment fragment, int currentAccount, TLRPC.InputPeer peer, int msgId, String fromLanguage, String toLanguage, CharSequence text, ArrayList<TLRPC.MessageEntity> entities, boolean noforwards, Utilities.CallbackReturn<URLSpan, Boolean> onLinkPress, Runnable onDismiss) {
+    // LoogriGram: the three showAlert forms no longer take a protected flag -
+    // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
+    public static TranslateAlert2 showAlert(Context context, BaseFragment fragment, int currentAccount, TLRPC.InputPeer peer, int msgId, String fromLanguage, String toLanguage, CharSequence text, ArrayList<TLRPC.MessageEntity> entities, Utilities.CallbackReturn<URLSpan, Boolean> onLinkPress, Runnable onDismiss) {
         TranslateAlert2 alert = new TranslateAlert2(context, fromLanguage, toLanguage, text, entities, peer, msgId, null, null) {
             @Override
             public void dismiss() {
@@ -1747,7 +1738,6 @@ public class TranslateAlert2 extends BottomSheet implements NotificationCenter.N
                 }
             }
         };
-        alert.setNoforwards(noforwards);
         alert.setFragment(fragment);
         alert.setOnLinkPress(onLinkPress);
         if (fragment != null) {
@@ -1760,7 +1750,7 @@ public class TranslateAlert2 extends BottomSheet implements NotificationCenter.N
         return alert;
     }
 
-    public static TranslateAlert2 showAlert(Context context, BaseFragment fragment, int currentAccount, TLRPC.InputPeer peer, int msgId, String fromLanguage, String toLanguage, TL_iv.RichMessage richMessage, boolean noforwards, Utilities.CallbackReturn<URLSpan, Boolean> onLinkPress, Runnable onDismiss) {
+    public static TranslateAlert2 showAlert(Context context, BaseFragment fragment, int currentAccount, TLRPC.InputPeer peer, int msgId, String fromLanguage, String toLanguage, TL_iv.RichMessage richMessage, Utilities.CallbackReturn<URLSpan, Boolean> onLinkPress, Runnable onDismiss) {
         if (context == null) {
             return null;
         }
@@ -1773,7 +1763,6 @@ public class TranslateAlert2 extends BottomSheet implements NotificationCenter.N
                 }
             }
         };
-        alert.setNoforwards(noforwards);
         alert.setFragment(fragment);
         alert.setOnLinkPress(onLinkPress);
         if (fragment != null) {
@@ -1786,7 +1775,7 @@ public class TranslateAlert2 extends BottomSheet implements NotificationCenter.N
         return alert;
     }
 
-    public static TranslateAlert2 showAlert(Context context, BaseFragment fragment, int currentAccount, String fromLanguage, String toLanguage, CharSequence text, ArrayList<TLRPC.MessageEntity> entities, boolean noforwards, Utilities.CallbackReturn<URLSpan, Boolean> onLinkPress, Runnable onDismiss) {
+    public static TranslateAlert2 showAlert(Context context, BaseFragment fragment, int currentAccount, String fromLanguage, String toLanguage, CharSequence text, ArrayList<TLRPC.MessageEntity> entities, Utilities.CallbackReturn<URLSpan, Boolean> onLinkPress, Runnable onDismiss) {
         if (context == null) {
             return null;
         }
@@ -1799,7 +1788,6 @@ public class TranslateAlert2 extends BottomSheet implements NotificationCenter.N
                 }
             }
         };
-        alert.setNoforwards(noforwards);
         alert.setFragment(fragment);
         alert.setOnLinkPress(onLinkPress);
         if (fragment != null) {

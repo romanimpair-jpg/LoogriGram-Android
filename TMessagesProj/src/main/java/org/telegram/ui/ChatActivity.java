@@ -147,7 +147,6 @@ import org.telegram.messenger.Emoji;
 import org.telegram.messenger.FactCheckController;
 import org.telegram.messenger.FileLoader;
 import org.telegram.messenger.FileLog;
-import org.telegram.messenger.FlagSecureReason;
 import org.telegram.messenger.HashtagSearchController;
 import org.telegram.messenger.ImageLocation;
 import org.telegram.messenger.ImageReceiver;
@@ -573,7 +572,8 @@ public class ChatActivity extends BaseFragment implements
     private boolean showPinBulletin;
     private int pinBullerinTag;
     protected boolean openKeyboardOnAttachMenuClose;
-    private FlagSecureReason flagSecure;
+    // LoogriGram: the screenshot block for secret and protected chats is gone -
+    // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
     public boolean isFullyVisible;
 
     private MessageObject hintMessageObject;
@@ -911,8 +911,8 @@ public class ChatActivity extends BaseFragment implements
     private int botsCount;
     private boolean hasBotsCommands;
     private boolean hasBotWebView;
-    private long chatEnterTime;
-    private long chatLeaveTime;
+    // LoogriGram: the chat open/close times the screenshot detector read are gone -
+    // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
 
     private boolean locationAlertShown;
 
@@ -2558,9 +2558,8 @@ public class ChatActivity extends BaseFragment implements
 
         transitionAnimationGlobalIndex = NotificationCenter.getGlobalInstance().setAnimationInProgress(transitionAnimationGlobalIndex, new int[0]);
 
-        if (currentUser != null && Build.VERSION.SDK_INT < 23) {
-            MediaController.getInstance().startMediaObserver();
-        }
+        // LoogriGram: the screenshot detector is no longer started here -
+        // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
 
         observersGroup = getNotificationCenter().createObserversGroup(this);
         globalObserversGroup = NotificationCenter.getGlobalInstance().createObserversGroup(this);
@@ -2571,7 +2570,8 @@ public class ChatActivity extends BaseFragment implements
         if (chatMode != MODE_SCHEDULED) {
             if (threadMessageId == 0) {
                 observersGroup
-                    .add(NotificationCenter.screenshotTook)
+                    // LoogriGram: no screenshotTook to observe -
+                    // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
                     .add(NotificationCenter.encryptedChatUpdated)
                     .add(NotificationCenter.messagesReadEncrypted)
                     .add(NotificationCenter.updateMentionsCount)
@@ -3036,13 +3036,8 @@ public class ChatActivity extends BaseFragment implements
         if (chatMode == 0 && AndroidUtilities.isTablet()) {
             getNotificationCenter().postNotificationName(NotificationCenter.openedChatChanged, dialog_id, getTopicId(), true);
         }
-        if (currentUser != null) {
-            MediaController.getInstance().stopMediaObserver();
-        }
-
-        if (flagSecure != null) {
-            flagSecure.detach();
-        }
+        // LoogriGram: no screenshot detector to stop and no screenshot block to lift -
+        // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
         if (currentUser != null) {
             getMessagesController().cancelLoadFullUser(currentUser.id);
         }
@@ -3137,16 +3132,8 @@ public class ChatActivity extends BaseFragment implements
             );
         }
 
-        @Override
-        protected boolean canCopy() {
-            if (chatActivity != null && chatActivity.getDialogId() == UserObject.VERIFY) {
-                return true;
-            }
-            return chatActivity == null || !(
-                chatActivity.getDialogId() < 0 && chatActivity.getMessagesController().isPeerNoForwards(chatActivity.getDialogId()) ||
-                selectedView != null && selectedView.getMessageObject() != null && (selectedView.getMessageObject().messageOwner != null && selectedView.getMessageObject().messageOwner.noforwards)
-            );
-        }
+        // LoogriGram: text selection no longer refuses Copy in protected chats -
+        // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
 
         @Override
         protected void onQuoteClick(MessageObject messageObject, int start, int end, CharSequence text) {
@@ -7859,10 +7846,8 @@ public class ChatActivity extends BaseFragment implements
         });
         chatScrollHelper.setAnimationCallback(chatScrollHelperCallback);
 
-        flagSecure = new FlagSecureReason(getParentActivity().getWindow(), () ->
-            currentEncryptedChat != null ||
-            isPeerNoForwards()
-        );
+        // LoogriGram: secret and protected chats no longer block screenshots -
+        // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
 
         if (oldMessage != null) {
             chatActivityEnterView.setFieldText(oldMessage);
@@ -8950,7 +8935,9 @@ public class ChatActivity extends BaseFragment implements
             actionModeViews.add(actionMode.addItemWithWidth(delete, R.drawable.msg_delete, dp(48), LocaleController.getString(R.string.Delete)));
         }
         actionMode.setItemVisibility(edit, canEditMessagesCount == 1 && selectedMessagesIds[0].size() + selectedMessagesIds[1].size() == 1 ? View.VISIBLE : View.GONE);
-        actionMode.setItemVisibility(copy, !isPeerNoForwards() && selectedMessagesCanCopyIds[0].size() + selectedMessagesCanCopyIds[1].size() != 0 ? View.VISIBLE : View.GONE);
+        // LoogriGram: Copy is no longer hidden in protected chats -
+        // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
+        actionMode.setItemVisibility(copy, selectedMessagesCanCopyIds[0].size() + selectedMessagesCanCopyIds[1].size() != 0 ? View.VISIBLE : View.GONE);
         actionMode.setItemVisibility(star, selectedMessagesCanStarIds[0].size() + selectedMessagesCanStarIds[1].size() != 0 ? View.VISIBLE : View.GONE);
         actionMode.setItemVisibility(delete, cantDeleteMessagesCount == 0 ? View.VISIBLE : View.GONE);
         actionMode.setItemVisibility(share, View.GONE);
@@ -10385,14 +10372,15 @@ public class ChatActivity extends BaseFragment implements
             String str;
             if (isPeerNoForwards()) {
                 if (getDialogId() > 0) {
-                    str = LocaleController.getString(R.string.ForwardsRestrictedInfoUser);
+                    // LoogriGram: only forwarding is refused now, copying is not (the user, 2026-12-10), so these hints are ours: Telegram's cloud text says both.
+                    str = LocaleController.getString(R.string.LoogriGramForwardsRestrictedUser);
                 } else if (ChatObject.isChannel(currentChat) && !currentChat.megagroup) {
-                    str = LocaleController.getString(R.string.ForwardsRestrictedInfoChannel);
+                    str = LocaleController.getString(R.string.LoogriGramForwardsRestrictedChannel);
                 } else {
-                    str = LocaleController.getString(R.string.ForwardsRestrictedInfoGroup);
+                    str = LocaleController.getString(R.string.LoogriGramForwardsRestrictedGroup);
                 }
             } else {
-                str = LocaleController.getString(R.string.ForwardsRestrictedInfoBot);
+                str = LocaleController.getString(R.string.LoogriGramForwardsRestrictedBot);
             }
             if (fromActionBar) {
                 if (fwdRestrictedTopHint == null) {
@@ -11462,7 +11450,9 @@ public class ChatActivity extends BaseFragment implements
     }
 
     private void showTextSelectionHint(MessageObject messageObject) {
-        if (getParentActivity() == null || getMessagesController().isPeerNoForwards(messageObject.getDialogId()) || (messageObject != null && messageObject.messageOwner != null && messageObject.messageOwner.noforwards)) {
+        // LoogriGram: the text-selection hint is no longer withheld for protected messages -
+        // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
+        if (getParentActivity() == null) {
             return;
         }
         CharSequence text;
@@ -16842,7 +16832,9 @@ public class ChatActivity extends BaseFragment implements
             if (selectedMessagesIds[index].indexOfKey(messageObject.getId()) >= 0) {
                 selectedMessagesIds[index].remove(messageObject.getId());
                 if (!isReport()) {
-                    if ((messageObject.type == MessageObject.TYPE_TEXT || messageObject.caption != null) && !(messageObject.messageOwner != null && messageObject.messageOwner.noforwards)) {
+                    // LoogriGram: protected messages are copyable when selected -
+                    // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
+                    if (messageObject.type == MessageObject.TYPE_TEXT || messageObject.caption != null) {
                         selectedMessagesCanCopyIds[index].remove(messageObject.getId());
                     }
                     if ((messageObject.isSticker() || messageObject.isAnimatedSticker()) && MessageObject.isStickerHasSet(messageObject.getDocument())) {
@@ -16860,9 +16852,11 @@ public class ChatActivity extends BaseFragment implements
                     } else {
                         canForwardMessagesCount--;
                     }
-                    if (messageObject.isMusic() && !noforwards) {
+                    // LoogriGram: selected protected music and files can be saved -
+                    // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
+                    if (messageObject.isMusic()) {
                         canSaveMusicCount--;
-                    } else if (messageObject.isDocument() && !noforwards) {
+                    } else if (messageObject.isDocument()) {
                         canSaveDocumentsCount--;
                     } else {
                         cantSaveMessagesCount--;
@@ -16879,7 +16873,9 @@ public class ChatActivity extends BaseFragment implements
                 }
                 selectedMessagesIds[index].put(messageObject.getId(), messageObject);
                 if (!isReport()) {
-                    if ((messageObject.type == MessageObject.TYPE_TEXT || messageObject.caption != null) && !(messageObject.messageOwner != null && messageObject.messageOwner.noforwards)) {
+                    // LoogriGram: protected messages are copyable when selected -
+                    // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
+                    if (messageObject.type == MessageObject.TYPE_TEXT || messageObject.caption != null) {
                         selectedMessagesCanCopyIds[index].put(messageObject.getId(), messageObject);
                     }
                     if ((messageObject.isSticker() || messageObject.isAnimatedSticker()) && MessageObject.isStickerHasSet(messageObject.getDocument())) {
@@ -16897,9 +16893,11 @@ public class ChatActivity extends BaseFragment implements
                     } else {
                         canForwardMessagesCount++;
                     }
-                    if (messageObject.isMusic() && !noforwards) {
+                    // LoogriGram: selected protected music and files can be saved -
+                    // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
+                    if (messageObject.isMusic()) {
                         canSaveMusicCount++;
-                    } else if (messageObject.isDocument() && !messageObject.isRoundOnce() && !messageObject.isVoiceOnce() && !noforwards) {
+                    } else if (messageObject.isDocument() && !messageObject.isRoundOnce() && !messageObject.isVoiceOnce()) {
                         canSaveDocumentsCount++;
                     } else {
                         cantSaveMessagesCount++;
@@ -16972,7 +16970,9 @@ public class ChatActivity extends BaseFragment implements
                 int copyVisible = View.GONE, starVisible = View.GONE, newCopyVisible = View.GONE, newStarVisible = View.GONE;
                 if (copyItem != null) {
                     copyVisible = copyItem.getVisibility();
-                    copyItem.setVisibility(!noforwards && selectedMessagesCanCopyIds[0].size() + selectedMessagesCanCopyIds[1].size() != 0 ? View.VISIBLE : View.GONE);
+                    // LoogriGram: Copy is no longer hidden for protected messages -
+                    // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
+                    copyItem.setVisibility(selectedMessagesCanCopyIds[0].size() + selectedMessagesCanCopyIds[1].size() != 0 ? View.VISIBLE : View.GONE);
                     newCopyVisible = copyItem.getVisibility();
                 }
                 if (starItem != null) {
@@ -17055,7 +17055,9 @@ public class ChatActivity extends BaseFragment implements
                 }
 
                 if (shareItem != null) {
-                    boolean show = selectedCount == 1 && !noforwards;
+                    // LoogriGram: Share is no longer hidden for protected voice and video messages -
+                    // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
+                    boolean show = selectedCount == 1;
                     if (show) {
                         show = false;
                         for (int a = 0; a < 2; ++a) {
@@ -17063,7 +17065,6 @@ public class ChatActivity extends BaseFragment implements
                                 MessageObject msg = selectedMessagesIds[a].valueAt(i);
                                 if (msg == null) continue;
                                 if (msg.isVoiceOnce() || msg.isRoundOnce()) continue;
-                                if (msg.messageOwner.noforwards) continue;
                                 if (msg.isVoice() || msg.isRoundVideo())
                                     show = true;
                             }
@@ -19580,21 +19581,18 @@ public class ChatActivity extends BaseFragment implements
                 updateSubtitle = true;
             }
             if ((updateMask & MessagesController.UPDATE_MASK_CHAT) != 0 && currentChat != null) {
-                boolean fwdBefore = isPeerNoForwards();
                 TLRPC.Chat chat = getMessagesController().getChat(currentChat.id);
                 if (chat == null) {
                     return;
                 }
                 currentChat = chat;
-                boolean fwdChanged = isPeerNoForwards() != fwdBefore;
                 updateSubtitle = !isThreadChat();
                 updateBottomOverlay();
                 if (chatActivityEnterView != null) {
                     chatActivityEnterView.setDialogId(dialog_id, currentAccount);
                 }
-                if (flagSecure != null) {
-                    flagSecure.invalidate();
-                }
+                // LoogriGram: no screenshot block to re-check when the chat changes (nor the unused before/after noforwards pair) -
+                // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
             }
             if (avatarContainer != null && updateSubtitle) {
                 avatarContainer.updateSubtitle(true);
@@ -20366,8 +20364,8 @@ public class ChatActivity extends BaseFragment implements
                     clearHistory((Boolean) args[1], (TLRPC.TL_updates_channelDifferenceTooLong) args[2]);
                 }
             }
-        } else if (id == NotificationCenter.screenshotTook) {
-            updateInformationForScreenshotDetector();
+        // LoogriGram: screenshotTook no longer handled -
+        // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
         } else if (id == NotificationCenter.blockedUsersDidLoad) {
             if (currentUser != null && !UserObject.isReplyUser(currentUser)) {
                 boolean oldValue = userBlocked;
@@ -21485,9 +21483,8 @@ public class ChatActivity extends BaseFragment implements
                     profileChannelMessageFetcher.fetch(userInfo);
                 }
                 updateTopPanel(true);
-                if (flagSecure != null) {
-                    flagSecure.invalidate();
-                }
+                // LoogriGram: no screenshot block to re-check when the user's info arrives -
+                // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
             }
         } else if (id == NotificationCenter.didSetNewWallpapper) {
             if (fragmentView != null) {
@@ -24295,7 +24292,8 @@ public class ChatActivity extends BaseFragment implements
             progressDialogCurrent = null;
         }
 
-        flagSecure.detach();
+        // LoogriGram: no screenshot block to lift -
+        // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
 
         super.onBecomeFullyHidden();
     }
@@ -26045,10 +26043,8 @@ public class ChatActivity extends BaseFragment implements
         if (chatActivityEnterView != null) {
             chatActivityEnterView.onResume();
         }
-        if (currentUser != null) {
-            chatEnterTime = System.currentTimeMillis();
-            chatLeaveTime = 0;
-        }
+        // LoogriGram: the screenshot detector's chat open time is no longer kept -
+        // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
 
         if (startVideoEdit != null) {
             AndroidUtilities.runOnUIThread(() -> {
@@ -26071,7 +26067,8 @@ public class ChatActivity extends BaseFragment implements
             chatListView.invalidate();
         }
 
-        flagSecure.attach();
+        // LoogriGram: no screenshot block to apply -
+        // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
 
     }
 
@@ -26233,10 +26230,8 @@ public class ChatActivity extends BaseFragment implements
                 editor.commit();
             }
 
-            if (currentUser != null) {
-                chatLeaveTime = System.currentTimeMillis();
-                updateInformationForScreenshotDetector();
-            }
+            // LoogriGram: the screenshot detector is no longer told the chat closed -
+            // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
             hideUndoViews();
         }
 
@@ -26489,37 +26484,8 @@ public class ChatActivity extends BaseFragment implements
         }
     }
 
-    private void updateInformationForScreenshotDetector() {
-        if (currentUser == null) {
-            return;
-        }
-        ArrayList<Long> visibleMessages;
-        int messageId = 0;
-        if (currentEncryptedChat != null) {
-            visibleMessages = new ArrayList<>();
-            if (chatListView != null) {
-                int count = chatListView.getChildCount();
-                for (int a = 0; a < count; a++) {
-                    View view = chatListView.getChildAt(a);
-                    MessageObject object = null;
-                    if (view instanceof ChatMessageCell) {
-                        ChatMessageCell cell = (ChatMessageCell) view;
-                        object = cell.getMessageObject();
-                    }
-                    if (object != null && object.getId() < 0 && object.messageOwner.random_id != 0) {
-                        visibleMessages.add(object.messageOwner.random_id);
-                    }
-                }
-            }
-            MediaController.getInstance().setLastVisibleMessageIds(currentAccount, chatEnterTime, chatLeaveTime, currentUser, currentEncryptedChat, visibleMessages, messageId);
-        } else {
-            SecretMediaViewer viewer = SecretMediaViewer.getInstance();
-            MessageObject messageObject = viewer.getCurrentMessageObject();
-            if (messageObject != null && !messageObject.isOut()) {
-                MediaController.getInstance().setLastVisibleMessageIds(currentAccount, viewer.getOpenTime(), viewer.getCloseTime(), currentUser, null, null, messageObject.getId());
-            }
-        }
-    }
+    // LoogriGram: updateInformationForScreenshotDetector, which fed the screenshot detector, is gone -
+    // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
 
     private boolean fixLayoutInternal() {
         HashMap<Long, MessageObject.GroupedMessages> newGroups = null;
@@ -26936,7 +26902,8 @@ public class ChatActivity extends BaseFragment implements
             allowPin = false;
         }
         allowPin = allowPin && message.getId() > 0 && (message.messageOwner.action == null || message.messageOwner.action instanceof TLRPC.TL_messageActionEmpty);
-        boolean noforwards = isPeerNoForwards() || message.messageOwner.noforwards || getDialogId() == UserObject.VERIFY;
+        // LoogriGram: the translate sheet no longer gets a protected flag (it blocked screenshots and selection) -
+        // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
         boolean allowUnpin = message.getDialogId() != mergeDialogId && allowPin && (pinnedMessageObjects.containsKey(message.getId()) || groupedMessages != null && !groupedMessages.messages.isEmpty() && pinnedMessageObjects.containsKey(groupedMessages.messages.get(0).getId()));
         boolean allowEdit = message.canEditMessage(currentChat) && !chatActivityEnterView.hasAudioToSend() && message.getDialogId() != mergeDialogId && message.type != MessageObject.TYPE_POLL;
         if (allowEdit && groupedMessages != null) {
@@ -27665,7 +27632,7 @@ public class ChatActivity extends BaseFragment implements
                                     return;
                                 }
                                 String toLangValue = fromLang != null && fromLang.equals(toLang) ? toLangDefault : toLang;
-                                TranslateAlert2 alert = TranslateAlert2.showAlert(getParentActivity(), this, currentAccount, inputPeer, messageIdToTranslate[0], fromLang, toLangValue, richMessageToTranslate, noforwards, onLinkPress, () -> dimBehindView(false));
+                                TranslateAlert2 alert = TranslateAlert2.showAlert(getParentActivity(), this, currentAccount, inputPeer, messageIdToTranslate[0], fromLang, toLangValue, richMessageToTranslate, onLinkPress, () -> dimBehindView(false));
                                 alert.setDimBehind(false);
                                 closeMenu(false);
 
@@ -27692,7 +27659,7 @@ public class ChatActivity extends BaseFragment implements
 
                                 String toLangValue = fromLang != null && fromLang.equals(toLang) ? toLangDefault : toLang;
                                 ArrayList<TLRPC.MessageEntity> entities = selectedObject != null && selectedObject.messageOwner != null ? selectedObject.messageOwner.entities : null;
-                                TranslateAlert2 alert = TranslateAlert2.showAlert(getParentActivity(), this, currentAccount, inputPeer, messageIdToTranslate[0], fromLang, toLangValue, finalMessageText, entities, noforwards, onLinkPress, () -> dimBehindView(false));
+                                TranslateAlert2 alert = TranslateAlert2.showAlert(getParentActivity(), this, currentAccount, inputPeer, messageIdToTranslate[0], fromLang, toLangValue, finalMessageText, entities, onLinkPress, () -> dimBehindView(false));
                                 alert.setDimBehind(false);
                                 closeMenu(false);
                                 
@@ -27750,7 +27717,7 @@ public class ChatActivity extends BaseFragment implements
                                 }
                                 String toLangValue = fromLang[0] != null && fromLang[0].equals(toLang) ? toLangDefault : toLang;
                                 ArrayList<TLRPC.MessageEntity> entities = selectedObject != null && selectedObject.messageOwner != null ? selectedObject.messageOwner.entities : null;
-                                TranslateAlert2 alert = TranslateAlert2.showAlert(getParentActivity(), this, currentAccount, inputPeer, messageIdToTranslate[0], fromLang[0], toLangValue, finalMessageText, entities, noforwards, onLinkPress, () -> dimBehindView(false));
+                                TranslateAlert2 alert = TranslateAlert2.showAlert(getParentActivity(), this, currentAccount, inputPeer, messageIdToTranslate[0], fromLang[0], toLangValue, finalMessageText, entities, onLinkPress, () -> dimBehindView(false));
                                 alert.setDimBehind(false);
                                 closeMenu(false);
 
@@ -27784,7 +27751,7 @@ public class ChatActivity extends BaseFragment implements
                                     return;
                                 }
 
-                                TranslateAlert2 alert = TranslateAlert2.showAlert(getParentActivity(), this, currentAccount, inputPeer, messageIdToTranslate[0], "und", toLang, finalMessageText, null, noforwards, onLinkPress, () -> dimBehindView(false));
+                                TranslateAlert2 alert = TranslateAlert2.showAlert(getParentActivity(), this, currentAccount, inputPeer, messageIdToTranslate[0], "und", toLang, finalMessageText, null, onLinkPress, () -> dimBehindView(false));
                                 alert.setDimBehind(false);
                                 closeMenu(false);
 
@@ -27983,18 +27950,19 @@ public class ChatActivity extends BaseFragment implements
                         if (getDialogId() > 0) {
                             if (userInfo != null && currentUser != null && userInfo.noforwards_peer_enabled) {
                                 final String name = DialogObject.getShortName(currentUser);
-                                str = LocaleController.formatString(R.string.ForwardsRestrictedInfoUserBecauseUser, name);
+                                // LoogriGram: only forwarding is refused now, copying is not (the user, 2026-12-10), so these hints are ours: Telegram's cloud text says both.
+                                str = LocaleController.formatString(R.string.LoogriGramForwardsRestrictedUserBecauseUser, name);
                             } else if (userInfo != null && currentUser != null && userInfo.noforwards_my_enabled) {
-                                str = LocaleController.getString(R.string.ForwardsRestrictedInfoUserBecauseYou);
+                                str = LocaleController.getString(R.string.LoogriGramForwardsRestrictedUserBecauseYou);
                             } else {
-                                str = LocaleController.getString(R.string.ForwardsRestrictedInfoUser);
+                                str = LocaleController.getString(R.string.LoogriGramForwardsRestrictedUser);
                             }
                         } else {
-                            str = LocaleController.getString(isChannel ? R.string.ForwardsRestrictedInfoChannel : R.string.ForwardsRestrictedInfoGroup);
+                            str = LocaleController.getString(isChannel ? R.string.LoogriGramForwardsRestrictedChannel : R.string.LoogriGramForwardsRestrictedGroup);
                         }
                         tv.setText(AndroidUtilities.replaceTags(str));
                     } else {
-                        tv.setText(LocaleController.getString(R.string.ForwardsRestrictedInfoBot));
+                        tv.setText(LocaleController.getString(R.string.LoogriGramForwardsRestrictedBot));
                     }
                     tv.setMaxWidth(popupLayout.getMeasuredWidth() - AndroidUtilities.dp(38));
 
@@ -31367,8 +31335,9 @@ public class ChatActivity extends BaseFragment implements
                     builder.setTitleMultipleLines(true);
                 }
                 final int finalTimestamp = timestamp;
-                boolean noforwards = isPeerNoForwards() || (messageObject != null && messageObject.messageOwner != null && messageObject.messageOwner.noforwards);
-                builder.setItems(noforwards ? new CharSequence[] {LocaleController.getString(R.string.Open)} : new CharSequence[]{LocaleController.getString(R.string.Open), LocaleController.getString(R.string.Copy)}, (dialog, which) -> {
+                // LoogriGram: a long-pressed link offers Copy in protected chats too -
+                // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
+                builder.setItems(new CharSequence[]{LocaleController.getString(R.string.Open), LocaleController.getString(R.string.Copy)}, (dialog, which) -> {
                     if (which == 0) {
                         if (str.startsWith("video?")) {
                             didPressMessageUrl(url, false, messageObject, cell);
@@ -31701,14 +31670,13 @@ public class ChatActivity extends BaseFragment implements
         if (url == null || getParentActivity() == null) {
             return;
         }
-        boolean noforwards = isPeerNoForwards() || (messageObject != null && messageObject.messageOwner != null && messageObject.messageOwner.noforwards);
+        // LoogriGram: tapped monospace text copies in protected chats too -
+        // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
         if (url instanceof URLSpanMono) {
-            if (!noforwards || getDialogId() == UserObject.VERIFY) {
-                ((URLSpanMono) url).copyToClipboard();
-                UndoView undoView = getUndoView();
-                if (undoView != null) {
-                    undoView.showWithAction(0, UndoView.ACTION_TEXT_COPIED, null);
-                }
+            ((URLSpanMono) url).copyToClipboard();
+            UndoView undoView = getUndoView();
+            if (undoView != null) {
+                undoView.showWithAction(0, UndoView.ACTION_TEXT_COPIED, null);
             }
             if (longPress && cell != null) {
                 cell.resetPressedLink(-1);
@@ -34361,12 +34329,12 @@ public class ChatActivity extends BaseFragment implements
 
         @Override
         public boolean canSaveRichDocument(ChatMessageCell cell) {
+            // LoogriGram: a rich document in a protected message can be saved -
+            // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
             final MessageObject messageObject = cell == null ? null : cell.getMessageObject();
             return messageObject != null
                 && messageObject.messageOwner != null
-                && chatMode != MODE_SCHEDULED
-                && !isPeerNoForwards()
-                && !messageObject.messageOwner.noforwards;
+                && chatMode != MODE_SCHEDULED;
         }
 
         @Override
@@ -38503,7 +38471,7 @@ public class ChatActivity extends BaseFragment implements
                         ActionBarMenuSubItem translateButton = new ActionBarMenuSubItem(getContext(), true, true);
                         translateButton.setTextAndIcon(LocaleController.getString(R.string.TranslateMessage), R.drawable.msg_translate);
                         translateButton.setOnClickListener(e2 -> {
-                            TranslateAlert2.showAlert(getContext(), this, currentAccount, lang, toLang, text, null, false, null, null);
+                            TranslateAlert2.showAlert(getContext(), this, currentAccount, lang, toLang, text, null, null, null);
                             if (dismiss[0] != null) {
                                 dismiss[0].run();
                             }
@@ -39539,6 +39507,8 @@ public class ChatActivity extends BaseFragment implements
             allowPin = false;
         }
         allowPin = allowPin && message.getId() > 0 && (message.messageOwner.action == null || message.messageOwner.action instanceof TLRPC.TL_messageActionEmpty);
+        // LoogriGram: noforwards now gates only what the server refuses (Forward, replying elsewhere, Save to GIFs), not Copy, Save or Share -
+        // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
         boolean noforwards = isPeerNoForwards() || message.messageOwner.noforwards || getDialogId() == UserObject.VERIFY;
         boolean allowUnpin = !isEphemeral && message.getDialogId() != mergeDialogId && allowPin && (pinnedMessageObjects.containsKey(message.getId()) || groupedMessages != null && !groupedMessages.messages.isEmpty() && pinnedMessageObjects.containsKey(groupedMessages.messages.get(0).getId()));
         boolean allowEdit = !isEphemeral && message.canEditMessage(currentChat) && !chatActivityEnterView.hasAudioToSend() && message.getDialogId() != mergeDialogId && message.type != MessageObject.TYPE_POLL;
@@ -39587,7 +39557,9 @@ public class ChatActivity extends BaseFragment implements
         }
 
         if (type == -1) {
-            if ((selectedObject.type == MessageObject.TYPE_TEXT || selectedObject.type == MessageObject.TYPE_ARTICLE || getMessageCaption(selectedObject, selectedObjectGroup) != null) && (!noforwards || isEphemeral)) {
+            // LoogriGram: Copy is no longer hidden for protected messages -
+            // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
+            if (selectedObject.type == MessageObject.TYPE_TEXT || selectedObject.type == MessageObject.TYPE_ARTICLE || getMessageCaption(selectedObject, selectedObjectGroup) != null) {
                 items.add(LocaleController.getString(R.string.Copy));
                 options.add(OPTION_COPY);
                 icons.add(R.drawable.msg_copy);
@@ -39676,11 +39648,11 @@ public class ChatActivity extends BaseFragment implements
             items.add(LocaleController.getString(R.string.Retry));
             options.add(OPTION_RETRY);
             icons.add(R.drawable.msg_retry);
-            if (!noforwards || isEphemeral) {
-                items.add(LocaleController.getString(R.string.Copy));
-                options.add(OPTION_COPY);
-                icons.add(R.drawable.msg_copy);
-            }
+            // LoogriGram: Copy is no longer hidden for protected messages -
+            // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
+            items.add(LocaleController.getString(R.string.Copy));
+            options.add(OPTION_COPY);
+            icons.add(R.drawable.msg_copy);
             items.add(LocaleController.getString(chatMode == MODE_SAVED && threadMessageId != getUserConfig().getClientUserId() ? R.string.Remove : R.string.Delete));
             options.add(OPTION_DELETE);
             icons.add(deleteIconRes);
@@ -39707,7 +39679,9 @@ public class ChatActivity extends BaseFragment implements
                     options.add(OPTION_REPLY);
                     icons.add(R.drawable.menu_reply);
                 }
-                if ((selectedObject.type == MessageObject.TYPE_TEXT || selectedObject.type == MessageObject.TYPE_ARTICLE || selectedObject.isDice() || getMessageCaption(selectedObject, selectedObjectGroup) != null) && (!noforwards || isEphemeral)) {
+                // LoogriGram: Copy is no longer hidden for protected messages -
+                // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
+                if (selectedObject.type == MessageObject.TYPE_TEXT || selectedObject.type == MessageObject.TYPE_ARTICLE || selectedObject.isDice() || getMessageCaption(selectedObject, selectedObjectGroup) != null) {
                     items.add(LocaleController.getString(R.string.Copy));
                     options.add(OPTION_COPY);
                     icons.add(R.drawable.msg_copy);
@@ -39734,7 +39708,9 @@ public class ChatActivity extends BaseFragment implements
                 if (type == 2) {
                     if (chatMode != MODE_SCHEDULED) {
 
-                        if (selectedObject.type == MessageObject.TYPE_POLL && !noforwards) {
+                        if (selectedObject.type == MessageObject.TYPE_POLL) {
+                            // LoogriGram: a protected poll's files can be saved -
+                            // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
                             TLRPC.MessageMedia media = MessageObject.getMedia(selectedObject);
                             if (media instanceof TLRPC.TL_messageMediaPoll) {
                                 TLRPC.TL_messageMediaPoll mediaPoll = (TLRPC.TL_messageMediaPoll) media;
@@ -39781,11 +39757,13 @@ public class ChatActivity extends BaseFragment implements
                                     icons.add(R.drawable.msg_pollstop);
                                 }
                             }
-                        } else if (selectedObject.isMusic() && !noforwards && !selectedObject.isVoiceOnce() && !selectedObject.isRoundOnce()) {
+                        // LoogriGram: Save to Music and Save to Downloads are no longer hidden for protected messages -
+                        // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
+                        } else if (selectedObject.isMusic() && !selectedObject.isVoiceOnce() && !selectedObject.isRoundOnce()) {
                             items.add(LocaleController.getString(R.string.SaveToMusic));
                             options.add(OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC);
                             icons.add(R.drawable.msg_download);
-                        } else if (selectedObject.isDocument() && !noforwards && !selectedObject.isVoiceOnce() && !selectedObject.isRoundOnce()) {
+                        } else if (selectedObject.isDocument() && !selectedObject.isVoiceOnce() && !selectedObject.isRoundOnce()) {
                             items.add(LocaleController.getString(R.string.SaveToDownloads));
                             options.add(OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC);
                             icons.add(R.drawable.msg_download);
@@ -39798,48 +39776,50 @@ public class ChatActivity extends BaseFragment implements
                         icons.add(R.drawable.msg_gif);
                     }
                 } else if (type == 4) {
-                    if (!noforwards) {
-                        if (selectedObject.isVideo()) {
-                            if (!selectedObject.needDrawBluredPreview()) {
-                                items.add(LocaleController.getString(R.string.SaveToGallery));
-                                options.add(OPTION_SAVE_TO_GALLERY);
-                                icons.add(R.drawable.msg_gallery);
-                                items.add(LocaleController.getString(R.string.ShareFile));
-                                options.add(OPTION_SHARE);
-                                icons.add(R.drawable.msg_shareout);
-                            }
-                        } else if (selectedObject.isMusic() && !selectedObject.isVoiceOnce() && !selectedObject.isRoundOnce()) {
-                            items.add(LocaleController.getString(R.string.SaveToMusic));
-                            options.add(OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC);
-                            icons.add(R.drawable.msg_download);
+                    // LoogriGram: Save to Gallery/Downloads/Music and Share File are no longer hidden for protected media; Save to GIFs still is -
+                    // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
+                    if (selectedObject.isVideo()) {
+                        if (!selectedObject.needDrawBluredPreview()) {
+                            items.add(LocaleController.getString(R.string.SaveToGallery));
+                            options.add(OPTION_SAVE_TO_GALLERY);
+                            icons.add(R.drawable.msg_gallery);
                             items.add(LocaleController.getString(R.string.ShareFile));
                             options.add(OPTION_SHARE);
                             icons.add(R.drawable.msg_shareout);
-                        } else if (selectedObject.getDocument() != null && !selectedObject.isVoiceOnce() && !selectedObject.isRoundOnce()) {
-                            if (MessageObject.isNewGifDocument(selectedObject.getDocument())) {
-                                items.add(LocaleController.getString(R.string.SaveToGIFs));
-                                options.add(OPTION_ADD_TO_GIFS);
-                                icons.add(R.drawable.msg_gif);
-                            }
-                            items.add(LocaleController.getString(R.string.SaveToDownloads));
-                            options.add(OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC);
-                            icons.add(R.drawable.msg_download);
-                            items.add(LocaleController.getString(R.string.ShareFile));
-                            options.add(OPTION_SHARE);
-                            icons.add(R.drawable.msg_shareout);
-                        } else {
-                            if (!selectedObject.needDrawBluredPreview()) {
-                                items.add(LocaleController.getString(R.string.SaveToGallery));
-                                options.add(OPTION_SAVE_TO_GALLERY);
-                                icons.add(R.drawable.msg_gallery);
-                            }
+                        }
+                    } else if (selectedObject.isMusic() && !selectedObject.isVoiceOnce() && !selectedObject.isRoundOnce()) {
+                        items.add(LocaleController.getString(R.string.SaveToMusic));
+                        options.add(OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC);
+                        icons.add(R.drawable.msg_download);
+                        items.add(LocaleController.getString(R.string.ShareFile));
+                        options.add(OPTION_SHARE);
+                        icons.add(R.drawable.msg_shareout);
+                    } else if (selectedObject.getDocument() != null && !selectedObject.isVoiceOnce() && !selectedObject.isRoundOnce()) {
+                        if (!noforwards && MessageObject.isNewGifDocument(selectedObject.getDocument())) {
+                            items.add(LocaleController.getString(R.string.SaveToGIFs));
+                            options.add(OPTION_ADD_TO_GIFS);
+                            icons.add(R.drawable.msg_gif);
+                        }
+                        items.add(LocaleController.getString(R.string.SaveToDownloads));
+                        options.add(OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC);
+                        icons.add(R.drawable.msg_download);
+                        items.add(LocaleController.getString(R.string.ShareFile));
+                        options.add(OPTION_SHARE);
+                        icons.add(R.drawable.msg_shareout);
+                    } else {
+                        if (!selectedObject.needDrawBluredPreview()) {
+                            items.add(LocaleController.getString(R.string.SaveToGallery));
+                            options.add(OPTION_SAVE_TO_GALLERY);
+                            icons.add(R.drawable.msg_gallery);
                         }
                     }
                 } else if (type == 5) {
                     items.add(LocaleController.getString(R.string.ApplyLocalizationFile));
                     options.add(OPTION_APPLY_LOCALIZATION_OR_THEME);
                     icons.add(R.drawable.msg_language);
-                    if (!noforwards && !selectedObject.isVoiceOnce() && !selectedObject.isRoundOnce()) {
+                    // LoogriGram: Save to Downloads and Share File are no longer hidden for protected files -
+                    // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
+                    if (!selectedObject.isVoiceOnce() && !selectedObject.isRoundOnce()) {
                         items.add(LocaleController.getString(R.string.SaveToDownloads));
                         options.add(OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC);
                         icons.add(R.drawable.msg_download);
@@ -39851,7 +39831,9 @@ public class ChatActivity extends BaseFragment implements
                     items.add(LocaleController.getString(R.string.ApplyThemeFile));
                     options.add(OPTION_APPLY_LOCALIZATION_OR_THEME);
                     icons.add(R.drawable.msg_theme);
-                    if (!noforwards && !selectedObject.isVoiceOnce() && !selectedObject.isRoundOnce()) {
+                    // LoogriGram: Save to Downloads and Share File are no longer hidden for protected files -
+                    // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
+                    if (!selectedObject.isVoiceOnce() && !selectedObject.isRoundOnce()) {
                         items.add(LocaleController.getString(R.string.SaveToDownloads));
                         options.add(OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC);
                         icons.add(R.drawable.msg_download);
@@ -39859,7 +39841,9 @@ public class ChatActivity extends BaseFragment implements
                         options.add(OPTION_SHARE);
                         icons.add(R.drawable.msg_shareout);
                     }
-                } else if (type == 6 && !noforwards) {
+                } else if (type == 6) {
+                    // LoogriGram: Save to Gallery/Downloads and Share File are no longer hidden for protected media -
+                    // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
                     if (!selectedObject.needDrawBluredPreview() && !selectedObject.isVoiceOnce() && !selectedObject.isRoundOnce()) {
                         items.add(LocaleController.getString(R.string.SaveToGallery));
                         options.add(OPTION_SAVE_TO_GALLERY2);
@@ -39897,11 +39881,11 @@ public class ChatActivity extends BaseFragment implements
                     // LoogriGram: a card for someone not in our contacts offered
                     // Add Contact first; there are no contacts (2026-12-06).
                     if (!TextUtils.isEmpty(selectedObject.messageOwner.media.phone_number)) {
-                        if (!noforwards) {
-                            items.add(LocaleController.getString(R.string.Copy));
-                            options.add(OPTION_COPY_PHONE_NUMBER);
-                            icons.add(R.drawable.msg_copy);
-                        }
+                        // LoogriGram: a protected contact card's number can be copied -
+                        // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
+                        items.add(LocaleController.getString(R.string.Copy));
+                        options.add(OPTION_COPY_PHONE_NUMBER);
+                        icons.add(R.drawable.msg_copy);
                         items.add(LocaleController.getString(R.string.Call));
                         options.add(OPTION_CALL);
                         icons.add(R.drawable.msg_callback);
@@ -39992,7 +39976,9 @@ public class ChatActivity extends BaseFragment implements
                     options.add(OPTION_REPLY);
                     icons.add(R.drawable.menu_reply);
                 }
-                if ((selectedObject.type == MessageObject.TYPE_TEXT || selectedObject.type == MessageObject.TYPE_ARTICLE || getMessageCaption(selectedObject, selectedObjectGroup) != null) && (!noforwards || isEphemeral)) {
+                // LoogriGram: Copy is no longer hidden for protected messages -
+                // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
+                if (selectedObject.type == MessageObject.TYPE_TEXT || selectedObject.type == MessageObject.TYPE_ARTICLE || getMessageCaption(selectedObject, selectedObjectGroup) != null) {
                     items.add(LocaleController.getString(R.string.Copy));
                     options.add(OPTION_COPY);
                     icons.add(R.drawable.msg_copy);
@@ -40011,7 +39997,9 @@ public class ChatActivity extends BaseFragment implements
                     options.add(OPTION_VIEW_IN_TOPIC);
                     icons.add(R.drawable.msg_viewintopic);
                 }
-                if (type == 4 && !noforwards && !selectedObject.needDrawBluredPreview()) {
+                if (type == 4 && !selectedObject.needDrawBluredPreview()) {
+                    // LoogriGram: Save and Share are no longer hidden for protected media -
+                    // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
                     if (selectedObject.isVideo()) {
                         items.add(LocaleController.getString(R.string.SaveToGallery));
                         options.add(OPTION_SAVE_TO_GALLERY);
@@ -40054,11 +40042,11 @@ public class ChatActivity extends BaseFragment implements
                     // LoogriGram: a card for someone not in our contacts offered
                     // Add Contact first; there are no contacts (2026-12-06).
                     if (!TextUtils.isEmpty(selectedObject.messageOwner.media.phone_number)) {
-                        if (!noforwards) {
-                            items.add(LocaleController.getString(R.string.Copy));
-                            options.add(OPTION_COPY_PHONE_NUMBER);
-                            icons.add(R.drawable.msg_copy);
-                        }
+                        // LoogriGram: a protected contact card's number can be copied -
+                        // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
+                        items.add(LocaleController.getString(R.string.Copy));
+                        options.add(OPTION_COPY_PHONE_NUMBER);
+                        icons.add(R.drawable.msg_copy);
                         items.add(LocaleController.getString(R.string.Call));
                         options.add(OPTION_CALL);
                         icons.add(R.drawable.msg_callback);

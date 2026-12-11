@@ -150,7 +150,8 @@ public class TranslateAlert3 extends BottomSheetWithRecyclerListView {
     private String from_lang;
     private String to_lang;
     private int tone = 1;
-    private boolean noforwards;
+    // LoogriGram: the protected flag that locked copying here is gone -
+    // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
     private Utilities.CallbackReturn<URLSpan, Boolean> onLinkPress;
 
     private String[] tones = new String[] { "formal", "neutral", "casual" };
@@ -186,10 +187,8 @@ public class TranslateAlert3 extends BottomSheetWithRecyclerListView {
         this.onUseListener = onUse;
         return this;
     }
-    public TranslateAlert3 setNoforwards(boolean noforwards) {
-        this.noforwards = noforwards;
-        return this;
-    }
+    // LoogriGram: setNoforwards, which nothing called, is gone -
+    // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
     public TranslateAlert3 setOnLinkPress(Utilities.CallbackReturn<URLSpan, Boolean> onLinkPress) {
         this.onLinkPress = onLinkPress;
         return this;
@@ -305,22 +304,22 @@ public class TranslateAlert3 extends BottomSheetWithRecyclerListView {
         adapter.itemsOffset = 1;
         adapter.whiteSectionStart();
         items.add(Header.Factory.of(3, "", from_lang != null ? capitalFirst(languageName(from_lang)) : getString(R.string.AIEditorOriginalText), null, null));
-        items.add(Text.Factory.of(4, text, collapsed, noforwards, view -> {
+        items.add(Text.Factory.of(4, text, collapsed, view -> {
             collapsed = false;
             saveScrollPosition();
             adapter.update(true);
             applyScrolledPosition(true);
         }, this::onLinkPressed, null));
         items.add(Header.Factory.of(5, "", capitalFirst(languageName(to_lang) + (tone != 1 && tonesText != null ? " (" + tonesText[tone] + ")" : "")), null, this::onToLangMenu));
-        items.add(Text.Factory.of(6, translated, false, noforwards, null, this::onLinkPressed, null));
+        items.add(Text.Factory.of(6, translated, false, null, this::onLinkPressed, null));
         adapter.whiteSectionEnd();
 
         items.add(UItem.asShadow(null));
 
         adapter.whiteSectionStart();
-        if (!noforwards) {
-            items.add(UItem.asButton(1, R.drawable.msg_copy, getString(R.string.TranslateCopy)));
-        }
+        // LoogriGram: Copy is always offered -
+        // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
+        items.add(UItem.asButton(1, R.drawable.msg_copy, getString(R.string.TranslateCopy)));
         // LoogriGram: "Translate Entire Chat" followed, a Premium feature. Its
         // switch in Settings -> Language is gone too.
         adapter.whiteSectionEnd();
@@ -727,7 +726,7 @@ public class TranslateAlert3 extends BottomSheetWithRecyclerListView {
             } catch (Exception ignore) {}
         }
 
-        public void set(CharSequence _text, boolean collapsed, View.OnClickListener click, LinkSpanDrawable.LinksTextView.OnLinkPress onLinkPress, boolean noforwards, View.OnClickListener onCopyClick, boolean divider) {
+        public void set(CharSequence _text, boolean collapsed, View.OnClickListener click, LinkSpanDrawable.LinksTextView.OnLinkPress onLinkPress, View.OnClickListener onCopyClick, boolean divider) {
             final SpannableStringBuilder text = new SpannableStringBuilder(_text == null ? "" : AnimatedEmojiSpan.cloneSpans(_text));
             final LoadingSpan[] spans = text.getSpans(0, text.length(), LoadingSpan.class);
             if (spans != null) {
@@ -764,7 +763,9 @@ public class TranslateAlert3 extends BottomSheetWithRecyclerListView {
 
             shortTextView.setText(text);
             textView.setText(text);
-            textView.setTextIsSelectable(!noforwards && (spans == null || spans.length == 0));
+            // LoogriGram: the text is selectable whatever its source -
+            // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
+            textView.setTextIsSelectable(spans == null || spans.length == 0);
             textView.setOnLinkPressListener(onLinkPress);
 
             copyButton.setVisibility(onCopyClick != null ? View.VISIBLE : View.GONE);
@@ -837,15 +838,16 @@ public class TranslateAlert3 extends BottomSheetWithRecyclerListView {
 
             @Override
             public void bindView(View view, UItem item, boolean divider, UniversalAdapter adapter, UniversalRecyclerView listView) {
-                ((Text) view).set(item.text, item.collapsed, item.clickCallback, item.object != null ? (LinkSpanDrawable.LinksTextView.OnLinkPress) item.object : null, item.locked, item.clickCallback2, divider);
+                ((Text) view).set(item.text, item.collapsed, item.clickCallback, item.object != null ? (LinkSpanDrawable.LinksTextView.OnLinkPress) item.object : null, item.clickCallback2, divider);
             }
 
-            public static UItem of(int id, CharSequence text, boolean collapsed, boolean noforwards, View.OnClickListener uncollapse, LinkSpanDrawable.LinksTextView.OnLinkPress onLinkPress, View.OnClickListener onCopyClicked) {
+            // LoogriGram: no protected flag to carry into the text cell -
+            // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
+            public static UItem of(int id, CharSequence text, boolean collapsed, View.OnClickListener uncollapse, LinkSpanDrawable.LinksTextView.OnLinkPress onLinkPress, View.OnClickListener onCopyClicked) {
                 final UItem item = UItem.ofFactory(Factory.class);
                 item.id = id;
                 item.text = text;
                 item.collapsed = collapsed;
-                item.locked = noforwards;
                 item.clickCallback = uncollapse;
                 item.object = onLinkPress;
                 item.clickCallback2 = onCopyClicked;

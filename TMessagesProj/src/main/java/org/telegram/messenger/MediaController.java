@@ -32,7 +32,6 @@ import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Matrix;
 import android.graphics.Paint;
-import android.graphics.Point;
 import android.graphics.PointF;
 import android.graphics.SurfaceTexture;
 import android.graphics.drawable.BitmapDrawable;
@@ -1193,29 +1192,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
         }
     };
 
-    private class InternalObserver extends ContentObserver {
-        public InternalObserver() {
-            super(null);
-        }
-
-        @Override
-        public void onChange(boolean selfChange) {
-            super.onChange(selfChange);
-            processMediaObserver(MediaStore.Images.Media.INTERNAL_CONTENT_URI);
-        }
-    }
-
-    private class ExternalObserver extends ContentObserver {
-        public ExternalObserver() {
-            super(null);
-        }
-
-        @Override
-        public void onChange(boolean selfChange) {
-            super.onChange(selfChange);
-            processMediaObserver(MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
-        }
-    }
+    // LoogriGram: the screenshot detector's MediaStore observers are gone -
+    // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
 
     private static class GalleryObserverInternal extends ContentObserver {
         public GalleryObserverInternal() {
@@ -1328,46 +1306,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
     }
 
 
-    private ExternalObserver externalObserver;
-    private InternalObserver internalObserver;
-    private long lastChatEnterTime;
-    private int lastChatAccount;
-    private long lastChatLeaveTime;
-    private long lastMediaCheckTime;
-    private TLRPC.EncryptedChat lastSecretChat;
-    private TLRPC.User lastUser;
-    private int lastMessageId;
-    private ArrayList<Long> lastChatVisibleMessages;
-    private int startObserverToken;
-    private StopMediaObserverRunnable stopMediaObserverRunnable;
-
-    private final class StopMediaObserverRunnable implements Runnable {
-        public int currentObserverToken = 0;
-
-        @Override
-        public void run() {
-            if (currentObserverToken == startObserverToken) {
-                try {
-                    if (internalObserver != null) {
-                        ApplicationLoader.applicationContext.getContentResolver().unregisterContentObserver(internalObserver);
-                        internalObserver = null;
-                    }
-                } catch (Exception e) {
-                    FileLog.e(e);
-                }
-                try {
-                    if (externalObserver != null) {
-                        ApplicationLoader.applicationContext.getContentResolver().unregisterContentObserver(externalObserver);
-                        externalObserver = null;
-                    }
-                } catch (Exception e) {
-                    FileLog.e(e);
-                }
-            }
-        }
-    }
-
-    private String[] mediaProjections;
+    // LoogriGram: the screenshot detector's state is gone -
+    // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
 
     private static volatile MediaController Instance;
 
@@ -1485,15 +1425,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
             }
         });
 
-        mediaProjections = new String[]{
-                MediaStore.Images.ImageColumns.DATA,
-                MediaStore.Images.ImageColumns.DISPLAY_NAME,
-                MediaStore.Images.ImageColumns.BUCKET_DISPLAY_NAME,
-                Build.VERSION.SDK_INT > 28 ? MediaStore.Images.ImageColumns.DATE_MODIFIED : MediaStore.Images.ImageColumns.DATE_TAKEN,
-                MediaStore.Images.ImageColumns.TITLE,
-                MediaStore.Images.ImageColumns.WIDTH,
-                MediaStore.Images.ImageColumns.HEIGHT
-        };
+        // LoogriGram: the screenshot detector's MediaStore columns are gone -
+        // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
 
         ContentResolver contentResolver = ApplicationLoader.applicationContext.getContentResolver();
         try {
@@ -1683,128 +1616,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
         savedMusicPlaylistState = null;
     }
 
-    public void startMediaObserver() {
-        ApplicationLoader.applicationHandler.removeCallbacks(stopMediaObserverRunnable);
-        startObserverToken++;
-        try {
-            if (internalObserver == null) {
-                ApplicationLoader.applicationContext.getContentResolver().registerContentObserver(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, false, externalObserver = new ExternalObserver());
-            }
-        } catch (Exception e) {
-            FileLog.e(e);
-        }
-        try {
-            if (externalObserver == null) {
-                ApplicationLoader.applicationContext.getContentResolver().registerContentObserver(MediaStore.Images.Media.INTERNAL_CONTENT_URI, false, internalObserver = new InternalObserver());
-            }
-        } catch (Exception e) {
-            FileLog.e(e);
-        }
-    }
-
-    public void stopMediaObserver() {
-        if (stopMediaObserverRunnable == null) {
-            stopMediaObserverRunnable = new StopMediaObserverRunnable();
-        }
-        stopMediaObserverRunnable.currentObserverToken = startObserverToken;
-        ApplicationLoader.applicationHandler.postDelayed(stopMediaObserverRunnable, 5000);
-    }
-
-    private void processMediaObserver(Uri uri) {
-        Cursor cursor = null;
-        try {
-            Point size = AndroidUtilities.getRealScreenSize();
-
-            cursor = ApplicationLoader.applicationContext.getContentResolver().query(uri, mediaProjections, null, null, "date_added DESC LIMIT 1");
-            final ArrayList<Long> screenshotDates = new ArrayList<>();
-            if (cursor != null) {
-                while (cursor.moveToNext()) {
-                    String val = "";
-                    String data = cursor.getString(0);
-                    String display_name = cursor.getString(1);
-                    String album_name = cursor.getString(2);
-                    long date = cursor.getLong(3);
-                    String title = cursor.getString(4);
-                    int photoW = cursor.getInt(5);
-                    int photoH = cursor.getInt(6);
-                    if (data != null && data.toLowerCase().contains("screenshot") ||
-                            display_name != null && display_name.toLowerCase().contains("screenshot") ||
-                            album_name != null && album_name.toLowerCase().contains("screenshot") ||
-                            title != null && title.toLowerCase().contains("screenshot")) {
-                        try {
-                            if (photoW == 0 || photoH == 0) {
-                                BitmapFactory.Options bmOptions = new BitmapFactory.Options();
-                                bmOptions.inJustDecodeBounds = true;
-                                BitmapFactory.decodeFile(data, bmOptions);
-                                photoW = bmOptions.outWidth;
-                                photoH = bmOptions.outHeight;
-                            }
-                            if (photoW <= 0 || photoH <= 0 || (photoW == size.x && photoH == size.y || photoH == size.x && photoW == size.y)) {
-                                screenshotDates.add(date);
-                            }
-                        } catch (Exception e) {
-                            screenshotDates.add(date);
-                        }
-                    }
-                }
-                cursor.close();
-            }
-            if (!screenshotDates.isEmpty()) {
-                AndroidUtilities.runOnUIThread(() -> {
-                    NotificationCenter.getInstance(lastChatAccount).postNotificationName(NotificationCenter.screenshotTook);
-                    checkScreenshots(screenshotDates);
-                });
-            }
-        } catch (Exception e) {
-            FileLog.e(e);
-        } finally {
-            try {
-                if (cursor != null) {
-                    cursor.close();
-                }
-            } catch (Exception ignore) {
-
-            }
-        }
-    }
-
-    private void checkScreenshots(ArrayList<Long> dates) {
-        if (dates == null || dates.isEmpty() || lastChatEnterTime == 0 || (lastUser == null && !(lastSecretChat instanceof TLRPC.TL_encryptedChat))) {
-            return;
-        }
-        long dt = 2000;
-        boolean send = false;
-        for (int a = 0; a < dates.size(); a++) {
-            Long date = dates.get(a);
-            if (lastMediaCheckTime != 0 && date <= lastMediaCheckTime) {
-                continue;
-            }
-
-            if (date >= lastChatEnterTime) {
-                if (lastChatLeaveTime == 0 || date <= lastChatLeaveTime + dt) {
-                    lastMediaCheckTime = Math.max(lastMediaCheckTime, date);
-                    send = true;
-                }
-            }
-        }
-        if (send) {
-            if (lastSecretChat != null) {
-                SecretChatHelper.getInstance(lastChatAccount).sendScreenshotMessage(lastSecretChat, lastChatVisibleMessages, null);
-            } else {
-                SendMessagesHelper.getInstance(lastChatAccount).sendScreenshotMessage(lastUser, lastMessageId, null);
-            }
-        }
-    }
-
-    public void setLastVisibleMessageIds(int account, long enterTime, long leaveTime, TLRPC.User user, TLRPC.EncryptedChat encryptedChat, ArrayList<Long> visibleMessages, int visibleMessage) {
-        lastChatEnterTime = enterTime;
-        lastChatLeaveTime = leaveTime;
-        lastChatAccount = account;
-        lastSecretChat = encryptedChat;
-        lastUser = user;
-        lastMessageId = visibleMessage;
-        lastChatVisibleMessages = visibleMessages;
-    }
+    // LoogriGram: screenshot detection is gone, and with it the "took a screenshot"
+    // notices it sent to secret chats and private chats -
+    // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
 
     @SuppressWarnings("unchecked")
     @Override

@@ -5055,12 +5055,6 @@
     <string name="UserAcceptedToGroupAction">un1 was accepted into the group</string>
     <string name="UserAcceptedToGroupPush">%1$s was accepted into the group</string>
     <string name="UserAcceptedToGroupPushWithGroup">%2$s|%1$s was accepted into the group</string>
-    <string name="ForwardsRestrictedInfoChannel">Сopying and forwarding is not allowed in this channel.</string>
-    <string name="ForwardsRestrictedInfoGroup">Сopying and forwarding is not allowed in this group.</string>
-    <string name="ForwardsRestrictedInfoUser">Сopying and forwarding is not allowed for this user.</string>
-    <string name="ForwardsRestrictedInfoUserBecauseYou">You disabled copying and forwarding in this chat.</string>
-    <string name="ForwardsRestrictedInfoUserBecauseUser">**%s** disabled copying and forwarding in this chat.</string>
-    <string name="ForwardsRestrictedInfoBot">Copying and forwarding is not allowed from this bot.</string>
     <string name="TopicContainsEmojiPackSingle">This topic contains **%s**</string>
     <string name="MessageContainsEmojiPackSingle">This message contains **%s**</string>
     <string name="StoryContainsEmojiPackSingle">This story contains **%s**</string>
@@ -9573,4 +9567,10 @@
          above it already says "unknown users". -->
     <string name="LoogriGramArchiveAndMuteInfo">Automatically archive and mute new chats, groups and channels.</string>
     <string name="LoogriGramNewChats">New chats</string>
+    <string name="LoogriGramForwardsRestrictedChannel">Forwarding is not allowed in this channel.</string>
+    <string name="LoogriGramForwardsRestrictedGroup">Forwarding is not allowed in this group.</string>
+    <string name="LoogriGramForwardsRestrictedUser">Forwarding is not allowed for this user.</string>
+    <string name="LoogriGramForwardsRestrictedUserBecauseYou">You disabled forwarding in this chat.</string>
+    <string name="LoogriGramForwardsRestrictedUserBecauseUser">**%s** disabled forwarding in this chat.</string>
+    <string name="LoogriGramForwardsRestrictedBot">Forwarding is not allowed from this bot.</string>
 </resources>

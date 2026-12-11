@@ -2232,18 +2232,8 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                 layoutParams.bottomMargin = dp(179 + (!isMyList() && !noforwards ? 52 : 0));
                 playerShadow.setLayoutParams(layoutParams);
             }
-            if (noforwards) {
-                optionsButton.hideSubItem(1);
-                optionsButton.hideSubItem(2);
-                optionsButton.hideSubItem(5);
-                optionsButton.hideSubItem(6);
-                optionsButton.setAdditionalYOffset(-dp(16));
-            } else {
-                optionsButton.showSubItem(1);
-                optionsButton.showSubItem(2);
-                optionsButton.showSubItem(5);
-                optionsButton.setAdditionalYOffset(-dp(157 + 40));
-            }
+            // LoogriGram: the dead sub-item hiding for protected audio is gone (the menu is ItemOptions now) -
+            // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
 
             checkIfMusicDownloaded(messageObject);
             updateProgress(messageObject, !sameMessageObject);
@@ -2491,7 +2481,9 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                 onReorderTouch = null;
             }
             cell.setBackgroundColor(Theme.getColor(Theme.key_dialogBackground, resourcesProvider));
-            cell.setMessageObject(messageObject, isMyList(), isMyList() || noforwards || messageObject.getId() <= 0 ? null : btn -> showOptions(cell, messageObject), needDivider, onReorderTouch);
+            // LoogriGram: a protected track keeps its options button (Save To, Share) -
+            // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
+            cell.setMessageObject(messageObject, isMyList(), isMyList() || messageObject.getId() <= 0 ? null : btn -> showOptions(cell, messageObject), needDivider, onReorderTouch);
         }
 
         @Override
@@ -2830,8 +2822,10 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
         final ItemOptions o = ItemOptions.makeOptions(container, resourcesProvider, v, true);
         ItemOptions o2 = buildSaveOptions(o, messageObject);
         if (!isMyList()) {
-            o.addIf(!noforwards, R.drawable.msg_stories_save, getString(R.string.AudioSaveTo), () -> o.openSwipeback(o2));
-            if (!noforwards && o.getLast() != null)
+            // LoogriGram: Save To is no longer hidden for protected audio (its cloud entries still are) -
+            // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
+            o.add(R.drawable.msg_stories_save, getString(R.string.AudioSaveTo), () -> o.openSwipeback(o2));
+            if (o.getLast() != null)
                 o.getLast().setRightIcon(R.drawable.msg_arrowright);
             o.addGap();
         }
@@ -2840,7 +2834,9 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
             o.dismiss();
             onSubItemClick(1);
         });
-        o.addIf(!noforwards, R.drawable.msg_shareout, getString(R.string.ShareFile), () -> {
+        // LoogriGram: Share File is no longer hidden for protected audio -
+        // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
+        o.add(R.drawable.msg_shareout, getString(R.string.ShareFile), () -> {
             o.dismiss();
             onSubItemClick(2);
         });
@@ -2867,7 +2863,9 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
         final ItemOptions o2 = o.makeSwipeback();
         o2.add(R.drawable.ic_ab_back, getString(R.string.Back), o::closeSwipeback);
         o2.addGap();
-        o2.addIf(!musicIds.ids.contains(documentId), R.drawable.left_status_profile, getString(R.string.AudioSaveToMyProfile), () -> {
+        // LoogriGram: To My Profile and To Saved Messages go through the cloud and stay hidden for protected audio; To Music Folder does not -
+        // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
+        o2.addIf(!noforwards && !musicIds.ids.contains(documentId), R.drawable.left_status_profile, getString(R.string.AudioSaveToMyProfile), () -> {
             saveToProfile(messageObject, true, () -> {
                 setVisibleInProfile(true);
                 BulletinFactory.of((FrameLayout) containerView, resourcesProvider)
@@ -2876,7 +2874,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                 o.dismiss();
             }, false);
         });
-        o2.add(R.drawable.msg_saved, getString(R.string.AudioSaveToSavedMessages), () -> {
+        o2.addIf(!noforwards, R.drawable.msg_saved, getString(R.string.AudioSaveToSavedMessages), () -> {
             forward(messageObject, UserConfig.getInstance(currentAccount).getClientUserId());
             o.dismiss();
 
@@ -2901,7 +2899,9 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                 o.dismiss();
                 forward(messageObject);
             });
-            o.addIf(!noforwards, R.drawable.msg_shareout, getString(R.string.ShareFile), () -> {
+            // LoogriGram: Share File is no longer hidden for protected audio -
+            // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
+            o.add(R.drawable.msg_shareout, getString(R.string.ShareFile), () -> {
                 o.dismiss();
                 share(messageObject);
             });
@@ -2921,8 +2921,10 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
         } else {
             ItemOptions o2 = buildSaveOptions(o, messageObject);
 
-            o.addIf(!noforwards, R.drawable.msg_stories_save, getString(R.string.AudioSaveTo), () -> o.openSwipeback(o2));
-            if (!noforwards && o.getLast() != null)
+            // LoogriGram: Save To is no longer hidden for protected audio (its cloud entries still are) -
+            // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
+            o.add(R.drawable.msg_stories_save, getString(R.string.AudioSaveTo), () -> o.openSwipeback(o2));
+            if (o.getLast() != null)
                 o.getLast().setRightIcon(R.drawable.msg_arrowright);
 
             o.addGap();
@@ -2930,7 +2932,9 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                 o.dismiss();
                 forward(messageObject);
             });
-            o.addIf(!noforwards, R.drawable.msg_share, getString(R.string.ShareFile), () -> {
+            // LoogriGram: Share File is no longer hidden for protected audio -
+            // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
+            o.add(R.drawable.msg_share, getString(R.string.ShareFile), () -> {
                 o.dismiss();
                 share(messageObject);
             });
