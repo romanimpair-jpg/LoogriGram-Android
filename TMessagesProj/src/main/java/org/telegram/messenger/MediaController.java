@@ -80,6 +80,7 @@ import com.google.android.exoplayer2.extractor.jpeg.XmpMotionPhotoDescriptionPar
 import com.google.android.exoplayer2.ui.AspectRatioFrameLayout;
 
 import org.telegram.messenger.audioinfo.AudioInfo;
+import org.telegram.messenger.secretmedia.EncryptedFileInputStream;
 import org.telegram.messenger.video.MediaCodecVideoConvertor;
 import org.telegram.messenger.voip.VoIPService;
 import org.telegram.tgnet.ConnectionsManager;
@@ -4622,11 +4623,14 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                                 }
                                 path = file.toString();
                             }
-                            File sourceFile = new File(path);
+                            // LoogriGram: a view-once or self-destructing file is found as its encrypted copy, before and after loading -
+                            // view-once and self-destructing media save like any other (the user, 2026-12-11).
+                            File sourceFile = resolveEncryptedFile(new File(path));
                             if (!sourceFile.exists()) {
                                 waitingForFile = new CountDownLatch(1);
                                 addMessageToLoad(message);
                                 waitingForFile.await();
+                                sourceFile = resolveEncryptedFile(sourceFile);
                             }
                             if (cancelled) {
                                 break;
@@ -4696,10 +4700,14 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                                 }
                                 sourceFile = new File(path);
                             }
+                            // LoogriGram: a view-once or self-destructing file is found as its encrypted copy, before and after loading -
+                            // view-once and self-destructing media save like any other (the user, 2026-12-11).
+                            sourceFile = resolveEncryptedFile(sourceFile);
                             if (!sourceFile.exists()) {
                                 waitingForFile = new CountDownLatch(1);
                                 addMessageToLoad(message);
                                 waitingForFile.await();
+                                sourceFile = resolveEncryptedFile(sourceFile);
                             }
                             if (sourceFile.exists()) {
                                 copyFile(sourceFile, destFile, message.getMimeType());
@@ -4873,7 +4881,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
             if (AndroidUtilities.isInternalUri(Uri.fromFile(sourceFile))) {
                 return false;
             }
-            try (FileInputStream inputStream = new FileInputStream(sourceFile); FileChannel source = inputStream.getChannel(); FileChannel destination = new FileOutputStream(destFile).getChannel()) {
+            // LoogriGram: an encrypted file is opened through EncryptedFileInputStream and copied decrypted -
+            // view-once and self-destructing media save like any other (the user, 2026-12-11).
+            try (FileInputStream inputStream = openForCopy(sourceFile); FileChannel source = inputStream.getChannel(); FileChannel destination = new FileOutputStream(destFile).getChannel()) {
                 long size = source.size();
                 try {
                     @SuppressLint("DiscouragedPrivateApi") Method getInt = FileDescriptor.class.getDeclaredMethod("getInt$");
@@ -4894,11 +4904,18 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                     FileLog.e(e);
                 }
                 long lastProgress = 0;
+                // LoogriGram: an encrypted file's bytes go through its stream to be decrypted; others transfer as before -
+                // view-once and self-destructing media save like any other (the user, 2026-12-11).
+                final byte[] decrypted = inputStream instanceof EncryptedFileInputStream ? new byte[4096] : null;
                 for (long a = 0; a < size; a += 4096) {
                     if (cancelled) {
                         break;
                     }
-                    destination.transferFrom(source, a, Math.min(4096, size - a));
+                    if (decrypted != null) {
+                        destination.write(ByteBuffer.wrap(decrypted, 0, inputStream.read(decrypted, 0, (int) Math.min(4096, size - a))));
+                    } else {
+                        destination.transferFrom(source, a, Math.min(4096, size - a));
+                    }
                     if (a + 4096 >= size || lastProgress <= SystemClock.elapsedRealtime() - 500) {
                         lastProgress = SystemClock.elapsedRealtime();
                         final int progress = (int) (finishedProgress + 100.0f / messageObjects.size() * a / size);
@@ -4999,7 +5016,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
 
         File file = null;
         if (!TextUtils.isEmpty(fullPath)) {
-            file = new File(fullPath);
+            // LoogriGram: a view-once or self-destructing file is saved from its encrypted copy -
+            // view-once and self-destructing media save like any other (the user, 2026-12-11).
+            file = resolveEncryptedFile(new File(fullPath));
             if (!file.exists() || AndroidUtilities.isInternalUri(Uri.fromFile(file))) {
                 file = null;
             }
@@ -5044,14 +5063,16 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                         result = uri != null;
                     } else {
                         File destFile;
+                        // LoogriGram: a decrypted copy takes the extension its file has without .enc -
+                        // view-once and self-destructing media save like any other (the user, 2026-12-11).
                         if (type == 0) {
                             destFile = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), AndroidUtilities.MEDIA_FOLDER);
                             destFile.mkdirs();
-                            destFile = new File(destFile, AndroidUtilities.generateFileName(0, FileLoader.getFileExtension(sourceFile)));
+                            destFile = new File(destFile, AndroidUtilities.generateFileName(0, FileLoader.getFileExtension(getUnencryptedName(sourceFile))));
                         } else if (type == 1) {
                             destFile = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), AndroidUtilities.MEDIA_FOLDER);
                             destFile.mkdirs();
-                            destFile = new File(destFile, AndroidUtilities.generateFileName(1, FileLoader.getFileExtension(sourceFile)));
+                            destFile = new File(destFile, AndroidUtilities.generateFileName(1, FileLoader.getFileExtension(getUnencryptedName(sourceFile))));
                         } else {
                             File dir;
                             if (type == 2) {
@@ -5082,7 +5103,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                             destFile.createNewFile();
                         }
                         long lastProgress = System.currentTimeMillis() - 500;
-                        try (FileInputStream inputStream = new FileInputStream(sourceFile); FileChannel source = inputStream.getChannel(); FileChannel destination = new FileOutputStream(destFile).getChannel()) {
+                        // LoogriGram: an encrypted file is opened through EncryptedFileInputStream and copied decrypted -
+                        // view-once and self-destructing media save like any other (the user, 2026-12-11).
+                        try (FileInputStream inputStream = openForCopy(sourceFile); FileChannel source = inputStream.getChannel(); FileChannel destination = new FileOutputStream(destFile).getChannel()) {
                             long size = source.size();
                             try {
                                 @SuppressLint("DiscouragedPrivateApi") Method getInt = FileDescriptor.class.getDeclaredMethod("getInt$");
@@ -5102,11 +5125,18 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                             } catch (Throwable e) {
                                 FileLog.e(e);
                             }
+                            // LoogriGram: an encrypted file's bytes go through its stream to be decrypted; others transfer as before -
+                            // view-once and self-destructing media save like any other (the user, 2026-12-11).
+                            final byte[] decrypted = inputStream instanceof EncryptedFileInputStream ? new byte[4096] : null;
                             for (long a = 0; a < size; a += 4096) {
                                 if (cancelled[0]) {
                                     break;
                                 }
-                                destination.transferFrom(source, a, Math.min(4096, size - a));
+                                if (decrypted != null) {
+                                    destination.write(ByteBuffer.wrap(decrypted, 0, inputStream.read(decrypted, 0, (int) Math.min(4096, size - a))));
+                                } else {
+                                    destination.transferFrom(source, a, Math.min(4096, size - a));
+                                }
                                 if (finalProgress != null) {
                                     if (lastProgress <= System.currentTimeMillis() - 500) {
                                         lastProgress = System.currentTimeMillis();
@@ -5334,11 +5364,66 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                 "<?xpacket end=\"w\"?>";
     }
 
+    // LoogriGram: view-once and self-destructing media are on disk only encrypted. FileLoadOperation
+    // writes <name>.enc where <name> would be, with its key and IV in <internal cache>/<name>.enc.key,
+    // and ImageLoader reads the pair back the same way. Saving and sharing find the pair, decrypt it
+    // through EncryptedFileInputStream and name the copy <name> -
+    // view-once and self-destructing media save like any other (the user, 2026-12-11).
+    public static File resolveEncryptedFile(File file) {
+        if (file != null && !file.exists()) {
+            File encrypted = new File(file.getAbsolutePath() + ".enc");
+            if (getEncryptionKeyFile(encrypted) != null) {
+                return encrypted;
+            }
+        }
+        return file;
+    }
+
+    private static File getEncryptionKeyFile(File file) {
+        if (file == null || !file.getName().endsWith(".enc") || !file.exists()) {
+            return null;
+        }
+        File keyFile = new File(FileLoader.getInternalCacheDir(), file.getName() + ".key");
+        return keyFile.exists() ? keyFile : null;
+    }
+
+    private static File getUnencryptedName(File file) {
+        if (getEncryptionKeyFile(file) == null) {
+            return file;
+        }
+        String name = file.getName();
+        return new File(file.getParentFile(), name.substring(0, name.length() - ".enc".length()));
+    }
+
+    private static FileInputStream openForCopy(File file) throws Exception {
+        File keyFile = getEncryptionKeyFile(file);
+        return keyFile != null ? new EncryptedFileInputStream(file, keyFile) : new FileInputStream(file);
+    }
+
+    public static File getShareableFile(File file) {
+        file = resolveEncryptedFile(file);
+        if (getEncryptionKeyFile(file) == null) {
+            return file;
+        }
+        File copy = new File(AndroidUtilities.getSharingDirectory(), getUnencryptedName(file).getName());
+        copy.getParentFile().mkdirs();
+        try (FileInputStream inputStream = openForCopy(file); FileOutputStream outputStream = new FileOutputStream(copy)) {
+            AndroidUtilities.copyFile(inputStream, outputStream);
+        } catch (Exception e) {
+            FileLog.e(e);
+            copy.delete();
+        }
+        return copy;
+    }
+
     private static Uri saveFileInternal(int type, File sourceFile, String filename) {
         try {
             int selectedType = type;
             ContentValues contentValues = new ContentValues();
-            String extension = FileLoader.getFileExtension(sourceFile);
+            // LoogriGram: a decrypted copy is named and typed by its file's name without .enc -
+            // view-once and self-destructing media save like any other (the user, 2026-12-11).
+            final File sourceName = getUnencryptedName(sourceFile);
+            String extension = FileLoader.getFileExtension(sourceName);
             String mimeType = null;
             if (extension != null) {
                 mimeType = MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension);
@@ -5371,7 +5456,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                 contentValues.put(MediaStore.Video.Media.DISPLAY_NAME, filename);
             } else if (selectedType == 2) {
                 if (filename == null) {
-                    filename = sourceFile.getName();
+                    filename = sourceName.getName();
                 }
                 File dirDest = new File(Environment.DIRECTORY_DOWNLOADS, AndroidUtilities.MEDIA_FOLDER);
                 contentValues.put(MediaStore.MediaColumns.RELATIVE_PATH, dirDest + File.separator);
@@ -5379,7 +5464,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                 contentValues.put(MediaStore.Downloads.DISPLAY_NAME, filename);
             } else {
                 if (filename == null) {
-                    filename = sourceFile.getName();
+                    filename = sourceName.getName();
                 }
                 File dirDest = new File(Environment.DIRECTORY_MUSIC, AndroidUtilities.MEDIA_FOLDER);
                 contentValues.put(MediaStore.MediaColumns.RELATIVE_PATH, dirDest + File.separator);
@@ -5391,7 +5476,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
 
             Uri dstUri = ApplicationLoader.applicationContext.getContentResolver().insert(uriToInsert, contentValues);
             if (dstUri != null) {
-                FileInputStream fileInputStream = new FileInputStream(sourceFile);
+                // LoogriGram: an encrypted file is opened through EncryptedFileInputStream and copied decrypted -
+                // view-once and self-destructing media save like any other (the user, 2026-12-11).
+                FileInputStream fileInputStream = openForCopy(sourceFile);
                 OutputStream outputStream = ApplicationLoader.applicationContext.getContentResolver().openOutputStream(dstUri);
                 AndroidUtilities.copyFile(fileInputStream, outputStream);
                 fileInputStream.close();

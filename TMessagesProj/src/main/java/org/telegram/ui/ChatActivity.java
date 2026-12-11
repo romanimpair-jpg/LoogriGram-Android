@@ -10334,6 +10334,11 @@ public class ChatActivity extends BaseFragment implements
             if ((msg.messageOwner != null && msg.messageOwner.attachPath != null) && (file == null || !file.exists())) {
                 file = new File(msg.messageOwner.attachPath);
             }
+            // LoogriGram: a view-once voice or round message is on disk only encrypted; other apps get a decrypted copy -
+            // view-once and self-destructing media save like any other (the user, 2026-12-11).
+            if ((file == null || !file.exists()) && msg.shouldEncryptPhotoOrVideo()) {
+                file = MediaController.getShareableFile(getFileLoader().getPathToMessage(msg.messageOwner));
+            }
             if (file != null && file.exists()) {
                 Intent intent = new Intent(Intent.ACTION_SEND);
                 if (msg.isVideo() || msg.isRoundVideo()) {
@@ -16762,7 +16767,9 @@ public class ChatActivity extends BaseFragment implements
                         }
                     }
                     if (!canSave) {
-                        File f = FileLoader.getInstance(currentAccount).getPathToMessage(messageObject.messageOwner);
+                        // LoogriGram: a self-destructing file counts as there when its encrypted copy is -
+                        // view-once and self-destructing media save like any other (the user, 2026-12-11).
+                        File f = MediaController.resolveEncryptedFile(FileLoader.getInstance(currentAccount).getPathToMessage(messageObject.messageOwner));
                         if (f.exists()) {
                             canSave = true;
                         }
@@ -16774,9 +16781,9 @@ public class ChatActivity extends BaseFragment implements
                                 return 5;
                             }
                         }
-                        if (messageObject.messageOwner.ttl <= 0) {
-                            return 4;
-                        }
+                        // LoogriGram: a self-destructing message is no longer left without the save entries -
+                        // view-once and self-destructing media save like any other (the user, 2026-12-11).
+                        return 4;
                     }
                 } else if (messageObject.type == MessageObject.TYPE_CONTACT) {
                     return 8;
@@ -16897,7 +16904,9 @@ public class ChatActivity extends BaseFragment implements
                     // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
                     if (messageObject.isMusic()) {
                         canSaveMusicCount++;
-                    } else if (messageObject.isDocument() && !messageObject.isRoundOnce() && !messageObject.isVoiceOnce()) {
+                    // LoogriGram: a selected view-once round video can be saved too -
+                    // view-once and self-destructing media save like any other (the user, 2026-12-11).
+                    } else if (messageObject.isDocument()) {
                         canSaveDocumentsCount++;
                     } else {
                         cantSaveMessagesCount++;
@@ -17064,7 +17073,8 @@ public class ChatActivity extends BaseFragment implements
                             for (int i = 0; i < selectedMessagesIds[a].size(); ++i) {
                                 MessageObject msg = selectedMessagesIds[a].valueAt(i);
                                 if (msg == null) continue;
-                                if (msg.isVoiceOnce() || msg.isRoundOnce()) continue;
+                                // LoogriGram: Share is offered for view-once voice and round messages too -
+                                // view-once and self-destructing media save like any other (the user, 2026-12-11).
                                 if (msg.isVoice() || msg.isRoundVideo())
                                     show = true;
                             }
@@ -28733,7 +28743,9 @@ public class ChatActivity extends BaseFragment implements
             }
         }
         if (TextUtils.isEmpty(path)) {
-            File f = FileLoader.getInstance(currentAccount).getPathToMessage(messageObject.messageOwner);
+            // LoogriGram: a view-once or self-destructing file is saved from its encrypted copy -
+            // view-once and self-destructing media save like any other (the user, 2026-12-11).
+            File f = MediaController.resolveEncryptedFile(FileLoader.getInstance(currentAccount).getPathToMessage(messageObject.messageOwner));
             if (f != null && f.exists()) {
                 path = f.getPath();
             }
@@ -28991,7 +29003,9 @@ public class ChatActivity extends BaseFragment implements
                 }
                 Intent intent = new Intent(Intent.ACTION_SEND);
                 intent.setType(selectedObject.getDocument().mime_type);
-                File f = new File(path);
+                // LoogriGram: an encrypted file is shared as a decrypted copy -
+                // view-once and self-destructing media save like any other (the user, 2026-12-11).
+                File f = MediaController.getShareableFile(new File(path));
                 if (Build.VERSION.SDK_INT >= 24) {
                     try {
                         intent.putExtra(Intent.EXTRA_STREAM, FileProvider.getUriForFile(getParentActivity(), ApplicationLoader.getApplicationId() + ".provider", f));
@@ -29018,7 +29032,9 @@ public class ChatActivity extends BaseFragment implements
                     }
                 }
                 if (TextUtils.isEmpty(path)) {
-                    File f = FileLoader.getInstance(currentAccount).getPathToMessage(selectedObject.messageOwner);
+                    // LoogriGram: a view-once or self-destructing file is saved from its encrypted copy -
+                    // view-once and self-destructing media save like any other (the user, 2026-12-11).
+                    File f = MediaController.resolveEncryptedFile(FileLoader.getInstance(currentAccount).getPathToMessage(selectedObject.messageOwner));
                     if (f != null && f.exists()) {
                         path = f.getPath();
                     }
@@ -29203,7 +29219,9 @@ public class ChatActivity extends BaseFragment implements
                         }
                     }
                     if (TextUtils.isEmpty(path)) {
-                        File f = FileLoader.getInstance(currentAccount).getPathToMessage(selectedObject.messageOwner);
+                        // LoogriGram: a view-once or self-destructing file is saved from its encrypted copy -
+                        // view-once and self-destructing media save like any other (the user, 2026-12-11).
+                        File f = MediaController.resolveEncryptedFile(FileLoader.getInstance(currentAccount).getPathToMessage(selectedObject.messageOwner));
                         if (f != null && f.exists()) {
                             path = f.getPath();
                         }
@@ -39759,11 +39777,13 @@ public class ChatActivity extends BaseFragment implements
                             }
                         // LoogriGram: Save to Music and Save to Downloads are no longer hidden for protected messages -
                         // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
-                        } else if (selectedObject.isMusic() && !selectedObject.isVoiceOnce() && !selectedObject.isRoundOnce()) {
+                        // LoogriGram: nor for view-once round videos, the only media these checks hid -
+                        // view-once and self-destructing media save like any other (the user, 2026-12-11).
+                        } else if (selectedObject.isMusic()) {
                             items.add(LocaleController.getString(R.string.SaveToMusic));
                             options.add(OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC);
                             icons.add(R.drawable.msg_download);
-                        } else if (selectedObject.isDocument() && !selectedObject.isVoiceOnce() && !selectedObject.isRoundOnce()) {
+                        } else if (selectedObject.isDocument()) {
                             items.add(LocaleController.getString(R.string.SaveToDownloads));
                             options.add(OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC);
                             icons.add(R.drawable.msg_download);
@@ -39778,23 +39798,23 @@ public class ChatActivity extends BaseFragment implements
                 } else if (type == 4) {
                     // LoogriGram: Save to Gallery/Downloads/Music and Share File are no longer hidden for protected media; Save to GIFs still is -
                     // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
+                    // LoogriGram: nor for view-once and self-destructing media -
+                    // view-once and self-destructing media save like any other (the user, 2026-12-11).
                     if (selectedObject.isVideo()) {
-                        if (!selectedObject.needDrawBluredPreview()) {
-                            items.add(LocaleController.getString(R.string.SaveToGallery));
-                            options.add(OPTION_SAVE_TO_GALLERY);
-                            icons.add(R.drawable.msg_gallery);
-                            items.add(LocaleController.getString(R.string.ShareFile));
-                            options.add(OPTION_SHARE);
-                            icons.add(R.drawable.msg_shareout);
-                        }
-                    } else if (selectedObject.isMusic() && !selectedObject.isVoiceOnce() && !selectedObject.isRoundOnce()) {
+                        items.add(LocaleController.getString(R.string.SaveToGallery));
+                        options.add(OPTION_SAVE_TO_GALLERY);
+                        icons.add(R.drawable.msg_gallery);
+                        items.add(LocaleController.getString(R.string.ShareFile));
+                        options.add(OPTION_SHARE);
+                        icons.add(R.drawable.msg_shareout);
+                    } else if (selectedObject.isMusic()) {
                         items.add(LocaleController.getString(R.string.SaveToMusic));
                         options.add(OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC);
                         icons.add(R.drawable.msg_download);
                         items.add(LocaleController.getString(R.string.ShareFile));
                         options.add(OPTION_SHARE);
                         icons.add(R.drawable.msg_shareout);
-                    } else if (selectedObject.getDocument() != null && !selectedObject.isVoiceOnce() && !selectedObject.isRoundOnce()) {
+                    } else if (selectedObject.getDocument() != null) {
                         if (!noforwards && MessageObject.isNewGifDocument(selectedObject.getDocument())) {
                             items.add(LocaleController.getString(R.string.SaveToGIFs));
                             options.add(OPTION_ADD_TO_GIFS);
@@ -39807,11 +39827,9 @@ public class ChatActivity extends BaseFragment implements
                         options.add(OPTION_SHARE);
                         icons.add(R.drawable.msg_shareout);
                     } else {
-                        if (!selectedObject.needDrawBluredPreview()) {
-                            items.add(LocaleController.getString(R.string.SaveToGallery));
-                            options.add(OPTION_SAVE_TO_GALLERY);
-                            icons.add(R.drawable.msg_gallery);
-                        }
+                        items.add(LocaleController.getString(R.string.SaveToGallery));
+                        options.add(OPTION_SAVE_TO_GALLERY);
+                        icons.add(R.drawable.msg_gallery);
                     }
                 } else if (type == 5) {
                     items.add(LocaleController.getString(R.string.ApplyLocalizationFile));
@@ -39819,42 +39837,42 @@ public class ChatActivity extends BaseFragment implements
                     icons.add(R.drawable.msg_language);
                     // LoogriGram: Save to Downloads and Share File are no longer hidden for protected files -
                     // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
-                    if (!selectedObject.isVoiceOnce() && !selectedObject.isRoundOnce()) {
-                        items.add(LocaleController.getString(R.string.SaveToDownloads));
-                        options.add(OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC);
-                        icons.add(R.drawable.msg_download);
-                        items.add(LocaleController.getString(R.string.ShareFile));
-                        options.add(OPTION_SHARE);
-                        icons.add(R.drawable.msg_shareout);
-                    }
+                    // LoogriGram: nor behind a view-once check; no language or theme file is view-once -
+                    // view-once and self-destructing media save like any other (the user, 2026-12-11).
+                    items.add(LocaleController.getString(R.string.SaveToDownloads));
+                    options.add(OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC);
+                    icons.add(R.drawable.msg_download);
+                    items.add(LocaleController.getString(R.string.ShareFile));
+                    options.add(OPTION_SHARE);
+                    icons.add(R.drawable.msg_shareout);
                 } else if (type == 10) {
                     items.add(LocaleController.getString(R.string.ApplyThemeFile));
                     options.add(OPTION_APPLY_LOCALIZATION_OR_THEME);
                     icons.add(R.drawable.msg_theme);
                     // LoogriGram: Save to Downloads and Share File are no longer hidden for protected files -
                     // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
-                    if (!selectedObject.isVoiceOnce() && !selectedObject.isRoundOnce()) {
-                        items.add(LocaleController.getString(R.string.SaveToDownloads));
-                        options.add(OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC);
-                        icons.add(R.drawable.msg_download);
-                        items.add(LocaleController.getString(R.string.ShareFile));
-                        options.add(OPTION_SHARE);
-                        icons.add(R.drawable.msg_shareout);
-                    }
+                    // LoogriGram: nor behind a view-once check; no language or theme file is view-once -
+                    // view-once and self-destructing media save like any other (the user, 2026-12-11).
+                    items.add(LocaleController.getString(R.string.SaveToDownloads));
+                    options.add(OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC);
+                    icons.add(R.drawable.msg_download);
+                    items.add(LocaleController.getString(R.string.ShareFile));
+                    options.add(OPTION_SHARE);
+                    icons.add(R.drawable.msg_shareout);
                 } else if (type == 6) {
                     // LoogriGram: Save to Gallery/Downloads and Share File are no longer hidden for protected media -
                     // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
-                    if (!selectedObject.needDrawBluredPreview() && !selectedObject.isVoiceOnce() && !selectedObject.isRoundOnce()) {
-                        items.add(LocaleController.getString(R.string.SaveToGallery));
-                        options.add(OPTION_SAVE_TO_GALLERY2);
-                        icons.add(R.drawable.msg_gallery);
-                        items.add(LocaleController.getString(R.string.SaveToDownloads));
-                        options.add(OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC);
-                        icons.add(R.drawable.msg_download);
-                        items.add(LocaleController.getString(R.string.ShareFile));
-                        options.add(OPTION_SHARE);
-                        icons.add(R.drawable.msg_shareout);
-                    }
+                    // LoogriGram: nor for self-destructing videos -
+                    // view-once and self-destructing media save like any other (the user, 2026-12-11).
+                    items.add(LocaleController.getString(R.string.SaveToGallery));
+                    options.add(OPTION_SAVE_TO_GALLERY2);
+                    icons.add(R.drawable.msg_gallery);
+                    items.add(LocaleController.getString(R.string.SaveToDownloads));
+                    options.add(OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC);
+                    icons.add(R.drawable.msg_download);
+                    items.add(LocaleController.getString(R.string.ShareFile));
+                    options.add(OPTION_SHARE);
+                    icons.add(R.drawable.msg_shareout);
                 } else if (type == 7) {
                     if (selectedObject.isMask()) {
                         items.add(LocaleController.getString(R.string.AddToMasks));
@@ -39997,9 +40015,11 @@ public class ChatActivity extends BaseFragment implements
                     options.add(OPTION_VIEW_IN_TOPIC);
                     icons.add(R.drawable.msg_viewintopic);
                 }
-                if (type == 4 && !selectedObject.needDrawBluredPreview()) {
+                if (type == 4) {
                     // LoogriGram: Save and Share are no longer hidden for protected media -
                     // protected content copies, saves and screenshots like any other (the user, 2026-12-10).
+                    // LoogriGram: nor for view-once and self-destructing media -
+                    // view-once and self-destructing media save like any other (the user, 2026-12-11).
                     if (selectedObject.isVideo()) {
                         items.add(LocaleController.getString(R.string.SaveToGallery));
                         options.add(OPTION_SAVE_TO_GALLERY);
@@ -40007,14 +40027,14 @@ public class ChatActivity extends BaseFragment implements
                         items.add(LocaleController.getString(R.string.ShareFile));
                         options.add(OPTION_SHARE);
                         icons.add(R.drawable.msg_shareout);
-                    } else if (selectedObject.isMusic() && !selectedObject.isVoiceOnce() && !selectedObject.isRoundOnce()) {
+                    } else if (selectedObject.isMusic()) {
                         items.add(LocaleController.getString(R.string.SaveToMusic));
                         options.add(OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC);
                         icons.add(R.drawable.msg_download);
                         items.add(LocaleController.getString(R.string.ShareFile));
                         options.add(OPTION_SHARE);
                         icons.add(R.drawable.msg_shareout);
-                    } else if (!selectedObject.isVideo() && selectedObject.getDocument() != null && !selectedObject.isVoiceOnce() && !selectedObject.isRoundOnce()) {
+                    } else if (!selectedObject.isVideo() && selectedObject.getDocument() != null) {
                         items.add(LocaleController.getString(R.string.SaveToDownloads));
                         options.add(OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC);
                         icons.add(R.drawable.msg_download);
