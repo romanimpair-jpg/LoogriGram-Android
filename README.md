@@ -33,12 +33,15 @@ One switch in the tab bar, where the Contacts tab used to be.
 - **Your location.** The app has no location permission, so it can't find you or share where you are, and there is no map to pick a place on. A location someone sends you opens in your maps app.
 - **Contacts, on your phone and on Telegram.** The app has no contacts permission and never reads or uploads your phone's contacts, and it keeps no Telegram contacts either: no Add Contact, no contact list, and no "My Contacts" option in privacy settings, chat folders or reaction notifications. Wherever you pick people, such as for a new group, a call or a privacy exception, it offers the people you have private chats with, most recent first, with search. Contact cards you receive still show their details and a Message button, but can't be saved or sent on. If your account already holds contacts, Privacy and Security has a Delete All Contacts button. A privacy setting saved earlier as My Contacts shows as Nobody, and stays as it was until you change it.
 - **Google, entirely.** No Play Services, Firebase (push or crash reporting), Google Pay, Play Billing, Play Integrity, SafetyNet, reCAPTCHA, Google sign-in, ML Kit, Chromecast, Wear OS, Android Auto or the Play install referrer.
+- **Special treatment of people writing to you for the first time.** With contacts gone everyone is new, so there is no bar offering to block or report them, no "invited you to this group" pill, no card about them (their phone number's country, sign-up date, groups in common, recent name or photo changes), and no prompt to archive new chats.
+- **Content protection.** Copying, saving, sharing and screenshots work on everything, including chats whose owners restrict saving, and the app no longer tells anyone you took a screenshot. View-once and self-destructing media can be screenshotted but not yet saved. Forwarding protected messages still isn't possible: Telegram's servers refuse it.
 - **Telegram's own updates.** Updates come from this repository instead (see below).
 
 ### Changed defaults
 
 - Media auto-download: photos and GIFs only.
 - Notifications for pinned messages are off.
+- Archive and Mute for new chats is switched off once on each account, as with no contacts it would take every new chat. Turn it back on in Privacy and Security, under New chats, if you want it.
 - Saved media goes to folders named LoogriGram: Pictures, Movies, Download and Music/LoogriGram, and the app's own LoogriGram storage. Files saved earlier stay in the old Telegram folders; the app's own downloaded media moves over by itself.
 - Video messages (the round ones) start on the back camera instead of the front one. A setting changes it (see below).
 
