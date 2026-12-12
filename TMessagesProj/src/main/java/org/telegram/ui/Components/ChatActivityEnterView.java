@@ -660,8 +660,6 @@ public class ChatActivityEnterView extends FrameLayout implements
     private boolean needShowTopView;
     private boolean allowShowTopView;
 
-    private MessageObject pendingMessageObject;
-    private TL_keyboard.KeyboardButtonProto pendingLocationButton;
 
     private boolean waitingForKeyboardOpen;
     private boolean waitingForKeyboardOpenAfterAnimation;
@@ -10063,19 +10061,13 @@ public class ChatActivityEnterView extends FrameLayout implements
                 }, null);
             }
         } else if (TLKeyboardHelper.isType(button, TL_keyboard.TL_buttonTypeRequestGeoLocation.class)) {
+            // LoogriGram: no location to share - this build declares no location
+            // permission, so "Share your location?" always ended in a refused
+            // request and nothing sent. Said plainly instead, as desktop does
+            // (api_bot.cpp, lng_bot_share_location_unavailable).
             AlertDialog.Builder builder = new AlertDialog.Builder(parentActivity);
-            builder.setTitle(getString("ShareYouLocationTitle", R.string.ShareYouLocationTitle));
-            builder.setMessage(getString("ShareYouLocationInfo", R.string.ShareYouLocationInfo));
-            builder.setPositiveButton(getString("OK", R.string.OK), (dialogInterface, i) -> {
-                if (Build.VERSION.SDK_INT >= 23 && parentActivity.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-                    parentActivity.requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION}, 2);
-                    pendingMessageObject = messageObject;
-                    pendingLocationButton = button;
-                    return;
-                }
-                SendMessagesHelper.getInstance(currentAccount).sendCurrentLocation(messageObject, button);
-            });
-            builder.setNegativeButton(getString("Cancel", R.string.Cancel), null);
+            builder.setMessage(getString(R.string.LoogriGramShareLocationUnavailable));
+            builder.setPositiveButton(getString("OK", R.string.OK), null);
             parentFragment.showDialog(builder.create());
         // LoogriGram: a Buy button went through the callback below to fetch
         // its invoice's payment form. It does nothing now, like any other
@@ -12005,18 +11997,6 @@ public class ChatActivityEnterView extends FrameLayout implements
                 }
 
                 updateBotButton(false);
-            }
-        }
-    }
-
-    public void onRequestPermissionsResultFragment(int requestCode, String[] permissions, int[] grantResults) {
-        if (requestCode == 2) {
-            if (pendingLocationButton != null) {
-                if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                    SendMessagesHelper.getInstance(currentAccount).sendCurrentLocation(pendingMessageObject, pendingLocationButton);
-                }
-                pendingLocationButton = null;
-                pendingMessageObject = null;
             }
         }
     }

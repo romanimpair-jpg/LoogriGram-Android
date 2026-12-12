@@ -3764,10 +3764,6 @@
     <string name="AreYouSureDeleteThisChatWithSecretUser">Are you sure you want to delete the secret chat with **%1$s**?</string>
     <string name="AreYouSureClearDraftsTitle">Delete cloud drafts</string>
     <string name="AreYouSureClearDrafts">Are you sure you want to delete all cloud drafts?</string>
-    <string name="ShareYouLocationTitle">Share your location?</string>
-    <string name="ShareYouLocationInfo">This will send your current location to the bot.</string>
-    <string name="ShareYouLocationUnable">App was unable to determine your current location</string>
-    <string name="ShareYouLocationInline">This bot would like to know your location each time you send it a request. This can be used to provide location-specific results.</string>
     <string name="ShareYouPhoneNumberTitle">Share your phone number?</string>
     <string name="AreYouSureShareMyContactInfoBot">The bot will know your phone number. This can be useful for integration with other services.</string>
     <string name="AreYouSureShareMyContactInfoWebapp">**%s** will know your phone number. This can be useful for integration with other services.</string>
@@ -9483,6 +9479,10 @@
          not posted here; the desktop fork answers the same way. See
          BotWebViewContainer's web_app_share_to_story. -->
     <string name="LoogriGramNoShareToStory">Sharing to Stories is not supported in LoogriGram.</string>
+    <!-- LoogriGram: a bot's "send my location" keyboard button. This build
+         declares no location permission, so it says so, as desktop's
+         lng_bot_share_location_unavailable does. See ChatActivityEnterView. -->
+    <string name="LoogriGramShareLocationUnavailable">Sorry, location sharing is currently unavailable in LoogriGram.</string>
     <!-- LoogriGram: the updater. See LoogriGramUpdate and the update tab in
          MainTabsActivity. The tag is this build's short commit sha. -->
     <string name="LoogriGramUpdateTab">Update?</string>

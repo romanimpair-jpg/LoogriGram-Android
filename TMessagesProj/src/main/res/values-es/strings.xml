@@ -1106,10 +1106,6 @@
     <string name="AreYouSureDeleteThisChatWithSecretUser">¿Quieres eliminar tu chat secreto con **%1$s**?</string>
     <string name="AreYouSureClearDraftsTitle">Eliminar borradores</string>
     <string name="AreYouSureClearDrafts">¿Quieres eliminar todos los borradores en la nube?</string>
-    <string name="ShareYouLocationTitle">¿Compartir tu ubicación?</string>
-    <string name="ShareYouLocationInfo">Esto enviará tu ubicación actual al bot.</string>
-    <string name="ShareYouLocationUnable">La aplicación no pudo determinar tu ubicación actual</string>
-    <string name="ShareYouLocationInline">Este bot podría querer saber tu ubicación cada vez que le envías una solicitud. Esto se puede utilizar para mostrar resultados específicos para tu ubicación.</string>
     <string name="ShareYouPhoneNumberTitle">¿Compartir tu número?</string>
     <string name="AreYouSureShareMyContactInfoBot">El bot sabrá tu número de teléfono. Puede ser útil para la integración con otros servicios.</string>
     <string name="AreYouSureShareMyContactInfoWebapp">**%s** sabrá tu número de teléfono. Puede ser útil para la integración con otros servicios.</string>

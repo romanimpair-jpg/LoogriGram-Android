@@ -1049,10 +1049,6 @@
     <string name="AreYouSureDeleteThisChatWithSecretUser">هل ترغب حقًا في حذف المحادثة السرية مع **%1$s**؟</string>
     <string name="AreYouSureClearDraftsTitle">حذف المسودات السحابية</string>
     <string name="AreYouSureClearDrafts">هل ترغب حقًا في حذف جميع المسودات السحابية؟</string>
-    <string name="ShareYouLocationTitle">مشاركة موقعك؟</string>
-    <string name="ShareYouLocationInfo">بهذه العملية سترسل موقعك الحالي للبوت.</string>
-    <string name="ShareYouLocationUnable">التطبيق غير قادر على تحديد موقعك الحالي</string>
-    <string name="ShareYouLocationInline">يرغب هذا البوت بمعرفة موقعك عند كل مرة ترسل له طلبًا، يمكن استخدام هذا لتوفير نتائجَ مخصصةٍ لموقعك.</string>
     <string name="ShareYouPhoneNumberTitle">مشاركة رقم هاتفك؟</string>
     <string name="AreYouSureShareMyContactInfoBot">سيطلع البوت على رقم هاتفك. قد يكون هذا مفيدًا عند التعامل مع خدماتٍ أخرى.</string>
     <string name="AreYouSureShareMyContactInfoWebapp">سيعلم %s برقم هاتفك. قد يكون ذلك مفيدًا للتكامل مع الخدمات الأخرى.</string>

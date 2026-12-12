@@ -14863,10 +14863,6 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             return SendMessagesHelper.getInstance(currentAccount).isSendingCallback(currentMessageObject, button);
         }
 
-        if (TLKeyboardHelper.isType(button, TL_keyboard.TL_buttonTypeRequestGeoLocation.class)) {
-            return SendMessagesHelper.getInstance(currentAccount).isSendingCurrentLocation(currentMessageObject, button);
-        }
-
         final TL_keyboard.TL_inlineButtonTypeUrl url = TLKeyboardHelper.getType(button, TL_keyboard.TL_inlineButtonTypeUrl.class);
         if (url != null && delegate != null) {
             return delegate.isProgressLoading(this, ChatActivity.PROGRESS_BOT_BUTTON)

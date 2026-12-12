@@ -2810,10 +2810,6 @@ public class AndroidUtilities {
         }
     }
 
-    public static double fixLocationCoord(double value) {
-        return ((long) (value * 1000000)) / 1000000.0;
-    }
-
     public static String formapMapUrl(int account, double lat, double lon, int width, int height, boolean marker, int zoom, int provider) {
         int scale = Math.min(2, (int) Math.ceil(AndroidUtilities.density));
         if (provider == -1) {

@@ -1256,7 +1256,6 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             .add(NotificationCenter.attachMenuBotsDidLoad)
             .add(NotificationCenter.didUpdateConnectionState)
             .add(NotificationCenter.needShowAlert)
-            .add(NotificationCenter.wasUnableToFindCurrentLocation)
             .add(NotificationCenter.openArticle)
             .add(NotificationCenter.fileLoaded)
             .add(NotificationCenter.fileLoadFailed)
@@ -6382,17 +6381,6 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                 return;
             }
             builder.show();
-        } else if (id == NotificationCenter.wasUnableToFindCurrentLocation) {
-            final HashMap<String, MessageObject> waitingForLocation = (HashMap<String, MessageObject>) args[0];
-            AlertDialog.Builder builder = new AlertDialog.Builder(this);
-            builder.setTitle(LocaleController.getString(R.string.AppName));
-            builder.setPositiveButton(LocaleController.getString(R.string.OK), null);
-            // LoogriGram: "send it manually" opened the map picker. A bot
-            // asking where you are gets nothing either way.
-            builder.setMessage(LocaleController.getString(R.string.ShareYouLocationUnable));
-            if (!mainFragmentsStack.isEmpty()) {
-                mainFragmentsStack.get(mainFragmentsStack.size() - 1).showDialog(builder.create());
-            }
         } else if (id == NotificationCenter.didSetNewWallpapper) {
             if (backgroundTablet != null) {
                 backgroundTablet.setBackgroundImage(Theme.getCachedWallpaper(), Theme.isWallpaperMotion());

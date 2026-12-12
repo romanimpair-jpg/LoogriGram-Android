@@ -11,13 +11,8 @@ package org.telegram.ui.Adapters;
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.ui.Cells.TextCell.applyNewSpan;
 
-import android.Manifest;
 import android.content.Context;
-import android.content.SharedPreferences;
-import android.content.pm.PackageManager;
 import android.graphics.drawable.ColorDrawable;
-import android.location.Location;
-import android.os.Build;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -143,32 +138,10 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter {
     private TLRPC.User foundContextBot;
     private boolean contextMedia;
     private Runnable contextQueryRunnable;
-    private Location lastKnownLocation;
 
 
     public ChatActivity parentFragment;
     private final Theme.ResourcesProvider resourcesProvider;
-
-    private SendMessagesHelper.LocationProvider locationProvider = new SendMessagesHelper.LocationProvider(new SendMessagesHelper.LocationProvider.LocationProviderDelegate() {
-        @Override
-        public void onLocationAcquired(Location location) {
-            if (foundContextBot != null && foundContextBot.bot_inline_geo) {
-                lastKnownLocation = location;
-                searchForContextBotResults(true, foundContextBot, searchingContextQuery, "");
-            }
-        }
-
-        @Override
-        public void onUnableLocationAcquire() {
-            onLocationUnavailable();
-        }
-    }) {
-        @Override
-        public void stop() {
-            super.stop();
-            lastKnownLocation = null;
-        }
-    };
 
     public MentionsAdapter(Context context, boolean darkTheme, long did, long threadMessageId, MentionsAdapterDelegate mentionsAdapterDelegate, Theme.ResourcesProvider resourcesProvider, boolean stories) {
         this.resourcesProvider = resourcesProvider;
@@ -254,9 +227,6 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter {
     }
 
     public void onDestroy() {
-        if (locationProvider != null) {
-            locationProvider.stop();
-        }
         if (contextQueryRunnable != null) {
             AndroidUtilities.cancelRunOnUIThread(contextQueryRunnable);
             contextQueryRunnable = null;
@@ -351,7 +321,6 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter {
 
     private void processFoundUser(TLRPC.User user) {
         contextUsernameReqid = 0;
-        locationProvider.stop();
         if (user != null && user.bot && user.bot_inline_placeholder != null) {
             foundContextBot = user;
             if (user != null && user.id != searchResultBotContextSwitchUserId) {
@@ -369,36 +338,9 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter {
                     }
                 }
             }
-            if (foundContextBot.bot_inline_geo) {
-                SharedPreferences preferences = MessagesController.getNotificationsSettings(currentAccount);
-                boolean allowGeo = preferences.getBoolean("inlinegeo_" + foundContextBot.id, false);
-                if (!allowGeo && parentFragment != null && parentFragment.getParentActivity() != null) {
-                    final TLRPC.User foundContextBotFinal = foundContextBot;
-                    AlertDialog.Builder builder = new AlertDialog.Builder(parentFragment.getParentActivity());
-                    builder.setTitle(LocaleController.getString(R.string.ShareYouLocationTitle));
-                    builder.setMessage(LocaleController.getString(R.string.ShareYouLocationInline));
-                    final boolean[] buttonClicked = new boolean[1];
-                    builder.setPositiveButton(LocaleController.getString(R.string.OK), (dialogInterface, i) -> {
-                        buttonClicked[0] = true;
-                        if (foundContextBotFinal != null) {
-                            SharedPreferences preferences1 = MessagesController.getNotificationsSettings(currentAccount);
-                            preferences1.edit().putBoolean("inlinegeo_" + foundContextBotFinal.id, true).commit();
-                            checkLocationPermissionsOrStart();
-                        }
-                    });
-                    builder.setNegativeButton(LocaleController.getString(R.string.Cancel), (dialog, which) -> {
-                        buttonClicked[0] = true;
-                        onLocationUnavailable();
-                    });
-                    parentFragment.showDialog(builder.create(), dialog -> {
-                        if (!buttonClicked[0]) {
-                            onLocationUnavailable();
-                        }
-                    });
-                } else {
-                    checkLocationPermissionsOrStart();
-                }
-            }
+            // LoogriGram: no location prompt for a bot that wants one (bot_inline_geo) -
+            // this build declares no location permission, so it always ended refused.
+            // Its queries go without a geo point, as desktop sends every inline query.
         } else {
             foundContextBot = null;
             searchResultBotContextSwitch = null;
@@ -443,7 +385,6 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter {
             inlineMediaEnabled = true;
             searchingContextUsername = null;
             searchingContextQuery = null;
-            locationProvider.stop();
             noUserName = false;
             if (delegate != null) {
                 delegate.onContextSearch(false);
@@ -517,28 +458,6 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter {
         AndroidUtilities.runOnUIThread(contextQueryRunnable, 400);
     }
 
-    private void onLocationUnavailable() {
-        if (foundContextBot != null && foundContextBot.bot_inline_geo) {
-            lastKnownLocation = new Location("network");
-            lastKnownLocation.setLatitude(-1000);
-            lastKnownLocation.setLongitude(-1000);
-            searchForContextBotResults(true, foundContextBot, searchingContextQuery, "");
-        }
-    }
-
-    private void checkLocationPermissionsOrStart() {
-        if (parentFragment == null || parentFragment.getParentActivity() == null) {
-            return;
-        }
-        if (Build.VERSION.SDK_INT >= 23 && parentFragment.getParentActivity().checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-            parentFragment.getParentActivity().requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION}, 2);
-            return;
-        }
-        if (foundContextBot != null && foundContextBot.bot_inline_geo) {
-            locationProvider.start();
-        }
-    }
-
     public void setSearchingMentions(boolean value) {
         isSearchingMentions = value;
     }
@@ -574,10 +493,9 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter {
             searchingContextQuery = null;
             return;
         }
-        if (user.bot_inline_geo && lastKnownLocation == null) {
-            return;
-        }
-        final String key = dialog_id + "_" + query + "_" + offset + "_" + dialog_id + "_" + user.id + "_" + (user.bot_inline_geo && lastKnownLocation.getLatitude() != -1000 ? lastKnownLocation.getLatitude() + lastKnownLocation.getLongitude() : "");
+        // LoogriGram: the trailing "_" once carried a geo bot's coordinates; kept so
+        // existing cached results keep their keys.
+        final String key = dialog_id + "_" + query + "_" + offset + "_" + dialog_id + "_" + user.id + "_";
         final MessagesStorage messagesStorage = MessagesStorage.getInstance(currentAccount);
         RequestDelegate requestDelegate = (response, error) -> AndroidUtilities.runOnUIThread(() -> {
             if (!query.equals(searchingContextQuery)) {
@@ -652,12 +570,6 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter {
             req.bot = MessagesController.getInstance(currentAccount).getInputUser(user);
             req.query = query;
             req.offset = offset;
-            if (user.bot_inline_geo && lastKnownLocation != null && lastKnownLocation.getLatitude() != -1000) {
-                req.flags |= 1;
-                req.geo_point = new TLRPC.TL_inputGeoPoint();
-                req.geo_point.lat = AndroidUtilities.fixLocationCoord(lastKnownLocation.getLatitude());
-                req.geo_point._long = AndroidUtilities.fixLocationCoord(lastKnownLocation.getLongitude());
-            }
             if (DialogObject.isEncryptedDialog(dialog_id)) {
                 req.peer = new TLRPC.TL_inputPeerEmpty();
             } else {
@@ -1501,18 +1413,6 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter {
                 cell.setBotCommand(searchResultCommands.get(position), help, user, ephemeral);
             }
             cell.setDivider(USE_DIVIDERS && (isReversed ? position > 0 : position < getItemCount() - 1));
-        }
-    }
-
-    public void onRequestPermissionsResultFragment(int requestCode, String[] permissions, int[] grantResults) {
-        if (requestCode == 2) {
-            if (foundContextBot != null && foundContextBot.bot_inline_geo) {
-                if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                    locationProvider.start();
-                } else {
-                    onLocationUnavailable();
-                }
-            }
         }
     }
 

@@ -8,9 +8,7 @@
 
 package org.telegram.messenger;
 
-import android.annotation.SuppressLint;
 import android.content.ClipDescription;
-import android.content.Context;
 import android.content.Intent;
 import android.content.res.AssetFileDescriptor;
 import android.database.Cursor;
@@ -21,14 +19,10 @@ import android.graphics.PointF;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.drawable.BitmapDrawable;
-import android.location.Location;
-import android.location.LocationListener;
-import android.location.LocationManager;
 import android.media.MediaMetadataRetriever;
 import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Build;
-import android.os.Bundle;
 import android.os.SystemClock;
 import android.provider.MediaStore;
 import android.provider.OpenableColumns;
@@ -129,7 +123,6 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
     private final SparseArray<TLRPC.Message> uploadMessages = new SparseArray<>();
     private final LongSparseArray<Integer> sendingMessagesIdDialogs = new LongSparseArray<>();
     private final LongSparseArray<Integer> uploadingMessagesIdDialogs = new LongSparseArray<>();
-    private final HashMap<String, MessageObject> waitingForLocation = new HashMap<>();
     private final HashMap<String, Boolean> waitingForCallback = new HashMap<>();
     private final HashMap<String, List<String>> waitingForCallbackMap = new HashMap<>();
     private final HashMap<String, byte[]> waitingForVote = new HashMap<>();
@@ -586,21 +579,6 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         public CountDownLatch sync;
     }
 
-    private LocationProvider locationProvider = new LocationProvider(new LocationProvider.LocationProviderDelegate() {
-        @Override
-        public void onLocationAcquired(Location location) {
-            sendLocation(location);
-            waitingForLocation.clear();
-        }
-
-        @Override
-        public void onUnableLocationAcquire() {
-            HashMap<String, MessageObject> waitingForLocationCopy = new HashMap<>(waitingForLocation);
-            getNotificationCenter().postNotificationName(NotificationCenter.wasUnableToFindCurrentLocation, waitingForLocationCopy);
-            waitingForLocation.clear();
-        }
-    });
-
     public static class SendingMediaInfo {
         public Uri uri;
         public String imagePath;
@@ -630,128 +608,6 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         public long livePhotoVideoOffset;
         public long livePhotoTimestampUs;
         public int pollIndex;
-    }
-
-    @SuppressLint("MissingPermission")
-    public static class LocationProvider {
-
-        public interface LocationProviderDelegate {
-            void onLocationAcquired(Location location);
-            void onUnableLocationAcquire();
-        }
-
-        private LocationProviderDelegate delegate;
-        private LocationManager locationManager;
-        private GpsLocationListener gpsLocationListener = new GpsLocationListener();
-        private GpsLocationListener networkLocationListener = new GpsLocationListener();
-        private Runnable locationQueryCancelRunnable;
-        private Location lastKnownLocation;
-
-        private class GpsLocationListener implements LocationListener {
-
-            @Override
-            public void onLocationChanged(Location location) {
-                if (location == null || locationQueryCancelRunnable == null) {
-                    return;
-                }
-                if (BuildVars.LOGS_ENABLED) {
-                    FileLog.d("found location " + location);
-                }
-                lastKnownLocation = location;
-                if (location.getAccuracy() < 100) {
-                    if (delegate != null) {
-                        delegate.onLocationAcquired(location);
-                    }
-                    if (locationQueryCancelRunnable != null) {
-                        AndroidUtilities.cancelRunOnUIThread(locationQueryCancelRunnable);
-                    }
-                    cleanup();
-                }
-            }
-
-            @Override
-            public void onStatusChanged(String provider, int status, Bundle extras) {
-
-            }
-
-            @Override
-            public void onProviderEnabled(String provider) {
-
-            }
-
-            @Override
-            public void onProviderDisabled(String provider) {
-
-            }
-        }
-
-        public LocationProvider() {
-
-        }
-
-        public LocationProvider(LocationProviderDelegate locationProviderDelegate) {
-            delegate = locationProviderDelegate;
-        }
-
-        public void setDelegate(LocationProviderDelegate locationProviderDelegate) {
-            delegate = locationProviderDelegate;
-        }
-
-        private void cleanup() {
-            locationManager.removeUpdates(gpsLocationListener);
-            locationManager.removeUpdates(networkLocationListener);
-            lastKnownLocation = null;
-            locationQueryCancelRunnable = null;
-        }
-
-        public void start() {
-            if (locationManager == null) {
-                locationManager = (LocationManager) ApplicationLoader.applicationContext.getSystemService(Context.LOCATION_SERVICE);
-            }
-            try {
-                locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1, 0, gpsLocationListener);
-            } catch (Exception e) {
-                FileLog.e(e);
-            }
-            try {
-                locationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 1, 0, networkLocationListener);
-            } catch (Exception e) {
-                FileLog.e(e);
-            }
-            try {
-                lastKnownLocation = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER);
-                if (lastKnownLocation == null) {
-                    lastKnownLocation = locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER);
-                }
-            } catch (Exception e) {
-                FileLog.e(e);
-            }
-            if (locationQueryCancelRunnable != null) {
-                AndroidUtilities.cancelRunOnUIThread(locationQueryCancelRunnable);
-            }
-            locationQueryCancelRunnable = () -> {
-                if (delegate != null) {
-                    if (lastKnownLocation != null) {
-                        delegate.onLocationAcquired(lastKnownLocation);
-                    } else {
-                        delegate.onUnableLocationAcquire();
-                    }
-                }
-                cleanup();
-            };
-            AndroidUtilities.runOnUIThread(locationQueryCancelRunnable, 5000);
-        }
-
-        public void stop() {
-            if (locationManager == null) {
-                return;
-            }
-            if (locationQueryCancelRunnable != null) {
-                AndroidUtilities.cancelRunOnUIThread(locationQueryCancelRunnable);
-
-            }
-            cleanup();
-        }
     }
 
     protected class DelayedMessageSendAfterRequest {
@@ -977,14 +833,12 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         sendingMessagesIdDialogs.clear();
         uploadMessages.clear();
         uploadingMessagesIdDialogs.clear();
-        waitingForLocation.clear();
         waitingForCallback.clear();
         waitingForVote.clear();
         importingHistoryFiles.clear();
         importingHistoryMap.clear();
         importingStickersFiles.clear();
         importingStickersMap.clear();
-        locationProvider.stop();
     }
 
     @Override
@@ -3391,34 +3245,6 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         }
     }
 
-
-    private void sendLocation(Location location) {
-        TLRPC.TL_messageMediaGeo mediaGeo = new TLRPC.TL_messageMediaGeo();
-        mediaGeo.geo = new TLRPC.TL_geoPoint();
-        mediaGeo.geo.lat = AndroidUtilities.fixLocationCoord(location.getLatitude());
-        mediaGeo.geo._long = AndroidUtilities.fixLocationCoord(location.getLongitude());
-        for (HashMap.Entry<String, MessageObject> entry : waitingForLocation.entrySet()) {
-            MessageObject messageObject = entry.getValue();
-            sendMessage(SendMessagesHelper.SendMessageParams.of(mediaGeo, messageObject.getDialogId(), messageObject, null, null, null, true, 0, 0));
-        }
-    }
-
-    public void sendCurrentLocation(final MessageObject messageObject, final TL_keyboard.KeyboardButtonProto button) {
-        if (messageObject == null || button == null) {
-            return;
-        }
-        final String key = messageObject.getDialogId() + "_" + messageObject.getId() + "_" + Utilities.bytesToHex(button.getData()) + "_" + (TLKeyboardHelper.isType(button, TL_keyboard.TL_inlineButtonTypeGame.class) ? "1" : "0");
-        waitingForLocation.put(key, messageObject);
-        locationProvider.start();
-    }
-
-    public boolean isSendingCurrentLocation(MessageObject messageObject, TL_keyboard.KeyboardButtonProto button) {
-        if (messageObject == null || button == null) {
-            return false;
-        }
-        final String key = messageObject.getDialogId() + "_" + messageObject.getId() + "_" + Utilities.bytesToHex(button.getData()) + "_" + (TLKeyboardHelper.isType(button, TL_keyboard.TL_inlineButtonTypeGame.class) ? "1" : "0");
-        return waitingForLocation.containsKey(key);
-    }
 
     public void sendNotificationCallback(long dialogId, int msgId, byte[] data) {
         AndroidUtilities.runOnUIThread(() -> {

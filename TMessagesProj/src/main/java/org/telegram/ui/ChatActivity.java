@@ -16538,12 +16538,8 @@ public class ChatActivity extends BaseFragment implements
 
     @Override
     public void onRequestPermissionsResultFragment(int requestCode, String[] permissions, int[] grantResults) {
-        if (chatActivityEnterView != null) {
-            chatActivityEnterView.onRequestPermissionsResultFragment(requestCode, permissions, grantResults);
-        }
-        if (mentionContainer != null && mentionContainer.getAdapter() != null) {
-            mentionContainer.getAdapter().onRequestPermissionsResultFragment(requestCode, permissions, grantResults);
-        }
+        // LoogriGram: the input field and the inline-bot list took request code 2,
+        // for location - gone with it (no location permission is declared).
         if (requestCode == BasePermissionsActivity.REQUEST_CODE_EXTERNAL_STORAGE) {
             if (chatAttachAlert != null) {
                 chatAttachAlert.getPhotoLayout().checkStorage();

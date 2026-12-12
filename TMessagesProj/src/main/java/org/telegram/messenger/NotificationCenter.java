@@ -106,7 +106,6 @@ public class NotificationCenter {
     public static final int didUpdateMessagesViews = totalEvents++;
     public static final int needReloadRecentDialogsSearch = totalEvents++;
     public static final int peerSettingsDidLoad = totalEvents++;
-    public static final int wasUnableToFindCurrentLocation = totalEvents++;
     public static final int reloadHints = totalEvents++;
     public static final int reloadInlineHints = totalEvents++;
     public static final int reloadGuestBotHints = totalEvents++;
