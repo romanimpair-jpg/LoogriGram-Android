@@ -23,7 +23,6 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Paint;
-import android.location.Location;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Looper;
@@ -13142,7 +13141,7 @@ public class MessagesController extends BaseController implements NotificationCe
         });
     }
 
-    public int createChat(String title, ArrayList<Long> selectedContacts, String about, int type, boolean forImport, Location location, String locationAddress, int ttlPeriod, BaseFragment fragment) {
+    public int createChat(String title, ArrayList<Long> selectedContacts, String about, int type, boolean forImport, int ttlPeriod, BaseFragment fragment) {
         if (type == ChatObject.CHAT_TYPE_CHAT && !forImport) {
             TLRPC.TL_messages_createChat req = new TLRPC.TL_messages_createChat();
             req.title = title;
@@ -13191,13 +13190,9 @@ public class MessagesController extends BaseController implements NotificationCe
                 req.broadcast = true;
             }
             req.forum = type == ChatObject.CHAT_TYPE_FORUM;
-            if (location != null) {
-                req.geo_point = new TLRPC.TL_inputGeoPoint();
-                req.geo_point.lat = location.getLatitude();
-                req.geo_point._long = location.getLongitude();
-                req.address = locationAddress;
-                req.flags |= 4;
-            }
+            // LoogriGram: no geo_point/address - a location-based group was
+            // created only from Telegram's own People Nearby, gone upstream, and
+            // this build has no location access (2026-12-12).
             return getConnectionsManager().sendRequest(req, (response, error) -> {
                 if (error != null) {
                     AndroidUtilities.runOnUIThread(() -> {

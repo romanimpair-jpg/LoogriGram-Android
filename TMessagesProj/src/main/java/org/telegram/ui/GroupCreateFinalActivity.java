@@ -22,7 +22,6 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
-import android.location.Location;
 import android.os.Bundle;
 import android.os.Vibrator;
 import android.text.InputFilter;
@@ -58,7 +57,6 @@ import org.telegram.ui.Cells.HeaderCell;
 import org.telegram.ui.Cells.ShadowSectionCell;
 import org.telegram.ui.Cells.TextCell;
 import org.telegram.ui.Cells.TextInfoPrivacyCell;
-import org.telegram.ui.Cells.TextSettingsCell;
 import org.telegram.ui.Components.AutoDeletePopupWrapper;
 import org.telegram.ui.Components.AvatarDrawable;
 import org.telegram.ui.Components.BackupImageView;
@@ -115,8 +113,6 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
     
     private boolean forImport;
 
-    private String currentGroupCreateAddress;
-    private Location currentGroupCreateLocation;
 
     private int reqId;
     private int ttlPeriod;
@@ -136,8 +132,6 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
         super(args);
         chatType = args.getInt("chatType", ChatObject.CHAT_TYPE_CHAT);
         avatarDrawable = new AvatarDrawable();
-        currentGroupCreateAddress = args.getString("address");
-        currentGroupCreateLocation = args.getParcelable("location");
         forImport = args.getBoolean("forImport", false);
         nameToSet = args.getString("title", null);
         canToggleTopics = args.getBoolean("canToggleTopics", true);
@@ -613,9 +607,8 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
             }
         });
         listView.setOnItemClickListener((view, position, x, y) -> {
-            // LoogriGram: the address row opened a picker to move the group's
-            // location. Nothing fills these arguments any more - the flow that
-            // did was Telegram's own People Nearby, already gone upstream.
+            // LoogriGram: no address row to open a location picker from - see
+            // GroupCreateAdapter.notifyDataSetChanged().
             if (view instanceof TextCell && chatType != ChatObject.CHAT_TYPE_FORUM) {
                 if (popupWindow != null && popupWindow.isShowing()) {
                     return;
@@ -674,7 +667,7 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
                 createAfterUpload = true;
             } else {
                 showEditDoneProgress(true);
-                reqId = getMessagesController().createChat(editText.getText().toString(), selectedContacts, null, chatType, forImport, currentGroupCreateLocation, currentGroupCreateAddress, ttlPeriod, GroupCreateFinalActivity.this);
+                reqId = getMessagesController().createChat(editText.getText().toString(), selectedContacts, null, chatType, forImport, ttlPeriod, GroupCreateFinalActivity.this);
             }
         });
 
@@ -713,7 +706,7 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
                     if (delegate != null) {
                         delegate.didStartChatCreation();
                     }
-                    getMessagesController().createChat(editText.getText().toString(), selectedContacts, null, chatType, forImport, currentGroupCreateLocation, currentGroupCreateAddress, ttlPeriod, GroupCreateFinalActivity.this);
+                    getMessagesController().createChat(editText.getText().toString(), selectedContacts, null, chatType, forImport, ttlPeriod, GroupCreateFinalActivity.this);
                 }
                 showAvatarProgress(false, true);
                 avatarEditor.setImageDrawable(null);
@@ -889,7 +882,6 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
         private final static int VIEW_TYPE_SHADOW_SECTION_CELL = 0;
         private final static int VIEW_TYPE_HEADER_CELL = 1;
         private final static int VIEW_TYPE_USER_CELL = 2;
-        private final static int VIEW_TYPE_TEXT_SETTINGS = 3;
         private final static int VIEW_TYPE_AUTO_DELETE = 4;
         private final static int VIEW_TYPE_TEXT_INFO_CELL = 5;
         private final static int VIEW_TYPE_TOPICS = 6;
@@ -912,11 +904,10 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
                 items.add(new InnerItem(VIEW_TYPE_AUTO_DELETE));
                 items.add(new InnerItem(VIEW_TYPE_TEXT_INFO_CELL, getString(R.string.GroupCreateAutodeleteDescription)));
             }
-            if (currentGroupCreateAddress != null) {
-                items.add(new InnerItem(VIEW_TYPE_HEADER_CELL));
-                items.add(new InnerItem(VIEW_TYPE_TEXT_SETTINGS));
-                items.add(new InnerItem(VIEW_TYPE_SHADOW_SECTION_CELL));
-            }
+            // LoogriGram: no "Location" section with the new group's address - its
+            // "address" and "location" arguments came only from Telegram's own
+            // People Nearby, gone upstream, and this build has no location
+            // access (2026-12-12).
             if (selectedContacts.size() > 0) {
                 items.add(new InnerItem(VIEW_TYPE_HEADER_CELL));
                 usersStartRow = items.size();
@@ -936,7 +927,7 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
 
         @Override
         public boolean isEnabled(RecyclerView.ViewHolder holder) {
-            return holder.getItemViewType() == VIEW_TYPE_TEXT_SETTINGS || holder.getItemViewType() == VIEW_TYPE_AUTO_DELETE || holder.getItemViewType() == VIEW_TYPE_TOPICS && canToggleTopics;
+            return holder.getItemViewType() == VIEW_TYPE_AUTO_DELETE || holder.getItemViewType() == VIEW_TYPE_TOPICS && canToggleTopics;
         }
 
         @Override
@@ -964,11 +955,8 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
                 case VIEW_TYPE_TOPICS:
                     view = new TextCell(context, 23, false, true, getResourceProvider());
                     break;
-                case 3:
-                default:
-                    view = new TextSettingsCell(context);
-                    break;
                 case VIEW_TYPE_LAST_EMPTY_VIEW:
+                default:
                     view = new View(context);
                     view.setTag(RecyclerListView.TAG_NOT_SECTION);
                     break;
@@ -981,11 +969,7 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
             switch (holder.getItemViewType()) {
                 case VIEW_TYPE_HEADER_CELL: {
                     HeaderCell cell = (HeaderCell) holder.itemView;
-                    if (currentGroupCreateAddress != null && position == 1) {
-                        cell.setText(getString(R.string.AttachLocation));
-                    } else {
-                        cell.setText(LocaleController.formatPluralString("Members", selectedContacts.size()));
-                    }
+                    cell.setText(LocaleController.formatPluralString("Members", selectedContacts.size()));
                     break;
                 }
                 case VIEW_TYPE_USER_CELL: {
@@ -993,11 +977,6 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
                     TLRPC.User user = getMessagesController().getUser(selectedContacts.get(position - usersStartRow));
                     cell.setObject(user, null, null);
                     cell.setDrawDivider(position != items.size() - 1);
-                    break;
-                }
-                case VIEW_TYPE_TEXT_SETTINGS: {
-                    TextSettingsCell cell = (TextSettingsCell) holder.itemView;
-                    cell.setText(currentGroupCreateAddress, false);
                     break;
                 }
                 case VIEW_TYPE_AUTO_DELETE: {
@@ -1111,7 +1090,6 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
         themeDescriptions.add(new ThemeDescription(null, 0, null, null, null, cellDelegate, Theme.key_avatar_backgroundBlue));
         themeDescriptions.add(new ThemeDescription(null, 0, null, null, null, cellDelegate, Theme.key_avatar_backgroundPink));
 
-        themeDescriptions.add(new ThemeDescription(listView, 0, new Class[]{TextSettingsCell.class}, new String[]{"textView"}, null, null, null, Theme.key_windowBackgroundWhiteBlackText));
         themeDescriptions.add(new ThemeDescription(editText, ThemeDescription.FLAG_TEXTCOLOR, null, null, null, null, Theme.key_windowBackgroundWhiteBlackText));
         themeDescriptions.add(new ThemeDescription(editText, ThemeDescription.FLAG_HINTTEXTCOLOR, null, null, null, null, Theme.key_windowBackgroundWhiteHintText));
 
