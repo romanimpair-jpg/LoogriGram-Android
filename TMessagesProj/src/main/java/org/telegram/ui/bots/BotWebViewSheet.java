@@ -25,7 +25,6 @@ import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.os.Bundle;
-import android.text.SpannableStringBuilder;
 import android.text.TextPaint;
 import android.text.TextUtils;
 import android.util.Pair;
@@ -97,7 +96,6 @@ import org.telegram.ui.Components.SimpleFloatPropertyCompat;
 import org.telegram.ui.Components.SizeNotifierFrameLayout;
 import org.telegram.ui.DialogsActivity;
 import org.telegram.ui.LaunchActivity;
-import org.telegram.ui.ProfileActivity;
 import org.telegram.ui.ReportBottomSheet;
 import org.telegram.ui.web.BotWebViewContainer;
 
@@ -105,7 +103,6 @@ import java.io.File;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -616,39 +613,6 @@ public class BotWebViewSheet extends Dialog implements NotificationCenter.Notifi
             @Override
             public void onWebAppSetBackgroundColor(int color) {
                 setBackgroundColor(color, true, true);
-            }
-
-            @Override
-            public void onLocationGranted(boolean granted) {
-                final TLRPC.User bot = MessagesController.getInstance(currentAccount).getUser(botId);
-                if (granted) {
-                    BulletinFactory.UndoObject undo = new BulletinFactory.UndoObject();
-                    undo.undoText = LocaleController.getString(R.string.UndoNoCaps);
-                    undo.onUndo = () -> {
-                        BotLocation.get(getContext(), currentAccount, botId).setGranted(false, null);
-                    };
-                    showBulletin(b ->
-                            b
-                                    .createUsersBulletin(Arrays.asList(bot), AndroidUtilities.replaceTags(LocaleController.formatString(R.string.BotLocationPermissionRequestGranted, UserObject.getUserName(bot))), null, undo)
-                                    .setDuration(DURATION_PROLONG)
-                    );
-                } else {
-                    SpannableStringBuilder text = new SpannableStringBuilder();
-                    text.append(AndroidUtilities.replaceTags(LocaleController.formatString(R.string.BotLocationPermissionRequestDeniedApp, UserObject.getUserName(bot))));
-                    text.append(" ");
-                    text.append(AndroidUtilities.replaceArrows(AndroidUtilities.makeClickable(LocaleController.getString(R.string.BotLocationPermissionRequestDeniedAppSettings), () -> {
-                        BaseFragment lastFragment = LaunchActivity.getSafeLastFragment();
-                        if (lastFragment == null || lastFragment.getParentLayout() == null) return;
-                        final INavigationLayout parentLayout = lastFragment.getParentLayout();
-                        lastFragment.presentFragment(ProfileActivity.of(botId));
-                        AndroidUtilities.scrollToFragmentRow(parentLayout, "botPermissionLocation");
-                        dismiss(true);
-                    }), true));
-                    showBulletin(b ->
-                            b.createSimpleBulletinDetail(R.raw.error, text)
-                                    .setDuration(DURATION_PROLONG)
-                    );
-                }
             }
 
             @Override

@@ -250,7 +250,6 @@ import org.telegram.ui.Components.voip.VoIPHelper;
 import org.telegram.ui.Stories.recorder.ButtonWithCounterView;
 import org.telegram.ui.bots.BotBiometry;
 import org.telegram.ui.bots.BotDownloads;
-import org.telegram.ui.bots.BotLocation;
 import org.telegram.ui.bots.BotWebViewAttachedSheet;
 import org.telegram.ui.community.CommunitySheet;
 
@@ -457,7 +456,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private final Paint whitePaint = new Paint();
 
     private boolean isBot;
-    private BotLocation botLocation;
     private BotBiometry botBiometry;
 
     private TLRPC.ChatFull chatInfo;
@@ -595,7 +593,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
     private int botPermissionsHeader;
     @Keep
-    private int botPermissionLocation;
     @Keep
     private int botPermissionBiometry;
     private int botPermissionsDivider;
@@ -3814,12 +3811,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 presentFragment(new ActionIntroActivity(ActionIntroActivity.ACTION_TYPE_CHANGE_PHONE_NUMBER));
             } else if (position == setAvatarRow) {
                 onWriteButtonClick();
-            } else if (position == botPermissionLocation) {
-                if (botLocation != null) {
-                    botLocation.setGranted(!botLocation.granted(), () -> {
-                        ((TextCell) view).setChecked(botLocation.granted());
-                    });
-                }
             } else if (position == botPermissionBiometry) {
                 if (botBiometry != null) {
                     botBiometry.setGranted(!botBiometry.granted());
@@ -4150,7 +4141,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                                 SharedConfig.toggleUseCamera2(currentAccount);
                             } else if (which == 29) {
                                 BotBiometry.clear();
-                                BotLocation.clear();
                                 BotDownloads.clear();
                             } else if (which == 30) {
                                 AuthTokensHelper.clearLogInTokens();
@@ -8915,7 +8905,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         botAppRow = -1;
         botPermissionsHeader = -1;
         botPermissionBiometry = -1;
-        botPermissionLocation = -1;
         botPermissionsDivider = -1;
         unofficialSecurityRiskRow = -1;
         unofficialSecurityRiskDividerRow = -1;
@@ -9107,22 +9096,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 }
 
                 if (isBot) {
-                    if (botLocation == null && getContext() != null)
-                        botLocation = BotLocation.get(getContext(), currentAccount, userId);
                     if (botBiometry == null && getContext() != null)
                         botBiometry = BotBiometry.get(getContext(), currentAccount, userId);
-                    final boolean containsPermissionLocation = botLocation != null && botLocation.asked();
                     final boolean containsPermissionBiometry = botBiometry != null && botBiometry.asked();
                     // LoogriGram: no emoji-status permission row; a bot is never
-                    // granted it (see MessagesController.loadFullUser).
-                    if (containsPermissionLocation || containsPermissionBiometry) {
+                    // granted it (see MessagesController.loadFullUser). No location
+                    // row either: Mini Apps get no location (BotWebViewContainer).
+                    if (containsPermissionBiometry) {
                         botPermissionsHeader = rowCount++;
-                        if (containsPermissionLocation) {
-                            botPermissionLocation = rowCount++;
-                        }
-                        if (containsPermissionBiometry) {
-                            botPermissionBiometry = rowCount++;
-                        }
+                        botPermissionBiometry = rowCount++;
                         botPermissionsDivider = rowCount++;
                     }
                 }
@@ -11649,8 +11631,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         setAvatarCell = textCell;
                     } else if (position == addToGroupButtonRow) {
                         textCell.setTextAndIcon(LocaleController.getString(R.string.AddToGroupOrChannel), R.drawable.msg_groups_create, false);
-                    } else if (position == botPermissionLocation) {
-                        textCell.setTextAndCheckAndColorfulIcon(LocaleController.getString(R.string.BotProfilePermissionLocation), botLocation != null && botLocation.granted(), R.drawable.filled_access_location, getThemedColor(Theme.key_color_green), botPermissionBiometry != -1);
                     } else if (position == botPermissionBiometry) {
                         textCell.setTextAndCheckAndColorfulIcon(LocaleController.getString(R.string.BotProfilePermissionBiometry), botBiometry != null && botBiometry.granted(), R.drawable.filled_access_fingerprint, getThemedColor(Theme.key_color_orange), false);
                     }
@@ -12005,7 +11985,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     position == sendLogsRow || position == sendLastLogsRow ||
                     position == clearLogsRow || position == switchBackendRow || position == setAvatarRow || position == addToGroupButtonRow ||
                     position == liteModeRow ||
-                    position == botPermissionLocation ||
                     position == botPermissionBiometry
             ) {
                 return VIEW_TYPE_TEXT;
@@ -13309,7 +13288,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             put(++pointer, channelRow, sparseIntArray);
             put(++pointer, botAppRow, sparseIntArray);
             put(++pointer, botPermissionsHeader, sparseIntArray);
-            put(++pointer, botPermissionLocation, sparseIntArray);
             put(++pointer, botPermissionBiometry, sparseIntArray);
             put(++pointer, botPermissionsDivider, sparseIntArray);
             put(++pointer, channelDividerRow, sparseIntArray);

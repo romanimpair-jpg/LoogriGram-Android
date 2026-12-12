@@ -142,7 +142,6 @@ import org.telegram.ui.OAuthSheet;
 import org.telegram.ui.ProfileActivity;
 import org.telegram.ui.bots.BotBiometry;
 import org.telegram.ui.bots.BotDownloads;
-import org.telegram.ui.bots.BotLocation;
 import org.telegram.ui.bots.BotSensors;
 import org.telegram.ui.bots.BotShareSheet;
 import org.telegram.ui.bots.BotStorage;
@@ -230,7 +229,6 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
     private String lastQrText;
 
     private BotBiometry biometry;
-    private BotLocation location;
     private BotDownloads downloads;
     private BotStorage storage;
     private BotStorage secureStorage;
@@ -1150,11 +1148,6 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
             }
             if (secureStorage != null) {
                 secureStorage = null;
-            }
-            if (location != null) {
-                location.unlisten(this.notifyLocationChecked);
-                location = null;
-                locationRequestContext = null;
             }
         }
     }
@@ -2620,56 +2613,16 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
                 reportSafeContentInsets(lastInsetsTopMargin, true);
                 break;
             }
+            // LoogriGram: no location for Mini Apps - this build declares no location
+            // permission, so BotLocation could only show a permission dialog that
+            // always ended denied. Answered as desktop does (attach_bot_webview.cpp);
+            // web_app_open_location_settings, which desktop ignores, falls to default.
             case "web_app_request_location": {
-                if (isRequestingPageOpen || botUser == null) {
-                    return;
-                }
-                if (location == null) {
-                    location = BotLocation.get(getContext(), currentAccount, botUser.id);
-                    location.listen(this.notifyLocationChecked);
-                }
-                locationRequestContext = requestContext;
-                if (!location.granted()) {
-                    location.request((now, granted) -> {
-                        if (delegate != null && now) {
-                            delegate.onLocationGranted(granted);
-                        }
-                        location.requestObject(obj -> {
-                            notifyEvent(requestContext, "location_requested", obj);
-                        });
-                    });
-                } else {
-                    location.requestObject(obj -> {
-                        notifyEvent(requestContext, "location_requested", obj);
-                    });
-                }
+                notifyEvent(requestContext, "location_requested", obj("available", false));
                 break;
             }
             case "web_app_check_location": {
-                if (location == null) {
-                    location = BotLocation.get(getContext(), currentAccount, botUser.id);
-                    location.listen(this.notifyLocationChecked);
-                }
-                locationRequestContext = requestContext;
-                notifyLocationChecked.run();
-                break;
-            }
-            case "web_app_open_location_settings": {
-                if (isRequestingPageOpen || botUser == null || System.currentTimeMillis() - lastClickMs > 10_000) {
-                    return;
-                }
-
-                lastClickMs = 0;
-
-                BaseFragment lastFragment = LaunchActivity.getSafeLastFragment();
-                if (lastFragment == null || lastFragment.getParentLayout() == null) return;
-                final INavigationLayout parentLayout = lastFragment.getParentLayout();
-                lastFragment.presentFragment(ProfileActivity.of(botUser.id));
-                AndroidUtilities.scrollToFragmentRow(parentLayout, "botPermissionLocation");
-                if (delegate != null) {
-                    delegate.onCloseToTabs();
-                }
-
+                notifyEvent(requestContext, "location_checked", obj("available", false));
                 break;
             }
             case "web_app_request_file_download": {
@@ -3272,10 +3225,6 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
         BulletinFactory.of(this, resourcesProvider).createSimpleBulletin(R.raw.error, reason).show();
     }
 
-    private WebRequestContext locationRequestContext;
-    private final Runnable notifyLocationChecked = () ->
-            notifyEvent(locationRequestContext, "location_checked", location.checkObject());
-
     private int lastDialogType = -1;
     private int shownDialogsCount = 0;
     private long blockedDialogsUntil;
@@ -3570,8 +3519,6 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
         default void onWebAppSetNavigationBarColor(int color) {};
 
         default void onWebAppBackgroundChanged(boolean actionBarColor, int color) {};
-
-        default void onLocationGranted(boolean granted) {}
 
         /**
          * Called when WebView requests to set background color
