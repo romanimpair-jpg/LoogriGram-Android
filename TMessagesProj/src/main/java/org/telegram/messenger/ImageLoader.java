@@ -1153,75 +1153,80 @@ public class ImageLoader {
                 boolean checkInversion = false;
                 boolean force8888 = canForce8888;
                 try {
-                    if (cacheImage.filter != null) {
-                        String[] args = cacheImage.filter.split("_");
+                    // LoogriGram: the bounds are read for every image but a media thumbnail (its own
+                    // branch below), so one with no size hint - no filter, or a filter without a size -
+                    // also decodes within MAX_DECODED_SIDE, not at full size first (2026-12-12).
+                    if (cacheImage.filter != null || mediaThumbPath == null) {
+                        String filter = cacheImage.filter != null ? cacheImage.filter : "";
+                        String[] args = filter.split("_");
                         if (args.length >= 2) {
                             w_filter = Float.parseFloat(args[0]) * AndroidUtilities.density;
                             h_filter = Float.parseFloat(args[1]) * AndroidUtilities.density;
                         }
-                        if (cacheImage.filter.contains("b2r")) {
+                        if (filter.contains("b2r")) {
                             blurType = 4;
-                        } else if (cacheImage.filter.contains("b2")) {
+                        } else if (filter.contains("b2")) {
                             blurType = 3;
-                        } else if (cacheImage.filter.contains("b1")) {
+                        } else if (filter.contains("b1")) {
                             blurType = 2;
-                        } else if (cacheImage.filter.contains("b")) {
+                        } else if (filter.contains("b")) {
                             blurType = 1;
                         }
-                        if (cacheImage.filter.contains("i")) {
+                        if (filter.contains("i")) {
                             checkInversion = true;
                         }
-                        if (cacheImage.filter.contains("f")) {
+                        if (filter.contains("f")) {
                             force8888 = true;
-                        } else if (cacheImage.filter.contains("F")) {
+                        } else if (filter.contains("F")) {
                             force8888 = false;
                         }
-                        if (w_filter != 0 && h_filter != 0) {
-                            opts.inJustDecodeBounds = true;
+                        opts.inJustDecodeBounds = true;
 
-                            if (mediaId != null && mediaThumbPath == null) {
-                                if (mediaIsVideo) {
-                                    MediaStore.Video.Thumbnails.getThumbnail(ApplicationLoader.applicationContext.getContentResolver(), mediaId, MediaStore.Video.Thumbnails.MINI_KIND, opts);
-                                } else {
-                                    MediaStore.Images.Thumbnails.getThumbnail(ApplicationLoader.applicationContext.getContentResolver(), mediaId, MediaStore.Images.Thumbnails.MINI_KIND, opts);
+                        if (mediaId != null && mediaThumbPath == null) {
+                            if (mediaIsVideo) {
+                                MediaStore.Video.Thumbnails.getThumbnail(ApplicationLoader.applicationContext.getContentResolver(), mediaId, MediaStore.Video.Thumbnails.MINI_KIND, opts);
+                            } else {
+                                MediaStore.Images.Thumbnails.getThumbnail(ApplicationLoader.applicationContext.getContentResolver(), mediaId, MediaStore.Images.Thumbnails.MINI_KIND, opts);
+                            }
+                        } else {
+                            if (secureDocumentKey != null) {
+                                RandomAccessFile f = new RandomAccessFile(cacheFileFinal, "r");
+                                int len = (int) f.length();
+                                byte[] bytes = bytesLocal.get();
+                                byte[] data = bytes != null && bytes.length >= len ? bytes : null;
+                                if (data == null) {
+                                    bytes = data = new byte[len];
+                                    bytesLocal.set(bytes);
+                                }
+                                f.readFully(data, 0, len);
+                                f.close();
+                                EncryptedFileInputStream.decryptBytesWithKeyFile(data, 0, len, secureDocumentKey);
+                                byte[] hash = Utilities.computeSHA256(data, 0, len);
+                                boolean error = false;
+                                if (secureDocumentHash == null || !Arrays.equals(hash, secureDocumentHash)) {
+                                    error = true;
+                                }
+                                int offset = (data[0] & 0xff);
+                                len -= offset;
+                                if (!error) {
+                                    BitmapFactory.decodeByteArray(data, offset, len, opts);
                                 }
                             } else {
-                                if (secureDocumentKey != null) {
-                                    RandomAccessFile f = new RandomAccessFile(cacheFileFinal, "r");
-                                    int len = (int) f.length();
-                                    byte[] bytes = bytesLocal.get();
-                                    byte[] data = bytes != null && bytes.length >= len ? bytes : null;
-                                    if (data == null) {
-                                        bytes = data = new byte[len];
-                                        bytesLocal.set(bytes);
-                                    }
-                                    f.readFully(data, 0, len);
-                                    f.close();
-                                    EncryptedFileInputStream.decryptBytesWithKeyFile(data, 0, len, secureDocumentKey);
-                                    byte[] hash = Utilities.computeSHA256(data, 0, len);
-                                    boolean error = false;
-                                    if (secureDocumentHash == null || !Arrays.equals(hash, secureDocumentHash)) {
-                                        error = true;
-                                    }
-                                    int offset = (data[0] & 0xff);
-                                    len -= offset;
-                                    if (!error) {
-                                        BitmapFactory.decodeByteArray(data, offset, len, opts);
-                                    }
+                                FileInputStream is;
+                                if (inEncryptedFile) {
+                                    is = new EncryptedFileInputStream(cacheFileFinal, cacheImage.encryptionKeyPath);
                                 } else {
-                                    FileInputStream is;
-                                    if (inEncryptedFile) {
-                                        is = new EncryptedFileInputStream(cacheFileFinal, cacheImage.encryptionKeyPath);
-                                    } else {
-                                        is = new FileInputStream(cacheFileFinal);
-                                    }
-                                    BitmapFactory.decodeStream(is, null, opts);
-                                    is.close();
+                                    is = new FileInputStream(cacheFileFinal);
                                 }
+                                BitmapFactory.decodeStream(is, null, opts);
+                                is.close();
                             }
+                        }
 
-                            float photoW = opts.outWidth;
-                            float photoH = opts.outHeight;
+                        float photoW = opts.outWidth;
+                        float photoH = opts.outHeight;
+                        opts.inJustDecodeBounds = false;
+                        if (w_filter != 0 && h_filter != 0) {
                             float scaleFactor;
                             if (w_filter >= h_filter && photoW > photoH) {
                                 scaleFactor = Math.max(photoW / w_filter, photoH / h_filter);
@@ -1231,7 +1236,6 @@ public class ImageLoader {
                             if (scaleFactor < 1.2f) {
                                 scaleFactor = 1;
                             }
-                            opts.inJustDecodeBounds = false;
                             if (scaleFactor > 1.0f && (photoW > w_filter || photoH > h_filter)) {
                                 int sample = 1;
                                 do {
@@ -1241,9 +1245,9 @@ public class ImageLoader {
                             } else {
                                 opts.inSampleSize = (int) scaleFactor;
                             }
-                            // LoogriGram: 4096 px bound on the larger side, see MAX_DECODED_SIDE.
-                            opts.inSampleSize = boundedSampleSize(Math.max(photoW, photoH), opts.inSampleSize);
                         }
+                        // LoogriGram: 4096 px bound on the larger side, see MAX_DECODED_SIDE.
+                        opts.inSampleSize = boundedSampleSize(Math.max(photoW, photoH), opts.inSampleSize);
                     } else if (mediaThumbPath != null) {
                         opts.inJustDecodeBounds = true;
                         opts.inPreferredConfig = force8888 ? Bitmap.Config.ARGB_8888 : Bitmap.Config.RGB_565;
