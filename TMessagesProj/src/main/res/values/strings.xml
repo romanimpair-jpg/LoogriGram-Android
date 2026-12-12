@@ -3854,7 +3854,6 @@
     <string name="PermissionNoAudioVideoWithHint">**LoogriGram** needs microphone access so that you can send voice messages. Tap Settings -> Permissions, and turn **Microphone** on. </string>
     <string name="PermissionNoCameraWithHint">**LoogriGram** needs camera access so that you can take photos and videos. Tap Settings -> Permissions, and turn **Camera** on.</string>
     <string name="PermissionNoCameraMicVideo">**LoogriGram** needs camera and microphone access so that you can send video messages. Tap Settings -> Permissions, and turn **Microphone** and **Camera** on.</string>
-    <string name="PermissionNoLocationFriends">**LoogriGram** needs access to location so that you can share it with your friends. Tap Settings -> Permissions, and turn **Location** on.</string>
     <string name="PermissionNoContactsSaving">**LoogriGram** needs access to contacts to save them on your phone. Tap Settings -> Permissions, and turn **Contacts** on.</string>
     <string name="PermissionNoStorageAvatar">**LoogriGram** needs storage access so you can upload profile picture. Tap Settings -> Permissions, and turn **Files and media** on.</string>
     <string name="PermissionDrawAboveOtherApps">LoogriGram needs access to draw above other apps to play videos in Picture-in-Picture mode.</string>
@@ -3862,7 +3861,6 @@
     <string name="PermissionOpenSettings">SETTINGS</string>
     <string name="PermissionXiaomiLockscreen">Please allow LoogriGram to be shown on the lock screen so that calls can work properly.</string>
     <string name="PermissionFSILockscreen">Please allow LoogriGram to be shown on the lock screen so that calls can work properly.</string>
-    <string name="PermissionBackgroundLocation">To share your live location in this chat, LoogriGram needs access to your location all the time, including while the app is in the background.\n\nWe will access your location only for the duration you choose, and you can stop sharing it any time. We won\'t use your location for any purpose other than sharing it in this chat.</string>
     <string name="PermissionDrawAboveOtherAppsTitle">Picture-in-Picture</string>
     <string name="PermissionDrawAboveOtherAppsGroupCallTitle">Voice Chat Overlay</string>
     <!--charts-->
@@ -5240,10 +5238,6 @@
     <string name="BotAlreadyAddedToAttachMenu">This bot is already in your attachment menu.</string>
     <string name="BotRemoveFromMenu">This will remove **%1$s** shortcuts from all menus.</string>
     <string name="BotRemoveInlineFromMenu">Remove **%1$s** from suggestions?</string>
-    <string name="BotWebViewRequestGeolocationPermission">Allow **%1$s** to access to your location?\n\nThe developer of **%1$s** will be able to access your location when this web app is open.</string>
-    <string name="BotWebViewRequestGeolocationPermissionWithHint">Allow **%1$s** to access to your location?\n\nThe developer of **%1$s** will be able to access your location when this web app is open.\n\nGo to Settings > Permissions and turn **Location** on to share location data.</string>
-    <string name="WebViewRequestGeolocationPermission">Allow **%1$s** to access to your location?\n\n**%1$s** will be able to access your location when this website is open.</string>
-    <string name="WebViewRequestGeolocationPermissionWithHint">Allow **%1$s** to access to your location?\n\n**%1$s** will be able to access your location when this website is open.\n\nGo to Settings > Permissions and turn **Location** on to share location data.</string>
     <string name="BotWebViewRequestMicrophonePermission">Allow **%1$s** to access to your microphone?\n\nThe developer of **%1$s** will be able to access your microphone when this web app is open.</string>
     <string name="BotWebViewRequestMicrophonePermissionWithHint">Allow **%1$s** to access to your microphone?\n\nThe developer of **%1$s** will be able to access your microphone when this web app is open.\n\nEnable microphone access in Settings > Permissions > Microphone.</string>
     <string name="WebViewRequestMicrophonePermission">Allow **%1$s** to access to your microphone?\n\n**%1$s** will be able to access your microphone when this website is open.</string>

@@ -1115,13 +1115,11 @@
     <string name="PermissionNoAudioVideoWithHint">O **Telegram** precisa de acesso ao seu microfone para você enviar mensagens de voz. Toque em Configurações &gt; Permissões, e ative **Microfone**.</string>
     <string name="PermissionNoCameraWithHint">O **Telegram** precisa de acesso à câmera para tirar fotos e gravar vídeos. Toque em Configurações &gt; Permissões, e ative **Câmera**.</string>
     <string name="PermissionNoCameraMicVideo">O **Telegram** precisa de acesso ao seu microfone e à câmera para enviar mensagens de vídeo. Toque em Configurações &gt; Permissões, e ative **Microfone** e **Câmera**.</string>
-    <string name="PermissionNoLocationFriends">O **Telegram** precisa acessar a localização para você compartilhar com seus amigos. Toque em Configurações &gt; Permissões e ative **Localização**.</string>
     <string name="PermissionNoStorageAvatar">O **Telegram** precisa de acesso ao armazenamento para enviar a foto de perfil. Toque em Configurações &gt; Permissões e ative **Arquivos e mídia**.</string>
     <string name="PermissionDrawAboveOtherApps">Para reproduzir vídeos no modo PiP, o Telegram precisa de acesso para aparecer sobre outros apps.</string>
     <string name="PermissionDrawAboveOtherAppsGroupCall">O modo flutuante permite usar o recurso \"Aperte para Falar\" e também ver quem está falando até mesmo quando você estiver fora do Telegram.</string>
     <string name="PermissionOpenSettings">Configurações</string>
     <string name="PermissionXiaomiLockscreen">Por favor, permita que o Telegram seja mostrado na tela de bloqueio para que as chamadas possam funcionar corretamente.</string>
-    <string name="PermissionBackgroundLocation">Para enviar a sua localização ao vivo neste chat, o Telegram precisa de acesso contínuo à sua localização, inclusive enquanto o app estiver em segundo plano.\n\nO Telegram acessará a sua localização somente pela duração que você escolher e você pode parar de compartilhar a qualquer momento. Não usaremos a sua localização para nenhum outro motivo além de compartilhar neste chat.</string>
     <string name="PermissionDrawAboveOtherAppsTitle">Picture-in-Picture</string>
     <string name="PermissionDrawAboveOtherAppsGroupCallTitle">Chat de vídeo flutuante</string>
     <!--Intro view-->
