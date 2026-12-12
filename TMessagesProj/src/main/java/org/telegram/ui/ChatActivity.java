@@ -1043,7 +1043,8 @@ public class ChatActivity extends BaseFragment implements
 
     public float chatListViewPaddingTop;
     public float paddingTopHeight;
-    public int chatListViewPaddingVisibleOffset;
+    // LoogriGram: chatListViewPaddingVisibleOffset is gone - only the "X invited
+    // you" pill ever made it non-zero, and 4e14ef026 deleted that.
 
     private int contentPaddingTop;
     private float contentPanTranslation;
@@ -1463,7 +1464,7 @@ public class ChatActivity extends BaseFragment implements
                     PhotoViewer.PlaceProviderObject object = new PhotoViewer.PlaceProviderObject();
                     object.viewX = coords[0];
                     object.viewY = coords[1];
-//                    object.clipTopAddition = (int) (chatListViewPaddingTop - chatListViewPaddingVisibleOffset - AndroidUtilities.dp(4));
+//                    object.clipTopAddition = (int) (chatListViewPaddingTop - AndroidUtilities.dp(4));
                     object.parentView = mentionContainer.getListView();
                     object.imageReceiver = imageReceiver;
                     object.thumb = imageReceiver.getBitmapSafe();
@@ -5015,7 +5016,7 @@ public class ChatActivity extends BaseFragment implements
 
                 canvas.save();
                 if ((fragmentTransition == null || (fromPullingDownTransition && !toPullingDownTransition)) && !isInsideContainer) {
-                    // canvas.clipRect(0, chatListViewPaddingTop - chatListViewPaddingVisibleOffset - AndroidUtilities.dp(4), getMeasuredWidth(), getMeasuredHeight() - blurredViewBottomOffset);
+                    // canvas.clipRect(0, chatListViewPaddingTop - AndroidUtilities.dp(4), getMeasuredWidth(), getMeasuredHeight() - blurredViewBottomOffset);
                 }
                 selectorRect.setEmpty();
                 if (pullingDownOffset != 0) {
@@ -5387,8 +5388,8 @@ public class ChatActivity extends BaseFragment implements
                         }
 
                         /*
-                        if (t < chatListViewPaddingTop - chatListViewPaddingVisibleOffset - dp(20)) {
-                            t = chatListViewPaddingTop - chatListViewPaddingVisibleOffset - dp(20);
+                        if (t < chatListViewPaddingTop - dp(20)) {
+                            t = chatListViewPaddingTop - dp(20);
                         }
                         */
 
@@ -10079,7 +10080,6 @@ public class ChatActivity extends BaseFragment implements
             chatListViewPaddingTop += actionBar.getMeasuredHeight();
         }
         chatListViewPaddingTop += blurredViewTopOffset;
-        chatListViewPaddingVisibleOffset = 0;
         chatListViewPaddingTop += contentPanTranslation;
 
         float searchExpandOffset = 0;
@@ -10130,7 +10130,7 @@ public class ChatActivity extends BaseFragment implements
                 invalidateMergedVisibleBlurredPositionsAndSourcesPositions();
             }
 
-            chatListView.setTopGlowOffset((int) (chatListViewPaddingTop - chatListViewPaddingVisibleOffset - dp(4)));
+            chatListView.setTopGlowOffset((int) (chatListViewPaddingTop - dp(4)));
 
             if (oldPadding != chatListViewPaddingTop) {
                 int n = chatListView.getChildCount();
@@ -13905,7 +13905,6 @@ public class ChatActivity extends BaseFragment implements
 
         MessageObject messageStarter = isTopic ? topicStarterMessageObject : threadMessageObject;
 
-        float clipTopFinal = clipTop - chatListViewPaddingVisibleOffset;
         float clipBottomFinal = chatListView.getMeasuredHeight() - blurredViewBottomOffset;
 
         for (int a = 0; a < count; a++) {
@@ -13943,7 +13942,7 @@ public class ChatActivity extends BaseFragment implements
                 messageCell.isBlurred = (top < clipTop && bottom > clipTop) || (bottom > chatListView.getMeasuredHeight() - blurredViewBottomOffset && top < chatListView.getMeasuredHeight() - blurredViewBottomOffset);
             }
 
-            if (bottom <= clipTopFinal || top > clipBottomFinal) {
+            if (bottom <= clipTop || top > clipBottomFinal) {
                 if (messageCell != null) {
                     if (blurEnabled) {
                         messageCell.setVisibleOnScreen(false, 0, 0);
@@ -13954,7 +13953,7 @@ public class ChatActivity extends BaseFragment implements
                 continue;
             }
             if (messageCell != null) {
-                messageCell.setVisibleOnScreen(true, clipTopFinal - top, bottom - clipBottomFinal);
+                messageCell.setVisibleOnScreen(true, clipTop - top, bottom - clipBottomFinal);
             }
 
             int viewTop = top >= 0 ? 0 : -top;
@@ -15681,7 +15680,7 @@ public class ChatActivity extends BaseFragment implements
                         canvas.drawRect(0, 0, getMeasuredWidth(), getMeasuredHeight(), scrimPaint);
                     }
                 } else {
-                    float listTop = chatListView.getY() + chatListViewPaddingTop - chatListViewPaddingVisibleOffset - AndroidUtilities.dp(4);
+                    float listTop = chatListView.getY() + chatListViewPaddingTop - AndroidUtilities.dp(4);
                     MessageObject.GroupedMessages scrimGroup;
                     if (scrimView instanceof ChatMessageCell) {
                         scrimGroup = ((ChatMessageCell) scrimView).getCurrentMessagesGroup();
@@ -15723,8 +15722,8 @@ public class ChatActivity extends BaseFragment implements
                                 b += scrimGroup.transitionParams.cell.getTranslationY();
                             }
 
-                            if (t < chatListViewPaddingTop - chatListViewPaddingVisibleOffset - AndroidUtilities.dp(20)) {
-                                t = chatListViewPaddingTop - chatListViewPaddingVisibleOffset - AndroidUtilities.dp(20);
+                            if (t < chatListViewPaddingTop - AndroidUtilities.dp(20)) {
+                                t = chatListViewPaddingTop - AndroidUtilities.dp(20);
                             }
 
                             if (b > chatListView.getMeasuredHeight() + AndroidUtilities.dp(20)) {
@@ -17686,7 +17685,7 @@ public class ChatActivity extends BaseFragment implements
                 if (view instanceof ChatActionCell && currentChat != null) {
                     object.dialogId = -currentChat.id;
                 }
-                object.clipTopAddition = (int) (chatListViewPaddingTop - chatListViewPaddingVisibleOffset - AndroidUtilities.dp(4));
+                object.clipTopAddition = (int) (chatListViewPaddingTop - AndroidUtilities.dp(4));
                 object.clipBottomAddition = (int) (blurredViewBottomOffset
                     + dp(9)
                     + windowInsetsStateHolder.getAnimatedMaxBottomInset()
@@ -17892,7 +17891,7 @@ public class ChatActivity extends BaseFragment implements
                 object.imageReceiver = imageReceiver;
                 object.thumb = imageReceiver.getBitmapSafe();
                 object.radius = imageReceiver.getRoundRadius(true);
-                object.clipTopAddition = (int) (chatListViewPaddingTop - chatListViewPaddingVisibleOffset - AndroidUtilities.dp(4));
+                object.clipTopAddition = (int) (chatListViewPaddingTop - AndroidUtilities.dp(4));
                 object.clipBottomAddition = (int) (blurredViewBottomOffset
                     + dp(9)
                     + windowInsetsStateHolder.getAnimatedMaxBottomInset()
@@ -28537,7 +28536,7 @@ public class ChatActivity extends BaseFragment implements
             } else continue;
             if (messageObject != null && messageObject.getId() == id) {
                 if (visibleForUser) {
-                    float clipTop = chatListViewPaddingTop - chatListViewPaddingVisibleOffset - AndroidUtilities.dp(4);
+                    float clipTop = chatListViewPaddingTop - AndroidUtilities.dp(4);
                     if (child.getY() + child.getMeasuredHeight() < clipTop || child.getY() > chatListView.getMeasuredHeight() - blurredViewBottomOffset) {
                         return null;
                     }
@@ -28563,7 +28562,7 @@ public class ChatActivity extends BaseFragment implements
             if (messageObject == null) continue;
             if (messageObject.getId() == id) {
                 if (visibleForUser) {
-                    final float clipTop = chatListViewPaddingTop - chatListViewPaddingVisibleOffset - dp(4);
+                    final float clipTop = chatListViewPaddingTop - dp(4);
                     if (child.getY() + child.getMeasuredHeight() < clipTop || child.getY() > chatListView.getMeasuredHeight() - blurredViewBottomOffset) {
                         return null;
                     }
@@ -39192,7 +39191,7 @@ public class ChatActivity extends BaseFragment implements
     }
 
     public float getClipTop() {
-        return chatListView.getY() + ((fragmentTransition == null || (fromPullingDownTransition && !toPullingDownTransition)) && !isInsideContainer ? chatListViewPaddingTop - chatListViewPaddingVisibleOffset - AndroidUtilities.dp(4) : 0);
+        return chatListView.getY() + ((fragmentTransition == null || (fromPullingDownTransition && !toPullingDownTransition)) && !isInsideContainer ? chatListViewPaddingTop - AndroidUtilities.dp(4) : 0);
     }
 
     public float getClipBottom() {

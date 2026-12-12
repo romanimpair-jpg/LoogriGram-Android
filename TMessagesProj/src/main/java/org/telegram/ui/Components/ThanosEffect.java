@@ -986,8 +986,8 @@ public class ThanosEffect extends TextureView {
                             b += group.transitionParams.cell.getTranslationY();
                         }
 
-                        if (t < chatActivity.chatListViewPaddingTop - chatActivity.chatListViewPaddingVisibleOffset - AndroidUtilities.dp(20)) {
-                            t = chatActivity.chatListViewPaddingTop - chatActivity.chatListViewPaddingVisibleOffset - AndroidUtilities.dp(20);
+                        if (t < chatActivity.chatListViewPaddingTop - AndroidUtilities.dp(20)) {
+                            t = chatActivity.chatListViewPaddingTop - AndroidUtilities.dp(20);
                         }
 
                         if (b > chatListView.getMeasuredHeight() + AndroidUtilities.dp(20)) {
@@ -1035,7 +1035,7 @@ public class ThanosEffect extends TextureView {
                     }
                     canvas.restore();
                 }
-                float listTop = chatListView.getY() + chatActivity.chatListViewPaddingTop - chatActivity.chatListViewPaddingVisibleOffset - AndroidUtilities.dp(4);
+                float listTop = chatListView.getY() + chatActivity.chatListViewPaddingTop - AndroidUtilities.dp(4);
                 int size = drawTimeAfter.size();
                 if (size > 0) {
                     for (int a = 0; a < size; a++) {
