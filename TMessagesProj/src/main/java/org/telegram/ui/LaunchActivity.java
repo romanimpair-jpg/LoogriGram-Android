@@ -103,7 +103,6 @@ import org.telegram.messenger.GenericProvider;
 import org.telegram.messenger.LiteMode;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.LoogriGramUpdate;
-import org.telegram.messenger.LocationController;
 import org.telegram.messenger.MediaController;
 import org.telegram.messenger.MediaDataController;
 import org.telegram.messenger.MessageObject;
@@ -321,7 +320,6 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
 
     private List<Runnable> onUserLeaveHintListeners = new ArrayList<>();
 
-    private static final int PLAY_SERVICES_REQUEST_CHECK_SETTINGS = 140;
     public static final int SCREEN_CAPTURE_REQUEST_CODE = 520;
     public static final int WEBVIEW_SHARE_API_REQUEST_CODE = 521;
 
@@ -1260,7 +1258,6 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             .add(NotificationCenter.needShowAlert)
             .add(NotificationCenter.wasUnableToFindCurrentLocation)
             .add(NotificationCenter.openArticle)
-            .add(NotificationCenter.needShowPlayServicesAlert)
             .add(NotificationCenter.fileLoaded)
             .add(NotificationCenter.fileLoadFailed)
             .add(NotificationCenter.historyImportProgressChanged)
@@ -5791,8 +5788,6 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                     service.createCaptureDevice(true);
                 }
             }
-        } else if (requestCode == PLAY_SERVICES_REQUEST_CHECK_SETTINGS) {
-            LocationController.getInstance(currentAccount).startFusedLocationRequest(resultCode == Activity.RESULT_OK);
         } else if (requestCode == WEBVIEW_SHARE_API_REQUEST_CODE) {
             if (webviewShareAPIDoneListener != null) {
                 webviewShareAPIDoneListener.run(resultCode == RESULT_OK);
@@ -6563,14 +6558,6 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                     rightActionBarLayout.animateThemedValues(theme, accentId, nightTheme, instant);
                 }
             }
-        } else if (id == NotificationCenter.needShowPlayServicesAlert) {
-            // LoogriGram: nothing posts this any more. It offered Play Services'
-            // "turn on location" resolution dialog, reached only from
-            // LocationController's STATUS_RESOLUTION_REQUIRED branch, and the
-            // no-op location provider reports SETTINGS_CHANGE_UNAVAILABLE
-            // instead. It could not have worked as written in any case: the
-            // poster passes the Integer status, not the gms Status this cast
-            // expected, so the ClassCastException was being swallowed here.
         } else if (id == NotificationCenter.fileLoaded) {
             String path = (String) args[0];
             if (loadingThemeFileName != null) {

@@ -103,7 +103,6 @@ public class NotificationCenter {
     public static final int musicDidLoad = totalEvents++;
     public static final int moreMusicDidLoad = totalEvents++;
     public static final int needShowAlert = totalEvents++;
-    public static final int needShowPlayServicesAlert = totalEvents++;
     public static final int didUpdateMessagesViews = totalEvents++;
     public static final int needReloadRecentDialogsSearch = totalEvents++;
     public static final int peerSettingsDidLoad = totalEvents++;
@@ -262,9 +261,6 @@ public class NotificationCenter {
     public static final int proxySettingsChanged = totalEvents++;
     public static final int proxyCheckDone = totalEvents++;
     public static final int proxyChangedByRotation = totalEvents++;
-    public static final int liveLocationsChanged = totalEvents++;
-    public static final int newLocationAvailable = totalEvents++;
-    public static final int liveLocationsCacheChanged = totalEvents++;
     public static final int notificationsCountUpdated = totalEvents++;
     public static final int playerDidStartPlaying = totalEvents++;
     public static final int closeSearchByActiveAction = totalEvents++;

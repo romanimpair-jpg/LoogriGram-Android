@@ -20,7 +20,6 @@ import android.animation.ObjectAnimator;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -63,7 +62,6 @@ import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.ContactsController;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.LocaleController;
-import org.telegram.messenger.LocationController;
 import org.telegram.messenger.MediaController;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessagesController;
@@ -71,29 +69,24 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SendMessagesHelper;
 import org.telegram.messenger.UserConfig;
-import org.telegram.messenger.UserObject;
 import org.telegram.messenger.voip.GroupCallMessage;
 import org.telegram.messenger.voip.GroupCallMessagesController;
 import org.telegram.messenger.voip.VoIPService;
-import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_phone;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
 import org.telegram.ui.ActionBar.ActionBarMenuSlider;
-import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.Components.conference.message.GroupCallMessageCell;
 import org.telegram.ui.Components.voip.CellFlickerDrawable;
 import org.telegram.ui.Components.voip.VoIPHelper;
-import org.telegram.ui.DialogsActivity;
 import org.telegram.ui.GroupCallActivity;
 import org.telegram.ui.LaunchActivity;
 
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
-import java.util.ArrayList;
 
 import me.vkryl.android.animator.ListAnimator;
 import me.vkryl.android.animator.ReplaceAnimator;
@@ -103,19 +96,19 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
     public final static int STYLE_NOT_SET = -1,
             STYLE_AUDIO_PLAYER = 0,
             STYLE_CONNECTING_GROUP_CALL = 1,
-            STYLE_LIVE_LOCATION = 2,
             STYLE_ACTIVE_GROUP_CALL = 3,
             STYLE_INACTIVE_GROUP_CALL = 4,
             STYLE_IMPORTING_MESSAGES = 5;
     // LoogriGram: 6 was STYLE_LIVE_STORY, the bar of a live story we were
     // broadcasting. Stories are removed, as on desktop.
+    // LoogriGram: 2 was STYLE_LIVE_LOCATION, the bar of a live location we
+    // were sharing. Nothing can share one; LocationController is deleted.
 
     @Retention(RetentionPolicy.SOURCE)
     @IntDef({
             STYLE_NOT_SET,
             STYLE_AUDIO_PLAYER,
             STYLE_CONNECTING_GROUP_CALL,
-            STYLE_LIVE_LOCATION,
             STYLE_ACTIVE_GROUP_CALL,
             STYLE_INACTIVE_GROUP_CALL,
             STYLE_IMPORTING_MESSAGES
@@ -158,7 +151,6 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
     private boolean visible;
     @Style
     private int currentStyle = STYLE_NOT_SET;
-    private String lastString;
     private boolean isMusic;
     private boolean supportsCalls = true;
     private AvatarsImageView avatars;
@@ -204,21 +196,10 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
 
     private final int account = UserConfig.selectedAccount;
 
-    private boolean isLocation;
-
     private FragmentContextViewDelegate delegate;
     private final Theme.ResourcesProvider resourcesProvider;
     private final boolean isSideMenued;
 
-    private boolean firstLocationsLoaded;
-    private int lastLocationSharingCount = -1;
-    private Runnable checkLocationRunnable = new Runnable() {
-        @Override
-        public void run() {
-            checkLocationString();
-            AndroidUtilities.runOnUIThread(checkLocationRunnable, 1000);
-        }
-    };
     private AnimationNotificationsLocker notificationsLocker = new AnimationNotificationsLocker();
     private AnimationNotificationsLocker notificationsLocker2 = new AnimationNotificationsLocker(new int[]{
             NotificationCenter.messagesDidLoad
@@ -259,19 +240,21 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
         void onAnimation(boolean start, boolean show);
     }
 
-    public FragmentContextView(Context context, BaseFragment parentFragment, boolean location) {
-        this(context, parentFragment, null, location, null);
+    // LoogriGram: no location flag - it made the live location bar, and
+    // nothing can share a live location (LocationController is deleted).
+    public FragmentContextView(Context context, BaseFragment parentFragment) {
+        this(context, parentFragment, null, null);
     }
 
-    public FragmentContextView(Context context, BaseFragment parentFragment, boolean location, Theme.ResourcesProvider resourcesProvider) {
-        this(context, parentFragment, null, location, resourcesProvider);
+    public FragmentContextView(Context context, BaseFragment parentFragment, Theme.ResourcesProvider resourcesProvider) {
+        this(context, parentFragment, null, resourcesProvider);
     }
 
-    public FragmentContextView(Context context, BaseFragment parentFragment, View paddingView, boolean location, Theme.ResourcesProvider resourcesProvider) {
-        this(context, parentFragment, paddingView, location, resourcesProvider, false);
+    public FragmentContextView(Context context, BaseFragment parentFragment, View paddingView, Theme.ResourcesProvider resourcesProvider) {
+        this(context, parentFragment, paddingView, resourcesProvider, false);
     }
 
-    public FragmentContextView(Context context, BaseFragment parentFragment, View paddingView, boolean location, Theme.ResourcesProvider resourcesProvider, boolean isSideMenued) {
+    public FragmentContextView(Context context, BaseFragment parentFragment, View paddingView, Theme.ResourcesProvider resourcesProvider, boolean isSideMenued) {
         super(context);
         this.resourcesProvider = resourcesProvider;
         this.isSideMenued = isSideMenued;
@@ -282,7 +265,6 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
         }
         applyingView = paddingView;
         visible = true;
-        isLocation = location;
         if (applyingView == null) {
             ((ViewGroup) fragment.getFragmentView()).setClipToPadding(false);
         }
@@ -434,7 +416,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
                 textView.setEllipsize(TextUtils.TruncateAt.END);
                 textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
                 textView.setGravity(Gravity.CENTER_VERTICAL | Gravity.LEFT);
-                if (currentStyle == STYLE_AUDIO_PLAYER || currentStyle == STYLE_LIVE_LOCATION) {
+                if (currentStyle == STYLE_AUDIO_PLAYER) {
                     textView.setGravity(Gravity.CENTER_VERTICAL | Gravity.LEFT);
                     textView.setTypeface(Typeface.DEFAULT);
                     textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
@@ -543,9 +525,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
         silentButton.setVisibility(View.GONE);
         addView(silentButton, LayoutHelper.createFrame(36, 36, Gravity.RIGHT | Gravity.TOP, 0, 0, 36, 0));
 
-        if (!isLocation) {
-            createPlaybackSpeedButton();
-        }
+        createPlaybackSpeedButton();
 
         avatars = new AvatarsImageView(context, false);
         avatars.setAvatarsTextSize(dp(21));
@@ -694,43 +674,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
         closeButton.setBackground(Theme.createSelectorDrawable(getThemedColor(Theme.key_inappPlayerClose) & 0x19ffffff, 1, dp(14)));
         closeButton.setScaleType(ImageView.ScaleType.CENTER);
         addView(closeButton, LayoutHelper.createFrame(36, 36, Gravity.RIGHT | Gravity.TOP, 0, 0, 4, 0));
-        closeButton.setOnClickListener(v -> {
-            if (currentStyle == STYLE_LIVE_LOCATION) {
-                AlertDialog.Builder builder = new AlertDialog.Builder(fragment.getParentActivity(), resourcesProvider);
-                builder.setTitle(getString(R.string.StopLiveLocationAlertToTitle));
-                if (fragment instanceof DialogsActivity) {
-                    builder.setMessage(getString(R.string.StopLiveLocationAlertAllText));
-                } else {
-                    TLRPC.Chat chat = chatActivity.getCurrentChat();
-                    TLRPC.User user = chatActivity.getCurrentUser();
-                    if (chat != null) {
-                        builder.setMessage(AndroidUtilities.replaceTags(LocaleController.formatString("StopLiveLocationAlertToGroupText", R.string.StopLiveLocationAlertToGroupText, chat.title)));
-                    } else if (user != null) {
-                        builder.setMessage(AndroidUtilities.replaceTags(LocaleController.formatString("StopLiveLocationAlertToUserText", R.string.StopLiveLocationAlertToUserText, UserObject.getFirstName(user))));
-                    } else {
-                        builder.setMessage(getString(R.string.AreYouSure));
-                    }
-                }
-                builder.setPositiveButton(getString(R.string.Stop), (dialogInterface, i) -> {
-                    if (fragment instanceof DialogsActivity) {
-                        for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
-                            LocationController.getInstance(a).removeAllLocationSharings();
-                        }
-                    } else {
-                        LocationController.getInstance(fragment.getCurrentAccount()).removeSharingLocation(chatActivity.getDialogId());
-                    }
-                });
-                builder.setNegativeButton(getString(R.string.Cancel), null);
-                AlertDialog alertDialog = builder.create();
-                builder.show();
-                TextView button = (TextView) alertDialog.getButton(DialogInterface.BUTTON_POSITIVE);
-                if (button != null) {
-                    button.setTextColor(getThemedColor(Theme.key_text_RedBold));
-                }
-            } else {
-                MediaController.getInstance().cleanupPlayer(true, true);
-            }
-        });
+        closeButton.setOnClickListener(v -> MediaController.getInstance().cleanupPlayer(true, true));
 
         groupCallMessagesContainer = new FrameLayout(getContext()) {
             @Override
@@ -776,26 +720,6 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
             } else if (currentStyle == STYLE_CONNECTING_GROUP_CALL) {
                 Intent intent = new Intent(getContext(), LaunchActivity.class).setAction("voip");
                 getContext().startActivity(intent);
-            } else if (currentStyle == STYLE_LIVE_LOCATION) {
-                long did = 0;
-                int account = UserConfig.selectedAccount;
-                if (chatActivity != null) {
-                    did = chatActivity.getDialogId();
-                    account = fragment.getCurrentAccount();
-                } else if (LocationController.getLocationsCount() == 1) {
-                    for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
-                        ArrayList<LocationController.SharingLocationInfo> arrayList = LocationController.getInstance(a).sharingLocationsUI;
-                        if (!arrayList.isEmpty()) {
-                            LocationController.SharingLocationInfo info = LocationController.getInstance(a).sharingLocationsUI.get(0);
-                            did = info.did;
-                            account = info.messageObject.currentAccount;
-                            break;
-                        }
-                    }
-                }
-                // LoogriGram: this opened the map that watched a live location
-                // being shared. Nothing here can share one - every location
-                // permission is gone - so the bar never appears.
             } else if (currentStyle == STYLE_ACTIVE_GROUP_CALL) {
                 if (VoIPService.getSharedInstance() != null && getContext() instanceof LaunchActivity) {
                     GroupCallActivity.create((LaunchActivity) getContext(), AccountInstance.getInstance(VoIPService.getSharedInstance().getAccount()), null, null, false, null);
@@ -1036,26 +960,18 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
 
     private void checkVisibility() {
         boolean show = false;
-        if (isLocation) {
-            if (fragment instanceof DialogsActivity) {
-                show = LocationController.getLocationsCount() != 0;
-            } else {
-                show = LocationController.getInstance(fragment.getCurrentAccount()).isSharingLocation(chatActivity.getDialogId());
-            }
+        if (VoIPService.getSharedInstance() != null && !VoIPService.getSharedInstance().isHangingUp() && VoIPService.getSharedInstance().getCallState() != VoIPService.STATE_WAITING_INCOMING) {
+            show = true;
+            startJoinFlickerAnimation();
+        } else if (chatActivity != null && fragment.getSendMessagesHelper().getImportingHistory(chatActivity.getDialogId()) != null && !isPlayingVoice()) {
+            show = true;
+        } else if (chatActivity != null && chatActivity.getGroupCall() != null && chatActivity.getGroupCall().shouldShowPanel() && !GroupCallPip.isShowing() && !isPlayingVoice()) {
+            show = true;
+            startJoinFlickerAnimation();
         } else {
-            if (VoIPService.getSharedInstance() != null && !VoIPService.getSharedInstance().isHangingUp() && VoIPService.getSharedInstance().getCallState() != VoIPService.STATE_WAITING_INCOMING) {
+            MessageObject messageObject = MediaController.getInstance().getPlayingMessageObject();
+            if (messageObject != null && messageObject.getId() != 0) {
                 show = true;
-                startJoinFlickerAnimation();
-            } else if (chatActivity != null && fragment.getSendMessagesHelper().getImportingHistory(chatActivity.getDialogId()) != null && !isPlayingVoice()) {
-                show = true;
-            } else if (chatActivity != null && chatActivity.getGroupCall() != null && chatActivity.getGroupCall().shouldShowPanel() && !GroupCallPip.isShowing() && !isPlayingVoice()) {
-                show = true;
-                startJoinFlickerAnimation();
-            } else {
-                MessageObject messageObject = MediaController.getInstance().getPlayingMessageObject();
-                if (messageObject != null && messageObject.getId() != 0) {
-                    show = true;
-                }
             }
         }
         if (show) {
@@ -1180,7 +1096,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
                 playbackSpeedButton.setTag(null);
             }
             titleTextView.setLayoutParams(LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 36, Gravity.LEFT | Gravity.TOP, 35, 0, (isSideMenued ? 64 : 0) + 36, 0));
-        } else if (style == STYLE_AUDIO_PLAYER || style == STYLE_LIVE_LOCATION) {
+        } else if (style == STYLE_AUDIO_PLAYER) {
             selector.setBackground(Theme.getSelectorDrawable(false));
             frameLayout.setBackgroundColor(0);
             frameLayout.setTag(Theme.key_inappPlayerBackground);
@@ -1204,20 +1120,14 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
                 textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
             }
             titleTextView.setTag(Theme.key_inappPlayerTitle);
-            if (style == STYLE_AUDIO_PLAYER) {
-                playButton.setLayoutParams(LayoutHelper.createFrame(36, 36, Gravity.TOP | Gravity.LEFT, 3, 0, 0, 0));
-                titleTextView.setLayoutParams(LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 36, Gravity.LEFT | Gravity.TOP, 37, 0, (isSideMenued ? 64 : 0) + 36, 0));
-                createPlaybackSpeedButton();
-                if (playbackSpeedButton != null) {
-                    playbackSpeedButton.setVisibility(VISIBLE);
-                    playbackSpeedButton.setTag(1);
-                }
-                closeButton.setContentDescription(getString(R.string.AccDescrClosePlayer));
-            } else {
-                playButton.setLayoutParams(LayoutHelper.createFrame(36, 36, Gravity.TOP | Gravity.LEFT, 8, 0, 0, 0));
-                titleTextView.setLayoutParams(LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 36, Gravity.LEFT | Gravity.TOP, 35 + 16, 0, (isSideMenued ? 64 : 0) + 36, 0));
-                closeButton.setContentDescription(getString(R.string.AccDescrStopLiveLocation));
+            playButton.setLayoutParams(LayoutHelper.createFrame(36, 36, Gravity.TOP | Gravity.LEFT, 3, 0, 0, 0));
+            titleTextView.setLayoutParams(LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 36, Gravity.LEFT | Gravity.TOP, 37, 0, (isSideMenued ? 64 : 0) + 36, 0));
+            createPlaybackSpeedButton();
+            if (playbackSpeedButton != null) {
+                playbackSpeedButton.setVisibility(VISIBLE);
+                playbackSpeedButton.setTag(1);
             }
+            closeButton.setContentDescription(getString(R.string.AccDescrClosePlayer));
         } else if (style == STYLE_INACTIVE_GROUP_CALL) {
             selector.setBackground(Theme.getSelectorDrawable(false));
             frameLayout.setBackgroundColor(0);
@@ -1330,27 +1240,22 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
         visible = false;
         notificationsLocker.unlock();
         topPadding = 0;
-        if (isLocation) {
-            NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.liveLocationsChanged);
-            NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.liveLocationsCacheChanged);
-        } else {
-            for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
-                NotificationCenter.getInstance(a).removeObserver(this, NotificationCenter.messagePlayingDidReset);
-                NotificationCenter.getInstance(a).removeObserver(this, NotificationCenter.messagePlayingPlayStateChanged);
-                NotificationCenter.getInstance(a).removeObserver(this, NotificationCenter.messagePlayingDidStart);
-                NotificationCenter.getInstance(a).removeObserver(this, NotificationCenter.groupCallUpdated);
-                NotificationCenter.getInstance(a).removeObserver(this, NotificationCenter.groupCallTypingsUpdated);
-                NotificationCenter.getInstance(a).removeObserver(this, NotificationCenter.historyImportProgressChanged);
-                NotificationCenter.getInstance(a).removeObserver(this, NotificationCenter.messagePlayingProgressDidChanged);
-                GroupCallMessagesController.getInstance(a).unsubscribeFromCallMessages(0, this);
-            }
-            NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.messagePlayingSpeedChanged);
-            NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.didStartedCall);
-            NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.didEndCall);
-            NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.webRtcSpeakerAmplitudeEvent);
-            NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.webRtcMicAmplitudeEvent);
-            NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.groupCallVisibilityChanged);
+        for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+            NotificationCenter.getInstance(a).removeObserver(this, NotificationCenter.messagePlayingDidReset);
+            NotificationCenter.getInstance(a).removeObserver(this, NotificationCenter.messagePlayingPlayStateChanged);
+            NotificationCenter.getInstance(a).removeObserver(this, NotificationCenter.messagePlayingDidStart);
+            NotificationCenter.getInstance(a).removeObserver(this, NotificationCenter.groupCallUpdated);
+            NotificationCenter.getInstance(a).removeObserver(this, NotificationCenter.groupCallTypingsUpdated);
+            NotificationCenter.getInstance(a).removeObserver(this, NotificationCenter.historyImportProgressChanged);
+            NotificationCenter.getInstance(a).removeObserver(this, NotificationCenter.messagePlayingProgressDidChanged);
+            GroupCallMessagesController.getInstance(a).unsubscribeFromCallMessages(0, this);
         }
+        NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.messagePlayingSpeedChanged);
+        NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.didStartedCall);
+        NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.didEndCall);
+        NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.webRtcSpeakerAmplitudeEvent);
+        NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.webRtcMicAmplitudeEvent);
+        NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.groupCallVisibilityChanged);
 
         if (currentStyle == STYLE_ACTIVE_GROUP_CALL || currentStyle == STYLE_CONNECTING_GROUP_CALL) {
             Theme.getFragmentContextViewWavesDrawable().removeParent(this);
@@ -1365,39 +1270,33 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
-        if (isLocation) {
-            NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.liveLocationsChanged);
-            NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.liveLocationsCacheChanged);
-            checkLiveLocation(true);
-        } else {
-            for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
-                NotificationCenter.getInstance(a).addObserver(this, NotificationCenter.messagePlayingDidReset);
-                NotificationCenter.getInstance(a).addObserver(this, NotificationCenter.messagePlayingPlayStateChanged);
-                NotificationCenter.getInstance(a).addObserver(this, NotificationCenter.messagePlayingDidStart);
-                NotificationCenter.getInstance(a).addObserver(this, NotificationCenter.groupCallUpdated);
-                NotificationCenter.getInstance(a).addObserver(this, NotificationCenter.groupCallTypingsUpdated);
-                NotificationCenter.getInstance(a).addObserver(this, NotificationCenter.historyImportProgressChanged);
-                NotificationCenter.getInstance(a).addObserver(this, NotificationCenter.messagePlayingProgressDidChanged);
-                GroupCallMessagesController.getInstance(a).subscribeToCallMessages(0, this);
-            }
-            NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.messagePlayingSpeedChanged);
-            NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.didStartedCall);
-            NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.didEndCall);
-            NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.webRtcSpeakerAmplitudeEvent);
-            NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.webRtcMicAmplitudeEvent);
-            NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.groupCallVisibilityChanged);
+        for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+            NotificationCenter.getInstance(a).addObserver(this, NotificationCenter.messagePlayingDidReset);
+            NotificationCenter.getInstance(a).addObserver(this, NotificationCenter.messagePlayingPlayStateChanged);
+            NotificationCenter.getInstance(a).addObserver(this, NotificationCenter.messagePlayingDidStart);
+            NotificationCenter.getInstance(a).addObserver(this, NotificationCenter.groupCallUpdated);
+            NotificationCenter.getInstance(a).addObserver(this, NotificationCenter.groupCallTypingsUpdated);
+            NotificationCenter.getInstance(a).addObserver(this, NotificationCenter.historyImportProgressChanged);
+            NotificationCenter.getInstance(a).addObserver(this, NotificationCenter.messagePlayingProgressDidChanged);
+            GroupCallMessagesController.getInstance(a).subscribeToCallMessages(0, this);
+        }
+        NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.messagePlayingSpeedChanged);
+        NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.didStartedCall);
+        NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.didEndCall);
+        NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.webRtcSpeakerAmplitudeEvent);
+        NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.webRtcMicAmplitudeEvent);
+        NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.groupCallVisibilityChanged);
 
-            if (VoIPService.getSharedInstance() != null && !VoIPService.getSharedInstance().isHangingUp() && VoIPService.getSharedInstance().getCallState() != VoIPService.STATE_WAITING_INCOMING && !GroupCallPip.isShowing()) {
-                checkCall(true);
-            } else if (chatActivity != null && fragment.getSendMessagesHelper().getImportingHistory(chatActivity.getDialogId()) != null && !isPlayingVoice()) {
-                checkImport(true);
-            } else if (chatActivity != null && chatActivity.getGroupCall() != null && chatActivity.getGroupCall().shouldShowPanel() && !GroupCallPip.isShowing() && !isPlayingVoice()) {
-                checkCall(true);
-            } else {
-                checkCall(true);
-                checkPlayer(true);
-                updatePlaybackButton(false);
-            }
+        if (VoIPService.getSharedInstance() != null && !VoIPService.getSharedInstance().isHangingUp() && VoIPService.getSharedInstance().getCallState() != VoIPService.STATE_WAITING_INCOMING && !GroupCallPip.isShowing()) {
+            checkCall(true);
+        } else if (chatActivity != null && fragment.getSendMessagesHelper().getImportingHistory(chatActivity.getDialogId()) != null && !isPlayingVoice()) {
+            checkImport(true);
+        } else if (chatActivity != null && chatActivity.getGroupCall() != null && chatActivity.getGroupCall().shouldShowPanel() && !GroupCallPip.isShowing() && !isPlayingVoice()) {
+            checkCall(true);
+        } else {
+            checkCall(true);
+            checkPlayer(true);
+            updatePlaybackButton(false);
         }
 
         if (currentStyle == STYLE_ACTIVE_GROUP_CALL || currentStyle == STYLE_CONNECTING_GROUP_CALL) {
@@ -1435,16 +1334,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
 
     @Override
     public void didReceivedNotification(int id, int account, Object... args) {
-        if (id == NotificationCenter.liveLocationsChanged) {
-            checkLiveLocation(false);
-        } else if (id == NotificationCenter.liveLocationsCacheChanged) {
-            if (chatActivity != null) {
-                long did = (Long) args[0];
-                if (chatActivity.getDialogId() == did) {
-                    checkLocationString();
-                }
-            }
-        } else if (id == NotificationCenter.messagePlayingDidStart || id == NotificationCenter.messagePlayingPlayStateChanged || id == NotificationCenter.messagePlayingDidReset || id == NotificationCenter.didEndCall) {
+        if (id == NotificationCenter.messagePlayingDidStart || id == NotificationCenter.messagePlayingPlayStateChanged || id == NotificationCenter.messagePlayingDidReset || id == NotificationCenter.didEndCall) {
             if (currentStyle == STYLE_CONNECTING_GROUP_CALL || currentStyle == STYLE_ACTIVE_GROUP_CALL || currentStyle == STYLE_INACTIVE_GROUP_CALL) {
                 checkCall(false);
             }
@@ -1531,209 +1421,6 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
 
     public boolean isCallTypeVisible() {
         return (currentStyle == STYLE_CONNECTING_GROUP_CALL || currentStyle == STYLE_ACTIVE_GROUP_CALL) && visible;
-    }
-
-    private void checkLiveLocation(boolean create) {
-        View fragmentView = fragment.getFragmentView();
-        if (!create && fragmentView != null) {
-            if (fragmentView.getParent() == null || ((View) fragmentView.getParent()).getVisibility() != VISIBLE) {
-                create = true;
-            }
-        }
-        boolean show;
-        if (fragment instanceof DialogsActivity) {
-            show = LocationController.getLocationsCount() != 0;
-        } else {
-            show = LocationController.getInstance(fragment.getCurrentAccount()).isSharingLocation(chatActivity.getDialogId());
-        }
-        if (!show) {
-            lastLocationSharingCount = -1;
-            AndroidUtilities.cancelRunOnUIThread(checkLocationRunnable);
-            if (visible) {
-                visible = false;
-                if (create) {
-                    if (getVisibility() != GONE) {
-                        setVisibility(GONE);
-                    }
-                    setTopPadding(0);
-                } else {
-                    if (animatorSet != null) {
-                        animatorSet.cancel();
-                        animatorSet = null;
-                    }
-                    animatorSet = new AnimatorSet();
-                    animatorSet.playTogether(ObjectAnimator.ofFloat(this, "topPadding", 0));
-                    animatorSet.setDuration(200);
-                    animatorSet.addListener(new AnimatorListenerAdapter() {
-                        @Override
-                        public void onAnimationEnd(Animator animation) {
-                            if (animatorSet != null && animatorSet.equals(animation)) {
-                                setVisibility(GONE);
-                                animatorSet = null;
-                            }
-                        }
-                    });
-                    animatorSet.start();
-                }
-            }
-        } else {
-            checkCreateView();
-            updateStyle(STYLE_LIVE_LOCATION);
-            playButton.setImageDrawable(new ShareLocationDrawable(getContext(), 1));
-            if (create && topPadding == 0) {
-                setTopPadding(AndroidUtilities.dp2(getStyleHeight()));
-            }
-            if (!visible) {
-                if (!create) {
-                    if (animatorSet != null) {
-                        animatorSet.cancel();
-                        animatorSet = null;
-                    }
-                    animatorSet = new AnimatorSet();
-                    animatorSet.playTogether(ObjectAnimator.ofFloat(this, "topPadding", AndroidUtilities.dp2(getStyleHeight())));
-                    animatorSet.setDuration(200);
-                    animatorSet.addListener(new AnimatorListenerAdapter() {
-                        @Override
-                        public void onAnimationEnd(Animator animation) {
-                            if (animatorSet != null && animatorSet.equals(animation)) {
-                                animatorSet = null;
-                            }
-                        }
-                    });
-                    animatorSet.start();
-                }
-                visible = true;
-                setVisibility(VISIBLE);
-            }
-
-            if (fragment instanceof DialogsActivity) {
-                String liveLocation = getString(R.string.LiveLocationContext);
-                String param;
-                String str;
-                ArrayList<LocationController.SharingLocationInfo> infos = new ArrayList<>();
-                for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
-                    infos.addAll(LocationController.getInstance(a).sharingLocationsUI);
-                }
-                if (infos.size() == 1) {
-                    LocationController.SharingLocationInfo info = infos.get(0);
-                    long dialogId = info.messageObject.getDialogId();
-                    if (DialogObject.isUserDialog(dialogId)) {
-                        TLRPC.User user = MessagesController.getInstance(info.messageObject.currentAccount).getUser(dialogId);
-                        param = UserObject.getFirstName(user);
-                        str = getString(R.string.AttachLiveLocationIsSharing);
-                    } else {
-                        TLRPC.Chat chat = MessagesController.getInstance(info.messageObject.currentAccount).getChat(-dialogId);
-                        if (chat != null) {
-                            param = chat.title;
-                        } else {
-                            param = "";
-                        }
-                        str = getString(R.string.AttachLiveLocationIsSharingChat);
-                    }
-                } else {
-                    param = LocaleController.formatPluralString("Chats", infos.size());
-                    str = getString(R.string.AttachLiveLocationIsSharingChats);
-                }
-                String fullString = String.format(str, liveLocation, param);
-                int start = fullString.indexOf(liveLocation);
-                SpannableStringBuilder stringBuilder = new SpannableStringBuilder(fullString);
-                for (int i = 0; i < 2; i++) {
-                    TextView textView = i == 0 ? titleTextView.getTextView() : titleTextView.getNextTextView();
-                    if (textView == null) {
-                        continue;
-                    }
-                    textView.setEllipsize(TextUtils.TruncateAt.END);
-                }
-
-                TypefaceSpan span = new TypefaceSpan(AndroidUtilities.bold(), 0, getThemedColor(Theme.key_inappPlayerPerformer));
-                stringBuilder.setSpan(span, start, start + liveLocation.length(), Spanned.SPAN_INCLUSIVE_INCLUSIVE);
-                titleTextView.setText(stringBuilder, false);
-            } else {
-                checkLocationRunnable.run();
-                checkLocationString();
-            }
-        }
-    }
-
-    private void checkLocationString() {
-        if (chatActivity == null || titleTextView == null) {
-            return;
-        }
-        checkCreateView();
-        long dialogId = chatActivity.getDialogId();
-        int currentAccount = fragment.getCurrentAccount();
-        ArrayList<TLRPC.Message> messages = LocationController.getInstance(currentAccount).locationsCache.get(dialogId);
-        if (!firstLocationsLoaded) {
-            LocationController.getInstance(currentAccount).loadLiveLocations(dialogId);
-            firstLocationsLoaded = true;
-        }
-
-        int locationSharingCount = 0;
-        TLRPC.User notYouUser = null;
-        if (messages != null) {
-            long currentUserId = UserConfig.getInstance(currentAccount).getClientUserId();
-            int date = ConnectionsManager.getInstance(currentAccount).getCurrentTime();
-            for (int a = 0; a < messages.size(); a++) {
-                TLRPC.Message message = messages.get(a);
-                if (message.media == null) {
-                    continue;
-                }
-                if (message.date + message.media.period > date) {
-                    long fromId = MessageObject.getFromChatId(message);
-                    if (notYouUser == null && fromId != currentUserId) {
-                        notYouUser = MessagesController.getInstance(currentAccount).getUser(fromId);
-                    }
-                    locationSharingCount++;
-                }
-            }
-        }
-        if (lastLocationSharingCount == locationSharingCount) {
-            return;
-        }
-        lastLocationSharingCount = locationSharingCount;
-
-        String liveLocation = getString(R.string.LiveLocationContext);
-        String fullString;
-        if (locationSharingCount == 0) {
-            fullString = liveLocation;
-        } else {
-            int otherSharingCount = locationSharingCount - 1;
-            if (LocationController.getInstance(currentAccount).isSharingLocation(dialogId)) {
-                if (otherSharingCount != 0) {
-                    if (otherSharingCount == 1 && notYouUser != null) {
-                        fullString = String.format("%1$s - %2$s", liveLocation, LocaleController.formatString("SharingYouAndOtherName", R.string.SharingYouAndOtherName, UserObject.getFirstName(notYouUser)));
-                    } else {
-                        fullString = String.format("%1$s - %2$s %3$s", liveLocation, getString(R.string.ChatYourSelfName), LocaleController.formatPluralString("AndOther", otherSharingCount));
-                    }
-                } else {
-                    fullString = String.format("%1$s - %2$s", liveLocation, getString(R.string.ChatYourSelfName));
-                }
-            } else {
-                if (otherSharingCount != 0) {
-                    fullString = String.format("%1$s - %2$s %3$s", liveLocation, UserObject.getFirstName(notYouUser), LocaleController.formatPluralString("AndOther", otherSharingCount));
-                } else {
-                    fullString = String.format("%1$s - %2$s", liveLocation, UserObject.getFirstName(notYouUser));
-                }
-            }
-        }
-        if (fullString.equals(lastString)) {
-            return;
-        }
-        lastString = fullString;
-        int start = fullString.indexOf(liveLocation);
-        SpannableStringBuilder stringBuilder = new SpannableStringBuilder(fullString);
-        for (int i = 0; i < 2; i++) {
-            TextView textView = i == 0 ? titleTextView.getTextView() : titleTextView.getNextTextView();
-            if (textView == null) {
-                continue;
-            }
-            textView.setEllipsize(TextUtils.TruncateAt.END);
-        }
-        if (start >= 0) {
-            TypefaceSpan span = new TypefaceSpan(AndroidUtilities.bold(), 0, getThemedColor(Theme.key_inappPlayerPerformer));
-            stringBuilder.setSpan(span, start, start + liveLocation.length(), Spanned.SPAN_INCLUSIVE_INCLUSIVE);
-        }
-        titleTextView.setText(stringBuilder, false);
     }
 
     private void checkPlayer(boolean create) {

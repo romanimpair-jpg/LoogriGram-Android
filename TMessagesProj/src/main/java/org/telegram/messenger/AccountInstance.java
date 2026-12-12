@@ -58,10 +58,6 @@ public class AccountInstance {
         return NotificationCenter.getInstance(currentAccount);
     }
 
-    public LocationController getLocationController() {
-        return LocationController.getInstance(currentAccount);
-    }
-
     public UserConfig getUserConfig() {
         return UserConfig.getInstance(currentAccount);
     }

@@ -45,7 +45,6 @@ import org.telegram.messenger.ContactsController;
 import org.telegram.messenger.DownloadController;
 import org.telegram.messenger.FileLoader;
 import org.telegram.messenger.FileLog;
-import org.telegram.messenger.LocationController;
 import org.telegram.messenger.MediaController;
 import org.telegram.messenger.MediaDataController;
 import org.telegram.messenger.MessagesController;
@@ -872,10 +871,6 @@ public abstract class BaseFragment {
 
     public ConnectionsManager getConnectionsManager() {
         return getAccountInstance().getConnectionsManager();
-    }
-
-    public LocationController getLocationController() {
-        return getAccountInstance().getLocationController();
     }
 
     protected NotificationsController getNotificationsController() {

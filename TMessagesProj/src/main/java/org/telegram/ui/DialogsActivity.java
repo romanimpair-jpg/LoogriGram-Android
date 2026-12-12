@@ -544,8 +544,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
 
-    private FragmentContextView fragmentLocationContextView;
-    private FrameLayout fragmentLocationContextViewWrapper;
     private FragmentContextView fragmentContextView;
     private FrameLayout fragmentContextViewWrapper;
     private DialogsActivityTopPanelLayout topPanelLayout;
@@ -4370,27 +4368,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             topPanelLayout.setBlurredBackground(topPanelLayoutBackground);
             topPanelLayout.setDefaultRadiusDp(communityId != 0 ? 18 : 24);
 
-            fragmentLocationContextViewWrapper = new FrameLayout(context);
-            topPanelLayout.addView(fragmentLocationContextViewWrapper);
-            topPanelLayout.setPriority(fragmentLocationContextViewWrapper, 5);
-            topPanelLayout.setDebugName(fragmentLocationContextViewWrapper, "fragment location");
-            topPanelLayout.setViewVisible(fragmentLocationContextViewWrapper, true, false);
-
+            // LoogriGram: no live location bar - nothing can share one
+            // (LocationController is deleted).
             fragmentContextViewWrapper = new FrameLayout(context);
             topPanelLayout.addView(fragmentContextViewWrapper);
             topPanelLayout.setPriority(fragmentContextViewWrapper, 4);
             topPanelLayout.setDebugName(fragmentContextViewWrapper, "fragment context");
             topPanelLayout.setViewVisible(fragmentContextViewWrapper, true, false);
 
-            fragmentLocationContextView = new FragmentContextView(context, this, true) {
-                @Override
-                public void setVisibility(int visibility) {
-                    topPanelLayout.setViewVisible(fragmentLocationContextViewWrapper, visibility == VISIBLE);
-                }
-            };
-            fragmentLocationContextViewWrapper.addView(fragmentLocationContextView);
-
-            fragmentContextView = new FragmentContextView(context, this, false) {
+            fragmentContextView = new FragmentContextView(context, this) {
                 @Override
                 public void setVisibility(int visibility) {
                     topPanelLayout.setViewVisible(fragmentContextViewWrapper, visibility == VISIBLE);
@@ -4771,9 +4757,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             actionBar.setBackgroundColor(getThemedColor(Theme.key_windowBackgroundWhite));
             if (fragmentContextViewWrapper != null) {
                 AndroidUtilities.removeFromParent(fragmentContextViewWrapper);
-            }
-            if (fragmentLocationContextViewWrapper != null) {
-                AndroidUtilities.removeFromParent(fragmentLocationContextViewWrapper);
             }
         }
         */
@@ -6228,9 +6211,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             if (topPanelLayout != null) {
                 if (fragmentContextViewWrapper != null) {
                     topPanelLayout.addView(fragmentContextViewWrapper);
-                }
-                if (fragmentLocationContextViewWrapper != null) {
-                    topPanelLayout.addView(fragmentLocationContextViewWrapper);
                 }
             }
         }
@@ -10656,9 +10636,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             }
             if (fragmentContextView != null) {
                 fragmentContextView.updateColors();
-            }
-            if (fragmentLocationContextView != null) {
-                fragmentLocationContextView.updateColors();
             }
 
             setSearchAnimationProgress(searchAnimationProgress, false);

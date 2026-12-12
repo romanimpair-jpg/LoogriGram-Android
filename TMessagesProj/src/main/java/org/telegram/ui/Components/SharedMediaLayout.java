@@ -2944,7 +2944,7 @@ public class SharedMediaLayout extends FrameLayout implements NotificationCenter
             }
             // SharedMediaLayout.this.setPadding(0, , 0, 0);
         });
-        fragmentContextView = new FragmentContextView(context, parent, this, false, resourcesProvider) {
+        fragmentContextView = new FragmentContextView(context, parent, this, resourcesProvider) {
             @Override
             public void setVisibility(int visibility) {
                 topPanelLayout.setViewVisible(fragmentContextViewWrapper, visibility == VISIBLE);

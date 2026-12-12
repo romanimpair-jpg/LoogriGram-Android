@@ -910,7 +910,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 		fragmentContextViewWrapper = new FrameLayout(context);
 		topPanelLayout.addView(fragmentContextViewWrapper);
 		topPanelLayout.setViewVisible(fragmentContextViewWrapper, true, false);
-		fragmentContextView = new FragmentContextView(context, this, contentView, false, resourceProvider) {
+		fragmentContextView = new FragmentContextView(context, this, contentView, resourceProvider) {
 			@Override
 			public void setVisibility(int visibility) {
 				topPanelLayout.setViewVisible(fragmentContextViewWrapper, visibility == VISIBLE);

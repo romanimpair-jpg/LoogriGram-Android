@@ -41,10 +41,6 @@ public class BaseController {
         return parentAccountInstance.getConnectionsManager();
     }
 
-    protected final LocationController getLocationController() {
-        return parentAccountInstance.getLocationController();
-    }
-
     protected final NotificationsController getNotificationsController() {
         return parentAccountInstance.getNotificationsController();
     }
