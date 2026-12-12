@@ -75,6 +75,7 @@ Security fixes from newer Telegram releases, and from the desktop app's, are car
 - A link with an unusual scheme (`mailto:` and the like, anything but a web or Telegram link) asks before it opens another app.
 - When your proxy turns out to be misconfigured, the app asks whether to disable it. It used to say it would disable it, and didn't.
 - An image larger than 4096 pixels on a side opens scaled down, so zooming in shows less detail than the file has.
+- Pictures and files that a bot or a Mini App points to (inline results and their previews, Mini App downloads) load only from the internet: an address on your own phone or local network is refused, even when a redirect leads there.
 
 ## Installing and updating
 
