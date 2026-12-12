@@ -20,15 +20,9 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.pm.PackageManager;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.drawable.Drawable;
-import android.location.Address;
-import android.location.Geocoder;
-import android.location.Location;
-import android.location.LocationListener;
-import android.location.LocationManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -63,7 +57,6 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.Utilities;
-import org.telegram.messenger.time.SunDate;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_account;
 import org.telegram.ui.ActionBar.ActionBar;
@@ -114,10 +107,7 @@ import org.telegram.ui.web.WebBrowserSettings;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.Collections;
-import java.util.List;
-import java.util.Locale;
 import java.util.concurrent.atomic.AtomicReference;
 
 public class ThemeActivity extends BaseFragment implements NotificationCenter.NotificationCenterDelegate {
@@ -184,9 +174,6 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
     private int nightSystemDefaultRow;
     private int nightTypeInfoRow;
     private int scheduleHeaderRow;
-    private int scheduleLocationRow;
-    private int scheduleUpdateLocationRow;
-    private int scheduleLocationInfoRow;
     private int scheduleFromRow;
     private int scheduleToRow;
     private int scheduleFromToInfoRow;
@@ -237,18 +224,14 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
 
     private int rowCount;
 
-    private boolean updatingLocation;
 
     private int previousUpdatedType;
-    private boolean previousByLocation;
 
     private boolean updateRecordViaSco;
     private boolean updateRoundCamera;
     private boolean updateDistance;
     private boolean updateSearchEngine;
 
-    private GpsLocationListener gpsLocationListener = new GpsLocationListener();
-    private GpsLocationListener networkLocationListener = new GpsLocationListener();
 
     private final static int create_theme = 1;
     private final static int share_theme = 2;
@@ -262,33 +245,6 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
     public ThemeActivity highlightSensitiveRow() {
         this.highlightSensitiveRow = true;
         return this;
-    }
-
-    private class GpsLocationListener implements LocationListener {
-
-        @Override
-        public void onLocationChanged(Location location) {
-            if (location == null) {
-                return;
-            }
-            stopLocationUpdate();
-            updateSunTime(location, false);
-        }
-
-        @Override
-        public void onStatusChanged(String provider, int status, Bundle extras) {
-
-        }
-
-        @Override
-        public void onProviderEnabled(String provider) {
-
-        }
-
-        @Override
-        public void onProviderDisabled(String provider) {
-
-        }
     }
 
     public interface SizeChooseViewDelegate {
@@ -532,9 +488,6 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
         int prevRaiseToSpeakRow = raiseToSpeakRow;
 
         rowCount = 0;
-        scheduleLocationRow = -1;
-        scheduleUpdateLocationRow = -1;
-        scheduleLocationInfoRow = -1;
         nightDisabledRow = -1;
         nightScheduledRow = -1;
         nightAutomaticRow = -1;
@@ -705,16 +658,13 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
             }
             nightTypeInfoRow = rowCount++;
             if (Theme.selectedAutoNightType == Theme.AUTO_NIGHT_TYPE_SCHEDULED) {
+                // LoogriGram: no "Use local sunset & sunrise" switch and no "Update
+                // location" row - this build declares no location permission, so the
+                // switch only ran a fixed 22:00-08:00. The schedule is the two times.
                 scheduleHeaderRow = rowCount++;
-                scheduleLocationRow = rowCount++;
-                if (Theme.autoNightScheduleByLocation) {
-                    scheduleUpdateLocationRow = rowCount++;
-                    scheduleLocationInfoRow = rowCount++;
-                } else {
-                    scheduleFromRow = rowCount++;
-                    scheduleToRow = rowCount++;
-                    scheduleFromToInfoRow = rowCount++;
-                }
+                scheduleFromRow = rowCount++;
+                scheduleToRow = rowCount++;
+                scheduleFromToInfoRow = rowCount++;
             } else if (Theme.selectedAutoNightType == Theme.AUTO_NIGHT_TYPE_AUTOMATIC) {
                 automaticHeaderRow = rowCount++;
                 automaticBrightnessRow = rowCount++;
@@ -784,15 +734,15 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
                             listAdapter.notifyItemRangeInserted(start, rowCount - start);
                         } else if (previousUpdatedType == Theme.AUTO_NIGHT_TYPE_AUTOMATIC) {
                             listAdapter.notifyItemRangeRemoved(start, 3);
-                            listAdapter.notifyItemRangeInserted(start, Theme.autoNightScheduleByLocation ? 4 : 5);
+                            listAdapter.notifyItemRangeInserted(start, 4);
                         } else if (previousUpdatedType == Theme.AUTO_NIGHT_TYPE_SYSTEM) {
-                            listAdapter.notifyItemRangeInserted(start, Theme.autoNightScheduleByLocation ? 4 : 5);
+                            listAdapter.notifyItemRangeInserted(start, 4);
                         }
                     } else if (Theme.selectedAutoNightType == Theme.AUTO_NIGHT_TYPE_AUTOMATIC) {
                         if (previousUpdatedType == Theme.AUTO_NIGHT_TYPE_NONE) {
                             listAdapter.notifyItemRangeInserted(start, rowCount - start);
                         } else if (previousUpdatedType == Theme.AUTO_NIGHT_TYPE_SCHEDULED) {
-                            listAdapter.notifyItemRangeRemoved(start, Theme.autoNightScheduleByLocation ? 4 : 5);
+                            listAdapter.notifyItemRangeRemoved(start, 4);
                             listAdapter.notifyItemRangeInserted(start, 3);
                         } else if (previousUpdatedType == Theme.AUTO_NIGHT_TYPE_SYSTEM) {
                             listAdapter.notifyItemRangeInserted(start, 3);
@@ -803,19 +753,13 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
                         } else if (previousUpdatedType == Theme.AUTO_NIGHT_TYPE_AUTOMATIC) {
                             listAdapter.notifyItemRangeRemoved(start, 3);
                         } else if (previousUpdatedType == Theme.AUTO_NIGHT_TYPE_SCHEDULED) {
-                            listAdapter.notifyItemRangeRemoved(start, Theme.autoNightScheduleByLocation ? 4 : 5);
+                            listAdapter.notifyItemRangeRemoved(start, 4);
                         }
-                    }
-                } else {
-                    if (previousByLocation != Theme.autoNightScheduleByLocation) {
-                        listAdapter.notifyItemRangeRemoved(start + 2, Theme.autoNightScheduleByLocation ? 3 : 2);
-                        listAdapter.notifyItemRangeInserted(start + 2, Theme.autoNightScheduleByLocation ? 2 : 3);
                     }
                 }
             }
         }
         if (currentType == THEME_TYPE_NIGHT) {
-            previousByLocation = Theme.autoNightScheduleByLocation;
             previousUpdatedType = Theme.selectedAutoNightType;
         }
         updateMenuItem();
@@ -823,7 +767,6 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
 
     @Override
     public boolean onFragmentCreate() {
-        NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.locationPermissionGranted);
         NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.didSetNewWallpapper);
         NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.themeListUpdated);
         NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.themeAccentListUpdated);
@@ -846,8 +789,6 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
     @Override
     public void onFragmentDestroy() {
         super.onFragmentDestroy();
-        stopLocationUpdate();
-        NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.locationPermissionGranted);
         NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.didSetNewWallpapper);
         NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.themeListUpdated);
         NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.themeAccentListUpdated);
@@ -865,9 +806,7 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
 
     @Override
     public void didReceivedNotification(int id, int account, Object... args) {
-        if (id == NotificationCenter.locationPermissionGranted) {
-            updateSunTime(null, true);
-        } else if (id == NotificationCenter.didSetNewWallpapper || id == NotificationCenter.emojiLoaded) {
+        if (id == NotificationCenter.didSetNewWallpapper || id == NotificationCenter.emojiLoaded) {
             if (listView != null) {
                 listView.invalidateViews();
             }
@@ -1426,9 +1365,6 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
                     return;
                 }
                 Theme.selectedAutoNightType = Theme.AUTO_NIGHT_TYPE_SCHEDULED;
-                if (Theme.autoNightScheduleByLocation) {
-                    updateSunTime(null, true);
-                }
                 updateRows(true);
                 Theme.checkAutoNightThemeConditions();
             } else if (position == nightAutomaticRow) {
@@ -1444,15 +1380,6 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
                 }
                 Theme.selectedAutoNightType = Theme.AUTO_NIGHT_TYPE_SYSTEM;
                 updateRows(true);
-                Theme.checkAutoNightThemeConditions();
-            } else if (position == scheduleLocationRow) {
-                Theme.autoNightScheduleByLocation = !Theme.autoNightScheduleByLocation;
-                TextCheckCell checkCell = (TextCheckCell) view;
-                checkCell.setChecked(Theme.autoNightScheduleByLocation);
-                updateRows(true);
-                if (Theme.autoNightScheduleByLocation) {
-                    updateSunTime(null, true);
-                }
                 Theme.checkAutoNightThemeConditions();
             } else if (position == scheduleFromRow || position == scheduleToRow) {
                 if (getParentActivity() == null) {
@@ -1479,8 +1406,6 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
                     }
                 }, currentHour, currentMinute, true);
                 showDialog(dialog);
-            } else if (position == scheduleUpdateLocationRow) {
-                updateSunTime(null, true);
             } else if (position == createNewThemeRow) {
                 createNewTheme();
             } else if (position == editThemeRow) {
@@ -1681,143 +1606,6 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
         } else {
             menuItem.hideSubItem(reset_settings);
         }
-    }
-
-    private void updateSunTime(Location lastKnownLocation, boolean forceUpdate) {
-        LocationManager locationManager = (LocationManager) ApplicationLoader.applicationContext.getSystemService(Context.LOCATION_SERVICE);
-        if (Build.VERSION.SDK_INT >= 23) {
-            Activity activity = getParentActivity();
-            if (activity != null) {
-                if (activity.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-                    activity.requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION}, 2);
-                    return;
-                }
-            }
-        }
-        if (getParentActivity() != null) {
-            if (!getParentActivity().getPackageManager().hasSystemFeature(PackageManager.FEATURE_LOCATION_GPS)) {
-                return;
-            }
-            try {
-                LocationManager lm = (LocationManager) ApplicationLoader.applicationContext.getSystemService(Context.LOCATION_SERVICE);
-                if (!lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
-                    AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
-                    builder.setTopAnimation(R.raw.permission_request_location, AlertsCreator.PERMISSIONS_REQUEST_TOP_ICON_SIZE, false, Theme.getColor(Theme.key_dialogTopBackground));
-                    builder.setMessage(getString("GpsDisabledAlertText", R.string.GpsDisabledAlertText));
-                    builder.setPositiveButton(getString("ConnectingToProxyEnable", R.string.ConnectingToProxyEnable), (dialog, id) -> {
-                        if (getParentActivity() == null) {
-                            return;
-                        }
-                        try {
-                            getParentActivity().startActivity(new Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS));
-                        } catch (Exception ignore) {
-
-                        }
-                    });
-                    builder.setNegativeButton(getString("Cancel", R.string.Cancel), null);
-                    showDialog(builder.create());
-                    return;
-                }
-            } catch (Exception e) {
-                FileLog.e(e);
-            }
-        }
-        try {
-            lastKnownLocation = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER);
-            if (lastKnownLocation == null) {
-                lastKnownLocation = locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER);
-            }
-            if (lastKnownLocation == null) {
-                lastKnownLocation = locationManager.getLastKnownLocation(LocationManager.PASSIVE_PROVIDER);
-            }
-        } catch (Exception e) {
-            FileLog.e(e);
-        }
-        if (lastKnownLocation == null || forceUpdate) {
-            startLocationUpdate();
-            if (lastKnownLocation == null) {
-                return;
-            }
-        }
-        Theme.autoNightLocationLatitude = lastKnownLocation.getLatitude();
-        Theme.autoNightLocationLongitude = lastKnownLocation.getLongitude();
-        int[] time = SunDate.calculateSunriseSunset(Theme.autoNightLocationLatitude, Theme.autoNightLocationLongitude);
-        Theme.autoNightSunriseTime = time[0];
-        Theme.autoNightSunsetTime = time[1];
-        Theme.autoNightCityName = null;
-        Calendar calendar = Calendar.getInstance();
-        calendar.setTimeInMillis(System.currentTimeMillis());
-        Theme.autoNightLastSunCheckDay = calendar.get(Calendar.DAY_OF_MONTH);
-        Utilities.globalQueue.postRunnable(() -> {
-            String name;
-            try {
-                Geocoder gcd = new Geocoder(ApplicationLoader.applicationContext, Locale.getDefault());
-                List<Address> addresses = gcd.getFromLocation(Theme.autoNightLocationLatitude, Theme.autoNightLocationLongitude, 1);
-                if (addresses.size() > 0) {
-                    name = addresses.get(0).getLocality();
-                } else {
-                    name = null;
-                }
-            } catch (Exception ignore) {
-                name = null;
-            }
-            final String nameFinal = name;
-            AndroidUtilities.runOnUIThread(() -> {
-                Theme.autoNightCityName = nameFinal;
-                if (Theme.autoNightCityName == null) {
-                    Theme.autoNightCityName = String.format("(%.06f, %.06f)", Theme.autoNightLocationLatitude, Theme.autoNightLocationLongitude);
-                }
-                Theme.saveAutoNightThemeConfig();
-                if (listView != null) {
-                    RecyclerListView.Holder holder = (RecyclerListView.Holder) listView.findViewHolderForAdapterPosition(scheduleUpdateLocationRow);
-                    if (holder != null && holder.itemView instanceof TextSettingsCell) {
-                        ((TextSettingsCell) holder.itemView).setTextAndValue(getString("AutoNightUpdateLocation", R.string.AutoNightUpdateLocation), Theme.autoNightCityName, false);
-                    }
-                }
-            });
-        });
-        RecyclerListView.Holder holder = (RecyclerListView.Holder) listView.findViewHolderForAdapterPosition(scheduleLocationInfoRow);
-        if (holder != null && holder.itemView instanceof TextInfoPrivacyCell) {
-            ((TextInfoPrivacyCell) holder.itemView).setText(getLocationSunString());
-        }
-        if (Theme.autoNightScheduleByLocation && Theme.selectedAutoNightType == Theme.AUTO_NIGHT_TYPE_SCHEDULED) {
-            Theme.checkAutoNightThemeConditions();
-        }
-    }
-
-    private void startLocationUpdate() {
-        if (updatingLocation) {
-            return;
-        }
-        updatingLocation = true;
-        LocationManager locationManager = (LocationManager) ApplicationLoader.applicationContext.getSystemService(Context.LOCATION_SERVICE);
-        try {
-            locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1, 0, gpsLocationListener);
-        } catch (Exception e) {
-            FileLog.e(e);
-        }
-        try {
-            locationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 1, 0, networkLocationListener);
-        } catch (Exception e) {
-            FileLog.e(e);
-        }
-    }
-
-    private void stopLocationUpdate() {
-        updatingLocation = false;
-        LocationManager locationManager = (LocationManager) ApplicationLoader.applicationContext.getSystemService(Context.LOCATION_SERVICE);
-        locationManager.removeUpdates(gpsLocationListener);
-        locationManager.removeUpdates(networkLocationListener);
-    }
-
-    private String getLocationSunString() {
-        int currentHour = Theme.autoNightSunriseTime / 60;
-        int currentMinute = (Theme.autoNightSunriseTime - currentHour * 60);
-        String sunriseTimeStr = String.format("%02d:%02d", currentHour, currentMinute);
-        currentHour = Theme.autoNightSunsetTime / 60;
-        currentMinute = (Theme.autoNightSunsetTime - currentHour * 60);
-        String sunsetTimeStr = String.format("%02d:%02d", currentHour, currentMinute);
-        return LocaleController.formatString("AutoNightUpdateLocationInfo", R.string.AutoNightUpdateLocationInfo, sunsetTimeStr, sunriseTimeStr);
     }
 
     private static class InnerAccentView extends View {
@@ -2479,8 +2267,6 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
                         int currentHour = Theme.autoNightDayEndTime / 60;
                         int currentMinute = (Theme.autoNightDayEndTime - currentHour * 60);
                         cell.setTextAndValue(getString("AutoNightTo", R.string.AutoNightTo), String.format("%02d:%02d", currentHour, currentMinute), false);
-                    } else if (position == scheduleUpdateLocationRow) {
-                        cell.setTextAndValue(getString("AutoNightUpdateLocation", R.string.AutoNightUpdateLocation), Theme.autoNightCityName, false);
                     } else if (position == distanceRow) {
                         String value;
                         if (SharedConfig.distanceSystemType == 0) {
@@ -2509,8 +2295,6 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
                     cell.setFixedSize(0);
                     if (position == automaticBrightnessInfoRow) {
                         cell.setText(LocaleController.formatString("AutoNightBrightnessInfo", R.string.AutoNightBrightnessInfo, (int) (100 * Theme.autoNightBrighnessThreshold)));
-                    } else if (position == scheduleLocationInfoRow) {
-                        cell.setText(getLocationSunString());
                     } else if (position == swipeGestureInfoRow) {
                         cell.setText(getString("ChatListSwipeGestureInfo", R.string.ChatListSwipeGestureInfo));
                     } else if (position == liteModeInfoRow) {
@@ -2577,9 +2361,7 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
                 }
                 case TYPE_TEXT_CHECK: {
                     TextCheckCell textCheckCell = (TextCheckCell) holder.itemView;
-                    if (position == scheduleLocationRow) {
-                        textCheckCell.setTextAndCheck(getString("AutoNightLocation", R.string.AutoNightLocation), Theme.autoNightScheduleByLocation, true);
-                    } else if (position == enableAnimationsRow) {
+                    if (position == enableAnimationsRow) {
                         SharedPreferences preferences = MessagesController.getGlobalMainSettings();
                         textCheckCell.setTextAndCheck(getString("EnableAnimations", R.string.EnableAnimations), preferences.getBoolean("view_animations", true), true);
                     } else if (position == sendByEnterRow) {
@@ -2707,10 +2489,10 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
         @Override
         public int getItemViewType(int position) {
             if (position == scheduleFromRow || position == distanceRow ||
-                    position == scheduleToRow || position == scheduleUpdateLocationRow ||
+                    position == scheduleToRow ||
                     position == bluetoothScoRow || position == roundCameraRow || position == searchEngineRow) {
                 return TYPE_TEXT_SETTING;
-            } else if (position == automaticBrightnessInfoRow || position == scheduleLocationInfoRow || position == swipeGestureInfoRow || position == stickersInfoRow || position == liteModeInfoRow) {
+            } else if (position == automaticBrightnessInfoRow || position == swipeGestureInfoRow || position == stickersInfoRow || position == liteModeInfoRow) {
                 return TYPE_TEXT_INFO_PRIVACY;
             } else if (position == themeInfoRow || position == nightTypeInfoRow || position == scheduleFromToInfoRow ||
                     position == settings2Row || position == newThemeInfoRow || position == chatListInfoRow || position == bubbleRadiusInfoRow ||
@@ -2727,7 +2509,7 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
                 return TYPE_HEADER;
             } else if (position == automaticBrightnessRow) {
                 return TYPE_BRIGHTNESS;
-            } else if (position == scheduleLocationRow || position == sendByEnterRow ||
+            } else if (position == sendByEnterRow ||
                     position == raiseToSpeakRow || position == raiseToListenRow || position == pauseOnRecordRow ||
                     position == directShareRow || position == chatBlurRow || position == pauseOnMediaRow || position == nextMediaTapRow || position == sensitiveContentRow) {
                 return TYPE_TEXT_CHECK;

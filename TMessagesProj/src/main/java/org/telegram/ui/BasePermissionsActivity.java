@@ -15,7 +15,6 @@ import org.telegram.messenger.ContactsController;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.ImageLoader;
 import org.telegram.messenger.LocaleController;
-import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.camera.CameraController;
@@ -24,16 +23,16 @@ import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.AlertsCreator;
 
 public class BasePermissionsActivity extends FragmentActivity {
-    public final static int REQUEST_CODE_GEOLOCATION = 2,
-            REQUEST_CODE_EXTERNAL_STORAGE = 4,
+    // LoogriGram: no REQUEST_CODE_GEOLOCATION (2) or REQUEST_CODE_MEDIA_GEO (211) -
+    // nothing asks for location; this build declares no location permission.
+    public final static int REQUEST_CODE_EXTERNAL_STORAGE = 4,
             REQUEST_CODE_ATTACH_CONTACT = 5,
             REQUEST_CODE_CALLS = 7,
             REQUEST_CODE_OPEN_CAMERA = 20,
             REQUEST_CODE_VIDEO_MESSAGE = 150,
             REQUEST_CODE_EXTERNAL_STORAGE_FOR_AVATAR = 151,
             REQUEST_CODE_SIGN_IN_WITH_GOOGLE = 200,
-            REQUEST_CODE_PAYMENT_FORM = 210,
-            REQUEST_CODE_MEDIA_GEO = 211;
+            REQUEST_CODE_PAYMENT_FORM = 210;
 
     protected int currentAccount = -1;
 
@@ -91,10 +90,6 @@ public class BasePermissionsActivity extends FragmentActivity {
             if (!granted) {
                 showPermissionErrorAlert(R.raw.permission_request_camera, LocaleController.getString(R.string.PermissionNoCameraWithHint));
             }
-        } else if (requestCode == REQUEST_CODE_GEOLOCATION) {
-            NotificationCenter.getGlobalInstance().postNotificationName(granted ? NotificationCenter.locationPermissionGranted : NotificationCenter.locationPermissionDenied);
-        } else if (requestCode == REQUEST_CODE_MEDIA_GEO) {
-            NotificationCenter.getGlobalInstance().postNotificationName(granted ? NotificationCenter.locationPermissionGranted : NotificationCenter.locationPermissionDenied, 1);
         }
         return true;
     }

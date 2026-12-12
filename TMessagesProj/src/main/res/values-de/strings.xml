@@ -555,7 +555,6 @@
     <string name="UseProxyTelegramInfo2">Dieser Proxy könnte einen gesponserten Kanal in deiner Chatliste anzeigen. Das wird jedoch nicht deinen Telegram-Datenverkehr enthüllen.</string>
     <string name="UseProxyForCalls">Proxy für Anrufe benutzen</string>
     <string name="UseProxyForCallsInfo">Proxyserver können die Qualität von Anrufen beinflussen.</string>
-    <string name="ConnectingToProxyEnable">Aktivieren</string>
     <string name="LowDiskSpaceTitle">Warnung</string>
     <string name="LowDiskSpaceMessage2">Auf deinem Gerät ist fast kein Speicherplatz mehr frei. Du kannst die Cache-Einstellungen verwenden, um unnötige Medien zu entfernen und Dateien erneut herunterzuladen, wenn du sie wieder brauchen solltest.</string>
     <string name="LowDiskSpaceButton">Cache verwalten</string>

@@ -601,7 +601,6 @@
     <string name="UseProxyTelegramInfo2">Este proxy pode mostrar um canal patrocinado em sua lista de conversas. Isso não revela nada do seu tráfego no Telegram.</string>
     <string name="UseProxyForCalls">Usar Proxy Para Chamadas</string>
     <string name="UseProxyForCallsInfo">Servidores proxy podem diminuir a qualidade de suas chamadas.</string>
-    <string name="ConnectingToProxyEnable">Ativar</string>
     <string name="LowDiskSpaceTitle">Atenção</string>
     <string name="LowDiskSpaceMessage2">Seu dispositivo está quase sem espaço livre. Você pode usar as configurações de cache para remover mídias desnecessárias – e baixar novamente os arquivos se precisar deles.</string>
     <string name="LowDiskSpaceButton">Gerenciar Cache</string>

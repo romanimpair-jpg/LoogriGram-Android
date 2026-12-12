@@ -2081,9 +2081,6 @@
     <string name="AutoNightAdaptive">Adaptive</string>
     <string name="AutoNightSchedule">Schedule</string>
     <string name="AutoNightSystemDefault">System Default</string>
-    <string name="AutoNightLocation">Use Local Sunset &amp; Sunrise</string>
-    <string name="AutoNightUpdateLocation">Update Location</string>
-    <string name="AutoNightUpdateLocationInfo">Calculating sunset &amp; sunrise times requires a one-time check of your approximate location. Note that this location is only stored locally on your device.\n\nSunset: %1$s\nSunrise: %2$s</string>
     <string name="AutoNightFrom">From</string>
     <string name="AutoNightTo">To</string>
     <string name="AutoNightPreferred">Preferred night theme</string>
@@ -2522,7 +2519,6 @@
     <string name="UseProxyTelegramInfo2">This proxy may display a sponsored channel in your chat list. This doesn\'t reveal any of your Telegram traffic.</string>
     <string name="UseProxyForCalls">Use proxy for calls</string>
     <string name="UseProxyForCallsInfo">Proxy servers may degrade the quality of your calls.</string>
-    <string name="ConnectingToProxyEnable">Enable</string>
     <string name="LowDiskSpaceTitle">Attention</string>
     <string name="LowDiskSpaceMessage2">Your device is almost out of disk space. You can use cache settings to remove unnecessary media — and re-download files if you need them again.</string>
     <string name="LowDiskSpaceButton">Manage Cache</string>
@@ -3039,7 +3035,6 @@
     <string name="LocationUpdatedJustNow">updated just now</string>
     <string name="StopAllLocationSharings">STOP ALL</string>
     <string name="SharingLiveLocationTitle">You are sharing your Live Location with %1$s</string>
-    <string name="GpsDisabledAlertText">Please enable your GPS to access location-based features.</string>
     <string name="ChatSetThisLocation">Set this location</string>
     <string name="PlacesInThisArea">Places in this area</string>
     <string name="OpenInMaps">Open in Maps</string>

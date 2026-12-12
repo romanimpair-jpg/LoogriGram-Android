@@ -571,7 +571,6 @@
     <string name="UseProxyTelegramInfo2">قد يعرض هذا البروكسي قناة إعلانية في قائمة محادثاتك.\nلن يكشف هذا عن نشاطك في تيليجرام.</string>
     <string name="UseProxyForCalls">استخدام البروكسي للمكالمات</string>
     <string name="UseProxyForCallsInfo">قد تقلل خوادم البروكسي من جودة مكالماتك.</string>
-    <string name="ConnectingToProxyEnable">تفعيل</string>
     <string name="LowDiskSpaceTitle">ملحوظة</string>
     <string name="LowDiskSpaceMessage2">مساحة القرص على جهازك على وشك النفاد. يمكنك استخدام إعدادات ذاكرة التخزين المؤقت لإزالة الوسائط غير الضرورية. يمكنك إعادة تنزيل الملفات إذا احتجت إليها مرة أخرى.</string>
     <string name="LowDiskSpaceButton">إدارة ذاكرة التخزين المؤقت</string>

@@ -613,7 +613,6 @@
     <string name="UseProxyTelegramInfo2">이 프록시를 사용하시면 후원 채널이 대화방 목록에 표시될 수 있습니다. 회원님의 텔레그램 트래픽은 전혀 공개되지 않습니다.</string>
     <string name="UseProxyForCalls">전화에 프록시 사용</string>
     <string name="UseProxyForCallsInfo">프록시 서버는 통화 품질을 저하시킬 수 있습니다.</string>
-    <string name="ConnectingToProxyEnable">사용</string>
     <string name="LowDiskSpaceTitle">주의</string>
     <string name="LowDiskSpaceMessage2">기기의 저장 공간이 거의 다 찼습니다. 캐시 설정으로 불필요한 미디어를 제거하실 수 있습니다. 파일이 필요할 때 다시 다운로드하세요.</string>
     <string name="LowDiskSpaceButton">캐시 관리</string>

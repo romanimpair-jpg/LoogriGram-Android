@@ -94,7 +94,6 @@ import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.SvgHelper;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
-import org.telegram.messenger.time.SunDate;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.SerializedData;
 import org.telegram.tgnet.TLRPC;
@@ -2180,16 +2179,14 @@ public class Theme {
 
     public static int DEFALT_THEME_ACCENT_ID = 99;
     public static int selectedAutoNightType = AUTO_NIGHT_TYPE_NONE;
-    public static boolean autoNightScheduleByLocation;
+    // LoogriGram: no schedule by local sunset and sunrise - with no location
+    // permission declared it only ran 22:00-08:00. Its stored keys
+    // (autoNightScheduleByLocation, autoNightSunset/SunriseTime, autoNightCityName,
+    // autoNightLocationLatitude3/Longitude3, autoNightLastSunCheckDay) are no
+    // longer read or written; the schedule is autoNightDayStart/EndTime.
     public static float autoNightBrighnessThreshold = 0.25f;
     public static int autoNightDayStartTime = 22 * 60;
     public static int autoNightDayEndTime = 8 * 60;
-    public static int autoNightSunsetTime = 22 * 60;
-    public static int autoNightLastSunCheckDay = -1;
-    public static int autoNightSunriseTime = 8 * 60;
-    public static String autoNightCityName = "";
-    public static double autoNightLocationLatitude = 10000;
-    public static double autoNightLocationLongitude = 10000;
 
     private static Paint maskPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
@@ -4229,26 +4226,9 @@ public class Theme {
             }
 
             selectedAutoNightType = preferences.getInt("selectedAutoNightType", Build.VERSION.SDK_INT >= 29 ? AUTO_NIGHT_TYPE_SYSTEM : AUTO_NIGHT_TYPE_NONE);
-            autoNightScheduleByLocation = preferences.getBoolean("autoNightScheduleByLocation", false);
             autoNightBrighnessThreshold = preferences.getFloat("autoNightBrighnessThreshold", 0.25f);
             autoNightDayStartTime = preferences.getInt("autoNightDayStartTime", 22 * 60);
             autoNightDayEndTime = preferences.getInt("autoNightDayEndTime", 8 * 60);
-            autoNightSunsetTime = preferences.getInt("autoNightSunsetTime", 22 * 60);
-            autoNightSunriseTime = preferences.getInt("autoNightSunriseTime", 8 * 60);
-            autoNightCityName = preferences.getString("autoNightCityName", "");
-            long val = preferences.getLong("autoNightLocationLatitude3", 10000);
-            if (val != 10000) {
-                autoNightLocationLatitude = Double.longBitsToDouble(val);
-            } else {
-                autoNightLocationLatitude = 10000;
-            }
-            val = preferences.getLong("autoNightLocationLongitude3", 10000);
-            if (val != 10000) {
-                autoNightLocationLongitude = Double.longBitsToDouble(val);
-            } else {
-                autoNightLocationLongitude = 10000;
-            }
-            autoNightLastSunCheckDay = preferences.getInt("autoNightLastSunCheckDay", -1);
         } catch (Exception e) {
             FileLog.e(e);
             throw new RuntimeException(e);
@@ -4339,16 +4319,9 @@ public class Theme {
     public static void saveAutoNightThemeConfig() {
         SharedPreferences.Editor editor = MessagesController.getGlobalMainSettings().edit();
         editor.putInt("selectedAutoNightType", selectedAutoNightType);
-        editor.putBoolean("autoNightScheduleByLocation", autoNightScheduleByLocation);
         editor.putFloat("autoNightBrighnessThreshold", autoNightBrighnessThreshold);
         editor.putInt("autoNightDayStartTime", autoNightDayStartTime);
         editor.putInt("autoNightDayEndTime", autoNightDayEndTime);
-        editor.putInt("autoNightSunriseTime", autoNightSunriseTime);
-        editor.putString("autoNightCityName", autoNightCityName);
-        editor.putInt("autoNightSunsetTime", autoNightSunsetTime);
-        editor.putLong("autoNightLocationLatitude3", Double.doubleToRawLongBits(autoNightLocationLatitude));
-        editor.putLong("autoNightLocationLongitude3", Double.doubleToRawLongBits(autoNightLocationLongitude));
-        editor.putInt("autoNightLastSunCheckDay", autoNightLastSunCheckDay);
         if (currentNightTheme != null) {
             editor.putString("nighttheme", currentNightTheme.getKey());
         } else {
@@ -6502,23 +6475,8 @@ public class Theme {
             Calendar calendar = Calendar.getInstance();
             calendar.setTimeInMillis(System.currentTimeMillis());
             int time = calendar.get(Calendar.HOUR_OF_DAY) * 60 + calendar.get(Calendar.MINUTE);
-            int timeStart;
-            int timeEnd;
-            if (autoNightScheduleByLocation) {
-                int day = calendar.get(Calendar.DAY_OF_MONTH);
-                if (autoNightLastSunCheckDay != day && autoNightLocationLatitude != 10000 && autoNightLocationLongitude != 10000) {
-                    int[] t = SunDate.calculateSunriseSunset(autoNightLocationLatitude, autoNightLocationLongitude);
-                    autoNightSunriseTime = t[0];
-                    autoNightSunsetTime = t[1];
-                    autoNightLastSunCheckDay = day;
-                    saveAutoNightThemeConfig();
-                }
-                timeStart = autoNightSunsetTime;
-                timeEnd = autoNightSunriseTime;
-            } else {
-                timeStart = autoNightDayStartTime;
-                timeEnd = autoNightDayEndTime;
-            }
+            int timeStart = autoNightDayStartTime;
+            int timeEnd = autoNightDayEndTime;
             if (timeStart < timeEnd) {
                 if (timeStart <= time && time <= timeEnd) {
                     return 2;
