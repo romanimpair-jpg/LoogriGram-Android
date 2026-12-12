@@ -10941,7 +10941,8 @@ public class TLRPC {
         public long guard_bot_id;
         public boolean has_welcome_messages;
         public ArrayList<TL_communities.CommunityPeer> linked_peers = new ArrayList<>();
-        public long inviterId; //custom
+        // LoogriGram: no inviterId - who added us was stored only for the
+        // "X invited you" pill, which 4e14ef026 deleted.
         public int invitesCount; //custom
 
         private static ChatFull fromConstructor(int constructor) {

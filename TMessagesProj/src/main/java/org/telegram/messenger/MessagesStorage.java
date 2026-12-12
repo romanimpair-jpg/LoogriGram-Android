@@ -6403,7 +6403,7 @@ public class MessagesStorage extends BaseController {
         storageQueue.postRunnable(() -> {
             SQLiteCursor cursor = null;
             try {
-                cursor = database.queryFinalized("SELECT info, pinned, online, inviter FROM chat_settings_v2 WHERE uid = " + participants.chat_id);
+                cursor = database.queryFinalized("SELECT info, pinned, online FROM chat_settings_v2 WHERE uid = " + participants.chat_id);
                 TLRPC.ChatFull info = null;
                 ArrayList<TLRPC.User> loadedUsers = new ArrayList<>();
                 if (cursor.next()) {
@@ -6413,7 +6413,6 @@ public class MessagesStorage extends BaseController {
                         data.reuse();
                         info.pinned_msg_id = cursor.intValue(1);
                         info.online_count = cursor.intValue(2);
-                        info.inviterId = cursor.longValue(3);
                     }
                 }
                 cursor.dispose();
@@ -6430,7 +6429,7 @@ public class MessagesStorage extends BaseController {
                     state.bindByteBuffer(2, data);
                     state.bindInteger(3, info.pinned_msg_id);
                     state.bindInteger(4, info.online_count);
-                    state.bindLong(5, info.inviterId);
+                    state.bindLong(5, 0); // LoogriGram: the unused inviter column.
                     state.bindInteger(6, info.invitesCount);
                     state.bindInteger(7, info.participants_count);
                     state.step();
@@ -6829,26 +6828,6 @@ public class MessagesStorage extends BaseController {
         });
     }
 
-    public void saveChatInviter(long chatId, long inviterId) {
-        storageQueue.postRunnable(() -> {
-            SQLitePreparedStatement state = null;
-            try {
-                state = database.executeFast("UPDATE chat_settings_v2 SET inviter = ? WHERE uid = ?");
-                state.requery();
-                state.bindLong(1, inviterId);
-                state.bindLong(2, chatId);
-                state.step();
-                state.dispose();
-            } catch (Exception e) {
-                checkSQLException(e);
-            } finally {
-                if (state != null) {
-                    state.dispose();
-                }
-            }
-        });
-    }
-
     public void saveChatLinksCount(long chatId, int linksCount) {
         storageQueue.postRunnable(() -> {
             SQLitePreparedStatement state = null;
@@ -6876,13 +6855,11 @@ public class MessagesStorage extends BaseController {
             SQLitePreparedStatement state = null;
             try {
                 int currentOnline = -1;
-                int inviter = 0;
                 int links = 0;
-                cursor = database.queryFinalized("SELECT online, inviter, links FROM chat_settings_v2 WHERE uid = " + info.id);
+                cursor = database.queryFinalized("SELECT online, links FROM chat_settings_v2 WHERE uid = " + info.id);
                 if (cursor.next()) {
                     currentOnline = cursor.intValue(0);
-                    info.inviterId = cursor.longValue(1);
-                    links = cursor.intValue(2);
+                    links = cursor.intValue(1);
                 }
                 cursor.dispose();
                 cursor = null;
@@ -6905,7 +6882,7 @@ public class MessagesStorage extends BaseController {
                 state.bindByteBuffer(2, data);
                 state.bindInteger(3, info.pinned_msg_id);
                 state.bindInteger(4, info.online_count);
-                state.bindLong(5, info.inviterId);
+                state.bindLong(5, 0); // LoogriGram: the unused inviter column.
                 state.bindInteger(6, info.invitesCount);
                 state.bindInteger(7, info.participants_count);
                 state.step();
@@ -7140,7 +7117,7 @@ public class MessagesStorage extends BaseController {
         storageQueue.postRunnable(() -> {
             SQLiteCursor cursor = null;
             try {
-                cursor = database.queryFinalized("SELECT info, pinned, online, inviter FROM chat_settings_v2 WHERE uid = " + chatId);
+                cursor = database.queryFinalized("SELECT info, pinned, online FROM chat_settings_v2 WHERE uid = " + chatId);
                 TLRPC.ChatFull info = null;
                 ArrayList<TLRPC.User> loadedUsers = new ArrayList<>();
                 if (cursor.next()) {
@@ -7150,7 +7127,6 @@ public class MessagesStorage extends BaseController {
                         data.reuse();
                         info.pinned_msg_id = cursor.intValue(1);
                         info.online_count = cursor.intValue(2);
-                        info.inviterId = cursor.longValue(3);
                     }
                 }
                 cursor.dispose();
@@ -7205,7 +7181,7 @@ public class MessagesStorage extends BaseController {
                     state.bindByteBuffer(2, data);
                     state.bindInteger(3, info.pinned_msg_id);
                     state.bindInteger(4, info.online_count);
-                    state.bindLong(5, info.inviterId);
+                    state.bindLong(5, 0); // LoogriGram: the unused inviter column.
                     state.bindInteger(6, info.invitesCount);
                     state.bindInteger(7, info.participants_count);
                     state.step();
@@ -7406,7 +7382,7 @@ public class MessagesStorage extends BaseController {
 
         SQLiteCursor cursor = null;
         try {
-            cursor = database.queryFinalized("SELECT info, pinned, online, inviter, links FROM chat_settings_v2 WHERE uid = " + chatId);
+            cursor = database.queryFinalized("SELECT info, pinned, online, links FROM chat_settings_v2 WHERE uid = " + chatId);
             if (cursor.next()) {
                 NativeByteBuffer data = cursor.byteBufferValue(0);
                 if (data != null) {
@@ -7414,8 +7390,7 @@ public class MessagesStorage extends BaseController {
                     data.reuse();
                     info.pinned_msg_id = cursor.intValue(1);
                     info.online_count = cursor.intValue(2);
-                    info.inviterId = cursor.longValue(3);
-                    info.invitesCount = cursor.intValue(4);
+                    info.invitesCount = cursor.intValue(3);
                 }
             }
             cursor.dispose();
@@ -7483,9 +7458,6 @@ public class MessagesStorage extends BaseController {
                     TL_bots.BotInfo botInfo = info.bot_info.get(a);
                     usersToLoad.add(botInfo.user_id);
                 }
-            }
-            if (info != null && info.inviterId != 0) {
-                usersToLoad.add(info.inviterId);
             }
             if (info != null && info.recent_requesters != null && !info.recent_requesters.isEmpty()) {
                 for (int i = 0; i < Math.min(3, info.recent_requesters.size()); ++i) {
@@ -10466,7 +10438,7 @@ public class MessagesStorage extends BaseController {
                 AndroidUtilities.runOnUIThread(() -> getNotificationCenter().postNotificationName(NotificationCenter.removeAllMessagesFromDialog, did, true, difference));
                 if (checkInvite) {
                     if (newDialogType == 1) {
-                        getMessagesController().checkChatInviter(channelId, true);
+                        getMessagesController().checkChatInviter(channelId);
                     } else {
                         getMessagesController().generateJoinMessage(channelId, false);
                     }
@@ -11906,7 +11878,7 @@ public class MessagesStorage extends BaseController {
                             last_mid_group = cursor.longValue(4);
                         }
                     } else if (channelId != 0) {
-                        getMessagesController().checkChatInviter(channelId, true);
+                        getMessagesController().checkChatInviter(channelId);
                     }
                     cursor.dispose();
                     cursor = null;

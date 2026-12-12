@@ -6032,10 +6032,6 @@ public class MessagesController extends BaseController implements NotificationCe
                 }
 
                 AndroidUtilities.runOnUIThread(() -> {
-                    TLRPC.ChatFull old = fullChats.get(chatId);
-                    if (old != null) {
-                        res.full_chat.inviterId = old.inviterId;
-                    }
                     fullChats.put(chatId, res.full_chat);
                     getTranslateController().updateDialogFull(-chatId);
 
@@ -11663,7 +11659,7 @@ public class MessagesController extends BaseController implements NotificationCe
             if (loadType == DIALOGS_LOAD_TYPE_CHANNEL) {
                 TLRPC.Chat chat = dialogsRes.chats.get(0);
                 getChannelDifference(chat.id);
-                AndroidUtilities.runOnUIThread(() -> checkChatInviter(chat.id, true));
+                AndroidUtilities.runOnUIThread(() -> checkChatInviter(chat.id));
             }
 
             TLRPC.Message lastMessageFinal = lastMessage;
@@ -15727,15 +15723,15 @@ public class MessagesController extends BaseController implements NotificationCe
         });
     }
 
-    public void checkChatInviter(long chatId, boolean _createMessage) {
+    // LoogriGram: only for the local "added you" / "joined" service message.
+    // The inviter is no longer stored - only the "X invited you" pill read it
+    // (deleted in 4e14ef026) - so a monoforum, which gets no message, is not
+    // asked at all, and the always-true createMessage flag is gone.
+    public void checkChatInviter(long chatId) {
         TLRPC.Chat chat = getChat(chatId);
-        if (!ChatObject.isChannel(chat) || chat.creator || gettingChatInviters.indexOfKey(chatId) >= 0) {
+        if (!ChatObject.isChannel(chat) || chat.creator || ChatObject.isMonoForum(chat) || gettingChatInviters.indexOfKey(chatId) >= 0) {
             return;
         }
-        if (ChatObject.isMonoForum(chat)) {
-            _createMessage = false;
-        }
-        final boolean createMessage = _createMessage;
         gettingChatInviters.put(chatId, true);
         TLRPC.TL_channels_getParticipant req = new TLRPC.TL_channels_getParticipant();
         req.channel = getInputChannel(chatId);
@@ -15754,7 +15750,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 getMessagesStorage().putUsersAndChats(res.users, res.chats, true, true);
 
                 ArrayList<MessageObject> pushMessages;
-                if (createMessage && Math.abs(getConnectionsManager().getCurrentTime() - res.participant.date) < 24 * 60 * 60 && !getMessagesStorage().hasInviteMeMessage(chatId)) {
+                if (Math.abs(getConnectionsManager().getCurrentTime() - res.participant.date) < 24 * 60 * 60 && !getMessagesStorage().hasInviteMeMessage(chatId)) {
                     TLRPC.TL_messageService message = new TLRPC.TL_messageService();
                     message.flags = TLRPC.MESSAGE_FLAG_HAS_FROM_ID;
                     message.local_id = message.id = getUserConfig().getNewMessageId();
@@ -15794,8 +15790,6 @@ public class MessagesController extends BaseController implements NotificationCe
                 } else {
                     pushMessages = null;
                 }
-
-                getMessagesStorage().saveChatInviter(chatId, res.participant.inviter_id);
 
                 AndroidUtilities.runOnUIThread(() -> {
                     gettingChatInviters.delete(chatId);
