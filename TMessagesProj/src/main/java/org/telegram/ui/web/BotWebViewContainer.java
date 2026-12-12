@@ -2713,8 +2713,15 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
                             return;
                         }
 
-                        downloads.download(finalUrl, finalFileName);
-                        notifyEvent(requestContext, "file_download_requested", obj("status", "downloading"));
+                        // LoogriGram: only from public addresses (BotDownloads.checkSafeUrl), 2026-12-12.
+                        BotDownloads.checkSafeUrl(finalUrl, safe -> {
+                            if (!safe) {
+                                notifyEvent(requestContext, "file_download_requested", obj("status", "cancelled"));
+                                return;
+                            }
+                            downloads.download(finalUrl, finalFileName);
+                            notifyEvent(requestContext, "file_download_requested", obj("status", "downloading"));
+                        });
                     });
                 }));
                 break;

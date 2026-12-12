@@ -43,6 +43,7 @@ import org.json.JSONObject;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.FileLog;
+import org.telegram.messenger.ImageLoader;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
@@ -72,7 +73,6 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -351,27 +351,31 @@ public class BotDownloads {
             @Override
             protected String doInBackground(String... strings) {
                 try {
-
-                    HttpURLConnection urlConnection = (HttpURLConnection) new URL(url).openConnection();
-                    urlConnection.setRequestMethod("GET");
-                    urlConnection.setRequestProperty("Accept-Encoding", "identity");
-                    urlConnection.setConnectTimeout(1000);
-                    urlConnection.setReadTimeout(1000);
-                    urlConnection.setUseCaches(false);
-                    urlConnection.setDefaultUseCaches(false);
-                    urlConnection.setDoOutput(false);
-                    urlConnection.setDoInput(false);
-
-                    urlConnection.getResponseCode();
+                    // LoogriGram: this probe runs as soon as a Mini App asks, before the user
+                    // confirms - public addresses only, every redirect checked
+                    // (ImageLoader.openSafeHttpConnection), 2026-12-12. A GET, as before.
+                    HttpURLConnection urlConnection = ImageLoader.openSafeHttpConnection(url, hop -> {
+                        hop.setRequestProperty("Accept-Encoding", "identity");
+                        hop.setConnectTimeout(1000);
+                        hop.setReadTimeout(1000);
+                        hop.setUseCaches(false);
+                        hop.setDefaultUseCaches(false);
+                        hop.setDoOutput(false);
+                        hop.setDoInput(false);
+                    });
+                    if (urlConnection == null) {
+                        return null;
+                    }
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                         size = urlConnection.getContentLengthLong();
                     } else {
                         size = urlConnection.getContentLength();
                     }
                     mime = urlConnection.getContentType();
-                    if (mime.contains("; "))
+                    if (mime != null && mime.contains("; "))
                         mime = mime.substring(0, mime.indexOf("; "));
-                    urlConnection.getInputStream().close();
+                    // LoogriGram: disconnect - with doInput off, getInputStream() only threw.
+                    urlConnection.disconnect();
 
                     return null;
                 } catch (Exception e) {
@@ -388,6 +392,35 @@ public class BotDownloads {
                 }
             }
         }.execute(url);
+    }
+
+    // LoogriGram: a confirmed download starts only when its URL and every redirect lead to
+    // public addresses (2026-12-12), as desktop's web loader. The system DownloadManager then
+    // fetches it and follows redirects itself, where the app cannot check them, so a server
+    // that redirects differently the second time still gets past this.
+    public static void checkSafeUrl(final String url, Utilities.Callback<Boolean> whenDone) {
+        Utilities.externalNetworkQueue.postRunnable(() -> {
+            boolean safe = false;
+            HttpURLConnection connection = null;
+            try {
+                connection = ImageLoader.openSafeHttpConnection(url, hop -> {
+                    hop.setRequestProperty("Accept-Encoding", "identity");
+                    hop.setConnectTimeout(5000);
+                    hop.setReadTimeout(5000);
+                    hop.setUseCaches(false);
+                    hop.setDoInput(false);
+                });
+                safe = connection != null;
+            } catch (Exception e) {
+                FileLog.e(e);
+            } finally {
+                if (connection != null) {
+                    connection.disconnect();
+                }
+            }
+            final boolean result = safe;
+            AndroidUtilities.runOnUIThread(() -> whenDone.run(result));
+        });
     }
 
     public static void showAlert(Context context, String url, String file_name, String botname, Utilities.Callback<Boolean> whenDone) {

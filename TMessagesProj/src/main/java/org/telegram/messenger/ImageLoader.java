@@ -62,6 +62,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.InterruptedIOException;
@@ -294,6 +295,11 @@ public class ImageLoader {
                             return false;
                         }
                         URL nextUrl = new URL(downloadUrl, newUrl);
+                        // LoogriGram: never from https to http, as desktop's web loader (2026-12-12).
+                        if ("https".equalsIgnoreCase(downloadUrl.getProtocol()) && !"https".equalsIgnoreCase(nextUrl.getProtocol())) {
+                            canRetry = false;
+                            return false;
+                        }
                         if (downloadUrl.getHost().equalsIgnoreCase(nextUrl.getHost())) {
                             if (newCookies != null) {
                                 cookies = newCookies;
@@ -480,16 +486,20 @@ public class ImageLoader {
                         }
                     }
 
-                    URL downloadUrl = new URL(overrideUrl != null ? overrideUrl : location);
-                    httpConnection = (HttpURLConnection) downloadUrl.openConnection();
-                    httpConnection.addRequestProperty("User-Agent", "Mozilla/5.0 (iPhone; CPU iPhone OS 10_0 like Mac OS X) AppleWebKit/602.1.38 (KHTML, like Gecko) Version/10.0 Mobile/14A5297c Safari/602.1");
-                    httpConnection.setConnectTimeout(5000);
-                    httpConnection.setReadTimeout(5000);
-                    httpConnection.setInstanceFollowRedirects(true);
+                    // LoogriGram: public addresses only, every redirect checked (openSafeHttpConnection);
+                    // Java followed any redirect within http or https here, to any address (2026-12-12).
                     if (!isCancelled()) {
-                        httpConnection.connect();
-                        httpConnectionStream = httpConnection.getInputStream();
-                        fileOutputStream = new RandomAccessFile(cacheImage.tempFilePath, "rws");
+                        httpConnection = openSafeHttpConnection(overrideUrl != null ? overrideUrl : location, hop -> {
+                            hop.addRequestProperty("User-Agent", "Mozilla/5.0 (iPhone; CPU iPhone OS 10_0 like Mac OS X) AppleWebKit/602.1.38 (KHTML, like Gecko) Version/10.0 Mobile/14A5297c Safari/602.1");
+                            hop.setConnectTimeout(5000);
+                            hop.setReadTimeout(5000);
+                        });
+                        if (httpConnection == null) {
+                            canRetry = false;
+                        } else {
+                            httpConnectionStream = httpConnection.getInputStream();
+                            fileOutputStream = new RandomAccessFile(cacheImage.tempFilePath, "rws");
+                        }
                     }
                 } catch (Throwable e) {
                     boolean sentLogs = true;
@@ -3752,6 +3762,46 @@ public class ImageLoader {
             }
         }
         return true;
+    }
+
+    // LoogriGram: opens a URL that a bot, a Mini App or a message chose, following at most five
+    // redirects by hand - every hop http(s) to a public address (isSafeHttpUrl), never https to
+    // http, as desktop's web loader (2026-12-12). setup runs on each hop's connection before it
+    // connects. Returns the connection holding the final response, or null when a hop is refused.
+    public static HttpURLConnection openSafeHttpConnection(String url, Utilities.Callback<HttpURLConnection> setup) throws IOException {
+        URL current = new URL(url);
+        for (int redirects = 0; ; redirects++) {
+            if (!isSafeHttpUrl(current)) {
+                return null;
+            }
+            URLConnection connection = current.openConnection();
+            if (!(connection instanceof HttpURLConnection)) {
+                return null;
+            }
+            HttpURLConnection httpConnection = (HttpURLConnection) connection;
+            httpConnection.setInstanceFollowRedirects(false);
+            if (setup != null) {
+                setup.run(httpConnection);
+            }
+            int status = httpConnection.getResponseCode();
+            if (status != HttpURLConnection.HTTP_MOVED_PERM
+                    && status != HttpURLConnection.HTTP_MOVED_TEMP
+                    && status != HttpURLConnection.HTTP_SEE_OTHER
+                    && status != 307
+                    && status != 308) {
+                return httpConnection;
+            }
+            String location = httpConnection.getHeaderField("Location");
+            httpConnection.disconnect();
+            if (redirects >= 5 || TextUtils.isEmpty(location)) {
+                return null;
+            }
+            URL next = new URL(current, location);
+            if ("https".equalsIgnoreCase(current.getProtocol()) && !"https".equalsIgnoreCase(next.getProtocol())) {
+                return null;
+            }
+            current = next;
+        }
     }
 
     public void loadHttpFile(String url, String defaultExt, int currentAccount) {
