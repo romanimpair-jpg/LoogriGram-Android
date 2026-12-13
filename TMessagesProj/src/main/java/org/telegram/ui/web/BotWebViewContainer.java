@@ -2654,24 +2654,10 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
                 notifyLocationChecked.run();
                 break;
             }
-            case "web_app_open_location_settings": {
-                if (isRequestingPageOpen || botUser == null || System.currentTimeMillis() - lastClickMs > 10_000) {
-                    return;
-                }
-
-                lastClickMs = 0;
-
-                BaseFragment lastFragment = LaunchActivity.getSafeLastFragment();
-                if (lastFragment == null || lastFragment.getParentLayout() == null) return;
-                final INavigationLayout parentLayout = lastFragment.getParentLayout();
-                lastFragment.presentFragment(ProfileActivity.of(botUser.id));
-                AndroidUtilities.scrollToFragmentRow(parentLayout, "botPermissionLocation");
-                if (delegate != null) {
-                    delegate.onCloseToTabs();
-                }
-
-                break;
-            }
+            // LoogriGram: no web_app_open_location_settings case - it opened the bot
+            // profile's Location switch, gone with nothing kept to switch (location
+            // access answers one request); it falls to default, as desktop ignores it
+            // (2026-12-13).
             case "web_app_request_file_download": {
                 if (isRequestingPageOpen || botUser == null || System.currentTimeMillis() - lastClickMs > 10_000) {
                     return;

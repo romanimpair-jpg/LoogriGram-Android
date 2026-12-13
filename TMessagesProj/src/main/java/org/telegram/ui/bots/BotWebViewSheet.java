@@ -620,35 +620,30 @@ public class BotWebViewSheet extends Dialog implements NotificationCenter.Notifi
 
             @Override
             public void onLocationGranted(boolean granted) {
-                final TLRPC.User bot = MessagesController.getInstance(currentAccount).getUser(botId);
+                // LoogriGram: a grant answers one request only (BotLocation), so there is no
+                // "can now access your location" notice with an Undo; only Android's refusal
+                // is reported, linking to the app's system settings - there is no per-bot
+                // switch to send the user to (2026-12-13).
                 if (granted) {
-                    BulletinFactory.UndoObject undo = new BulletinFactory.UndoObject();
-                    undo.undoText = LocaleController.getString(R.string.UndoNoCaps);
-                    undo.onUndo = () -> {
-                        BotLocation.get(getContext(), currentAccount, botId).setGranted(false, null);
-                    };
-                    showBulletin(b ->
-                            b
-                                    .createUsersBulletin(Arrays.asList(bot), AndroidUtilities.replaceTags(LocaleController.formatString(R.string.BotLocationPermissionRequestGranted, UserObject.getUserName(bot))), null, undo)
-                                    .setDuration(DURATION_PROLONG)
-                    );
-                } else {
-                    SpannableStringBuilder text = new SpannableStringBuilder();
-                    text.append(AndroidUtilities.replaceTags(LocaleController.formatString(R.string.BotLocationPermissionRequestDeniedApp, UserObject.getUserName(bot))));
-                    text.append(" ");
-                    text.append(AndroidUtilities.replaceArrows(AndroidUtilities.makeClickable(LocaleController.getString(R.string.BotLocationPermissionRequestDeniedAppSettings), () -> {
-                        BaseFragment lastFragment = LaunchActivity.getSafeLastFragment();
-                        if (lastFragment == null || lastFragment.getParentLayout() == null) return;
-                        final INavigationLayout parentLayout = lastFragment.getParentLayout();
-                        lastFragment.presentFragment(ProfileActivity.of(botId));
-                        AndroidUtilities.scrollToFragmentRow(parentLayout, "botPermissionLocation");
-                        dismiss(true);
-                    }), true));
-                    showBulletin(b ->
-                            b.createSimpleBulletinDetail(R.raw.error, text)
-                                    .setDuration(DURATION_PROLONG)
-                    );
+                    return;
                 }
+                final TLRPC.User bot = MessagesController.getInstance(currentAccount).getUser(botId);
+                SpannableStringBuilder text = new SpannableStringBuilder();
+                text.append(AndroidUtilities.replaceTags(LocaleController.formatString(R.string.BotLocationPermissionRequestDeniedApp, UserObject.getUserName(bot))));
+                text.append(" ");
+                text.append(AndroidUtilities.replaceArrows(AndroidUtilities.makeClickable(LocaleController.getString(R.string.BotLocationPermissionRequestDeniedAppSettings), () -> {
+                    try {
+                        final android.content.Intent intent = new android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                        intent.setData(android.net.Uri.parse("package:" + getContext().getPackageName()));
+                        getContext().startActivity(intent);
+                    } catch (Exception e) {
+                        FileLog.e(e);
+                    }
+                }), true));
+                showBulletin(b ->
+                        b.createSimpleBulletinDetail(R.raw.error, text)
+                                .setDuration(DURATION_PROLONG)
+                );
             }
 
             @Override

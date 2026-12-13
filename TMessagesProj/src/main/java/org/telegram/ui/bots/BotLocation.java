@@ -8,7 +8,6 @@ import android.Manifest;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
@@ -22,7 +21,6 @@ import android.graphics.drawable.Drawable;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
-import android.net.Uri;
 import android.os.Build;
 import android.util.Pair;
 import android.view.View;
@@ -68,7 +66,6 @@ import java.util.WeakHashMap;
 
 public class BotLocation {
 
-    public static final String PREF = "botlocation_";
 
     public final Context context;
     public final int currentAccount;
@@ -92,88 +89,12 @@ public class BotLocation {
         this.context = context;
         this.currentAccount = currentAccount;
         this.botId = botId;
-        load();
-    }
-
-    public boolean asked() {
-        return requested;
+        // LoogriGram: nothing is loaded or saved - a grant answers one request
+        // and the next one asks again (the user, 2026-12-13).
     }
 
     public boolean granted() {
         return appHasPermission() && granted;
-    }
-
-    public void setGranted(boolean granted, Runnable whenDone) {
-        this.requested = true;
-        if (granted && !appHasPermission()) {
-            final Activity activity = getActivity();
-            if (activity == null) return;
-            final TLRPC.User bot = MessagesController.getInstance(currentAccount).getUser(botId);
-            final AlertDialog.Builder b = new AlertDialog.Builder(getActivity(), null);
-            b.setMessage(AndroidUtilities.replaceTags(LocaleController.formatString(R.string.BotLocationPermissionRequest, UserObject.getUserName(bot), UserObject.getUserName(bot))));
-            b.setTopImage(new BotUserLocationDrawable(context, UserConfig.getInstance(currentAccount).getCurrentUser(), bot), Theme.getColor(Theme.key_dialogTopBackground));
-            if (needToOpenSettings()) {
-                b.setPositiveButton(LocaleController.getString(R.string.BotLocationPermissionSettings), (di, w) -> {
-                    try {
-                        Intent intent = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-                        intent.setData(Uri.parse("package:" + ApplicationLoader.applicationContext.getPackageName()));
-                        activity.startActivity(intent);
-                    } catch (Exception e) {
-                        FileLog.e(e);
-                    }
-                });
-            } else {
-                b.setPositiveButton(LocaleController.getString(R.string.BotLocationPermissionAllow), (di, w) -> {
-                    if (!appHasPermission()) {
-                        PermissionRequest.requestPermissions(new String[] { Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION }, _granted -> {
-                            boolean someGranted = false;
-                            for (int i = 0; i < _granted.length; ++i) {
-                                if (_granted[i] == PackageManager.PERMISSION_GRANTED) {
-                                    someGranted = true;
-                                }
-                            }
-                            this.requested = someGranted;
-                            this.granted = someGranted;
-                            this.save();
-                            for (Runnable listener : listeners) {
-                                listener.run();
-                            }
-                            if (whenDone != null) {
-                                whenDone.run();
-                            }
-                        });
-                    } else {
-                        this.requested = true;
-                        this.granted = true;
-                        this.save();
-                        for (Runnable listener : listeners) {
-                            listener.run();
-                        }
-                    }
-                });
-            }
-            b.setNegativeButton(LocaleController.getString(R.string.BotLocationPermissionDecline), (di, w) -> {
-                this.requested = true;
-                this.granted = false;
-                this.save();
-                for (Runnable listener : listeners) {
-                    listener.run();
-                }
-                if (whenDone != null) {
-                    whenDone.run();
-                }
-            });
-            b.show();
-        } else {
-            this.granted = granted;
-            for (Runnable listener : listeners) {
-                listener.run();
-            }
-            if (whenDone != null) {
-                whenDone.run();
-            }
-        }
-        save();
     }
 
     private final HashSet<Runnable> listeners = new HashSet<>();
@@ -182,28 +103,6 @@ public class BotLocation {
     }
     public void unlisten(Runnable grantedChanged) {
         listeners.remove(grantedChanged);
-    }
-
-    public void load() {
-        SharedPreferences prefs = context.getSharedPreferences(PREF + currentAccount, Activity.MODE_PRIVATE);
-        requested = prefs.getBoolean(botId + "_requested", false);
-        granted = prefs.getBoolean(botId + "_granted", false);
-        if (granted && !appHasPermission()) {
-            granted = false;
-            requested = false;
-            save();
-            for (Runnable listener : listeners) {
-                listener.run();
-            }
-        }
-    }
-
-    public void save() {
-        final SharedPreferences prefs = context.getSharedPreferences(PREF + currentAccount, Activity.MODE_PRIVATE);
-        final SharedPreferences.Editor edit = prefs.edit();
-        edit.putBoolean(botId + "_granted", granted);
-        edit.putBoolean(botId + "_requested", requested);
-        edit.apply();
     }
 
     private Activity getActivity() {
@@ -230,16 +129,6 @@ public class BotLocation {
         );
     }
 
-    private boolean needToOpenSettings() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return false;
-        final Activity activity = getActivity();
-        if (activity == null) return false;
-        return (
-            !activity.shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_COARSE_LOCATION) ||
-            !activity.shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION)
-        );
-    }
-
     public void request(Utilities.Callback2<Boolean, Boolean> whenDone) {
         final Activity activity = getActivity();
         if (activity == null) return;
@@ -257,78 +146,63 @@ public class BotLocation {
             final AlertDialog.Builder b = new AlertDialog.Builder(activity, null);
             b.setMessage(AndroidUtilities.replaceTags(LocaleController.formatString(R.string.BotLocationPermissionRequest, UserObject.getUserName(bot), UserObject.getUserName(bot))));
             b.setTopImage(new BotUserLocationDrawable(context, UserConfig.getInstance(currentAccount).getCurrentUser(), bot), Theme.getColor(Theme.key_dialogTopBackground));
-            if (!appHasPermission() && needToOpenSettings()) {
-                b.setPositiveButton(LocaleController.getString(R.string.BotLocationPermissionSettings), (di, w) -> {
-                    try {
-                        Intent intent = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-                        intent.setData(Uri.parse("package:" + ApplicationLoader.applicationContext.getPackageName()));
-                        activity.startActivity(intent);
-                    } catch (Exception e) {
-                        FileLog.e(e);
-                    }
-                    sent[0] = true;
-                    if (whenDone != null) {
-                        whenDone.run(false, false);
-                    }
-                });
-            } else {
-                b.setPositiveButton(LocaleController.getString(R.string.BotLocationPermissionAllow), (di, w) -> {
-                    sent[0] = true;
-                    if (!appHasPermission()) {
-                        PermissionRequest.requestPermissions(new String[] { Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION }, granted -> {
-                            boolean someGranted = false;
-                            for (int i = 0; i < granted.length; ++i) {
-                                if (granted[i] == PackageManager.PERMISSION_GRANTED) {
-                                    someGranted = true;
-                                }
+            // LoogriGram: always Allow, never a Settings button - Android reports no
+            // rationale on a first request too, so upstream sent it to system settings
+            // instead of Android's own dialog with "Only this time" (2026-12-13).
+            b.setPositiveButton(LocaleController.getString(R.string.BotLocationPermissionAllow), (di, w) -> {
+                sent[0] = true;
+                if (!appHasPermission()) {
+                    PermissionRequest.requestPermissions(new String[] { Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION }, granted -> {
+                        boolean someGranted = false;
+                        for (int i = 0; i < granted.length; ++i) {
+                            if (granted[i] == PackageManager.PERMISSION_GRANTED) {
+                                someGranted = true;
                             }
-                            this.requested = true;
-                            this.granted = true;
-                            this.save();
-                            for (Runnable listener : listeners) {
-                                listener.run();
-                            }
-                            if (whenDone != null) {
-                                whenDone.run(true, someGranted);
-                            }
-                        });
-                    } else {
+                        }
                         this.requested = true;
-                        this.granted = true;
-                        this.save();
+                        this.granted = someGranted; // LoogriGram: what Android answered (2026-12-13).
                         for (Runnable listener : listeners) {
                             listener.run();
                         }
                         if (whenDone != null) {
-                            whenDone.run(true, true);
+                            whenDone.run(true, someGranted);
                         }
+                    });
+                } else {
+                    this.requested = true;
+                    this.granted = true;
+                    for (Runnable listener : listeners) {
+                        listener.run();
                     }
-                });
-            }
+                    if (whenDone != null) {
+                        whenDone.run(true, true);
+                    }
+                }
+            });
+            // LoogriGram: declining is the user's own answer, not Android's refusal, so
+            // it reports now = false and no "restricted" notice follows (2026-12-13).
             b.setNegativeButton(LocaleController.getString(R.string.BotLocationPermissionDecline), (di, w) -> {
                 if (sent[0]) return;
                 sent[0] = true;
                 this.requested = true;
                 this.granted = false;
-                this.save();
                 for (Runnable listener : listeners) {
                     listener.run();
                 }
                 if (whenDone != null) {
-                    whenDone.run(true, false);
+                    whenDone.run(false, false);
                 }
             });
             b.setOnDismissListener((di) -> {
                 if (!sent[0]) {
                     this.requested = true;
                     this.granted = false;
-                    this.save();
                     for (Runnable listener : listeners) {
                         listener.run();
                     }
                     sent[0] = true;
                     if (whenDone != null) {
-                        whenDone.run(true, false);
+                        whenDone.run(false, false);
                     }
                 }
             });
@@ -362,6 +236,10 @@ public class BotLocation {
 
         final JSONObject obj = new JSONObject();
         final boolean available = granted && appHasPermission() && deviceHasLocation();
+        // LoogriGram: the grant is spent on this request - the next one asks again,
+        // and location_checked reports nothing asked until then (2026-12-13).
+        requested = false;
+        granted = false;
         if (!available) {
             try {
                 obj.put("available", false);
@@ -553,16 +431,6 @@ public class BotLocation {
         public int getOpacity() {
             return PixelFormat.TRANSPARENT;
         }
-    }
-
-    public static void clear() {
-        Context context = ApplicationLoader.applicationContext;
-        if (context == null) return;
-        for (int i = 0; i < UserConfig.MAX_ACCOUNT_COUNT; ++i) {
-            final SharedPreferences prefs = context.getSharedPreferences(PREF + i, Activity.MODE_PRIVATE);
-            prefs.edit().clear().apply();
-        }
-        instances.clear();
     }
 
 }

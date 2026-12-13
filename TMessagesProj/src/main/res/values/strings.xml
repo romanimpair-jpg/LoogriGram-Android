@@ -7957,12 +7957,9 @@
     <string name="BotEmojiStatusPermissionDecline">Decline</string>
     <string name="BotLocationPermissionAllow">Allow</string>
     <string name="BotLocationPermissionDecline">Decline</string>
-    <string name="BotLocationPermissionSettings">Settings</string>
     <string name="BotProfilePermissions">Allow access to</string>
-    <string name="BotProfilePermissionLocation">Geolocation</string>
     <string name="BotProfilePermissionEmojiStatus">Emoji Status</string>
     <string name="BotProfilePermissionBiometry">Biometry</string>
-    <string name="BotLocationPermissionRequestGranted">**%s** can now have access to your location</string>
     <string name="BotLocationPermissionRequestDeniedApp">**%s** can\'t have access to your location since you restricted LoogriGram from accessing it.</string>
     <string name="BotLocationPermissionRequestDeniedAppSettings">Change in Settings \></string>
     <string name="BotEmojiStatusPermissionRequestGranted">**%s** can now set your emoji status anytime.</string>
