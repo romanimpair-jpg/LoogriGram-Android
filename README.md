@@ -76,6 +76,7 @@ Security fixes from newer Telegram releases, and from the desktop app's, are car
 - When your proxy turns out to be misconfigured, the app asks whether to disable it. It used to say it would disable it, and didn't.
 - An image larger than 4096 pixels on a side opens scaled down, so zooming in shows less detail than the file has.
 - Pictures and files that a bot or a Mini App points to (inline results and their previews, Mini App downloads) load only from the internet: an address on your own phone or local network is refused, even when a redirect leads there.
+- A bot added to the attachment or side menu gets permission to message you only when you allow it. It used to get it with the terms of use, which never asked.
 
 ## Installing and updating
 
@@ -92,7 +93,7 @@ Releases are signed with this fork's own key. Its certificate's SHA-256 fingerpr
 
 Android refuses an update signed with any other key, so every later release must carry the same one.
 
-The app checks this repository's releases each time it starts, and at most once an hour when you come back to it. A new build shows up as an extra tab at the end of the tab bar. You can also check by hand with **Check for updates** in Settings, below Language; its subtitle shows the build you're on. Android always asks before installing. The check is an anonymous request to GitHub and carries nothing about your account.
+The app checks this repository's releases each time it starts, and at most once an hour when you come back to it. A new build shows up as an extra tab at the end of the tab bar. You can also check by hand with **Check for updates** in Settings, below Language; its subtitle shows the build you're on. Android always asks before installing. The check is an anonymous request to GitHub and carries nothing about your account. Like pictures that bots point to, it doesn't go through a proxy you set in the app: that proxy carries only Telegram's own connection.
 
 **Notifications** come over the app's own connection to Telegram, because a renamed app can't receive Telegram's push messages through Google. Android requires a permanent notification for an app that stays connected like this. It's silent and sits at the bottom of the shade.
 
