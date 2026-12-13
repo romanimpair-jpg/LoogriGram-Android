@@ -13,7 +13,6 @@ import static org.telegram.ui.Cells.TextCell.applyNewSpan;
 
 import android.Manifest;
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.drawable.ColorDrawable;
 import android.location.Location;
@@ -370,9 +369,11 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter {
                 }
             }
             if (foundContextBot.bot_inline_geo) {
-                SharedPreferences preferences = MessagesController.getNotificationsSettings(currentAccount);
-                boolean allowGeo = preferences.getBoolean("inlinegeo_" + foundContextBot.id, false);
-                if (!allowGeo && parentFragment != null && parentFragment.getParentActivity() != null) {
+                // LoogriGram: asked every time a search with this bot starts, never
+                // remembered - upstream saved an "inlinegeo_" answer per bot and from then
+                // on sent the location with every search to it (the user, 2026-12-13).
+                // With no way to ask, the search goes without a location.
+                if (parentFragment != null && parentFragment.getParentActivity() != null) {
                     final TLRPC.User foundContextBotFinal = foundContextBot;
                     AlertDialog.Builder builder = new AlertDialog.Builder(parentFragment.getParentActivity());
                     builder.setTitle(LocaleController.getString(R.string.ShareYouLocationTitle));
@@ -381,8 +382,6 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter {
                     builder.setPositiveButton(LocaleController.getString(R.string.OK), (dialogInterface, i) -> {
                         buttonClicked[0] = true;
                         if (foundContextBotFinal != null) {
-                            SharedPreferences preferences1 = MessagesController.getNotificationsSettings(currentAccount);
-                            preferences1.edit().putBoolean("inlinegeo_" + foundContextBotFinal.id, true).commit();
                             checkLocationPermissionsOrStart();
                         }
                     });
@@ -396,7 +395,7 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter {
                         }
                     });
                 } else {
-                    checkLocationPermissionsOrStart();
+                    onLocationUnavailable();
                 }
             }
         } else {
