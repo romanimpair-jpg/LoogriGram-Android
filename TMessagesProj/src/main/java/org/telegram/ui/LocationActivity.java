@@ -2274,7 +2274,6 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
             proximityCircle.setCenter(new IMapsProvider.LatLng(myLocation.getLatitude(), myLocation.getLongitude()));
         } else if (proximityButton != null && proximityButton.getVisibility() == View.VISIBLE) {
             // LoogriGram: an alert set earlier gets its circle once the user is located.
-            LocationController.SharingLocationInfo myInfo = getLocationController().getSharingLocationInfo(dialogId);
             if (myInfo != null && myInfo.proximityMeters > 0) {
                 createCircle(myInfo.proximityMeters);
             }
@@ -2798,10 +2797,6 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
         themeDescriptions.add(new ThemeDescription(listView, 0, new Class[]{LocationPoweredCell.class}, new String[]{"textView2"}, null, null, null, Theme.key_dialogEmptyText));
 
         return themeDescriptions;
-    }
-
-    public String getAddressName() {
-        return adapter != null ? adapter.getAddressName() : null;
     }
 
     @Override
