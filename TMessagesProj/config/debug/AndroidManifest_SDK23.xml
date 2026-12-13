@@ -7,6 +7,13 @@
          features this build cannot use, Google Cloud Messaging's RECEIVE
          permission (there is no FCM; push comes over MTProto) and Google
          Services Framework, which upstream reads for its device id. -->
+    <!-- LoogriGram: location only when the user asks for it and allows it, never in the
+         background and never remembered by the app (the user, 2026-12-13). Not taken
+         back: ACCESS_BACKGROUND_LOCATION, ACCESS_MEDIA_LOCATION (photo EXIF) and the
+         Google Maps entries. -->
+    <uses-feature android:name="android.hardware.LOCATION" android:required="false" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.CALL_PHONE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
