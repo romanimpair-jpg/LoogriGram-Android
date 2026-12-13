@@ -24,8 +24,6 @@ import android.content.pm.PackageManager;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.drawable.Drawable;
-import android.location.Address;
-import android.location.Geocoder;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
@@ -248,6 +246,9 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
     private boolean updateSearchEngine;
 
     private GpsLocationListener gpsLocationListener = new GpsLocationListener();
+    // LoogriGram: set when this screen asked Android for location, so a grant
+    // given to another feature does not refresh the sunset times (2026-12-13).
+    private boolean sunLocationRequested;
     private GpsLocationListener networkLocationListener = new GpsLocationListener();
 
     private final static int create_theme = 1;
@@ -866,7 +867,10 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
     @Override
     public void didReceivedNotification(int id, int account, Object... args) {
         if (id == NotificationCenter.locationPermissionGranted) {
-            updateSunTime(null, true);
+            if (sunLocationRequested) {
+                sunLocationRequested = false;
+                updateSunTime(null, true);
+            }
         } else if (id == NotificationCenter.didSetNewWallpapper || id == NotificationCenter.emojiLoaded) {
             if (listView != null) {
                 listView.invalidateViews();
@@ -1426,9 +1430,9 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
                     return;
                 }
                 Theme.selectedAutoNightType = Theme.AUTO_NIGHT_TYPE_SCHEDULED;
-                if (Theme.autoNightScheduleByLocation) {
-                    updateSunTime(null, true);
-                }
+                // LoogriGram: no location read here - only switching "Use local sunset
+                // & sunrise" on or tapping "Update location" reads it; the last times
+                // found stay in use until then (the user, 2026-12-13).
                 updateRows(true);
                 Theme.checkAutoNightThemeConditions();
             } else if (position == nightAutomaticRow) {
@@ -1689,6 +1693,7 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
             Activity activity = getParentActivity();
             if (activity != null) {
                 if (activity.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+                    sunLocationRequested = true;
                     activity.requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION}, 2);
                     return;
                 }
@@ -1744,38 +1749,20 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
         int[] time = SunDate.calculateSunriseSunset(Theme.autoNightLocationLatitude, Theme.autoNightLocationLongitude);
         Theme.autoNightSunriseTime = time[0];
         Theme.autoNightSunsetTime = time[1];
-        Theme.autoNightCityName = null;
         Calendar calendar = Calendar.getInstance();
         calendar.setTimeInMillis(System.currentTimeMillis());
         Theme.autoNightLastSunCheckDay = calendar.get(Calendar.DAY_OF_MONTH);
-        Utilities.globalQueue.postRunnable(() -> {
-            String name;
-            try {
-                Geocoder gcd = new Geocoder(ApplicationLoader.applicationContext, Locale.getDefault());
-                List<Address> addresses = gcd.getFromLocation(Theme.autoNightLocationLatitude, Theme.autoNightLocationLongitude, 1);
-                if (addresses.size() > 0) {
-                    name = addresses.get(0).getLocality();
-                } else {
-                    name = null;
-                }
-            } catch (Exception ignore) {
-                name = null;
+        // LoogriGram: the place is shown as its coordinates - upstream asked Android's
+        // Geocoder for the town's name, which on a phone with Google's services sends
+        // the coordinates to Google (2026-12-13).
+        Theme.autoNightCityName = String.format(Locale.US, "(%.06f, %.06f)", Theme.autoNightLocationLatitude, Theme.autoNightLocationLongitude);
+        Theme.saveAutoNightThemeConfig();
+        if (listView != null) {
+            RecyclerListView.Holder cityHolder = (RecyclerListView.Holder) listView.findViewHolderForAdapterPosition(scheduleUpdateLocationRow);
+            if (cityHolder != null && cityHolder.itemView instanceof TextSettingsCell) {
+                ((TextSettingsCell) cityHolder.itemView).setTextAndValue(getString("AutoNightUpdateLocation", R.string.AutoNightUpdateLocation), Theme.autoNightCityName, false);
             }
-            final String nameFinal = name;
-            AndroidUtilities.runOnUIThread(() -> {
-                Theme.autoNightCityName = nameFinal;
-                if (Theme.autoNightCityName == null) {
-                    Theme.autoNightCityName = String.format("(%.06f, %.06f)", Theme.autoNightLocationLatitude, Theme.autoNightLocationLongitude);
-                }
-                Theme.saveAutoNightThemeConfig();
-                if (listView != null) {
-                    RecyclerListView.Holder holder = (RecyclerListView.Holder) listView.findViewHolderForAdapterPosition(scheduleUpdateLocationRow);
-                    if (holder != null && holder.itemView instanceof TextSettingsCell) {
-                        ((TextSettingsCell) holder.itemView).setTextAndValue(getString("AutoNightUpdateLocation", R.string.AutoNightUpdateLocation), Theme.autoNightCityName, false);
-                    }
-                }
-            });
-        });
+        }
         RecyclerListView.Holder holder = (RecyclerListView.Holder) listView.findViewHolderForAdapterPosition(scheduleLocationInfoRow);
         if (holder != null && holder.itemView instanceof TextInfoPrivacyCell) {
             ((TextInfoPrivacyCell) holder.itemView).setText(getLocationSunString());
