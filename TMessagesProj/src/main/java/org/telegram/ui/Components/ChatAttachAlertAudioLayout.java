@@ -172,7 +172,7 @@ public class ChatAttachAlertAudioLayout extends ChatAttachAlert.AttachAlertLayou
         fragmentContextViewWrapper = new FrameLayout(context);
         topPanelLayout.addView(fragmentContextViewWrapper);
         topPanelLayout.setViewVisible(fragmentContextViewWrapper, true, false);
-        fragmentContextView = new FragmentContextView(context, alert.baseFragment, frameLayout, resourcesProvider) {
+        fragmentContextView = new FragmentContextView(context, alert.baseFragment, frameLayout, false, resourcesProvider) {
             @Override
             public void setVisibility(int visibility) {
                 topPanelLayout.setViewVisible(fragmentContextViewWrapper, visibility == VISIBLE);

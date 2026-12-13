@@ -7585,8 +7585,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                             existFlags = 0;
                         }
 
-                        // LoogriGram: a live location sent from here is not kept updated -
-                        // nothing can share one (LocationController is deleted).
+                        if (MessageObject.isLiveLocationMessage(newMsgObj) && newMsgObj.via_bot_id == 0 && TextUtils.isEmpty(newMsgObj.via_bot_name)) {
+                            getLocationController().addSharingLocation(newMsgObj);
+                        }
 
                         if (!isSentError) {
                             getStatsController().incrementSentItemsCount(ApplicationLoader.getCurrentNetworkType(), StatsController.TYPE_MESSAGES, 1);

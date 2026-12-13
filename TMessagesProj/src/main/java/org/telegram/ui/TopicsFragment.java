@@ -1429,7 +1429,7 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
             topPanelLayout.setDebugName(fragmentContextViewWrapper, "fragment context");
             topPanelLayout.setViewVisible(fragmentContextViewWrapper, true, false);
 
-            fragmentContextView = new FragmentContextView(context, this, themeDelegate) {
+            fragmentContextView = new FragmentContextView(context, this, false, themeDelegate) {
                 @Override
                 public void setVisibility(int visibility) {
                     topPanelLayout.setViewVisible(fragmentContextViewWrapper, visibility == VISIBLE, true);

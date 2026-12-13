@@ -1353,6 +1353,7 @@ public class MessagesController extends BaseController implements NotificationCe
         super(num);
         ImageLoader.getInstance();
         getMessagesStorage();
+        getLocationController();
         AndroidUtilities.runOnUIThread(() -> {
             MessagesController messagesController = getMessagesController();
             getNotificationCenter().addObserver(messagesController, NotificationCenter.fileUploaded);
@@ -4828,6 +4829,7 @@ public class MessagesController extends BaseController implements NotificationCe
         getNotificationsController().cleanup();
         getSendMessagesHelper().cleanup();
         getSecretChatHelper().cleanup();
+        getLocationController().cleanup();
         getMediaDataController().cleanup();
         getColorPalette().cleanup();
         getTranslateController().cleanup();
@@ -9026,6 +9028,7 @@ public class MessagesController extends BaseController implements NotificationCe
         if (lastPushRegisterSendTime != 0 && Math.abs(SystemClock.elapsedRealtime() - lastPushRegisterSendTime) >= 3 * 60 * 60 * 1000) {
             PushListenerController.sendRegistrationToServer(SharedConfig.pushType, SharedConfig.pushString);
         }
+        getLocationController().update();
         checkPromoInfoInternal(false);
         checkTosUpdate();
     }
@@ -17683,9 +17686,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 }
                 sparseIntArray.addAll(updateDeleteEphemeralMessage.ids);
             } else if (baseUpdate instanceof TL_update.TL_updateGeoLiveViewed) {
-                // LoogriGram: ignored - it asks a live location's sharer to keep the
-                // fix fresh, and nothing here can share one (LocationController is
-                // deleted). Left unmatched it would go on to the main-thread queue.
+                getLocationController().setNewLocationEndWatchTime();
             } else if (baseUpdate instanceof TL_update.TL_updateReadChannelDiscussionInbox) {
                 TL_update.TL_updateReadChannelDiscussionInbox update = (TL_update.TL_updateReadChannelDiscussionInbox) baseUpdate;
                 if (updatesOnMainThread == null) {

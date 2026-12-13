@@ -261,8 +261,7 @@ public class PushListenerController {
                             return;
                         }
                         case "GEO_LIVE_PENDING": {
-                            // LoogriGram: answered and ignored - it asked a live location's
-                            // sharer for a fresh fix, and nothing here can share one.
+                            Utilities.stageQueue.postRunnable(() -> LocationController.getInstance(accountFinal).setNewLocationEndWatchTime());
                             countDownLatch.countDown();
                             return;
                         }

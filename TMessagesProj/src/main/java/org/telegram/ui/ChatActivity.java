@@ -491,6 +491,8 @@ public class ChatActivity extends BaseFragment implements
     private TextView chatWithAdminTextView;
     private FragmentContextView fragmentContextView;
     private FrameLayout fragmentContextViewWrapper;
+    private FragmentContextView fragmentLocationContextView;
+    private FrameLayout fragmentLocationContextViewWrapper;
     private TextView emptyView;
     private FlickerLoadingView hashtagLoadingView;
     private StickerEmptyView hashtagSearchEmptyView;
@@ -6852,14 +6854,23 @@ public class ChatActivity extends BaseFragment implements
         });
 
         if (!isInsideContainer) {
-            // LoogriGram: no live location bar - nothing can share one
-            // (LocationController is deleted).
+            fragmentLocationContextViewWrapper = new FrameLayout(context);
+            topPanelLayout.addView(fragmentLocationContextViewWrapper);
+            topPanelLayout.setPriority(fragmentLocationContextViewWrapper, 6);
+            topPanelLayout.setDebugName(fragmentLocationContextViewWrapper, "fragment location");
+            topPanelLayout.setViewVisible(fragmentLocationContextViewWrapper, true, false);
+            fragmentLocationContextView = new FragmentContextView(context, this, null, true, themeDelegate) {
+                @Override
+                public void setVisibility(int visibility) {
+                    topPanelLayout.setViewVisible(fragmentLocationContextViewWrapper, visibility == VISIBLE);
+                }
+            };
             fragmentContextViewWrapper = new FrameLayout(context);
             topPanelLayout.addView(fragmentContextViewWrapper);
             topPanelLayout.setPriority(fragmentContextViewWrapper, 5);
             topPanelLayout.setDebugName(fragmentContextViewWrapper, "fragment context");
             topPanelLayout.setViewVisible(fragmentContextViewWrapper, true, false);
-            fragmentContextView = new FragmentContextView(context, this, null, themeDelegate) {
+            fragmentContextView = new FragmentContextView(context, this, null, false, themeDelegate) {
                 @Override
                 public void setVisibility(int visibility) {
                     topPanelLayout.setViewVisible(fragmentContextViewWrapper, visibility == VISIBLE);
@@ -6867,7 +6878,9 @@ public class ChatActivity extends BaseFragment implements
             };
             topPanelLayout.setCallFragmentContextView(fragmentContextView);
             fragmentContextViewWrapper.addView(fragmentContextView);
+            fragmentLocationContextViewWrapper.addView(fragmentLocationContextView);
             fragmentContextView.setEnabled(!inPreviewMode);
+            fragmentLocationContextView.setEnabled(!inPreviewMode);
 
             if (chatMode != 0) {
                 fragmentContextView.setSupportsCalls(false);
@@ -25908,6 +25921,9 @@ public class ChatActivity extends BaseFragment implements
 
         if (fragmentContextView != null) {
             fragmentContextView.setEnabled(!value && !isInsideContainer);
+        }
+        if (fragmentLocationContextView != null) {
+            fragmentLocationContextView.setEnabled(!value && !isInsideContainer);
         }
         if (pinnedMessageView != null) {
             pinnedMessageView.setEnabled(!isInPreviewMode());
