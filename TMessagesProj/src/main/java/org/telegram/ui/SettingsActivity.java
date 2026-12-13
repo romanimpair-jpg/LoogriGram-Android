@@ -711,7 +711,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                     TLRPC.TL_messages_toggleBotInAttachMenu botRequest = new TLRPC.TL_messages_toggleBotInAttachMenu();
                     botRequest.bot = MessagesController.getInstance(currentAccount).getInputUser(attachMenuBot.bot_id);
                     botRequest.enabled = true;
-                    botRequest.write_allowed = true;
+                    // LoogriGram: no write_allowed - the terms disclaimer asks nothing about
+                    // messages, and a bot gets write access only when the user allows it,
+                    // as desktop does (upstream 54e2912f1d), 2026-12-13.
                     ConnectionsManager.getInstance(currentAccount).sendRequest(botRequest, (response2, error2) -> AndroidUtilities.runOnUIThread(() -> {
                         attachMenuBot.inactive = attachMenuBot.side_menu_disclaimer_needed = false;
                         LaunchActivity.showAttachMenuBot(LaunchActivity.instance, currentAccount, attachMenuBot, null, true);

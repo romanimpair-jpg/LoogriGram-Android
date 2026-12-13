@@ -3768,12 +3768,13 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                                             if ((attachBot.inactive || attachBot.side_menu_disclaimer_needed) && botAttachable) {
                                                 WebAppDisclaimerAlert.show(this, (allowSendMessage) -> {
                                                     attachBot.inactive = false;
-                                                    attachBot.request_write_access = false;
 
                                                     TLRPC.TL_messages_toggleBotInAttachMenu botRequest = new TLRPC.TL_messages_toggleBotInAttachMenu();
                                                     botRequest.bot = MessagesController.getInstance(intentAccount).getInputUser(peerId);
                                                     botRequest.enabled = true;
-                                                    botRequest.write_allowed = true;
+                                                    // LoogriGram: no write_allowed - the terms disclaimer asks nothing about
+                                                    // messages, and a bot gets write access only when the user allows it,
+                                                    // as desktop does (upstream 54e2912f1d), 2026-12-13.
 
                                                     ConnectionsManager.getInstance(intentAccount).sendRequest(botRequest, (response2, error2) -> AndroidUtilities.runOnUIThread(() -> {
                                                         if (response2 instanceof TLRPC.TL_boolTrue) {
@@ -5139,7 +5140,9 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                         TLRPC.TL_messages_toggleBotInAttachMenu botRequest = new TLRPC.TL_messages_toggleBotInAttachMenu();
                         botRequest.bot = MessagesController.getInstance(intentAccount).getInputUser(peerId);
                         botRequest.enabled = true;
-                        botRequest.write_allowed = true;
+                        // LoogriGram: no write_allowed - the terms disclaimer asks nothing about
+                        // messages, and a bot gets write access only when the user allows it,
+                        // as desktop does (upstream 54e2912f1d), 2026-12-13.
 
                         ConnectionsManager.getInstance(intentAccount).sendRequest(botRequest, (response2, error2) -> AndroidUtilities.runOnUIThread(() -> {
                             if (response2 instanceof TLRPC.TL_boolTrue) {
