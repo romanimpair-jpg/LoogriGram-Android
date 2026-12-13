@@ -1507,6 +1507,7 @@ public class LocaleController {
         "SdCardErrorDescription",
         "OpenInTelegramBrowser",
         "BrowserSettingsCustomTabs",
+        "BotLocationPermissionRequestDeniedApp",
         "AgeVerificationNeedCameraPermission",
         "UnsupportedBlockMessage",
         "UnsupportedMessageMessage",
