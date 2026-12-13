@@ -8,8 +8,10 @@
 
 package org.telegram.messenger;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.Intent;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
@@ -27,6 +29,7 @@ import org.telegram.tgnet.NativeByteBuffer;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_update;
+import org.telegram.ui.Components.PermissionRequest;
 
 import java.util.ArrayList;
 
@@ -397,6 +400,9 @@ public class LocationController extends BaseController implements NotificationCe
                             AndroidUtilities.runOnUIThread(() -> {
                                 sharingLocationsUI.remove(info);
                                 sharingLocationsMapUI.remove(info.did);
+                                if (sharingLocationsUI.isEmpty()) {
+                                    stopService();
+                                }
                                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.liveLocationsChanged);
                             });
                         }
@@ -456,6 +462,9 @@ public class LocationController extends BaseController implements NotificationCe
                     AndroidUtilities.runOnUIThread(() -> {
                         sharingLocationsUI.remove(info);
                         sharingLocationsMapUI.remove(info.did);
+                        if (sharingLocationsUI.isEmpty()) {
+                            stopService();
+                        }
                         NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.liveLocationsChanged);
                     });
                     a--;
@@ -496,6 +505,7 @@ public class LocationController extends BaseController implements NotificationCe
         locationsCache.clear();
         cacheRequests.clear();
         lastReadLocationTime.clear();
+        stopService();
         Utilities.stageQueue.postRunnable(() -> {
             locationEndWatchTime = 0;
             requests.clear();
@@ -543,6 +553,7 @@ public class LocationController extends BaseController implements NotificationCe
             }
             sharingLocationsUI.add(info);
             sharingLocationsMapUI.put(info.did, info);
+            startService();
             NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.liveLocationsChanged);
         });
     }
@@ -648,6 +659,7 @@ public class LocationController extends BaseController implements NotificationCe
                                 SharingLocationInfo info = result.get(a);
                                 sharingLocationsMapUI.put(info.did, info);
                             }
+                            startService();
                             NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.liveLocationsChanged);
                         });
                     });
@@ -716,6 +728,9 @@ public class LocationController extends BaseController implements NotificationCe
                 AndroidUtilities.runOnUIThread(() -> {
                     sharingLocationsUI.remove(info);
                     sharingLocationsMapUI.remove(info.did);
+                    if (sharingLocationsUI.isEmpty()) {
+                        stopService();
+                    }
                     NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.liveLocationsChanged);
                 });
                 if (sharingLocations.isEmpty()) {
@@ -725,9 +740,20 @@ public class LocationController extends BaseController implements NotificationCe
         });
     }
 
-    // LoogriGram: LocationSharingService is deleted, with its start and
-    // stop here (2026-12-10). It was exported, so any app could start it,
-    // and it needs a location permission this build never asks for.
+    private void startService() {
+        try {
+            if (PermissionRequest.hasPermission(Manifest.permission.ACCESS_COARSE_LOCATION) || PermissionRequest.hasPermission(Manifest.permission.ACCESS_FINE_LOCATION)) {
+                ApplicationLoader.applicationContext.startService(new Intent(ApplicationLoader.applicationContext, LocationSharingService.class));
+            }
+        } catch (Throwable e) {
+            FileLog.e(e);
+        }
+    }
+
+    private void stopService() {
+        ApplicationLoader.applicationContext.stopService(new Intent(ApplicationLoader.applicationContext, LocationSharingService.class));
+    }
+
     public void removeAllLocationSharings() {
         Utilities.stageQueue.postRunnable(() -> {
             for (int a = 0; a < sharingLocations.size(); a++) {
@@ -753,6 +779,7 @@ public class LocationController extends BaseController implements NotificationCe
             AndroidUtilities.runOnUIThread(() -> {
                 sharingLocationsUI.clear();
                 sharingLocationsMapUI.clear();
+                stopService();
                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.liveLocationsChanged);
             });
         });
