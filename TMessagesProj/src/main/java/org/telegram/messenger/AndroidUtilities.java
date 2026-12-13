@@ -21,6 +21,7 @@ import android.app.AppOpsManager;
 import android.app.Dialog;
 import android.app.KeyguardManager;
 import android.app.PictureInPictureParams;
+import android.content.ActivityNotFoundException;
 import android.content.ContentResolver;
 import android.content.ContentUris;
 import android.content.Context;
@@ -1840,7 +1841,12 @@ public class AndroidUtilities {
     // location permission - we are describing a point, not asking where we are.
     //
     // Returns false when no app handles geo:, so the caller can say so rather
-    // than appearing to do nothing.
+    // than appearing to do nothing. That is learnt from startActivity itself:
+    // asking first (resolveActivity) answered "none" whenever a maps app was
+    // installed, since apps targeting Android 11+ see only the packages their
+    // manifest's <queries> names, and ours names none - while startActivity
+    // still reaches every app, with Android's own chooser when there are
+    // several.
     public static boolean openLocationExternally(Context context, double lat, double lon, String title) {
         if (context == null) {
             return false;
@@ -1854,20 +1860,19 @@ public class AndroidUtilities {
             }
             final Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(uri));
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            if (intent.resolveActivity(context.getPackageManager()) == null) {
-                return false;
-            }
             context.startActivity(intent);
             return true;
+        } catch (ActivityNotFoundException e) {
+            return false;
         } catch (Exception e) {
             FileLog.e(e);
             return false;
         }
     }
 
-    // LoogriGram: isMapsInstalled stood here, answering false to close
-    // every map entry point at once. The screens behind those entry points
-    // are gone now, so there is nothing left to guard.
+    // LoogriGram: isMapsInstalled stood here, checking for Google Maps and
+    // offering it from the Play Store. The map is LoogriGram's own now
+    // (OsmMapsProvider) and always there, so nothing checks for one.
     public static int[] toIntArray(List<Integer> integers) {
         int[] ret = new int[integers.size()];
         for (int i = 0; i < ret.length; i++) {
