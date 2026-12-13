@@ -1284,6 +1284,24 @@ public class ChatActivity extends BaseFragment implements
         return isTopic || chatMode == MODE_SAVED || chatMode == MODE_SUGGESTIONS ? threadMessageId : 0L;
     }
 
+    // LoogriGram: sends a location the user chose in LoogriGramLocationChooser - what
+    // upstream's didSelectLocation did for the map screen, gone with Google Maps
+    // (2026-12-13).
+    public void sendLocationMedia(TLRPC.MessageMedia location, boolean notify, int scheduleDate) {
+        SendMessagesHelper.SendMessageParams params = SendMessagesHelper.SendMessageParams.of(location, dialog_id, replyingMessageObject, getThreadMessage(), null, null, notify, scheduleDate, 0);
+        params.sendMessageChatArguments = getMessageChatSendParams();
+        params.monoForumPeer = getSendMonoForumPeerId();
+        params.suggestionParams = messageSuggestionParams;
+        getSendMessagesHelper().sendMessage(params);
+        if (chatMode == 0) {
+            moveScrollToLastMessage();
+        }
+        afterMessageSend();
+        if (paused) {
+            scrollToTopOnResume = true;
+        }
+    }
+
     public SendMessageChatArguments getMessageChatSendParams() {
         final SendMessageChatArguments.Builder builder = new SendMessageChatArguments.Builder();
         if (chatMode == MODE_WELCOME_MESSAGES) {

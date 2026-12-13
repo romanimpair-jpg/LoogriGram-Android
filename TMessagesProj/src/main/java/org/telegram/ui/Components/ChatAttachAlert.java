@@ -2675,6 +2675,15 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
                 // it was opened. It had no other source of people, so it is gone
                 // with the address book. A contact card received in a chat can
                 // still be viewed and forwarded.
+                } else if (num == 6) {
+                    // LoogriGram: Location opens the chooser - current location, live
+                    // location, and in time the maps apps and LoogriGram's own map
+                    // (the user, 2026-12-13).
+                    if (baseFragment instanceof ChatActivity) {
+                        final ChatActivity chatActivity = (ChatActivity) baseFragment;
+                        dismiss(true);
+                        LoogriGramLocationChooser.show(chatActivity);
+                    }
                 } else if (num == LAYOUT_TYPE_POLL) {
                     if (!pollsEnabled) {
                         restrictedLayout = new ChatAttachRestrictedLayout(9, this, getContext(), resourcesProvider);
@@ -5903,10 +5912,8 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
                 if (pollAllowedLayouts == 0 || BitwiseUtils.hasFlag(pollAllowedLayouts, 1 << LAYOUT_TYPE_MUSIC)) {
                     musicButton = buttonsCount++;
                 }
-                // LoogriGram: no Location button - this build cannot send a
-                // location. isMapsInstalled would already refuse to open the
-                // picker, but a button that does nothing when tapped is worse
-                // than no button.
+                // LoogriGram: no Location button for a poll answer - the chooser
+                // sends a message rather than attaching to the poll.
                 if (pollAllowedLayouts == 0 || BitwiseUtils.hasFlag(pollAllowedLayouts, 1 << LAYOUT_TYPE_LINK)) {
                     linksButton = buttonsCount++;
                 }
@@ -5956,9 +5963,14 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
                 }
                 documentButton = buttonsCount++;
 
-                // LoogriGram: no Location button here either - see above. No
-                // Article button either: it opened the article editor, which
-                // needs Premium and wore its badge here. Deleted, as on desktop.
+                // LoogriGram: Location is back (the user, 2026-12-13) and opens
+                // LoogriGramLocationChooser; location is read only after the user
+                // picks something there. No Article button: it opened the article
+                // editor, which needs Premium and wore its badge here. Deleted, as
+                // on desktop.
+                if (plainTextEnabled && baseFragment instanceof ChatActivity) {
+                    locationButton = buttonsCount++;
+                }
 
                 if (pollsEnabled) {
                     pollButton = buttonsCount++;
