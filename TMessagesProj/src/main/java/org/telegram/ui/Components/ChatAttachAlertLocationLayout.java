@@ -14,11 +14,9 @@ import android.Manifest;
 import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
-import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
@@ -29,8 +27,6 @@ import android.graphics.PorterDuffColorFilter;
 import android.graphics.drawable.Drawable;
 import android.location.Location;
 import android.location.LocationManager;
-import android.media.ExifInterface;
-import android.media.MediaMetadataRetriever;
 import android.os.Build;
 import android.text.TextUtils;
 import android.util.TypedValue;
@@ -58,10 +54,8 @@ import org.telegram.messenger.IMapsProvider;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.LocationController;
 import org.telegram.messenger.MessagesController;
-import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
-import org.telegram.messenger.UserObject;
 import org.telegram.messenger.utils.ViewOutlineProviderImpl;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.ActionBar;
@@ -72,7 +66,6 @@ import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeDescription;
 import org.telegram.ui.Adapters.LocationActivityAdapter;
 import org.telegram.ui.Adapters.LocationActivitySearchAdapter;
-import org.telegram.ui.BasePermissionsActivity;
 import org.telegram.ui.Cells.HeaderCell;
 import org.telegram.ui.Cells.LocationCell;
 import org.telegram.ui.Cells.LocationDirectionCell;
@@ -84,17 +77,13 @@ import org.telegram.ui.Cells.SharingLiveLocationCell;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.Components.blur3.ViewGroupPartRenderer;
 
-import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
-public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLayout implements NotificationCenter.NotificationCenterDelegate {
+public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLayout {
 
     private ImageView locationButton;
-    private ActionBarMenuItem mapTypeButton;
     private SearchButton searchAreaButton;
     private LinearLayout emptyView;
     private ImageView emptyImageView;
@@ -124,9 +113,6 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
 
     private boolean currentMapStyleDark;
 
-    private boolean checkGpsEnabled = true;
-    private boolean askedForLocation = false;
-    private boolean locationDenied = false;
 
     private boolean isFirstLocation = true;
     private long dialogId;
@@ -143,8 +129,6 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
     private VenueLocation lastPressedVenue;
     private FrameLayout lastPressedMarkerView;
 
-    private boolean checkPermission = true;
-    private boolean checkBackgroundPermission = true;
 
     private boolean searching;
     private boolean searchWas;
@@ -152,15 +136,13 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
 
     private boolean wasResults;
     private boolean mapsInitialized;
-    private boolean onResumeCalled;
 
     private Location myLocation;
+    private Runnable afterMyLocation;
     private Location userLocation;
     private int markerTop;
 
-    private boolean ignoreIdleCamera;
     private boolean userLocationMoved;
-    private boolean searchedForCustomLocations;
     private boolean firstWas;
     private LocationActivityDelegate delegate;
 
@@ -171,14 +153,7 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
     private int clipSize;
     private int nonClipSize;
 
-    private final static int map_list_menu_map = 2;
-    private final static int map_list_menu_satellite = 3;
-    private final static int map_list_menu_hybrid = 4;
-
     public final static int LOCATION_TYPE_SEND = 0;
-    public final static int LOCATION_TYPE_SEND_WITH_LIVE = 1;
-    public final static int LOCATION_TYPE_STORY = 7;
-    public final static int LOCATION_TYPE_BIZ = 8;
 
     public static class VenueLocation {
         public int num;
@@ -337,7 +312,7 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
 
             views.put(marker, frameLayout);
 
-            map.animateCamera(ApplicationLoader.getMapsProvider().newCameraUpdateLatLng(marker.getPosition()), 300, null);
+            map.animateCamera(ApplicationLoader.getMapsProvider().newCameraUpdateLatLng(marker.getPosition()), 300);
         }
 
         public void removeInfoView(IMapsProvider.IMarker marker) {
@@ -367,22 +342,15 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
         void didSelectLocation(TLRPC.MessageMedia location, int live, boolean notify, int scheduleDate);
     }
 
-    public ChatAttachAlertLocationLayout(ChatAttachAlert alert, Context context, Theme.ResourcesProvider resourcesProvider, boolean allowLiveLocation) {
+    // LoogriGram: only a poll answer's location is picked here - the chat's own
+    // Location button opens LoogriGramLocationChooser - so there is no live
+    // location, and no story or Business picker (gone with those features). The
+    // location is read only on the location button, as in LocationActivity.
+    public ChatAttachAlertLocationLayout(ChatAttachAlert alert, Context context, Theme.ResourcesProvider resourcesProvider) {
         super(alert, context, resourcesProvider);
-        AndroidUtilities.fixGoogleMapsBug();
         ChatActivity chatActivity = parentAlert.baseFragment instanceof ChatActivity ? (ChatActivity) parentAlert.baseFragment : null;
         dialogId = parentAlert.getDialogId();
-        if (parentAlert.isStoryLocationPicker) {
-            locationType = LOCATION_TYPE_STORY;
-        } else if (parentAlert.isBizLocationPicker) {
-            locationType = LOCATION_TYPE_BIZ;
-        } else if (allowLiveLocation && chatActivity != null && chatActivity.getCurrentEncryptedChat() == null && !chatActivity.isInScheduleMode() && !UserObject.isUserSelf(chatActivity.getCurrentUser())) {
-            locationType = LOCATION_TYPE_SEND_WITH_LIVE;
-        } else {
-            locationType = LOCATION_TYPE_SEND;
-        }
-        NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.locationPermissionGranted);
-        NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.locationPermissionDenied);
+        locationType = LOCATION_TYPE_SEND;
 
         searchWas = false;
         searching = false;
@@ -393,8 +361,6 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
         if (searchAdapter != null) {
             searchAdapter.destroy();
         }
-
-        locationDenied = Build.VERSION.SDK_INT >= 23 && getParentActivity() != null && getParentActivity().checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED;
 
         ActionBarMenu menu = parentAlert.actionBar.createMenu();
 
@@ -457,7 +423,7 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
                 searchAdapter.searchDelayed(text, userLocation);
             }
         });
-        searchItem.setVisibility(locationDenied && !parentAlert.isStoryLocationPicker || parentAlert.isBizLocationPicker ? View.GONE : View.VISIBLE);
+        searchItem.setVisibility(View.VISIBLE);
         searchItem.setSearchFieldHint(LocaleController.getString(R.string.Search));
         searchItem.setContentDescription(LocaleController.getString(R.string.Search));
         EditTextBoldCursor editText = searchItem.getSearchField();
@@ -531,40 +497,11 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
         searchAreaButton.setOnClickListener(v -> {
             showSearchPlacesButton(false);
             adapter.searchPlacesWithQuery(null, userLocation, true, true);
-            searchedForCustomLocations = true;
             showResults();
         });
 
-        mapTypeButton = new ActionBarMenuItem(context, null, 0, getThemedColor(Theme.key_location_actionIcon), resourcesProvider);
-        mapTypeButton.setClickable(true);
-        mapTypeButton.setSubMenuOpenSide(2);
-        mapTypeButton.setAdditionalXOffset(AndroidUtilities.dp(10));
-        mapTypeButton.setAdditionalYOffset(-AndroidUtilities.dp(10));
-        mapTypeButton.addSubItem(map_list_menu_map, R.drawable.msg_map, LocaleController.getString(R.string.Map), resourcesProvider);
-        mapTypeButton.addSubItem(map_list_menu_satellite, R.drawable.msg_satellite, LocaleController.getString(R.string.Satellite), resourcesProvider);
-        mapTypeButton.addSubItem(map_list_menu_hybrid, R.drawable.msg_hybrid, LocaleController.getString(R.string.Hybrid), resourcesProvider);
-        mapTypeButton.setContentDescription(LocaleController.getString(R.string.AccDescrMoreOptions));
-        drawable = Theme.createSimpleSelectorCircleDrawable(AndroidUtilities.dp(40), getThemedColor(Theme.key_location_actionBackground), getThemedColor(Theme.key_location_actionPressedBackground));
-        ScaleStateListAnimator.apply(mapTypeButton);
-        mapTypeButton.setTranslationZ(dp(2));
-        mapTypeButton.setOutlineProvider(ViewOutlineProviderImpl.BOUNDS_OVAL);
-        mapTypeButton.setBackground(drawable);
-        mapTypeButton.setIcon(R.drawable.msg_map_type);
-        mapViewClip.addView(mapTypeButton, LayoutHelper.createFrame(40, 40, Gravity.RIGHT | Gravity.TOP, 0, 12, 12, 0));
-        mapTypeButton.setOnClickListener(v -> mapTypeButton.toggleSubMenu());
-        mapTypeButton.setDelegate(id -> {
-            if (map == null) {
-                return;
-            }
-            if (id == map_list_menu_map) {
-                map.setMapType(IMapsProvider.MAP_TYPE_NORMAL);
-            } else if (id == map_list_menu_satellite) {
-                map.setMapType(IMapsProvider.MAP_TYPE_SATELLITE);
-            } else if (id == map_list_menu_hybrid) {
-                map.setMapType(IMapsProvider.MAP_TYPE_HYBRID);
-            }
-        });
-
+        // LoogriGram: no map-type button - OpenStreetMap has one kind of map; the
+        // satellite and hybrid views were Google's.
         locationButton = new ImageView(context);
         drawable = Theme.createSimpleSelectorCircleDrawable(AndroidUtilities.dp(40), getThemedColor(Theme.key_location_actionBackground), getThemedColor(Theme.key_location_actionPressedBackground));
         ScaleStateListAnimator.apply(locationButton);
@@ -573,35 +510,30 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
         locationButton.setBackground(drawable);
         locationButton.setImageResource(R.drawable.msg_current_location);
         locationButton.setScaleType(ImageView.ScaleType.CENTER);
-        locationButton.setColorFilter(new PorterDuffColorFilter(getThemedColor(Theme.key_location_actionActiveIcon), PorterDuff.Mode.MULTIPLY));
-        locationButton.setTag(Theme.key_location_actionActiveIcon);
+        // LoogriGram: starts inactive - the map opens away from the user.
+        locationButton.setColorFilter(new PorterDuffColorFilter(getThemedColor(Theme.key_location_actionIcon), PorterDuff.Mode.MULTIPLY));
+        locationButton.setTag(Theme.key_location_actionIcon);
         locationButton.setContentDescription(LocaleController.getString(R.string.AccDescrMyLocation));
         LayoutParams layoutParams1 = LayoutHelper.createFrame(40, 40, Gravity.RIGHT | Gravity.BOTTOM, 0, 0, 12, 12);
         mapViewClip.addView(locationButton, layoutParams1);
+        // LoogriGram: the only way this map learns where the user is: Android's
+        // dialog when the app lacks the permission ("Only this time" is enough),
+        // the location layer, then back here with the first fix. Places around the
+        // user come only on "Places in this area", not with the tap.
         locationButton.setOnClickListener(v -> {
-            if (Build.VERSION.SDK_INT >= 23) {
-                Activity activity = getParentActivity();
-                if (activity != null) {
-                    if (activity.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-                        AlertsCreator.createLocationRequiredDialog(getParentActivity(), true).show();
-                        return;
-                    }
-                }
+            if (myLocation == null) {
+                withMyLocation(locationButton::callOnClick);
+                return;
             }
-            if (myLocation != null && map != null) {
+            if (map != null) {
                 locationButton.setColorFilter(new PorterDuffColorFilter(getThemedColor(Theme.key_location_actionActiveIcon), PorterDuff.Mode.MULTIPLY));
                 locationButton.setTag(Theme.key_location_actionActiveIcon);
                 adapter.setCustomLocation(null);
                 userLocationMoved = false;
-                showSearchPlacesButton(false);
-                map.animateCamera(ApplicationLoader.getMapsProvider().newCameraUpdateLatLng(new IMapsProvider.LatLng(myLocation.getLatitude(), myLocation.getLongitude())));
-                if (searchedForCustomLocations) {
-                    if (myLocation != null && locationType != LOCATION_TYPE_BIZ) {
-                        adapter.searchPlacesWithQuery(null, myLocation, true, true);
-                    }
-                    searchedForCustomLocations = false;
-                    showResults();
-                }
+                userLocation = new Location(myLocation);
+                final float zoom = Math.max(map.getCameraPosition().zoom, map.getMaxZoomLevel() - 4);
+                map.animateCamera(ApplicationLoader.getMapsProvider().newCameraUpdateLatLngZoom(new IMapsProvider.LatLng(myLocation.getLatitude(), myLocation.getLongitude()), zoom));
+                showSearchPlacesButton(true);
             }
             removeInfoView();
         });
@@ -645,8 +577,8 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
         iBlur3CaptureView = listView;
         occupyNavigationBar = true;
         listView.setClipToPadding(false);
-        listView.setAdapter(adapter = new LocationActivityAdapter(context, locationType, dialogId, true, resourcesProvider, parentAlert.isStoryLocationPicker, false, parentAlert.isBizLocationPicker));
-        adapter.isPollAttach = parentAlert != null && (parentAlert.isPollAttach || parentAlert.isLocationPicker);
+        listView.setAdapter(adapter = new LocationActivityAdapter(context, locationType, dialogId, true, resourcesProvider));
+        adapter.isPollAttach = parentAlert != null && parentAlert.isPollAttach;
         DefaultItemAnimator itemAnimator = new DefaultItemAnimator();
         itemAnimator.setDurations(350);
         itemAnimator.setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT);
@@ -654,7 +586,6 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
         itemAnimator.setSupportsChangeAnimations(false);
         listView.setItemAnimator(itemAnimator);
         adapter.setUpdateRunnable(this::updateClipView);
-        adapter.setMyLocationDenied(locationDenied, askedForLocation);
         listView.setVerticalScrollBarEnabled(false);
         listView.setSections();
         listView.setLayoutManager(layoutManager = new FillLastLinearLayoutManager(context, LinearLayoutManager.VERTICAL, false, 0, listView) {
@@ -709,17 +640,7 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
             }
         });
         listView.setOnItemClickListener((view, position) -> {
-            if (locationType == LOCATION_TYPE_STORY) {
-                if (position == 1 && adapter.city != null) {
-                    delegate.didSelectLocation(adapter.city, locationType, true, 0);
-                    parentAlert.dismiss(true);
-                    return;
-                } else if (position == 2 && adapter.street != null) {
-                    delegate.didSelectLocation(adapter.street, locationType, true, 0);
-                    parentAlert.dismiss(true);
-                    return;
-                }
-            } else if (position == 1) {
+            if (position == 1) {
                 if (delegate != null && userLocation != null) {
                     if (lastPressedMarkerView != null) {
                         lastPressedMarkerView.callOnClick();
@@ -737,20 +658,6 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
                             delegate.didSelectLocation(location, locationType, true, 0);
                             parentAlert.dismiss(true);
                         }
-                    }
-                } else if (locationDenied) {
-                    AlertsCreator.createLocationRequiredDialog(getParentActivity(), true).show();
-                }
-                return;
-            } else if (position == 2 && locationType == LOCATION_TYPE_SEND_WITH_LIVE) {
-                if (getLocationController().isSharingLocation(dialogId)) {
-                    getLocationController().removeSharingLocation(dialogId);
-                    parentAlert.dismiss(true);
-                } else {
-                    if (myLocation == null && locationDenied) {
-                        AlertsCreator.createLocationRequiredDialog(getParentActivity(), true).show();
-                    } else {
-                        openShareLiveLocation();
                     }
                 }
                 return;
@@ -826,41 +733,24 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
             }
             return origMethod.call(ev);
         });
-        final IMapsProvider.IMapView map = mapView;
-        new Thread(() -> {
-            try {
-                map.onCreate(null);
-            } catch (Exception e) {
-                //this will cause exception, but will preload google maps?
+        // LoogriGram: made ready on the main thread; the preload thread was a
+        // Google Maps workaround.
+        mapView.getMapAsync(map1 -> {
+            if (mapView == null || getParentActivity() == null) {
+                return;
             }
-            AndroidUtilities.runOnUIThread(() -> {
-                if (mapView != null && getParentActivity() != null) {
-                    try {
-                        map.onCreate(null);
-                        ApplicationLoader.getMapsProvider().initializeMaps(ApplicationLoader.applicationContext);
-                        mapView.getMapAsync(map1 -> {
-                            this.map = map1;
-                            this.map.setOnMapLoadedCallback(() -> AndroidUtilities.runOnUIThread(() -> {
-                                loadingMapView.setTag(1);
-                                loadingMapView.animate().alpha(0.0f).setDuration(180).start();
-                            }));
-                            if (isActiveThemeDark()) {
-                                currentMapStyleDark = true;
-                                IMapsProvider.IMapStyleOptions style = ApplicationLoader.getMapsProvider().loadRawResourceStyle(ApplicationLoader.applicationContext, R.raw.mapstyle_night);
-                                this.map.setMapStyle(style);
-                            }
-                            onMapInit();
-                        });
-                        mapsInitialized = true;
-                        if (onResumeCalled) {
-                            mapView.onResume();
-                        }
-                    } catch (Exception e) {
-                        FileLog.e(e);
-                    }
-                }
-            });
-        }).start();
+            this.map = map1;
+            this.map.setOnMapLoadedCallback(() -> AndroidUtilities.runOnUIThread(() -> {
+                loadingMapView.setTag(1);
+                loadingMapView.animate().alpha(0.0f).setDuration(180).start();
+            }));
+            if (isActiveThemeDark()) {
+                currentMapStyleDark = true;
+                this.map.setDarkMode(true);
+            }
+            onMapInit();
+        });
+        mapsInitialized = true;
 
         markerImageView = new ImageView(context);
         markerImageView.setImageResource(R.drawable.map_pin2);
@@ -871,7 +761,7 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
         searchListView.setClipToPadding(false);
         searchListView.setVisibility(GONE);
         searchListView.setLayoutManager(new LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false));
-        searchAdapter = new LocationActivitySearchAdapter(context, resourcesProvider, parentAlert.isStoryLocationPicker, parentAlert.isBizLocationPicker) {
+        searchAdapter = new LocationActivitySearchAdapter(context, resourcesProvider) {
             @Override
             public void notifyDataSetChanged() {
                 if (searchItem != null) {
@@ -883,7 +773,6 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
                 super.notifyDataSetChanged();
             }
         };
-        searchAdapter.setMyLocationDenied(locationDenied);
         searchAdapter.setDelegate(0, places -> {
             searchInProgress = false;
             updateEmptyView();
@@ -918,7 +807,7 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
 
     @Override
     public boolean shouldHideBottomButtons() {
-        return !locationDenied;
+        return true;
     }
 
     @Override
@@ -930,13 +819,10 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
                 FileLog.e(e);
             }
         }
-        onResumeCalled = false;
     }
 
     @Override
     public void onDestroy() {
-        NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.locationPermissionGranted);
-        NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.locationPermissionDenied);
         doNotDrawMap = true;
         if (mapViewClip != null) {
             mapViewClip.invalidate();
@@ -1089,18 +975,9 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
         }
     }
 
+    // LoogriGram: offered whenever the area on screen has not been searched -
+    // there is no automatic search around the user for it to stand in for.
     private void showSearchPlacesButton(boolean show) {
-        if (locationDenied) {
-            show = false;
-        }
-        if (show && searchAreaButton != null && searchAreaButton.getTag() == null) {
-            if (myLocation == null || userLocation == null || userLocation.distanceTo(myLocation) < 300) {
-                show = false;
-            }
-        }
-        if (locationType == LOCATION_TYPE_BIZ) {
-            show = false;
-        }
         if (searchAreaButton == null || show && searchAreaButton.getTag() != null || !show && searchAreaButton.getTag() == null) {
             return;
         }
@@ -1111,38 +988,6 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
         animatorSet.setDuration(180);
         animatorSet.setInterpolator(CubicBezierInterpolator.EASE_OUT);
         animatorSet.start();
-    }
-
-    public void openShareLiveLocation() {
-        if (delegate == null || getParentActivity() == null || myLocation == null) {
-            return;
-        }
-        if (checkBackgroundPermission && Build.VERSION.SDK_INT >= 29) {
-            Activity activity = getParentActivity();
-            if (activity != null) {
-                checkBackgroundPermission = false;
-                SharedPreferences preferences = MessagesController.getGlobalMainSettings();
-                int lastTime = preferences.getInt("backgroundloc", 0);
-                if (Math.abs(System.currentTimeMillis() / 1000 - lastTime) > 24 * 60 * 60 && activity.checkSelfPermission(Manifest.permission.ACCESS_BACKGROUND_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-                    preferences.edit().putInt("backgroundloc", (int) (System.currentTimeMillis() / 1000)).commit();
-                    AlertsCreator.createBackgroundLocationPermissionDialog(activity, getMessagesController().getUser(getUserConfig().getClientUserId()), this::openShareLiveLocation, resourcesProvider).show();
-                    return;
-                }
-            }
-        }
-        TLRPC.User user = null;
-        if (DialogObject.isUserDialog(dialogId)) {
-            user = parentAlert.baseFragment.getMessagesController().getUser(dialogId);
-        }
-        AlertsCreator.createLocationUpdateDialog(getParentActivity(), false, user, param -> {
-            final TLRPC.TL_messageMediaGeoLive location = new TLRPC.TL_messageMediaGeoLive();
-            location.geo = new TLRPC.TL_geoPoint();
-            location.geo.lat = AndroidUtilities.fixLocationCoord(myLocation.getLatitude());
-            location.geo._long = AndroidUtilities.fixLocationCoord(myLocation.getLongitude());
-            location.period = param;
-            delegate.didSelectLocation(location, locationType, true, 0);
-            parentAlert.dismiss(true);
-        }, resourcesProvider).show();
     }
 
     private Bitmap[] bitmapCache = new Bitmap[7];
@@ -1180,8 +1025,6 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
                 IMapsProvider.IMarkerOptions options = ApplicationLoader.getMapsProvider().onCreateMarkerOptions().position(new IMapsProvider.LatLng(venue.geo.lat, venue.geo._long));
                 options.icon(createPlaceBitmap(a));
                 options.anchor(0.5f, 0.5f);
-                options.title(venue.title);
-                options.snippet(venue.address);
                 VenueLocation venueLocation = new VenueLocation();
                 venueLocation.num = a;
                 venueLocation.marker = map.addMarker(options);
@@ -1215,18 +1058,17 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
             return;
         }
 
+        // LoogriGram: opens on the whole map, not on the user, who is located only
+        // when they tap the location button; nothing reads the location here. The
+        // pin starts on upstream's default point.
         userLocation = new Location("network");
         userLocation.setLatitude(20.659322);
         userLocation.setLongitude(-11.406250);
+        userLocationMoved = true;
+        map.moveCamera(ApplicationLoader.getMapsProvider().newCameraUpdateLatLngZoom(new IMapsProvider.LatLng(userLocation.getLatitude(), userLocation.getLongitude()), map.getMinZoomLevel() + 1));
+        adapter.setCustomLocation(userLocation);
+        showSearchPlacesButton(true);
 
-        try {
-            map.setMyLocationEnabled(true);
-        } catch (Exception e) {
-            FileLog.e(e);
-        }
-        map.getUiSettings().setMyLocationButtonEnabled(false);
-        map.getUiSettings().setZoomControlsEnabled(false);
-        map.getUiSettings().setCompassEnabled(false);
         map.setOnCameraMoveStartedListener(reason -> {
             if (reason == IMapsProvider.OnCameraMoveStartedListener.REASON_GESTURE) {
                 showSearchPlacesButton(true);
@@ -1250,10 +1092,6 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
             }
         });
         map.setOnCameraIdleListener(() -> {
-            if (ignoreIdleCamera) {
-                ignoreIdleCamera = false;
-                return;
-            }
             if (map != null) {
                 if (userLocation != null) {
                     userLocation.setLatitude(map.getCameraPosition().target.latitude);
@@ -1261,18 +1099,19 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
                 }
             }
             adapter.setCustomLocation(userLocation);
-            adapter.fetchLocationAddress();
         });
         map.setOnMyLocationChangeListener(location -> {
             if (parentAlert == null || parentAlert.baseFragment == null) {
                 return;
             }
             positionMarker(location);
-            if (adapter != null && (locationType == LOCATION_TYPE_STORY || locationType == LOCATION_TYPE_BIZ) && !userLocationMoved) {
-                adapter.setCustomLocation(userLocation);
-            }
             getLocationController().setMapLocation(location, isFirstLocation);
             isFirstLocation = false;
+            if (afterMyLocation != null) {
+                final Runnable then = afterMyLocation;
+                afterMyLocation = null;
+                then.run();
+            }
         });
         map.setOnMarkerClickListener(marker -> {
             if (!(marker.getTag() instanceof VenueLocation)) {
@@ -1292,88 +1131,82 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
                 overlayView.updatePositions();
             }
         });
-        positionMarker();
         AndroidUtilities.runOnUIThread(() -> {
             if (loadingMapView.getTag() == null) {
                 loadingMapView.animate().alpha(0.0f).setDuration(180).start();
             }
         }, 200);
-
-        if (checkGpsEnabled && getParentActivity() != null) {
-            checkGpsEnabled = false;
-            Activity parentActivity;
-            PackageManager packageManager;
-            if ((parentActivity = getParentActivity()) != null && (packageManager = parentActivity.getPackageManager()) != null && !packageManager.hasSystemFeature(PackageManager.FEATURE_LOCATION_GPS)) {
-                return;
-            }
-            try {
-                LocationManager lm = (LocationManager) ApplicationLoader.applicationContext.getSystemService(Context.LOCATION_SERVICE);
-                if (!lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
-                    AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity(), resourcesProvider);
-                    builder.setTopAnimation(R.raw.permission_request_location, AlertsCreator.PERMISSIONS_REQUEST_TOP_ICON_SIZE, false, Theme.getColor(Theme.key_dialogTopBackground, resourcesProvider));
-                    builder.setMessage(LocaleController.getString(R.string.GpsDisabledAlertText));
-                    builder.setPositiveButton(LocaleController.getString(R.string.ConnectingToProxyEnable), (dialog, id) -> {
-                        if (getParentActivity() == null) {
-                            return;
-                        }
-                        try {
-                            getParentActivity().startActivity(new Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS));
-                        } catch (Exception ignore) {
-
-                        }
-                    });
-                    builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
-                    builder.show();
-                }
-            } catch (Exception e) {
-                FileLog.e(e);
-            }
-        }
         updateClipView();
     }
 
-    private void resetMapPosition(double lat, double _long) {
-        if (map == null) {
+    // LoogriGram: the user's location, read only because they just tapped the
+    // location button. Android's own dialog when the app lacks the permission
+    // ("Only this time" is enough), then the map's location layer, and `then`
+    // runs on its first fix. Nothing is kept for the next opening.
+    private void withMyLocation(Runnable then) {
+        final Activity activity = getParentActivity();
+        if (activity == null || map == null) {
             return;
         }
-        if (lat != 0 && _long != 0) {
-            userLocation = new Location("");
-            userLocation.reset();
-            userLocation.setLatitude(lat);
-            userLocation.setLongitude(_long);
-        } else {
-            myLocation = new Location("");
-            myLocation.reset();
-            myLocation.setLatitude(lat);
-            myLocation.setLongitude(_long);
+        if (myLocation != null) {
+            then.run();
+            return;
         }
-        IMapsProvider.LatLng latLng = new IMapsProvider.LatLng(lat, _long);
-        IMapsProvider.ICameraUpdate position;
-        if (lat != 0 && _long != 0) {
-            position = ApplicationLoader.getMapsProvider().newCameraUpdateLatLngZoom(latLng, map.getMaxZoomLevel() - 4);
-        } else {
-            position = ApplicationLoader.getMapsProvider().newCameraUpdateLatLngZoom(latLng, map.getMinZoomLevel());
+        if (Build.VERSION.SDK_INT >= 23
+                && activity.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED
+                && activity.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            PermissionRequest.requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION}, results -> {
+                boolean granted = false;
+                for (int result : results) {
+                    if (result == PackageManager.PERMISSION_GRANTED) {
+                        granted = true;
+                    }
+                }
+                if (granted) {
+                    withMyLocation(then);
+                } else if (getParentActivity() != null) {
+                    AlertsCreator.createLocationRequiredDialog(getParentActivity(), true).show();
+                }
+            });
+            return;
         }
-        forceUpdate = position;
-        map.moveCamera(position);
-        if (lat != 0 && _long != 0) {
-            adapter.setCustomLocation(userLocation);
-        } else {
-            adapter.setGpsLocation(myLocation);
+        if (!checkGpsEnabled()) {
+            return;
         }
-        adapter.fetchLocationAddress();
-        listView.smoothScrollBy(0, 1);
-        ignoreIdleCamera = true;
+        afterMyLocation = then;
+        map.setMyLocationEnabled(true);
+    }
 
-        if (lat != 0 && _long != 0) {
-            userLocationMoved = true;
-            showSearchPlacesButton(false);
-            if (locationType != LOCATION_TYPE_BIZ) {
-                adapter.searchPlacesWithQuery(null, userLocation, true, true);
-            }
-            searchedForCustomLocations = true;
-            showResults();
+    private boolean checkGpsEnabled() {
+        Activity parentActivity;
+        PackageManager packageManager;
+        if ((parentActivity = getParentActivity()) == null || (packageManager = parentActivity.getPackageManager()) == null || !packageManager.hasSystemFeature(PackageManager.FEATURE_LOCATION_GPS)) {
+            return true;
         }
+        try {
+            LocationManager lm = (LocationManager) ApplicationLoader.applicationContext.getSystemService(Context.LOCATION_SERVICE);
+            if (!lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity(), resourcesProvider);
+                builder.setTopAnimation(R.raw.permission_request_location, AlertsCreator.PERMISSIONS_REQUEST_TOP_ICON_SIZE, false, Theme.getColor(Theme.key_dialogTopBackground, resourcesProvider));
+                builder.setMessage(LocaleController.getString(R.string.GpsDisabledAlertText));
+                builder.setPositiveButton(LocaleController.getString(R.string.ConnectingToProxyEnable), (dialog, id) -> {
+                    if (getParentActivity() == null) {
+                        return;
+                    }
+                    try {
+                        getParentActivity().startActivity(new Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS));
+                    } catch (Exception ignore) {
+
+                    }
+                });
+                builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
+                builder.show();
+                return false;
+            }
+        } catch (Exception e) {
+            FileLog.e(e);
+        }
+        return true;
     }
 
     private void removeInfoView() {
@@ -1441,9 +1274,6 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
             int totalToMove = listView.getPaddingTop() - maxClipSize;
             float moveProgress = 1.0f - (Math.max(0.0f, Math.min(1.0f, (listView.getPaddingTop() - top) / (float) totalToMove)));
             int prevClipSize = clipSize;
-            if (locationDenied && isTypeSend()) {
-                maxClipSize += Math.min(top, listView.getPaddingTop());
-            }
             clipSize = (int) (maxClipSize * moveProgress);
 
             mapView.getView().setTranslationY(trY);
@@ -1457,8 +1287,7 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
             if (overlayView != null) {
                 overlayView.setTranslationY(trY);
             }
-            float translationY = Math.min(Math.max(nonClipSize - top, 0), mapHeight - mapTypeButton.getMeasuredHeight() - AndroidUtilities.dp(64 + 16));
-            mapTypeButton.setTranslationY(translationY);
+            float translationY = Math.min(Math.max(nonClipSize - top, 0), mapHeight - AndroidUtilities.dp(40) - AndroidUtilities.dp(64 + 16));
             searchAreaButton.setTranslation(translationY);
             locationButton.setTranslationY(-clipSize);
             markerImageView.setTranslationY(markerTop = (mapHeight - clipSize) / 2 - AndroidUtilities.dp(48) + trY);
@@ -1478,29 +1307,11 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
                 }
             }
 
-            if (locationDenied && isTypeSend()) {
-//                adapter.setOverScrollHeight(overScrollHeight + top);
-//                // TODO: fix ripple effect on buttons
-                final int count = adapter.getItemCount();
-                for (int i = 1; i < count; ++i) {
-                    holder = listView.findViewHolderForAdapterPosition(i);
-                    if (holder != null) {
-                        holder.itemView.setTranslationY(listView.getPaddingTop() - top);
-                    }
-                }
-            }
         }
     }
 
-    private boolean isTypeSend() {
-        return locationType == LOCATION_TYPE_SEND || locationType == LOCATION_TYPE_SEND_WITH_LIVE;
-    }
-
     private int buttonsHeight() {
-        int buttonsHeight = AndroidUtilities.dp(66);
-        if (locationType == LOCATION_TYPE_SEND_WITH_LIVE || locationType == LOCATION_TYPE_STORY || locationType == LOCATION_TYPE_BIZ)
-            buttonsHeight += AndroidUtilities.dp(66);
-        return buttonsHeight;
+        return AndroidUtilities.dp(66);
     }
 
     private void fixLayoutInternal(final boolean resume) {
@@ -1511,10 +1322,7 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
         int height = ActionBar.getCurrentActionBarHeight();
         int maxMapHeight = AndroidUtilities.displaySize.y - height - buttonsHeight() - AndroidUtilities.dp(90);
         overScrollHeight = AndroidUtilities.dp(189);
-        mapHeight = Math.max(overScrollHeight, locationDenied && isTypeSend() ? maxMapHeight : Math.min(AndroidUtilities.dp(310), maxMapHeight));
-        if (locationDenied && isTypeSend()) {
-            overScrollHeight = mapHeight;
-        }
+        mapHeight = Math.max(overScrollHeight, Math.min(AndroidUtilities.dp(310), maxMapHeight));
 
         FrameLayout.LayoutParams layoutParams = (FrameLayout.LayoutParams) listView.getLayoutParams();
         layoutParams.topMargin = height;
@@ -1529,7 +1337,7 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
         layoutParams.topMargin = height;
         searchListView.setLayoutParams(layoutParams);
 
-        adapter.setOverScrollHeight((locationDenied && isTypeSend() ? overScrollHeight - listView.getPaddingTop() : overScrollHeight) + dp(16));
+        adapter.setOverScrollHeight(overScrollHeight + dp(16));
         layoutParams = (FrameLayout.LayoutParams) mapView.getView().getLayoutParams();
         if (layoutParams != null) {
             layoutParams.height = mapHeight + AndroidUtilities.dp(10);
@@ -1547,69 +1355,6 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
         updateClipView();
     }
 
-    @SuppressLint("MissingPermission")
-    private Location getLastLocation() {
-        LocationManager lm = (LocationManager) ApplicationLoader.applicationContext.getSystemService(Context.LOCATION_SERVICE);
-        List<String> providers = lm.getProviders(true);
-        Location l = null;
-        for (int i = providers.size() - 1; i >= 0; i--) {
-            l = lm.getLastKnownLocation(providers.get(i));
-            if (l != null) {
-                break;
-            }
-        }
-        return l;
-    }
-
-    private void positionMarker() {
-        if (parentAlert.isStoryLocationPicker) {
-            if (parentAlert.storyLocationPickerLatLong != null) {
-                AndroidUtilities.runOnUIThread(() -> resetMapPosition(parentAlert.storyLocationPickerLatLong[0], parentAlert.storyLocationPickerLatLong[1]));
-            } else if (!locationDenied) {
-                boolean reset = true;
-                final File file = parentAlert.storyLocationPickerPhotoFile;
-                final boolean isVideo = parentAlert.storyLocationPickerFileIsVideo;
-                if (file != null) {
-                    try {
-                        if (isVideo) {
-                            MediaMetadataRetriever mediaMetadataRetriever = new MediaMetadataRetriever();
-                            mediaMetadataRetriever.setDataSource(file.getAbsolutePath());
-                            String location = mediaMetadataRetriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_LOCATION);
-                            if (location != null) {
-                                Matcher m = Pattern.compile("([+\\-][0-9.]+)([+\\-][0-9.]+)").matcher(location);
-                                if (m.find() && m.groupCount() == 2) {
-                                    String latstr = m.group(1);
-                                    String lonstr = m.group(2);
-                                    try {
-                                        double lat = Double.parseDouble(latstr);
-                                        double lon = Double.parseDouble(lonstr);
-                                        AndroidUtilities.runOnUIThread(() -> resetMapPosition(lat, lon));
-                                        reset = false;
-                                    } catch (NumberFormatException ignored) {
-                                    }
-                                }
-                            }
-                        } else {
-                            ExifInterface ei = new ExifInterface(file.getAbsolutePath());
-                            float[] latlong = new float[2];
-                            if (ei.getLatLong(latlong)) {
-                                AndroidUtilities.runOnUIThread(() -> resetMapPosition(latlong[0], latlong[1]));
-                                reset = false;
-                            }
-                        }
-                    } catch (Exception e) {}
-                }
-                if (reset) {
-                    positionMarker(myLocation = getLastLocation());
-                }
-            } else {
-                AndroidUtilities.runOnUIThread(() -> resetMapPosition(0, 0));
-            }
-        } else {
-            positionMarker(myLocation = getLastLocation());
-        }
-    }
-
     private void positionMarker(Location location) {
         if (location == null) {
             return;
@@ -1619,9 +1364,8 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
         if (map != null) {
             IMapsProvider.LatLng latLng = new IMapsProvider.LatLng(location.getLatitude(), location.getLongitude());
             if (adapter != null) {
-                if (!searchedForCustomLocations && locationType != LOCATION_TYPE_BIZ) {
-                    adapter.searchPlacesWithQuery(null, myLocation, true);
-                }
+                // LoogriGram: no automatic "places nearby" - upstream sent the user's
+                // position to the venue bot on every fix.
                 adapter.setGpsLocation(myLocation);
             }
             if (!userLocationMoved) {
@@ -1641,39 +1385,6 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
     }
 
     @Override
-    public void didReceivedNotification(int id, int account, Object... args) {
-        if (id == NotificationCenter.locationPermissionGranted) {
-            locationDenied = false;
-            askedForLocation = false;
-            positionMarker();
-            if (adapter != null) {
-                adapter.setMyLocationDenied(locationDenied, askedForLocation);
-            }
-            if (searchAdapter != null) {
-                searchAdapter.setMyLocationDenied(locationDenied);
-            }
-            if (map != null) {
-                try {
-                    map.setMyLocationEnabled(true);
-                } catch (Exception e) {
-                    FileLog.e(e);
-                }
-            }
-        } else if (id == NotificationCenter.locationPermissionDenied) {
-            locationDenied = true;
-            askedForLocation = false;
-            if (adapter != null) {
-                adapter.setMyLocationDenied(locationDenied, askedForLocation);
-            }
-            if (searchAdapter != null) {
-                searchAdapter.setMyLocationDenied(locationDenied);
-            }
-        }
-        fixLayoutInternal(true);
-        searchItem.setVisibility(locationDenied && !parentAlert.isStoryLocationPicker || parentAlert.isBizLocationPicker ? View.GONE : View.VISIBLE);
-    }
-
-    @Override
     public void onResume() {
         if (mapView != null && mapsInitialized) {
             try {
@@ -1682,7 +1393,6 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
                 FileLog.e(e);
             }
         }
-        onResumeCalled = true;
     }
 
     @Override
@@ -1702,40 +1412,8 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
                 FileLog.e(e);
             }
         }
-        onResumeCalled = true;
-        if (map != null) {
-            try {
-                map.setMyLocationEnabled(true);
-            } catch (Exception e) {
-                FileLog.e(e);
-            }
-        }
+        // LoogriGram: nothing switches the location on or asks for it on opening.
         fixLayoutInternal(true);
-        boolean keyboardVisible = parentAlert.delegate.needEnterComment();
-        AndroidUtilities.runOnUIThread(() -> {
-            if (checkPermission && Build.VERSION.SDK_INT >= 23) {
-                Activity activity = getParentActivity();
-                if (activity != null) {
-                    checkPermission = false;
-                    if (activity.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-                        String[] permissions = parentAlert.isStoryLocationPicker && parentAlert.storyLocationPickerPhotoFile != null && Build.VERSION.SDK_INT >= 29 ?
-                            new String[]{Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_MEDIA_LOCATION} :
-                            new String[]{Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION};
-                        askedForLocation = true;
-                        if (adapter != null) {
-                            adapter.setMyLocationDenied(locationDenied, askedForLocation);
-                        }
-                        activity.requestPermissions(permissions, BasePermissionsActivity.REQUEST_CODE_GEOLOCATION);
-                    } else if (Build.VERSION.SDK_INT >= 29 && parentAlert.isStoryLocationPicker && parentAlert.storyLocationPickerPhotoFile != null && activity.checkSelfPermission(Manifest.permission.ACCESS_MEDIA_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-                        askedForLocation = true;
-                        if (adapter != null) {
-                            adapter.setMyLocationDenied(locationDenied, askedForLocation);
-                        }
-                        activity.requestPermissions(new String[]{Manifest.permission.ACCESS_MEDIA_LOCATION}, BasePermissionsActivity.REQUEST_CODE_MEDIA_GEO);
-                    }
-                }
-            }
-        }, keyboardVisible ? 200 : 0);
 
         layoutManager.scrollToPositionWithOffset(0, 0);
 
@@ -1751,22 +1429,16 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
         ArrayList<ThemeDescription> themeDescriptions = new ArrayList<>();
 
         ThemeDescription.ThemeDescriptionDelegate cellDelegate = () -> {
-            mapTypeButton.setIconColor(getThemedColor(Theme.key_location_actionIcon));
-            mapTypeButton.redrawPopup(getThemedColor(Theme.key_actionBarDefaultSubmenuBackground));
-            mapTypeButton.setPopupItemsColor(getThemedColor(Theme.key_actionBarDefaultSubmenuItemIcon), true);
-            mapTypeButton.setPopupItemsColor(getThemedColor(Theme.key_actionBarDefaultSubmenuItem), false);
-
             if (map != null) {
                 if (isActiveThemeDark()) {
                     if (!currentMapStyleDark) {
                         currentMapStyleDark = true;
-                        IMapsProvider.IMapStyleOptions style = ApplicationLoader.getMapsProvider().loadRawResourceStyle(ApplicationLoader.applicationContext, R.raw.mapstyle_night);
-                        map.setMapStyle(style);
+                        map.setDarkMode(true);
                     }
                 } else {
                     if (currentMapStyleDark) {
                         currentMapStyleDark = false;
-                        map.setMapStyle(null);
+                        map.setDarkMode(false);
                     }
                 }
             }
@@ -1789,10 +1461,6 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
         themeDescriptions.add(new ThemeDescription(locationButton, ThemeDescription.FLAG_IMAGECOLOR | ThemeDescription.FLAG_CHECKTAG, null, null, null, null, Theme.key_location_actionActiveIcon));
         themeDescriptions.add(new ThemeDescription(locationButton, ThemeDescription.FLAG_BACKGROUNDFILTER, null, null, null, null, Theme.key_location_actionBackground));
         themeDescriptions.add(new ThemeDescription(locationButton, ThemeDescription.FLAG_BACKGROUNDFILTER | ThemeDescription.FLAG_DRAWABLESELECTEDSTATE, null, null, null, null, Theme.key_location_actionPressedBackground));
-
-        themeDescriptions.add(new ThemeDescription(mapTypeButton, 0, null, null, null, cellDelegate, Theme.key_location_actionIcon));
-        themeDescriptions.add(new ThemeDescription(mapTypeButton, ThemeDescription.FLAG_BACKGROUNDFILTER, null, null, null, null, Theme.key_location_actionBackground));
-        themeDescriptions.add(new ThemeDescription(mapTypeButton, ThemeDescription.FLAG_BACKGROUNDFILTER | ThemeDescription.FLAG_DRAWABLESELECTEDSTATE, null, null, null, null, Theme.key_location_actionPressedBackground));
 
         themeDescriptions.add(new ThemeDescription(searchAreaButton, ThemeDescription.FLAG_TEXTCOLOR, null, null, null, null, Theme.key_location_actionActiveIcon));
         themeDescriptions.add(new ThemeDescription(searchAreaButton, ThemeDescription.FLAG_BACKGROUNDFILTER, null, null, null, null, Theme.key_location_actionBackground));

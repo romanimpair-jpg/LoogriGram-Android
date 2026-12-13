@@ -186,6 +186,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
     public static final int LAYOUT_TYPE_MUSIC = 3;
     public static final int LAYOUT_TYPE_DOCUMENTS = 4;
     // LoogriGram: LAYOUT_TYPE_CONTACTS (5) was the address book tab.
+    public static final int LAYOUT_TYPE_LOCATION = 6;
     public static final int LAYOUT_TYPE_POLL = 9;
     // LoogriGram: 12 was LAYOUT_TYPE_TODO, creating a to-do list (Premium's).
     public static final int LAYOUT_TYPE_STICKERS = 13;
@@ -230,7 +231,8 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
 
     public boolean canOpenPreview = false;
     private boolean isSoundPicker = false;
-    // LoogriGram: the three location-picker modes are gone with the map, and
+    // LoogriGram: the story, Business and article location pickers are gone with
+    // those features (a poll answer's location still uses locationLayout), and
     // the story media and story audio pickers (setStories, setStoryMediaPicker,
     // setStoryAudioPicker) with stories.
     private ImageUpdater.AvatarFor setAvatarFor;
@@ -950,6 +952,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
     private ChatAttachAlertPhotoLayout photoLayout;
     private ChatAttachAlertAudioLayout audioLayout;
     private ChatAttachAlertPollLayout pollLayout;
+    private ChatAttachAlertLocationLayout locationLayout;
     private ChatAttachAlertDocumentLayout documentLayout;
     private ChatAttachAlertPhotoLayoutPreview photoPreviewLayout;
     public ChatAttachAlertColorsLayout colorsLayout;
@@ -1691,7 +1694,9 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
                     int h = (actionBarType != 0 ? ActionBar.getCurrentActionBarHeight() : backgroundPaddingTop);
                     if (actionBarType != 2 && top + backgroundPaddingTop < h) {
                         float toMove = offset;
-                        if (layout == pollLayout) {
+                        if (layout == locationLayout) {
+                            toMove += dp(11);
+                        } else if (layout == pollLayout) {
                             toMove -= dp(3);
                         } else {
                             toMove += dp(4);
@@ -1732,7 +1737,9 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
                         }
                     } else {
                         float toMove = offset;
-                        if (layout == pollLayout) {
+                        if (layout == locationLayout) {
+                            toMove += dp(11);
+                        } else if (layout == pollLayout) {
                             toMove -= dp(3);
                         } else {
                             toMove += dp(4);
@@ -1845,7 +1852,9 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
                         }
                     } else if (top + backgroundPaddingTop < h) {
                         float toMove = offset;
-                        if (layout == pollLayout) {
+                        if (layout == locationLayout) {
+                            toMove += dp(11);
+                        } else if (layout == pollLayout) {
                             toMove -= dp(3);
                         } else {
                             toMove += dp(4);
@@ -2676,10 +2685,13 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
                 // with the address book. A contact card received in a chat can
                 // still be viewed and forwarded.
                 } else if (num == 6) {
-                    // LoogriGram: Location opens the chooser - current location, live
-                    // location, and in time the maps apps and LoogriGram's own map
-                    // (the user, 2026-12-13).
-                    if (baseFragment instanceof ChatActivity) {
+                    // LoogriGram: in a chat Location opens the chooser - current location,
+                    // live location, the maps apps in time and LoogriGram's own map (the
+                    // user, 2026-12-13); for a poll answer it picks the point on the map
+                    // right here, as upstream did.
+                    if (isPollAttach) {
+                        openLocationLayout();
+                    } else if (baseFragment instanceof ChatActivity) {
                         final ChatActivity chatActivity = (ChatActivity) baseFragment;
                         dismiss(true);
                         LoogriGramLocationChooser.show(chatActivity);
@@ -4108,6 +4120,8 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
             newId = LAYOUT_TYPE_MUSIC;
         } else if (layout == documentLayout) {
             newId = LAYOUT_TYPE_DOCUMENTS;
+        } else if (layout == locationLayout) {
+            newId = LAYOUT_TYPE_LOCATION;
         } else if (layout == pollLayout) {
             newId = LAYOUT_TYPE_POLL;
         } else if (layout == colorsLayout) {
@@ -4204,7 +4218,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
         }
         int index = containerView.indexOfChild(currentAttachLayout);
         if (nextAttachLayout.getParent() != containerView) {
-            containerView.addView(nextAttachLayout, index + 1, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+            containerView.addView(nextAttachLayout, nextAttachLayout == locationLayout ? index : index + 1, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
         }
 
         Runnable onEnd = () -> {
@@ -4352,7 +4366,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
             }
 
             final int menuWidth;
-            if (newId == LAYOUT_TYPE_PHOTO || layout instanceof ChatAttachAlertBotWebViewLayout) {
+            if (newId == LAYOUT_TYPE_PHOTO || newId == LAYOUT_TYPE_LOCATION || layout instanceof ChatAttachAlertBotWebViewLayout) {
                 menuWidth = dp(46);
             } else if (newId == LAYOUT_TYPE_DOCUMENTS) {
                 menuWidth = dp(84);
@@ -4406,7 +4420,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
         float isGray = 0;
         for (ListAnimator.Entry<Long> entry : animatorCurrentVisibleLayout) {
             long id = entry.item;
-            if (id == LAYOUT_TYPE_PHOTO || id == LAYOUT_TYPE_MUSIC || id == LAYOUT_TYPE_DOCUMENTS || id == LAYOUT_TYPE_POLL) {
+            if (id == LAYOUT_TYPE_PHOTO || id == LAYOUT_TYPE_MUSIC || id == LAYOUT_TYPE_DOCUMENTS || id == LAYOUT_TYPE_LOCATION || id == LAYOUT_TYPE_POLL) {
                 isGray += entry.getVisibility();
             }
         }
@@ -5912,8 +5926,9 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
                 if (pollAllowedLayouts == 0 || BitwiseUtils.hasFlag(pollAllowedLayouts, 1 << LAYOUT_TYPE_MUSIC)) {
                     musicButton = buttonsCount++;
                 }
-                // LoogriGram: no Location button for a poll answer - the chooser
-                // sends a message rather than attaching to the poll.
+                if (pollAllowedLayouts == 0 || BitwiseUtils.hasFlag(pollAllowedLayouts, 1 << LAYOUT_TYPE_LOCATION)) {
+                    locationButton = buttonsCount++;
+                }
                 if (pollAllowedLayouts == 0 || BitwiseUtils.hasFlag(pollAllowedLayouts, 1 << LAYOUT_TYPE_LINK)) {
                     linksButton = buttonsCount++;
                 }
@@ -6018,6 +6033,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
         }
         audioLayout = null;
         pollLayout = null;
+        locationLayout = null;
         documentLayout = null;
         for (int a = 1; a < layouts.length; a++) {
             if (layouts[a] == null) {
@@ -6183,6 +6199,22 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
 
     public void setAudioSelectDelegate(ChatAttachAlertAudioLayout.AudioSelectDelegate audioSelectDelegate) {
         this.audioSelectDelegate = audioSelectDelegate;
+    }
+
+    private ChatAttachAlertLocationLayout.LocationActivityDelegate locationActivityDelegate;
+
+    public void setLocationActivityDelegate(ChatAttachAlertLocationLayout.LocationActivityDelegate locationActivityDelegate) {
+        this.locationActivityDelegate = locationActivityDelegate;
+    }
+
+    private void openLocationLayout() {
+        if (locationLayout == null) {
+            layouts[5] = locationLayout = new ChatAttachAlertLocationLayout(this, getContext(), resourcesProvider);
+            if (locationActivityDelegate != null) {
+                locationLayout.setDelegate(locationActivityDelegate);
+            }
+        }
+        showLayout(locationLayout);
     }
 
     public void setDocumentsDelegate(ChatAttachAlertDocumentLayout.DocumentSelectActivityDelegate documentsDelegate) {
