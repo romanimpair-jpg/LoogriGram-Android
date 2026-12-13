@@ -16,8 +16,6 @@ import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
-import android.location.Address;
-import android.location.Geocoder;
 import android.location.Location;
 import android.text.Layout;
 import android.text.SpannableString;
@@ -30,7 +28,6 @@ import android.widget.FrameLayout;
 import android.widget.TextView;
 
 import org.telegram.messenger.AndroidUtilities;
-import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.ContactsController;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.Emoji;
@@ -43,7 +40,6 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
-import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.SimpleTextView;
@@ -55,8 +51,6 @@ import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.LoadingSpan;
 import org.telegram.ui.LocationActivity;
 
-import java.util.HashSet;
-import java.util.List;
 
 public class SharingLiveLocationCell extends FrameLayout {
 
@@ -171,67 +165,16 @@ public class SharingLiveLocationCell extends FrameLayout {
         distanceTextView.setText(address);
     }
 
-    private boolean loading;
-    private double lastLat, lastLong;
     private SpannableString loadingString;
-    private CharSequence lastName = "";
+    // LoogriGram: a place with no sender to name is shown as its coordinates.
+    // Upstream asked Android's Geocoder for the town, which on a phone with
+    // Google's services sends the coordinates to Google.
     private CharSequence getName(double lat, double _long) {
-        if (loading) {
-            return lastName;
-        }
-        if (Math.abs(lastLat - lat) > 0.000001d || Math.abs(lastLong - _long) > 0.000001d || TextUtils.isEmpty(lastName)) {
-            loading = true;
-            Utilities.globalQueue.postRunnable(() -> {
-                try {
-                    Geocoder geocoder = new Geocoder(ApplicationLoader.applicationContext, LocaleController.getInstance().getCurrentLocale());
-                    List<Address> addresses = geocoder.getFromLocation(lat, _long, 1);
-                    if (addresses.isEmpty()) {
-                        lastName = LocationController.detectOcean(_long, lat);
-                        if (lastName == null) {
-                            lastName = "";
-                        } else {
-                            lastName = "🌊 " + lastName;
-                        }
-                    } else {
-                        Address addr = addresses.get(0);
-
-                        StringBuilder sb = new StringBuilder();
-
-                        HashSet<String> parts = new HashSet<>();
-                        parts.add(addr.getSubAdminArea());
-                        parts.add(addr.getAdminArea());
-                        parts.add(addr.getLocality());
-                        parts.add(addr.getCountryName());
-                        for (String part : parts) {
-                            if (TextUtils.isEmpty(part)) {
-                                continue;
-                            }
-                            if (sb.length() > 0) {
-                                sb.append(", ");
-                            }
-                            sb.append(part);
-                        }
-                        lastName = sb.toString();
-                        String emoji = LocationController.countryCodeToEmoji(addr.getCountryCode());
-                        if (emoji != null && Emoji.getEmojiDrawable(emoji) != null) {
-                            lastName = emoji + " " + lastName;
-                        }
-                    }
-                } catch (Exception ignore) {}
-                AndroidUtilities.runOnUIThread(() -> {
-                    lastLat = lat;
-                    lastLong = _long;
-                    loading = false;
-                    lastName = Emoji.replaceEmoji(lastName, nameTextView.getPaint().getFontMetricsInt(), false);
-                    nameTextView.setText(lastName);
-                });
-            });
-        }
-        return lastName;
+        return LocationActivity.formatCoordinates(lat, _long);
     }
 
 
-    public void setDialog(MessageObject messageObject, Location userLocation, boolean userLocationDenied) {
+    public void setDialog(MessageObject messageObject, Location userLocation) {
         if (messageObject != null && messageObject.messageOwner != null && messageObject.messageOwner.local_id == -1) {
             Drawable drawable = getResources().getDrawable(R.drawable.pin);
             drawable.setColorFilter(new PorterDuffColorFilter(getThemedColor(Theme.key_location_sendLocationIcon), PorterDuff.Mode.MULTIPLY));
@@ -324,10 +267,10 @@ public class SharingLiveLocationCell extends FrameLayout {
                 distanceTextView.setText(LocaleController.formatDistance(distance, 0));
             }
         } else {
+            // LoogriGram: the distance appears once the user has located themselves
+            // with the map's location button; until then there is nothing to wait for.
             if (address != null) {
                 distanceTextView.setText(address);
-            } else if (!userLocationDenied) {
-                distanceTextView.setText(LocaleController.getString(R.string.Loading));
             } else {
                 distanceTextView.setText("");
             }

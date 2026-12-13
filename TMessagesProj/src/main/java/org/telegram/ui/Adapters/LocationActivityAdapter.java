@@ -12,7 +12,6 @@ import android.content.Context;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.location.Location;
-import android.text.TextUtils;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -32,18 +31,15 @@ import org.telegram.ui.Cells.LocationPoweredCell;
 import org.telegram.ui.Cells.SendLocationCell;
 import org.telegram.ui.Cells.ShadowSectionCell;
 import org.telegram.ui.Cells.SharingLiveLocationCell;
-import org.telegram.ui.Components.ChatAttachAlertLocationLayout;
 import org.telegram.ui.Components.CombinedDrawable;
 import org.telegram.ui.Components.RecyclerListView;
-import org.telegram.ui.Components.SharedMediaLayout;
 import org.telegram.ui.LocationActivity;
 
 import java.util.ArrayList;
-import java.util.Locale;
 
 import androidx.recyclerview.widget.RecyclerView;
 
-public class LocationActivityAdapter extends BaseLocationAdapter implements LocationController.LocationFetchCallback {
+public class LocationActivityAdapter extends BaseLocationAdapter {
 
     private int currentAccount = UserConfig.selectedAccount;
     private Context mContext;
@@ -51,69 +47,31 @@ public class LocationActivityAdapter extends BaseLocationAdapter implements Loca
     private SendLocationCell sendLocationCell;
     private Location gpsLocation;
     private Location customLocation;
-    private String overrideAddressName;
-    private String addressName;
-    private Location previousFetchedLocation;
     private int locationType;
     private long dialogId;
     private int shareLiveLocationPotistion = -1;
     private MessageObject currentMessageObject;
     private TLRPC.TL_channelLocation chatLocation;
     private ArrayList<LocationActivity.LiveLocation> currentLiveLocations = new ArrayList<>();
-    private boolean fetchingLocation;
     private boolean needEmptyView;
 
     private Runnable updateRunnable;
     private final Theme.ResourcesProvider resourcesProvider;
 
     public boolean animated = true;
-    public TLRPC.TL_messageMediaVenue city, street;
     public boolean isPollAttach;
 
-    public void setAddressNameOverride(String address) {
-        overrideAddressName = address;
-        updateCell();
-    }
-
-    private boolean fromStories;
-
-    public LocationActivityAdapter(Context context, int type, long did, boolean emptyView, Theme.ResourcesProvider resourcesProvider, boolean stories, boolean fromStories, boolean biz) {
-        super(stories, biz);
-        this.fromStories = fromStories;
+    // LoogriGram: no story, Business or group-picking modes (the features are
+    // gone), no address lookup and no "location denied" state - the list is
+    // the same whether or not the app may read the location, which it does
+    // only when the user taps for it.
+    public LocationActivityAdapter(Context context, int type, long did, boolean emptyView, Theme.ResourcesProvider resourcesProvider) {
+        super();
         mContext = context;
         locationType = type;
         dialogId = did;
         needEmptyView = emptyView;
         this.resourcesProvider = resourcesProvider;
-    }
-
-    private SharedMediaLayout sharedMediaLayout;
-    private boolean sharedMediaLayoutVisible;
-    public void setSharedMediaLayout(SharedMediaLayout layout) {
-        this.sharedMediaLayout = layout;
-    }
-
-    public boolean setSharedMediaLayoutVisible(boolean sharedMediaLayoutVisible) {
-        if (this.sharedMediaLayoutVisible != sharedMediaLayoutVisible) {
-            this.sharedMediaLayoutVisible = sharedMediaLayoutVisible;
-            notifyDataSetChanged();
-            return true;
-        }
-        return false;
-    }
-
-    private boolean myLocationDenied = false;
-    private boolean askingForMyLocation = false;
-    public void setMyLocationDenied(boolean myLocationDenied, boolean askingForLocation) {
-        if (this.myLocationDenied == myLocationDenied && this.askingForMyLocation == askingForLocation)
-            return;
-        this.myLocationDenied = myLocationDenied;
-        this.askingForMyLocation = askingForLocation;
-        if (askingForMyLocation) {
-            city = null;
-            street = null;
-        }
-        notifyDataSetChanged();
     }
 
     public void setOverScrollHeight(int value) {
@@ -137,9 +95,6 @@ public class LocationActivityAdapter extends BaseLocationAdapter implements Loca
     public void setGpsLocation(Location location) {
         boolean notSet = gpsLocation == null;
         gpsLocation = location;
-        if (customLocation == null) {
-            fetchLocationAddress();
-        }
         if (notSet && shareLiveLocationPotistion > 0) {
             notifyItemChanged(shareLiveLocationPotistion);
         }
@@ -167,7 +122,6 @@ public class LocationActivityAdapter extends BaseLocationAdapter implements Loca
 
     public void setCustomLocation(Location location) {
         customLocation = location;
-        fetchLocationAddress();
         updateCell();
     }
 
@@ -194,138 +148,29 @@ public class LocationActivityAdapter extends BaseLocationAdapter implements Loca
 
     private void updateCell() {
         if (sendLocationCell != null) {
-            if (locationType == ChatAttachAlertLocationLayout.LOCATION_TYPE_BIZ) {
-                String address = "";
-                if (!TextUtils.isEmpty(overrideAddressName)) {
-                    address = overrideAddressName;
-                } else if (!TextUtils.isEmpty(addressName)) {
-                    address = addressName;
-                } else if (fetchingLocation) {
-                    address = LocaleController.getString(R.string.Loading);
-                } else {
-                    address = LocaleController.getString(R.string.UnknownLocation);
-                }
-                sendLocationCell.setText(LocaleController.getString(R.string.SetThisLocation), address);
-                sendLocationCell.setHasLocation(true);
-            } else if (locationType == LocationActivity.LOCATION_TYPE_GROUP || customLocation != null) {
-                String address = "";
-                if (!TextUtils.isEmpty(overrideAddressName)) {
-                    address = overrideAddressName;
-                } else if (!TextUtils.isEmpty(addressName)) {
-                    address = addressName;
-                } else if (customLocation == null && gpsLocation == null || fetchingLocation) {
-                    address = LocaleController.getString(R.string.Loading);
-                } else if (customLocation != null) {
-                    address = String.format(Locale.US, "(%f,%f)", customLocation.getLatitude(), customLocation.getLongitude());
-                } else if (gpsLocation != null) {
-                    address = String.format(Locale.US, "(%f,%f)", gpsLocation.getLatitude(), gpsLocation.getLongitude());
-                } else if (!myLocationDenied) {
-                    address = LocaleController.getString(R.string.Loading);
-                }
+            if (customLocation != null) {
+                // LoogriGram: the pin is named by its coordinates. Upstream looked its
+                // address up with Android's Geocoder, which on a phone with Google's
+                // services sends the point to Google.
+                String address = LocationActivity.formatCoordinates(customLocation.getLatitude(), customLocation.getLongitude());
                 if (isPollAttach) {
                     sendLocationCell.setText(LocaleController.getString(R.string.AttachSelectedLocation), address);
-                } else if (locationType == LocationActivity.LOCATION_TYPE_GROUP) {
-                    sendLocationCell.setText(LocaleController.getString(R.string.ChatSetThisLocation), address);
                 } else {
                     sendLocationCell.setText(LocaleController.getString(R.string.SendSelectedLocation), address);
                 }
                 sendLocationCell.setHasLocation(true);
+            } else if (gpsLocation != null) {
+                sendLocationCell.setText(LocaleController.getString(R.string.SendLocation), LocaleController.formatString(R.string.AccurateTo, LocaleController.formatPluralString("Meters", (int) gpsLocation.getAccuracy())));
+                sendLocationCell.setHasLocation(true);
             } else {
-                if (gpsLocation != null) {
-                    sendLocationCell.setText(LocaleController.getString(R.string.SendLocation), LocaleController.formatString(R.string.AccurateTo, LocaleController.formatPluralString("Meters", (int) gpsLocation.getAccuracy())));
-                    sendLocationCell.setHasLocation(true);
-                } else {
-                    sendLocationCell.setText(LocaleController.getString(R.string.SendLocation), myLocationDenied ? "" : LocaleController.getString(R.string.Loading));
-                    sendLocationCell.setHasLocation(!myLocationDenied);
-                }
+                sendLocationCell.setText(LocaleController.getString(R.string.SendLocation), "");
+                sendLocationCell.setHasLocation(false);
             }
-        }
-    }
-
-    public String getAddressName() {
-        return addressName;
-    }
-
-    @Override
-    public void onLocationAddressAvailable(String address, String displayAddress, TLRPC.TL_messageMediaVenue city, TLRPC.TL_messageMediaVenue street, Location location) {
-        fetchingLocation = false;
-        previousFetchedLocation = location;
-        if (locationType == ChatAttachAlertLocationLayout.LOCATION_TYPE_BIZ) {
-            addressName = displayAddress;
-        } else {
-            addressName = address;
-        }
-
-        if ((locationType == ChatAttachAlertLocationLayout.LOCATION_TYPE_STORY) && askingForMyLocation) {
-            this.city = null;
-            this.street = null;
-        }
-
-        boolean wasStreet = this.street != null;
-        if (locationType == ChatAttachAlertLocationLayout.LOCATION_TYPE_STORY) {
-            this.city = city;
-            this.street = street;
-            if (wasStreet == (this.street == null)) {
-                notifyItemChanged(1);
-                if (this.street == null) {
-                    notifyItemRemoved(2);
-                } else {
-                    notifyItemInserted(2);
-                }
-            } else {
-                notifyItemRangeChanged(1, 2);
-            }
-        } else {
-            updateCell();
         }
     }
 
     protected void onDirectionClick() {
 
-    }
-
-    public void fetchLocationAddress() {
-        if (locationType == ChatAttachAlertLocationLayout.LOCATION_TYPE_BIZ) {
-            Location location;
-            if (customLocation != null) {
-                location = customLocation;
-            } else if (gpsLocation != null) {
-                location = gpsLocation;
-            } else {
-                return;
-            }
-            fetchingLocation = true;
-            updateCell();
-            LocationController.fetchLocationAddress(location, biz ? LocationController.TYPE_BIZ : 0, this);
-        } else if (locationType == LocationActivity.LOCATION_TYPE_GROUP) {
-            Location location;
-            if (customLocation != null) {
-                location = customLocation;
-            } else if (gpsLocation != null) {
-                location = gpsLocation;
-            } else {
-                return;
-            }
-            if (previousFetchedLocation == null || previousFetchedLocation.distanceTo(location) > 100) {
-                addressName = null;
-            }
-            fetchingLocation = true;
-            updateCell();
-            LocationController.fetchLocationAddress(location, this);
-        } else {
-            Location location;
-            if (customLocation != null) {
-                location = customLocation;
-            } else {
-                return;
-            }
-            if (previousFetchedLocation == null || previousFetchedLocation.distanceTo(location) > 20) {
-                addressName = null;
-            }
-            fetchingLocation = true;
-            updateCell();
-            LocationController.fetchLocationAddress(location, stories ? LocationController.TYPE_STORY : 0, this);
-        }
     }
 
     @Override
@@ -335,36 +180,25 @@ public class LocationActivityAdapter extends BaseLocationAdapter implements Loca
             count = 2;
         } else if (locationType == LocationActivity.LOCATION_TYPE_GROUP_VIEW) {
             count = 2;
-        } else if (locationType == LocationActivity.LOCATION_TYPE_GROUP) {
-            count = 2;
-        } else if (biz) {
-            count = 2;
         } else if (currentMessageObject != null) {
-            count = 2 + (currentLiveLocations.isEmpty() ? (fromStories ? 0 : 1) : currentLiveLocations.size() + 3);
+            count = 2 + (currentLiveLocations.isEmpty() ? 1 : currentLiveLocations.size() + 3);
         } else if (locationType == LocationActivity.LOCATION_TYPE_LIVE) {
             LocationController.SharingLocationInfo currentInfo = LocationController.getInstance(currentAccount).getSharingLocationInfo(dialogId);
             count = 2 + currentLiveLocations.size() + (currentInfo != null && currentInfo.period != 0x7FFFFFFF ? 1 : 0);
         } else {
-            if (searching || !searched || places.isEmpty()) {
-                count = 6;
-                if (locationType == LocationActivity.LOCATION_TYPE_SEND) {
-                    count = 5;
-                } else if (locationType == ChatAttachAlertLocationLayout.LOCATION_TYPE_STORY) {
-                    count = 5 + (this.street != null ? 1 : 0);
-                }
-                count += (!myLocationDenied && (searching || !searched) ? 2 : 0) + (needEmptyView ? 1 : 0) - (myLocationDenied ? 2 : 0);
+            // LoogriGram: nearby places only once the user asked for them - "Places
+            // in this area" or the search field; until then the list ends after the
+            // send rows instead of showing placeholders for a search that never runs.
+            if (!searched) {
+                count = locationType == LocationActivity.LOCATION_TYPE_SEND_WITH_LIVE ? 3 : 2;
+                count += needEmptyView ? 1 : 0;
+            } else if (searching || places.isEmpty()) {
+                count = locationType == LocationActivity.LOCATION_TYPE_SEND ? 5 : 6;
+                count += (searching ? 2 : 0) + (needEmptyView ? 1 : 0);
             } else {
-                count = 5;
-                if (locationType == LocationActivity.LOCATION_TYPE_SEND_WITH_LIVE) {
-                    count = 6;
-                } else if (locationType == ChatAttachAlertLocationLayout.LOCATION_TYPE_STORY) {
-                    count = 5;// + (this.street != null ? 1 : 0);
-                }
-                count += locations.size() + places.size() + (needEmptyView ? 1 : 0);
+                count = locationType == LocationActivity.LOCATION_TYPE_SEND_WITH_LIVE ? 6 : 5;
+                count += places.size() + (needEmptyView ? 1 : 0);
             }
-        }
-        if (sharedMediaLayout != null && sharedMediaLayoutVisible) {
-            count++;
         }
         return count;
     }
@@ -423,7 +257,7 @@ public class LocationActivityAdapter extends BaseLocationAdapter implements Loca
                 break;
             }
             case VIEW_TYPE_SHARING:
-                view = new SharingLiveLocationCell(mContext, true, locationType == LocationActivity.LOCATION_TYPE_GROUP || locationType == LocationActivity.LOCATION_TYPE_GROUP_VIEW || locationType == 3 ? 16 : 54, resourcesProvider);
+                view = new SharingLiveLocationCell(mContext, true, locationType == LocationActivity.LOCATION_TYPE_GROUP_VIEW || locationType == 3 ? 16 : 54, resourcesProvider);
                 break;
             case VIEW_TYPE_DIRECTION: {
                 LocationDirectionCell cell = new LocationDirectionCell(mContext, resourcesProvider);
@@ -439,15 +273,6 @@ public class LocationActivityAdapter extends BaseLocationAdapter implements Loca
                 // view.setBackgroundDrawable(combinedDrawable);
                 break;
             }
-            case VIEW_TYPE_STORY_LOCATION: {
-                LocationCell locationCell2 = new LocationCell(mContext, false, resourcesProvider);
-                locationCell2.setAllowTextAnimation(true);
-                view = locationCell2;
-                break;
-            }
-            case VIEW_TYPE_SHARED_STORIES:
-                view = sharedMediaLayout;
-                break;
             case VIEW_TYPE_EMPTY:
             default: {
                 view = new View(mContext);
@@ -469,8 +294,6 @@ public class LocationActivityAdapter extends BaseLocationAdapter implements Loca
     public static final int VIEW_TYPE_DIRECTION = 9;
     public static final int VIEW_TYPE_SHADOW = 10;
     public static final int VIEW_TYPE_EMPTY = 11;
-    public static final int VIEW_TYPE_STORY_LOCATION = 12;
-    public static final int VIEW_TYPE_SHARED_STORIES = 13;
 
     @Override
     public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
@@ -500,31 +323,12 @@ public class LocationActivityAdapter extends BaseLocationAdapter implements Loca
             case VIEW_TYPE_LOCATION: {
                 LocationCell cell = (LocationCell) holder.itemView;
 
-                if (locationType == 0) {
-                    position -= 4;
-                } else if (locationType == ChatAttachAlertLocationLayout.LOCATION_TYPE_STORY || locationType == ChatAttachAlertLocationLayout.LOCATION_TYPE_BIZ) {
-                    position -= 4;
-                    if (this.street != null) {
-                        position--;
-                    }
-                } else {
-                    position -= 5;
-                }
-                boolean shouldHave = searched && (locationType != ChatAttachAlertLocationLayout.LOCATION_TYPE_STORY || !searching);
+                position -= locationType == 0 ? 4 : 5;
                 TLRPC.TL_messageMediaVenue place = null;
-                int p = position;
-                if (shouldHave) {
-                    if (position >= 0 && position < locations.size()) {
-                        place = locations.get(position);
-                        p = 2;
-                    } else {
-                        position -= locations.size();
-                        if (position >= 0 && position < places.size()) {
-                            place = places.get(position);
-                        }
-                    }
+                if (searched && position >= 0 && position < places.size()) {
+                    place = places.get(position);
                 }
-                cell.setLocation(place, p, true);
+                cell.setLocation(place, position, true);
                 break;
             }
             case VIEW_TYPE_LOADING:
@@ -542,11 +346,11 @@ public class LocationActivityAdapter extends BaseLocationAdapter implements Loca
             case VIEW_TYPE_SHARING:
                 SharingLiveLocationCell locationCell = (SharingLiveLocationCell) holder.itemView;
                 if (locationType == LocationActivity.LOCATION_TYPE_LIVE_VIEW) {
-                    locationCell.setDialog(currentMessageObject, gpsLocation, myLocationDenied);
+                    locationCell.setDialog(currentMessageObject, gpsLocation);
                 } else if (chatLocation != null) {
                     locationCell.setDialog(dialogId, chatLocation);
                 } else if (currentMessageObject != null && position == 1) {
-                    locationCell.setDialog(currentMessageObject, gpsLocation, myLocationDenied);
+                    locationCell.setDialog(currentMessageObject, gpsLocation);
                 } else {
                     int index = position - (currentMessageObject != null ? 5 : 2);
                     LocationController.SharingLocationInfo currentInfo = LocationController.getInstance(currentAccount).getSharingLocationInfo(dialogId);
@@ -560,41 +364,13 @@ public class LocationActivityAdapter extends BaseLocationAdapter implements Loca
                 break;
             case VIEW_TYPE_EMPTY:
                 View emptyView = holder.itemView;
-                emptyView.setBackgroundColor(Theme.getColor(myLocationDenied ? Theme.key_dialogBackgroundGray : Theme.key_dialogBackground, resourcesProvider));
-                break;
-            case VIEW_TYPE_STORY_LOCATION:
-                LocationCell cell = (LocationCell) holder.itemView;
-                if (askingForMyLocation) {
-                    cell.setLocation(null, 2, position == 1 && this.street != null);
-                } else {
-                    if (position == 1) {
-                        cell.setLocation(city, null, 2, this.street != null, animated);
-                    } else {
-                        cell.setLocation(street, null, 2, false, animated);
-                    }
-                }
+                emptyView.setBackgroundColor(Theme.getColor(Theme.key_dialogBackground, resourcesProvider));
                 break;
         }
     }
 
     public Object getItem(int i) {
-        if (locationType == LocationActivity.LOCATION_TYPE_GROUP) {
-            if (addressName == null) {
-                return null;
-            } else {
-                TLRPC.TL_messageMediaVenue venue = new TLRPC.TL_messageMediaVenue();
-                venue.address = addressName;
-                venue.geo = new TLRPC.TL_geoPoint();
-                if (customLocation != null) {
-                    venue.geo.lat = customLocation.getLatitude();
-                    venue.geo._long = customLocation.getLongitude();
-                } else if (gpsLocation != null) {
-                    venue.geo.lat = gpsLocation.getLatitude();
-                    venue.geo._long = gpsLocation.getLongitude();
-                }
-                return venue;
-            }
-        } else if (currentMessageObject != null) {
+        if (currentMessageObject != null) {
             if (i == 1) {
                 return currentMessageObject;
             } else if (i > 4 && i < places.size() + 4) {
@@ -614,15 +390,6 @@ public class LocationActivityAdapter extends BaseLocationAdapter implements Loca
             if (i > 4 && i < places.size() + 5) {
                 return places.get(i - 5);
             }
-        } else if (locationType == ChatAttachAlertLocationLayout.LOCATION_TYPE_STORY) {
-            int x = this.street == null ? 3 : 4;
-            if (i > x && i < locations.size() + (x + 1)) {
-                return locations.get(i - (x + 1));
-            }
-            x += locations.size();
-            if (i > x && i < places.size() + (x + 1)) {
-                return places.get(i - (x + 1));
-            }
         } else {
             if (i > 3 && i < places.size() + 4) {
                 return places.get(i - 4);
@@ -633,9 +400,6 @@ public class LocationActivityAdapter extends BaseLocationAdapter implements Loca
 
     @Override
     public int getItemViewType(int position) {
-        if (position == getItemCount() - 1 && sharedMediaLayout != null && sharedMediaLayoutVisible) {
-            return VIEW_TYPE_SHARED_STORIES;
-        }
         if (position == 0) {
             return VIEW_TYPE_PADDING;
         }
@@ -647,9 +411,6 @@ public class LocationActivityAdapter extends BaseLocationAdapter implements Loca
         }
         if (locationType == LocationActivity.LOCATION_TYPE_GROUP_VIEW) {
             return VIEW_TYPE_SHARING;
-        }
-        if (locationType == LocationActivity.LOCATION_TYPE_GROUP) {
-            return VIEW_TYPE_SEND_LOCATION;
         }
         LocationController.SharingLocationInfo currentInfo = null;
         if (locationType == LocationActivity.LOCATION_TYPE_LIVE || locationType == LocationActivity.LOCATION_TYPE_SEND_WITH_LIVE) {
@@ -702,7 +463,7 @@ public class LocationActivityAdapter extends BaseLocationAdapter implements Loca
             } else if (position == 4) {
                 return VIEW_TYPE_HEADER;
             } else if (searching || places.isEmpty() || !searched) {
-                if (position <= 4 + 3 && (searching || !searched) && !myLocationDenied)
+                if (position <= 4 + 3 && (searching || !searched))
                     return VIEW_TYPE_LOCATION;
                 return VIEW_TYPE_LOADING;
             } else if (position == places.size() + 5) {
@@ -710,27 +471,15 @@ public class LocationActivityAdapter extends BaseLocationAdapter implements Loca
             }
         } else {
             int i = 4;
-            int placesCount = places.size() + locations.size();
-            if (locationType == ChatAttachAlertLocationLayout.LOCATION_TYPE_STORY) {
-                if (position == 1) {
-                    return VIEW_TYPE_STORY_LOCATION;
-                }
-                if (this.street != null) {
-                    if (position == LocationActivity.LOCATION_TYPE_LIVE) {
-                        return VIEW_TYPE_STORY_LOCATION;
-                    }
-                    position--;
-                    i--;
-                }
-            }
+            int placesCount = places.size();
             if (position == 1) {
                 return VIEW_TYPE_SEND_LOCATION;
             } else if (position == 2) {
                 return VIEW_TYPE_SHADOW;
             } else if (position == 3) {
                 return VIEW_TYPE_HEADER;
-            } else if (searching || places.isEmpty() && locations.isEmpty()) {
-                if (position <= 3 + 3 && (searching || !searched) && !myLocationDenied)
+            } else if (searching || places.isEmpty()) {
+                if (position <= 3 + 3 && (searching || !searched))
                     return VIEW_TYPE_LOCATION;
                 return VIEW_TYPE_LOADING;
             } else if (position == placesCount + i) {
@@ -746,7 +495,7 @@ public class LocationActivityAdapter extends BaseLocationAdapter implements Loca
         if (viewType == VIEW_TYPE_LIVE_LOCATION) {
             return !(LocationController.getInstance(currentAccount).getSharingLocationInfo(dialogId) == null && gpsLocation == null);
         }
-        return viewType == VIEW_TYPE_SEND_LOCATION || viewType == VIEW_TYPE_LOCATION || viewType == VIEW_TYPE_SHARING || viewType == VIEW_TYPE_STORY_LOCATION || viewType == VIEW_TYPE_DELETE_LIVE_LOCATION;
+        return viewType == VIEW_TYPE_SEND_LOCATION || viewType == VIEW_TYPE_LOCATION || viewType == VIEW_TYPE_SHARING || viewType == VIEW_TYPE_DELETE_LIVE_LOCATION;
     }
 
     private int getThemedColor(int key) {
