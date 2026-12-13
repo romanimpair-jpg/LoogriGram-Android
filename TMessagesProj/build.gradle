@@ -111,6 +111,12 @@ dependencies {
     implementation 'com.google.code.gson:gson:2.11.0'
     implementation 'com.google.guava:guava:31.1-android'
 
+    // LoogriGram: the map (2026-12-13, the user's OpenStreetMap map in place of
+    // Google Maps; see OsmMapsProvider). osmdroid, Apache-2.0, pinned to its
+    // last release - the project was archived in 2024. No dependencies of its
+    // own and no permissions in its manifest; aar SHA-256 2cbec2a2a1a671a76849
+    // 897748080079a3158a7a4c8554b86f2c75860f91046a, checked 2026-12-13.
+    implementation 'org.osmdroid:osmdroid-android:6.1.20'
 
     implementation 'com.googlecode.mp4parser:isoparser:1.0.6'
     implementation 'com.stripe:stripe-android:2.0.2'

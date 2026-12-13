@@ -72,6 +72,7 @@ public class ApplicationLoader extends Application {
     public static volatile long mainInterfacePausedStageQueueTime;
 
     private static PushListenerController.IPushListenerServiceProvider pushProvider;
+    private static IMapsProvider mapsProvider;
     private static ILocationServiceProvider locationServiceProvider;
 
     @Override
@@ -92,10 +93,15 @@ public class ApplicationLoader extends Application {
         return new NoLocationServiceProvider();
     }
 
-    // LoogriGram: there was a map provider here, and for a while it answered
-    // null. Nothing renders a map any more - the screens that did are deleted -
-    // so a received location opens in whatever maps app the phone has, through
-    // a geo: intent. See AndroidUtilities.openLocationExternally.
+    // LoogriGram: the map screens' map is LoogriGram's own OpenStreetMap one
+    // (the user, 2026-12-13); upstream's was Google Maps, which this build
+    // never ships.
+    public static IMapsProvider getMapsProvider() {
+        if (mapsProvider == null) {
+            mapsProvider = new OsmMapsProvider();
+        }
+        return mapsProvider;
+    }
 
     public static PushListenerController.IPushListenerServiceProvider getPushProvider() {
         if (pushProvider == null) {

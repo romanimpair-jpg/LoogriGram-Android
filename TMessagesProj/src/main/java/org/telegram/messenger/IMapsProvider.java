@@ -4,8 +4,6 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Point;
 import android.location.Location;
-import android.opengl.GLSurfaceView;
-import android.os.Bundle;
 import android.view.MotionEvent;
 import android.view.View;
 
@@ -14,13 +12,14 @@ import androidx.core.util.Consumer;
 
 import java.util.List;
 
+// LoogriGram: the map screens' view of a map, now drawn by OsmMapsProvider
+// alone (OpenStreetMap through osmdroid; the user, 2026-12-13). What only Google
+// Maps had is gone from the interface rather than left as no-ops: the
+// satellite and hybrid map types, JSON map styles (setDarkMode instead), the
+// built-in zoom/compass/location buttons, the maps app to install, the GL
+// surface, onCreate/onLowMemory, and camera callbacks nothing passed.
 @Keep
 public interface IMapsProvider {
-    int MAP_TYPE_NORMAL = 0,
-        MAP_TYPE_SATELLITE = 1,
-        MAP_TYPE_HYBRID = 2;
-
-    void initializeMaps(Context context);
     IMapView onCreateMapView(Context context);
     IMarkerOptions onCreateMarkerOptions();
     ICircleOptions onCreateCircleOptions();
@@ -28,27 +27,24 @@ public interface IMapsProvider {
     ICameraUpdate newCameraUpdateLatLng(LatLng latLng);
     ICameraUpdate newCameraUpdateLatLngZoom(LatLng latLng, float zoom);
     ICameraUpdate newCameraUpdateLatLngBounds(ILatLngBounds bounds, int padding);
-    IMapStyleOptions loadRawResourceStyle(Context context, int resId);
-    String getMapsAppPackageName();
-    int getInstallMapsString();
 
     interface IMap {
-        void setMapType(int mapType);
         void animateCamera(ICameraUpdate update);
-        void animateCamera(ICameraUpdate update, ICancelableCallback callback);
-        void animateCamera(ICameraUpdate update, int duration, ICancelableCallback callback);
+        void animateCamera(ICameraUpdate update, int duration);
         void moveCamera(ICameraUpdate update);
         float getMaxZoomLevel();
         float getMinZoomLevel();
+        // Shows the user's own location and reports it to the listener below.
+        // Only ever turned on after the user asked for it and Android granted
+        // the permission; nothing turns it on again by itself.
         void setMyLocationEnabled(boolean enabled);
-        IUISettings getUiSettings();
         void setOnCameraIdleListener(Runnable callback);
         void setOnCameraMoveStartedListener(OnCameraMoveStartedListener onCameraMoveStartedListener);
         CameraPosition getCameraPosition();
         void setOnMapLoadedCallback(Runnable callback);
         IProjection getProjection();
         void setPadding(int left, int top, int right, int bottom);
-        void setMapStyle(IMapStyleOptions style);
+        void setDarkMode(boolean dark);
         IMarker addMarker(IMarkerOptions markerOptions);
         void setOnMyLocationChangeListener(Consumer<Location> callback);
         void setOnMarkerClickListener(OnMarkerClickListener markerClickListener);
@@ -61,21 +57,11 @@ public interface IMapsProvider {
         void getMapAsync(Consumer<IMap> callback);
         void onResume();
         void onPause();
-        void onCreate(Bundle savedInstance);
         void onDestroy();
-        void onLowMemory();
+
         void setOnDispatchTouchEventInterceptor(ITouchInterceptor touchInterceptor);
         void setOnInterceptTouchEventInterceptor(ITouchInterceptor touchInterceptor);
         void setOnLayoutListener(Runnable callback);
-        default GLSurfaceView getGlSurfaceView() {
-            return null;
-        }
-    }
-
-    interface IUISettings {
-        void setZoomControlsEnabled(boolean enabled);
-        void setMyLocationButtonEnabled(boolean enabled);
-        void setCompassEnabled(boolean enabled);
     }
 
     interface IMarker {
@@ -94,8 +80,6 @@ public interface IMapsProvider {
         IMarkerOptions icon(Bitmap bitmap);
         IMarkerOptions icon(int resId);
         IMarkerOptions anchor(float lat, float lng);
-        IMarkerOptions title(String title);
-        IMarkerOptions snippet(String snippet);
         IMarkerOptions flat(boolean flat);
     }
 
@@ -126,8 +110,6 @@ public interface IMapsProvider {
         LatLng getCenter();
     }
 
-    interface IMapStyleOptions {}
-
     interface ICameraUpdate {}
 
     interface IProjection {
@@ -140,11 +122,6 @@ public interface IMapsProvider {
 
     interface ICallableMethod<R, A> {
         R call(A arg);
-    }
-
-    interface ICancelableCallback {
-        void onFinish();
-        void onCancel();
     }
 
     interface OnCameraMoveStartedListener {
