@@ -1,0 +1,72 @@
+From 921877e766e5ebc95dbc374a22824ae5a87ca964 Mon Sep 17 00:00:00 2001
+From: Dale Curtis <dalecurtis@chromium.org>
+Date: Wed, 11 Nov 2026 03:57:13 +0000
+Subject: [PATCH] avcodec/h264_slice: reject slices overlapping already-decoded
+ MBs
+
+When context_count == 1 (single-threaded or FF_THREAD_FRAME decoding),
+ff_h264_execute_decode_slices() runs each slice immediately with
+next_slice_idx set to mb_width * mb_height and never checks whether a
+macroblock was already decoded by an earlier slice in the current
+picture. A packet containing K repeated slices starting at the same
+first_mb_addr therefore re-decodes the frame K times (e.g. Chromium
+ClusterFuzz testcase 6290098983305216, where 41 identical 9-byte CABAC
+P-slices at first_mb_addr=2 re-decode a 4096x2336 frame 41 times).
+
+Check h->slice_table[sl->mb_x + sl->mb_y * h->mb_stride] != 0xFFFF in
+decode_slice() for both CABAC and CAVLC, logging the overlapping MB
+index. Skip er_add_slice() when the slice decoded no new macroblocks
+(and pass sl->mb_x - 1 when it partially overlapped) so repeated slice
+NALs do not corrupt the earlier slice's error status and trigger bogus
+error concealment. Use FFMAX when updating h->mb_y for context_count == 1
+so rejecting a repeated trailing slice does not regress h->mb_y under
+AV_CODEC_FLAG2_CHUNKS.
+
+Signed-off-by: Dale Curtis <dalecurtis@chromium.org>
+---
+ libavcodec/h264_slice.c | 18 +++++++++++++++++-
+ 1 file changed, 17 insertions(+), 1 deletion(-)
+
+diff --git a/libavcodec/h264_slice.c b/libavcodec/h264_slice.c
+index 8e52c7e8adbc5..47955c5b8342f 100644
+--- a/libavcodec/h264_slice.c
++++ b/libavcodec/h264_slice.c
+@@ -2780,6 +2780,14 @@ static int decode_slice(struct AVCodecContext *avctx, void *arg)
+                              sl->mb_y, ER_MB_ERROR);
+                 return AVERROR_INVALIDDATA;
+             }
++            if (h->slice_table[sl->mb_x + sl->mb_y * h->mb_stride] != 0xFFFF) {
++                av_log(h->avctx, AV_LOG_ERROR, "Slice overlaps with previous at %d\n",
++                       sl->mb_x + sl->mb_y * h->mb_width);
++                if (sl->mb_x != sl->resync_mb_x || sl->mb_y != sl->resync_mb_y)
++                    er_add_slice(sl, sl->resync_mb_x, sl->resync_mb_y,
++                                 sl->mb_x - 1, sl->mb_y, ER_MB_ERROR);
++                return AVERROR_INVALIDDATA;
++            }
+ 
+             ret = ff_h264_decode_mb_cabac(h, sl);
+ 
+@@ -2851,6 +2859,14 @@ static int decode_slice(struct AVCodecContext *avctx, void *arg)
+                              sl->mb_y, ER_MB_ERROR);
+                 return AVERROR_INVALIDDATA;
+             }
++            if (h->slice_table[sl->mb_x + sl->mb_y * h->mb_stride] != 0xFFFF) {
++                av_log(h->avctx, AV_LOG_ERROR, "Slice overlaps with previous at %d\n",
++                       sl->mb_x + sl->mb_y * h->mb_width);
++                if (sl->mb_x != sl->resync_mb_x || sl->mb_y != sl->resync_mb_y)
++                    er_add_slice(sl, sl->resync_mb_x, sl->resync_mb_y,
++                                 sl->mb_x - 1, sl->mb_y, ER_MB_ERROR);
++                return AVERROR_INVALIDDATA;
++            }
+ 
+             ret = ff_h264_decode_mb_cavlc(h, sl);
+ 
+@@ -2961,7 +2977,7 @@ int ff_h264_execute_decode_slices(H264Context *h)
+         h->postpone_filter = 0;
+ 
+         ret = decode_slice(avctx, &h->slice_ctx[0]);
+-        h->mb_y = h->slice_ctx[0].mb_y;
++        h->mb_y = FFMAX(h->mb_y, h->slice_ctx[0].mb_y);
+         if (ret < 0)
+             goto finish;
+     } else {

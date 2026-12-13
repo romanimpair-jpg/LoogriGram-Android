@@ -306,6 +306,14 @@ jobs:
               echo "$sub: tag $tag -> $(git -C "$dir" describe --tags --always)"
             done
           done
+          # LoogriGram: FFmpeg security fixes newer than the pinned release,
+          # applied to its checkout after the tags are read and before the
+          # build (2026-12-13): FFmpeg's 921877e766, H.264 slices overlapping
+          # decoded macroblocks rejected - the fix desktop takes as its
+          # patches' ffmpeg/0030. release/8.1 has no backport yet.
+          for patch in TMessagesProj/jni/ffmpeg/patches/*.patch; do
+            git -C TMessagesProj/jni/third_party/ffmpeg apply --verbose "$GITHUB_WORKSPACE/$patch"
+          done
           bash TMessagesProj/jni/ffmpeg/build_opus.sh
           ABIS=arm64-v8a PACKAGE_DIR="$RUNNER_TEMP/prebuilts" \
             bash TMessagesProj/jni/ffmpeg/build_ffmpeg_libvpx_dav1d_android_ndk27_merged.sh
