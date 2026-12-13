@@ -49,6 +49,7 @@ import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.webkit.CookieManager;
 import android.webkit.DownloadListener;
+import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
 import android.webkit.JsPromptResult;
 import android.webkit.JsResult;
@@ -460,10 +461,7 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
         webView.setCloseListener(onCloseListener);
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
-        // LoogriGram: geolocation off, as in WebInstantView - this build declares no
-        // location permission, so a page's request could only end refused after a
-        // permission dialog. Disabled, WebView refuses it at once and never prompts.
-        settings.setGeolocationEnabled(false);
+        settings.setGeolocationEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
         settings.setSupportMultipleWindows(true);
@@ -512,6 +510,7 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
         if (databaseStorage.exists() && databaseStorage.isDirectory() || databaseStorage.mkdirs()) {
             settings.setDatabasePath(databaseStorage.getAbsolutePath());
         }
+        GeolocationPermissions.getInstance().clearAll();
 
         webView.setVerticalScrollBarEnabled(false);
         if (replaceWith == null && bot) {
@@ -4499,6 +4498,53 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
                         botWebViewContainer.webViewProgressListener.accept(newProgress / 100f);
                     } else {
                         d("onProgressChanged " + newProgress + "%: no container");
+                    }
+                }
+
+                @Override
+                public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+                    if (botWebViewContainer == null || botWebViewContainer.parentActivity == null) {
+                        d("onGeolocationPermissionsShowPrompt: no container");
+                        callback.invoke(origin, false, false);
+                        return;
+                    }
+                    d("onGeolocationPermissionsShowPrompt " + origin);
+                    final String name = bot ? UserObject.getUserName(botWebViewContainer.botUser) : AndroidUtilities.getHostAuthority(getUrl());
+                    lastPermissionsDialog = AlertsCreator.createWebViewPermissionsRequestDialog(
+                        botWebViewContainer.parentActivity,
+                        botWebViewContainer.resourcesProvider,
+                        new String[] {Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION},
+                        R.raw.permission_request_location,
+                        formatString(bot ? R.string.BotWebViewRequestGeolocationPermission : R.string.WebViewRequestGeolocationPermission, name),
+                        formatString(bot ? R.string.BotWebViewRequestGeolocationPermissionWithHint : R.string.WebViewRequestGeolocationPermissionWithHint, name),
+                        allow -> {
+                            if (lastPermissionsDialog != null) {
+                                lastPermissionsDialog = null;
+
+                                if (allow) {
+                                    botWebViewContainer.runWithPermissions(new String[] {Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION}, allowSystem -> {
+                                        callback.invoke(origin, allowSystem, false);
+                                        if (allowSystem) {
+                                            botWebViewContainer.hasUserPermissions = true;
+                                        }
+                                    });
+                                } else {
+                                    callback.invoke(origin, false, false);
+                                }
+                            }
+                        }
+                    );
+                    lastPermissionsDialog.show();
+                }
+
+                @Override
+                public void onGeolocationPermissionsHidePrompt() {
+                    if (lastPermissionsDialog != null) {
+                        d("onGeolocationPermissionsHidePrompt: dialog.dismiss");
+                        lastPermissionsDialog.dismiss();
+                        lastPermissionsDialog = null;
+                    } else {
+                        d("onGeolocationPermissionsHidePrompt: no dialog");
                     }
                 }
 
