@@ -9574,6 +9574,6 @@
     <string name="LoogriGramLocationCurrent">My current location</string>
     <string name="LoogriGramLocationLive">Share live location…</string>
     <string name="LoogriGramLocationSendConfirm">Send where you are now? It is accurate to about %1$d m.</string>
-    <string name="LoogriGramLocationNotFound">Couldn't find where you are. Try again outdoors, or check that location is on.</string>
-    <string name="LoogriGramLocationDenied">Location access wasn't allowed, so nothing was sent.</string>
+    <string name="LoogriGramLocationNotFound">Couldn\'t find where you are. Try again outdoors, or check that location is on.</string>
+    <string name="LoogriGramLocationDenied">Location access wasn\'t allowed, so nothing was sent.</string>
 </resources>
