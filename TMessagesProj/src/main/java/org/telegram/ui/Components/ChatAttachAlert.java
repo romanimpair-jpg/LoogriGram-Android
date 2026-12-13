@@ -5968,7 +5968,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
                 // picks something there. No Article button: it opened the article
                 // editor, which needs Premium and wore its badge here. Deleted, as
                 // on desktop.
-                if (plainTextEnabled && baseFragment instanceof ChatActivity) {
+                if (baseFragment instanceof ChatActivity && (chat == null || ChatObject.canSendPlain(chat))) {
                     locationButton = buttonsCount++;
                 }
 

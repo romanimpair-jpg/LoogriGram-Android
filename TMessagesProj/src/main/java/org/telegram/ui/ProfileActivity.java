@@ -593,7 +593,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
     private int botPermissionsHeader;
     @Keep
-    @Keep
     private int botPermissionBiometry;
     private int botPermissionsDivider;
 
