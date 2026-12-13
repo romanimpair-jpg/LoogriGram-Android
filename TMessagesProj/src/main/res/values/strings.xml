@@ -3786,6 +3786,7 @@
     <string name="ShareYouLocationTitle">Share your location?</string>
     <string name="ShareYouLocationInfo">This will send your current location to the bot.</string>
     <string name="ShareYouLocationUnable">App was unable to determine your current location</string>
+    <string name="ShareYouLocationUnableManually">Choose manually</string>
     <string name="ShareYouLocationInline">This bot would like to know your location each time you send it a request. This can be used to provide location-specific results.</string>
     <string name="ShareYouPhoneNumberTitle">Share your phone number?</string>
     <string name="AreYouSureShareMyContactInfoBot">The bot will know your phone number. This can be useful for integration with other services.</string>
@@ -9573,6 +9574,7 @@
     <string name="LoogriGramForwardsRestrictedBot">Forwarding is not allowed from this bot.</string>
     <string name="LoogriGramLocationCurrent">My current location</string>
     <string name="LoogriGramLocationLive">Share live location…</string>
+    <string name="LoogriGramLocationMap">Choose on the map…</string>
     <string name="LoogriGramLocationSendConfirm">Send where you are now? It is accurate to about %1$d m.</string>
     <string name="LoogriGramLocationNotFound">Couldn\'t find where you are. Try again outdoors, or check that location is on.</string>
     <string name="LoogriGramLocationDenied">Location access wasn\'t allowed, so nothing was sent.</string>

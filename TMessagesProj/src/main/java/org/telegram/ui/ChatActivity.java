@@ -36041,12 +36041,15 @@ public class ChatActivity extends BaseFragment implements
                     FileLog.e(e);
                     alertUserOpenError(message);
                 }
+            } else if (message.type == MessageObject.TYPE_GEO && message.isLiveLocation()) {
+                LocationActivity fragment = new LocationActivity(currentChat == null || ChatObject.canSendMessages(currentChat) || currentChat.megagroup ? 2 : LocationActivity.LOCATION_TYPE_LIVE_VIEW);
+                fragment.setDelegate((location, live, notify, scheduleDate) -> sendLocationMedia(location, notify, scheduleDate));
+                fragment.setMessageObject(message);
+                presentFragment(fragment);
             } else if (message.type == MessageObject.TYPE_GEO) {
-                // LoogriGram: received locations stay viewable, just not in a
-                // map we render ourselves - they go out to whatever maps app is
-                // installed. Live locations included: what is handed over is
-                // the last reported point, which is all a static handoff can
-                // carry, and there is no in-app map to watch it move on.
+                // LoogriGram: a live location opens LoogriGram's own map (above),
+                // the only one that can follow it; any other location goes out
+                // to whatever maps app is installed.
                 final TLRPC.MessageMedia media = message.messageOwner != null ? message.messageOwner.media : null;
                 final TLRPC.GeoPoint geo = media != null ? media.geo : null;
                 if (geo != null) {

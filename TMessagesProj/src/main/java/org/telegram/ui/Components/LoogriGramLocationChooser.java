@@ -22,19 +22,25 @@ import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ChatActivity;
+import org.telegram.ui.LocationActivity;
+
+import java.util.ArrayList;
 
 // LoogriGram: what 📎 → Location offers (the user, 2026-12-13). The location is read only
 // after the user picks something that needs it, through Android's own permission dialog -
 // "Only this time" included - and nothing here is remembered:
 // - My current location: found once and sent after the user confirms it;
 // - Share live location: for a period the user chooses; LocationController and its
-//   notification service keep it updated until it ends or is stopped.
-// Picking a place on a map - in an installed maps app, or in LoogriGram's own
-// OpenStreetMap map, always the last choice - joins this list in its own commits.
+//   notification service keep it updated until it ends or is stopped;
+// - Choose on the map: LoogriGram's own OpenStreetMap map, always the last choice.
+//   It opens without the user's location, which it reads only when its location
+//   button is tapped, so it works with no permission at all.
+// Installed maps apps join this list, before the map, in their own commit.
 public final class LoogriGramLocationChooser {
 
     private static final int ITEM_CURRENT = 0;
     private static final int ITEM_LIVE = 1;
+    private static final int ITEM_MAP = 2;
 
     private LoogriGramLocationChooser() {
     }
@@ -44,21 +50,38 @@ public final class LoogriGramLocationChooser {
         if (activity == null) {
             return;
         }
+        final ArrayList<Integer> ids = new ArrayList<>();
+        final ArrayList<CharSequence> items = new ArrayList<>();
+        ids.add(ITEM_CURRENT);
+        items.add(getString(R.string.LoogriGramLocationCurrent));
         // A live location cannot be scheduled.
-        final boolean liveAllowed = !chat.isInScheduleMode();
-        final CharSequence[] items = liveAllowed
-            ? new CharSequence[] { getString(R.string.LoogriGramLocationCurrent), getString(R.string.LoogriGramLocationLive) }
-            : new CharSequence[] { getString(R.string.LoogriGramLocationCurrent) };
+        if (!chat.isInScheduleMode()) {
+            ids.add(ITEM_LIVE);
+            items.add(getString(R.string.LoogriGramLocationLive));
+        }
+        ids.add(ITEM_MAP);
+        items.add(getString(R.string.LoogriGramLocationMap));
         final AlertDialog.Builder builder = new AlertDialog.Builder(activity, chat.getResourceProvider());
         builder.setTitle(getString(R.string.ChatLocation));
-        builder.setItems(items, (dialog, which) -> {
-            if (which == ITEM_CURRENT) {
+        builder.setItems(items.toArray(new CharSequence[0]), (dialog, which) -> {
+            final int id = ids.get(which);
+            if (id == ITEM_CURRENT) {
                 withLocation(chat, location -> confirmCurrent(chat, location));
-            } else if (which == ITEM_LIVE) {
+            } else if (id == ITEM_LIVE) {
                 chooseLivePeriod(chat);
+            } else if (id == ITEM_MAP) {
+                openMap(chat);
             }
         });
         chat.showDialog(builder.create());
+    }
+
+    private static void openMap(ChatActivity chat) {
+        final LocationActivity fragment = new LocationActivity(LocationActivity.LOCATION_TYPE_SEND);
+        fragment.setDialogId(chat.getDialogId());
+        fragment.setChatActivity(chat);
+        fragment.setDelegate((location, live, notify, scheduleDate) -> chat.sendLocationMedia(location, notify, scheduleDate));
+        chat.presentFragment(fragment);
     }
 
     private static void confirmCurrent(ChatActivity chat, Location location) {
