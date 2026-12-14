@@ -35711,7 +35711,7 @@ public class ChatActivity extends BaseFragment implements
                 // goes, and LoogriGram's own map when none answers. The label is
                 // the address, or the answer's own text when it has none.
                 final String label = media.address != null ? media.address : (answer != null && answer.text != null ? answer.text.text : null);
-                LocationActivity.openPoint(this, getDialogId(), media.geo, label, label);
+                LocationActivity.openPoint(ChatActivity.this, getDialogId(), media.geo, label, label);
             } else if (MessageObject.isAnyKindOfStickerOrEmoji(media.document)) {
                 ContentPreviewViewer.getInstance().setParentActivity(getParentActivity());
                 ContentPreviewViewer.getInstance().setDelegate(new ContentPreviewViewer.ContentPreviewViewerDelegate() {
