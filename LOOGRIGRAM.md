@@ -1428,9 +1428,7 @@ map?ll=), OsmAnd, Magic Earth, HERE, Apple Maps and Google's long links,
 all from the link itself; the ge0 and OSM short-link decoders match
 Organic Maps' test vectors and OpenStreetMap's documented example.
 
-Next: desktop's half (its notes, step 4): an OpenStreetMap picker, current
-location on click, and a Mini App page's geolocation asked every time (a
-lib_webview fork).
+Step 4, desktop's half - done, unbuilt (2026-12-14, desktop `0d0914c99a`, `6a25546cfe`, `fad13d663b`; its notes): the picker on OpenStreetMap (Leaflet), location on a click, bots, Mini Apps and their pages asked every time (a `lib_webview` fork), received locations to openstreetmap.org instead of Google.
 
 ## Known limits
 
