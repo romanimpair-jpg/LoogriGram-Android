@@ -18098,6 +18098,10 @@ public class ChatActivity extends BaseFragment implements
                 if (chatAttachAlert != null) {
                     chatAttachAlert.onPollAttachFilePicker(data);
                 }
+            } else if (requestCode == LoogriGramLocationChooser.REQUEST_PICK_POINT) {
+                // LoogriGram: a point picked in Organic Maps or CoMaps from the
+                // location chooser.
+                LoogriGramLocationChooser.onPointPicked(this, data);
             }
         }
     }

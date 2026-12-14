@@ -177,6 +177,7 @@ import org.telegram.ui.Components.Premium.LimitReachedBottomSheet;
 import org.telegram.ui.Components.RLottieDrawable;
 import org.telegram.ui.Components.RLottieImageView;
 import org.telegram.ui.Components.ShareTopView;
+import org.telegram.ui.Components.LoogriGramLocationChooser;
 import org.telegram.ui.Components.SharingLocationsAlert;
 import org.telegram.ui.Components.SizeNotifierFrameLayout;
 import org.telegram.ui.Components.StickerSetBulletinLayout;
@@ -2831,6 +2832,11 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                         fragment.showDialog(new StickersAlert(this, importingStickersSoftware, importingStickers, importingStickersEmoji, null));
                     }
                 });
+                pushOpened = false;
+            } else if (sendingText != null && videoPath == null && voicePath == null && photoPathsArray == null && documentsPathsArray == null && documentsUrisArray == null
+                    && dialogId == 0 && LoogriGramLocationChooser.takeSharedPlace(actionBarLayout.getLastFragment(), sendingText)) {
+                // LoogriGram: a place shared back from a maps app that the location
+                // chooser opened goes to the chat it was opened from, as a pin.
                 pushOpened = false;
             } else if (videoPath != null || voicePath != null || photoPathsArray != null || sendingText != null || documentsPathsArray != null || documentsUrisArray != null) {
                 if (!AndroidUtilities.isTablet()) {

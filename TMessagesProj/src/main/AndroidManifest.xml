@@ -96,6 +96,25 @@
     <!-- LoogriGram: no <queries> for ton:// apps, and no tonsite:// filter
          below: TON links are refused outright (the user, 2026-12-10). -->
 
+    <!-- LoogriGram: the location chooser lists the maps apps (whatever opens
+         geo: links) and asks Organic Maps (om:) and CoMaps (cm:) for a picked
+         point (2026-12-13). Android 11+ shows an app only the packages its
+         <queries> covers; upstream named Google Maps' package here instead. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="geo" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="om" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="cm" />
+        </intent>
+    </queries>
+
     <application
         android:name="org.telegram.messenger.ApplicationLoader"
         android:allowBackup="true"

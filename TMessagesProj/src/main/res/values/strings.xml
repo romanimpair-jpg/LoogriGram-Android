@@ -9574,6 +9574,11 @@
     <string name="LoogriGramLocationCurrent">My current location</string>
     <string name="LoogriGramLocationLive">Share live location…</string>
     <string name="LoogriGramLocationMap">Choose on the map…</string>
+    <string name="LoogriGramLocationInApp">Pick in %1$s…</string>
+    <string name="LoogriGramLocationShareBack">Find the place in %1$s, then share it and choose LoogriGram. It comes back to this chat, and nothing is sent until you confirm it.</string>
+    <string name="LoogriGramLocationOpenApp">Open %1$s</string>
+    <string name="LoogriGramLocationSendPlace">Send this place?</string>
+    <string name="LoogriGramLocationLinkNoPlace">This link doesn\'t say where the place is: only its maps service could, and LoogriGram doesn\'t ask it. The link is in the message field, to send as it is.</string>
     <string name="LoogriGramLocationSendConfirm">Send where you are now? It is accurate to about %1$d m.</string>
     <string name="LoogriGramLocationNotFound">Couldn\'t find where you are. Try again outdoors, or check that location is on.</string>
     <string name="LoogriGramLocationDenied">Location access wasn\'t allowed, so nothing was sent.</string>
