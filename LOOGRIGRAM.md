@@ -49,7 +49,7 @@ dependency freeze below; it does not end it.
 |---|---|
 | Fork, CI, degoogling | Done. No Google bytecode in the APK, verified in the dex. The last Google-shaped code went on 2026-09-23/24: the Play install referrer and the four Chromecast stubs |
 | Latest release | `gf0bae647` (full build run 48873666533, green, 2026-12-12), all compiled beforehand (last run 48872832244): the `OAuthSheet` logout fix (`2242a862d`), TON's explorer URL deleted (`854a8eb21`), the Java review's fixes (`6fd8959ac`, `e8c4a5e90`, `17d9b76a2`, and `59a53fca0` - the style-run port had defined two members twice, compile 48560806804), every CDN block checked (`945fc0f73`), live location's service deleted (`944ea771f`), Archive and Mute renamed and off once (`e59db3a2f`), the mini-app bridge's origin lock (`56049571a`), new users without special handling (`4e14ef026`), content protection not enforced (`6614cdb22`) and view-once media saveable (`c6c7543bb`). Before it, `g84f1c4b3` (run 48427979123, 2026-12-10): the audit's counterparts (`1d1a9feb1`, `c4611acbe`) and TON links refused (`3b2476f69`, its string fixed in `84f1c4b31`). Before it, `g835cdbe5` (run 48389722355): upstream tgcalls' security fixes (see Security fixes). Before that, `g0449f2d6` (run 48328909572): the updater bounds and the counterparts of desktop's visible hardening. Before that, `gf601ae71` (run 48278692242): the tgnet hardening. Before that, `g31db7279` (run 48275004136, 2026-12-09): the WebRTC batch and the new prebuilt FFmpeg, libvpx and dav1d (desktop's WebRTC is `g42a8360`); its first try, 48269567945, failed on the port's `std::span` (trap 16), fixed in `31db72797` |
-| Pending build | All compiled (compiles 48953179622, 48954173006, 48954576403, 48956986855, 49006571882, 49093523230), for the next full build: web files from public addresses only, every redirect checked, Mini App downloads included (`db86a222e`), images with no size hint bounded before decoding (`57d50b0d8`), the always-zero `chatListViewPaddingVisibleOffset` (`cda814180`) and the stored inviter id (`78897240d`); location-group creation deleted (`b1d3b6c07`); location on request, step 1 - the week's location deletions reverted, the permission back in the foreground only, Mini Apps and inline bots asking every time, the sunset theme on a tap, and 📎 → Location with current and live location (`878b75d70`..`fc25b519e`); desktop part 11's Android side - Mini App write access (`9ec5ad6df`) and FFmpeg's H.264 fix in the prebuilts (`283b6e914`, `b116c7b46`; the full build links the new libavcodec). Desktop, unbuilt (no compile mode): its web-file check (`4cd77fc219`), text recognition deleted (`1417988fc1`), hardening part 11 (`b6faea7a7d`, `130040aef5`, `ca7ed833cd`, `09ab851aeb`) and self-destructing documents saving (`ac985e2c1e`); its last release is `g3a27db1` (full build 48895934424, 2026-12-12) |
+| Pending build | All compiled (compiles 48953179622, 48954173006, 48954576403, 48956986855, 49006571882, 49093523230), for the next full build: web files from public addresses only, every redirect checked, Mini App downloads included (`db86a222e`), images with no size hint bounded before decoding (`57d50b0d8`), the always-zero `chatListViewPaddingVisibleOffset` (`cda814180`) and the stored inviter id (`78897240d`); location-group creation deleted (`b1d3b6c07`); location on request, step 1 - the week's location deletions reverted, the permission back in the foreground only, Mini Apps and inline bots asking every time, the sunset theme on a tap, and 📎 → Location with current and live location (`878b75d70`..`fc25b519e`); desktop part 11's Android side - Mini App write access (`9ec5ad6df`) and FFmpeg's H.264 fix in the prebuilts (`283b6e914`, `b116c7b46`; the full build links the new libavcodec); location step 2, LoogriGram's own map (`6e68c8151`..`36323d2cc`, compiles 49130943288 and 49224195648: the map screens restored, `OsmMapsProvider` with osmdroid 6.1.20, the ways in, the screens on tap-only location, poll answers' places, venue pins drawn locally, received locations reaching the maps app again and LoogriGram's map when none answers - see "Location, on request"); location step 3, the chooser's maps apps and places shared back (`f916f2ade`, compile 49224768180). Desktop, unbuilt (no compile mode): its web-file check (`4cd77fc219`), text recognition deleted (`1417988fc1`), hardening part 11 (`b6faea7a7d`, `130040aef5`, `ca7ed833cd`, `09ab851aeb`) and self-destructing documents saving (`ac985e2c1e`); its last release is `g3a27db1` (full build 48895934424, 2026-12-12) |
 | Security fixes | From a CVE audit of both clients (2026-12-09); the user asked for "all of the reasonably painless" ones. Done, released in `g9c3f3e53`: upstream's tgcalls fix for NebuSec's call bug - answering a one-to-one call could run code, 8.6.2-12.10.3, fixed upstream in 12.10.4, no CVE (`68ebf8ed6`); SQLite 3.39.3 -> 3.54.1, upstream's version, 22 CVEs, none reachable (`379af4bd7`); opusfile v0.12 -> `0a4cd796df` for CVE-2022-47021, which upstream still lacks (described in `379af4bd7`, but the pin itself landed in `68ebf8ed6`). WebRTC, released in `g31db7279`: desktop's move to tg_owt `a9d098a` (upstream's last before M159) brought 18 security and trust fixes, and the 16 that apply here were ported by hand - they applied exactly, both copies being early-2024 WebRTC - each marked with a `LoogriGram:` line (`7e99f624c`; desktop `3c6ba7ff72`). Not mirrored: the desktop capturer's fix (not compiled here), three build fixes, and leaving the root certificates out, because with BoringSSL that define moves the TLS verifier to a different code path. Prebuilt libraries, released in `g31db7279`: FFmpeg 8.1.2+30 -> n8.1.4 (755 fuzzing fixes, about 135 in parts we build), libvpx v1.16.0 -> v1.17.0 (CVE-2026-2447), dav1d 1.5.4 -> 1.5.5, built by the new `prebuilts` mode from the repinned submodules (`2d46b8523`, libraries `5e0201d11`); same API, no exported symbol lost. tgnet, released in `gf601ae71` (`6a6199b75`): desktop's MTProto reply checks (`953af9605b`) - an empty encrypted message body and an rpc_result without a response constructor are rejected; its third, a fallback configuration that fails to decrypt, needed nothing, since tgnet checks `BN_mod_exp` and pads the output itself - and the security fixes in upstream's tgnet rework from 12.10.1 to 13.4.6, whose engine mode we don't take: the handshake's bounds (13.0.0); nesting at most 16 deep, responses and inner messages kept within the received data, counts and `skip` that cannot wrap (13.2.1); a message handed on unparsed marked processed, an rpc_result accepted only from the datacenter its request went to, a 303 only from the home datacenter and never to a CDN (13.4.4); the FakeTLS GREASE pairs (`8f7613c78`). Desktop needs none of upstream's: its answers are per session, its 303s per request, its handshake replies read as exact types. Desktop's visible fixes the user chose (`b75d880bff`) have three counterparts here, released in `g0449f2d6` (`c39be4ab7`): no notification Reply while the lock is due and none taken from an older one (`c67d345ae2`); a language pack's value for a compiled web address used only if it is http or https with a host, in `LocaleController.cloudValue`, which every string read goes through (`83196be6ec`); the story rights and "Other administrator rights" in the confirmation before a chat goes to a bot (`eaab67ee31`; only users are picked several at a time here). The rest need none - see that commit. Desktop's audit of upstream's other scanner-found fixes (2026-12-10) has these counterparts here, released in `g84f1c4b3`: every bidi control stripped from file names, where only the right-to-left override was (`1d1a9feb1`); a link with a scheme other than http, https or tg asks first, hidden mailto ones too, and the bad-proxy notice asks instead of claiming to disable (`c4611acbe`); the rest mend desktop-only code. Nothing else is owed for parity: the rest of desktop's hardening (`953af9605b`, `1a5def6828`) is desktop-only code, and its service-message check (`d8646f3c81`, edits and sent-message replies no longer put ordinary content into a service message) has no counterpart here. tdesktop's bug was a service item keeping its service parts while taking an ordinary message's text and media; here an edit builds a new `MessageObject` from the message it carries, `setType` follows that message's class, and a sent-message reply only fills fields every `TLRPC.Message` has. Upstream 13.4.6 has no such check either. tgcalls' security commits since desktop's pin: desktop carries seven in its fork, and the six that apply here are in our copy (`e1974e3bd`, released in `g835cdbe5`). Open, bigger: WebRTC's M159 move. **The Java review** (2026-12-10): upstream's Java from our base, 12.10.1 (`62b56a0`), to 13.4.6 - 24 releases, one unlabelled commit each, 2,454 files and +284k/-329k lines - read where security fixes live (`Browser`, `LaunchActivity`, `LinkManager`, the web bridge, `ArticleViewer`, `SendMessagesHelper`, `ImageLoader`, the file loaders, `OAuthSheet`, `LocaleController`, `SharedConfig`, the formatting code in `ChatActivity`, `MessagesController`, `MessageObject` and `MediaDataController`) and swept for hardening patterns everywhere else, manifest included. Taken, all invisible: links and intents (`6fd8959ac`), files, media and bot downloads (`e8c4a5e90`, which also brings desktop's 4096 px image bound - visible for image files over 4096 px, landing between 2049 and 4096), messages, secret chats, calls and language packs (`17d9b76a2`); each site names its upstream release. Ours, found on the way: every 128 KB block of a CDN part checked, not just the first (`945fc0f73`; upstream has the gap), and live location's exported service deleted (`944ea771f`). The user's calls on what was left (2026-12-10): content protection is not enforced at all instead (`6614cdb22`, row below); upstream's newer "hide links from unknown senders until you reply" is declined, and the new-user defences already here are removed (`4e14ef026`, row below); the mini-app bridge's origin lock is taken (`56049571a`: upstream 12.10.2's `WebMessageListener` bridge with `androidx.webkit` 1.14.0 - AndroidX is fine here, the rule being no Play Services or proprietary Google code). Done 2026-12-12, the review's two leftovers: `HttpImageTask` opens through `ImageLoader.openSafeHttpConnection` (at most five redirects followed by hand, each hop http(s) to a public address, never https to http), as do Mini App downloads - the size probe that runs before the user confirms, and the confirmed download (`BotDownloads.checkSafeUrl`; the system DownloadManager still follows redirects itself, out of reach) - mirroring desktop's `4cd77fc219`; `HttpFileTask` refuses the downgrade too (`db86a222e`). An image with no size hint (no filter, or a filter without a size) now gets the bounds pass and decodes within 4096 px instead of at full size first (`57d50b0d8`) **Desktop's hardening part 11** (2026-12-12/13, upstream tdesktop `8f36519379`..`2ace1e8945`; desktop notes have the list), its Android side: Mini App write access only when the user allows it (`9ec5ad6df`, desktop's `54e2912f1d` port) - six places added a bot to the attachment or side menu after `WebAppDisclaimerAlert`, which only asks to accept the terms, with `write_allowed = true`; FFmpeg's H.264 overlapping-slice fix (`921877e766`, desktop's patches `ffmpeg/0030`) applied by the prebuilts mode from `TMessagesProj/jni/ffmpeg/patches/` (`283b6e914`), its libavcodec committed (`b116c7b46`, run 49093401009: libavcodec alone differs). Nothing owed for the rest: tgnet asks for new addresses only without a proxy or on a fake-TLS hash mismatch (desktop's `f89fba6b91`), libvpx v1.17.0 already has desktop's four VP8 decoder fixes (each upstream commit an ancestor of the pin), the album layout is float-based with minimum sizes (`9b47cc5013`), and the streaming, export and conference fixes are desktop's code. The update check and bot pictures never use the app's proxy here (README) |
 | Premium pass | **Done** (2026-10-01). The Premium screens are deleted (`51d67433`), `UserConfig.isPremium()` is gone and every caller takes the non-Premium path, others' Premium changes nothing drawn (`b90da4f6`), limits are the free ones. The user's two exceptions stand: the Premium-users-only notice's wording, dimmed folders past the cap |
 | App name and icon | Done - launcher, in-app strings (56 more in `5bd6a07d`, 2 more in `a4a47c59` after a full re-sweep with desktop's `4a57609593`), the two wordmark screens, and the launcher icon: desktop's mark, one icon only (`037d897a`, built by `branding/make_android_icons.py`). The cloud pack, replayed over `strings.xml` at startup, would put "Telegram" back; `LocaleController.KEEP_COMPILED` lists the keys it may not touch (desktop: `KeepCompiledString`, which drops them where the pack is applied). Android checks at each read instead, through `useCloudString` since `77744ee1` (2026-12-08): the format methods had read the pack directly, so the version line under Settings still said "Telegram for Android" |
@@ -70,7 +70,7 @@ dependency freeze below; it does not end it.
 | Suggested posts | **Free only** (2026-09-23; a priced one received is held, `ec4885b2`; desktop restored the same free case on 2026-10-03). Suggesting a post to a channel stays — it is a publishing time and nothing else, upstream's own "Offer for free" case. The price, the Stars/TON tabs, the balance, the accept dialog's payment and commission paragraphs and the "Edit Price" menu row are gone |
 | Staked dice | **Gone** (2026-09-23). A 🎲 could be rolled with TON staked on it; `StakedDiceSheet` and the won/lost banner are deleted. Plain dice and the slot machine are untouched |
 | Paid search | **Gone** (2026-09-23). Global post search stays free-with-a-daily-quota; the "Search for N Stars" button past the limit is a countdown now |
-| Location | **On request only** (the user, 2026-12-13): read only right after the user picks something that needs it, through Android's own dialog ("Only this time" works, live location included), never in the background and never remembered - see "Location, on request" under Remaining work. The day-one removal of every location permission (`3efe86b43`, 2026-09-10) was ours, never the user's call. Still gone: Google Maps and its map screens (2026-09-22) - received locations open in a maps app; a maps-app chooser and an OpenStreetMap map come next |
+| Location | **On request only** (the user, 2026-12-13): read only right after the user picks something that needs it, through Android's own dialog ("Only this time" works, live location included), never in the background and never remembered - see "Location, on request" under Remaining work. The day-one removal of every location permission (`3efe86b43`, 2026-09-10) was ours, never the user's call. Google Maps stays gone; **LoogriGram's own OpenStreetMap map is back** (step 2, 2026-12-13/14, `OsmMapsProvider` on osmdroid): the chooser's last entry, live locations, the live-sharing bar and its notification, a bot's "Choose manually", poll answers' places, and any received location when no maps app answers - a still one goes to the installed maps app first (the user's choice). The chooser lists the installed maps apps too (step 3, 2026-12-14): Organic Maps and CoMaps hand a picked point back, others share a place back as a link that becomes a pin |
 | Trending stickers/emoji | **Gone** (2026-10-04, `3c8b32c7` + `ad39e7b0`; desktop `8359383304`): never fetched, cached, shown or marked read. No Trending tab or Settings row, no trending packs in the sticker, emoji, reaction/status or avatar pickers, no unread dot; the "+N" expand row and the pack header's Add/Remove buttons went with them, since only trending packs used them. `TYPE_FEATURED`/`TYPE_FEATURED_EMOJIPACKS` numbers stay unused; the `stickers_featured` table stays in the schema, unread. Installed packs, sticker search, packs from links and trending GIFs are untouched |
 | Setup hints | **Gone** (2026-10-04, `a0e53171`; desktop `c9c0265100`): "Add your birthday" (`BIRTHDAY_SETUP`) and "Add your photo" (`USERPIC_SETUP`) over the chat list, with what only they used - DialogsActivity's own photo upload (`openSetAvatar`), DialogsHintCell's image slot, and PrivacyControlActivity's dismissal of the birthday suggestion. Birthday and photo are still set from the profile; "X suggests you add your birthday" messages were already held |
 | Media folders | **LoogriGram** (2026-10-05, `2eade801`): `AndroidUtilities.MEDIA_FOLDER` names the app's own media store (LoogriGram/LoogriGram Images and so on, under Android/data and Android/media) and the gallery folders (Pictures, Movies, Download, Music/LoogriGram). `ownMediaFolder` renames the app-owned ones once from their Telegram names; shared storage is never moved - before Android 11 the root folder could be the official app's - and the scoped-storage migration looks for our folder, not Telegram's. Desktop already saves to Downloads\LoogriGram |
@@ -603,6 +603,17 @@ Each of these was hit here. Do not relearn them.
     `std::span`, `starts_with`, `.contains(`, `<=>`, `std::ranges`,
     `consteval` - and check every name it uses exists in this tree;
     `compile` cannot see any of it.
+17. **Asking Android whether an app takes an intent answers "none" for apps
+    the manifest does not name.** Since Android 11, an app targeting it sees
+    only the packages its manifest's `<queries>` covers, and ours has no
+    `<queries>` at all. `openLocationExternally` checked
+    `intent.resolveActivity()` before opening a `geo:` link, so from
+    `3efe86b43` (2026-09-10) to `363ed9f1b` (2026-12-13) every received
+    location most likely ended in "no maps app installed" with one
+    installed - nobody tried it. `startActivity` is not filtered: launch,
+    and treat only `ActivityNotFoundException` as "none". Listing apps
+    (`queryIntentActivities`, step 3's chooser) does need a `<queries>`
+    entry for the intent.
 
 ---
 
@@ -757,7 +768,9 @@ server keeps their saved name, and history import needs a mutual contact,
 a server rule.
 
 **Location.** On request only since 2026-12-13 (Status row; the plan is under
-"Location, on request" in Remaining work). Until then it could not geolocate:
+"Location, on request" in Remaining work), and LoogriGram's own OpenStreetMap
+map is back since 2026-12-13/14 (step 2 there): what follows about the map
+screens being deleted is history. Until then it could not geolocate:
 every location permission was gone from all six manifests (`3efe86b43`), and
 what follows is that state's record.
 `ACCESS_MEDIA_LOCATION` went too — that one exposes photo EXIF coordinates.
@@ -1343,19 +1356,81 @@ location (upstream's period dialog), sent by ChatActivity.sendLocationMedia
 (`3953af859`, `fc25b519e`). Web pages already asked every time (upstream's
 own dialog, retain = false). A bot's location button asks on every press.
 
-Next, in order: (2) LoogriGram's own OpenStreetMap map, always the chooser's
-last entry - Telegram-FOSS (GPL-2.0) does LocationActivity and
-ChatAttachAlertLocationLayout with osmdroid 6.1.14, a starting point; no
-automatic "places nearby" - upstream sent the user's coordinates to the
-venue bot as soon as the map found them (`positionMarker` ->
-`searchPlacesWithQuery`), so search looks around the pin, on a tap; (3)
-the chooser's maps apps - Organic Maps and CoMaps hand a point back
-(app.organicmaps.api EXTRA_PICK_POINT / POINT_LAT, POINT_LON, POINT_NAME),
-others return it through Share, and shared map links become pins (geo:,
-OSM, Organic Maps, OsmAnd, Magic Earth, HERE, Apple Maps, Google's long
-links; Google's short links stay links). Desktop's half is owed (its
-notes): an OpenStreetMap picker, current location on click, and a Mini App
-page's geolocation asked every time (a lib_webview fork).
+Step 2, done (2026-12-13/14, `6e68c8151`..`36323d2cc`, compiles 49130943288
+and 49224195648): LoogriGram's own OpenStreetMap map.
+- The map screens deleted in `5e27de724` came back byte for byte
+  (`6e68c8151`), with BaseLocationAdapter (`9acbb73d4`) and map_pin_photo
+  (`892c08b28`), then changed in their own commits.
+- `OsmMapsProvider` (`86d64a57e`): osmdroid 6.1.20, Apache-2.0, its last
+  release (the project was archived in 2024), no dependencies and no
+  permissions; the aar's SHA-256 is in build.gradle. Written here after the
+  osmdroid providers of Nullgram/Nnngram (GPL-2.0), whose bugs it does not
+  share (their bounds builder returned null, their credit line was never
+  added to the view, their satellite map was Wikimedia's, which is for
+  Wikimedia's own sites). OpenStreetMap's tile policy is followed: exactly
+  tile.openstreetmap.org (osmdroid's MAPNIK: two downloads at a time,
+  nothing fetched ahead of the screen), User-Agent `LoogriGram/<version>`
+  (osmdroid refuses to download with its own default; `load()` is never
+  called, so its packageName/versionCode agent stays unset), a 100 MB
+  cache in the app's cache directory, and "(c) OpenStreetMap contributors"
+  always on the map inside the screens' padding. Tiles go direct, not
+  through the app's proxy. Dark themes darken the tiles (a colour matrix:
+  inverted, then hue-turned 180 degrees) instead of Google's JSON styles.
+  **osmdroid's MyLocationNewOverlay restarts the location provider on every
+  resume**; `OwnLocationOverlay` does only while the user wants it.
+- IMapsProvider is ours now and lost what only Google had: map types,
+  styles, UI settings, the Play Store maps app, the GL surface,
+  onCreate/onLowMemory, marker titles, null camera callbacks.
+- The ways in (`e733cd778`): the chooser's "Choose on the map…" (send mode),
+  a received live location, the live-sharing bar and its notification
+  (both did nothing after step 1), a bot's "Choose manually".
+- The screens on the rule (`3c7bbef5b`, `182320478`, `3b04e3edd`): nothing
+  reads or asks for the location on opening or resuming; the location
+  button, live sharing and a proximity alert go through `withMyLocation()`
+  (Android's dialog when needed, then the location layer, continuing on the
+  first fix). The pin is the map's centre once the camera stops. Venue
+  search only on "Places in this area" or the search field, always around
+  the pin; no Geocoder (Google's servers on this phone) - points show
+  `LocationActivity.formatCoordinates`; directions and "Open in" go to a
+  maps app; no "all the time" prompt (its dialog deleted, `aac90da28`).
+  The story, Business and group-picking modes are gone with their
+  features. Venue results show the app's pin, not Foursquare's category
+  icon from ss3.4sqi.net (`aac90da28`). ChatAttachAlertLocationLayout
+  serves poll answers only (`LAYOUT_TYPE_LOCATION` is back for them).
+- Received locations (`363ed9f1b`, `a0a20a847`): a still one goes to the
+  installed maps app first (the user, asked 2026-12-13 once the app had a
+  map) and to LoogriGram's map when none answers (`LocationActivity.
+  openPoint`/`showPoint`/`openChatLocation`); a business address's "View
+  location" opens the map at once, and one without coordinates goes to the
+  maps app as a `geo:0,0?q=` search instead of maps.google.com. The handoff
+  itself had never worked: see trap 17.
+
+Step 3, done (2026-12-14, `f916f2ade`, compile 49224768180): the chooser
+lists every installed maps app (whatever opens geo:; the manifest's new
+`<queries>` covers geo:, om: and cm:) as "Pick in <app>…", between live
+location and the map. Organic Maps and CoMaps take a pick request - VIEW
+`om://crosshair` (CoMaps `cm://crosshair`; its parser dropped om:) with
+`app.organicmaps.api.extra.PICK_POINT` = true, by startActivityForResult -
+and return `...extra.POINT_LAT`/`POINT_LON`, plus `POINT_NAME` for a tapped
+place (CoMaps kept the constants); ChatActivity hands request 36 to
+`LoogriGramLocationChooser.onPointPicked`. Any other app is opened with a
+note to share the place back: for 15 minutes, text shared in while that
+chat is still the last fragment is read by LaunchActivity before the share
+flow (`takeSharedPlace`, ahead of the branch that closes chats), and a map
+link in it becomes a pin; a link only its server can read (Google's
+maps.app.goo.gl) goes into the message field instead. Anything else, or a
+chat no longer on screen, falls through to the chat picker. Every place is
+confirmed before sending ("Send this place?"): a venue with an empty
+provider when the app named it - the Bot API's sendVenue does the same -
+a plain geo point otherwise. `LoogriGramMapLinks` reads geo:, OSM (marker,
+`#map=`, osm.org/go), Organic Maps/CoMaps (omaps.app, comaps.at, ge0, om://
+map?ll=), OsmAnd, Magic Earth, HERE, Apple Maps and Google's long links,
+all from the link itself; the ge0 and OSM short-link decoders match
+Organic Maps' test vectors and OpenStreetMap's documented example.
+
+Next: desktop's half (its notes, step 4): an OpenStreetMap picker, current
+location on click, and a Mini App page's geolocation asked every time (a
+lib_webview fork).
 
 ## Known limits
 
