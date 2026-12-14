@@ -195,7 +195,9 @@ public abstract class BaseLocationAdapter extends AdapterWithDiffUtils {
                     venue.geo = mediaVenue.geo;
                     venue.address = mediaVenue.address;
                     venue.title = mediaVenue.title;
-                    venue.icon = "https://ss3.4sqi.net/img/categories_v2/" + mediaVenue.venue_type + "_64.png";
+                    // LoogriGram: the app's own pin, not the category icon from
+                    // Foursquare's image server, which would see every result shown.
+                    venue.icon = "pin";
                     venue.venue_type = mediaVenue.venue_type;
                     venue.venue_id = mediaVenue.venue_id;
                     venue.provider = mediaVenue.provider;

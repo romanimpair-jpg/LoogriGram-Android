@@ -1499,7 +1499,6 @@ public class LocaleController {
         "PermissionDrawAboveOtherAppsGroupCall",
         "PermissionXiaomiLockscreen",
         "PermissionFSILockscreen",
-        "PermissionBackgroundLocation",
         "VoipNeedMicPermissionWithHint",
         "VoipNeedMicCameraPermissionWithHint",
         "CreatePasscodeInfoPIN",
