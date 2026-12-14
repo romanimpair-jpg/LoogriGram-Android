@@ -138,6 +138,7 @@ import org.telegram.ui.Components.poll.PollAttachedMediaPack;
 import org.telegram.ui.ContentPreviewViewer;
 import org.telegram.ui.DialogsActivity;
 import org.telegram.ui.LaunchActivity;
+import org.telegram.ui.LocationActivity;
 import org.telegram.ui.PhotoViewer;
 import org.telegram.ui.ProfileActivity;
 import org.telegram.ui.ProfileActivity2;
@@ -7089,13 +7090,10 @@ public class SharedMediaLayout extends FrameLayout implements NotificationCenter
                     final TLRPC.TL_messageMediaPoll messageMediaPoll = (TLRPC.TL_messageMediaPoll) messageMedia;
 
                     if (media.geo != null) {
-                        // LoogriGram: out to a maps app, as everywhere else.
+                        // LoogriGram: out to a maps app, as everywhere else, and to
+                        // LoogriGram's own map when none answers.
                         final String label = media.address != null ? media.address : (answer != null && answer.text != null ? answer.text.text : null);
-                        if (!AndroidUtilities.openLocationExternally(profileActivity.getParentActivity(), media.geo.lat, media.geo._long, label)) {
-                            BulletinFactory.of(profileActivity)
-                                .createErrorBulletin(LocaleController.getString(R.string.GhostNoMapsApp))
-                                .show();
-                        }
+                        LocationActivity.openPoint(profileActivity, dialog_id, media.geo, label, label);
                     } else if (MessageObject.isAnyKindOfStickerOrEmoji(media.document)) {
                         ContentPreviewViewer.getInstance().setParentActivity(profileActivity.getParentActivity());
                         ContentPreviewViewer.getInstance().setDelegate(new ContentPreviewViewer.ContentPreviewViewerDelegate() {

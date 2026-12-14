@@ -26,6 +26,7 @@ import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.app.ActivityManager;
 import android.app.Dialog;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -3725,15 +3726,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     }
                 }
             } else if (position == locationRow) {
-                // LoogriGram: a group's address opens in a maps app rather than
-                // in a map of ours.
+                // LoogriGram: a group's address opens in a maps app, or in
+                // LoogriGram's own map when none answers.
                 if (chatInfo.location instanceof TLRPC.TL_channelLocation) {
-                    final TLRPC.TL_channelLocation location = (TLRPC.TL_channelLocation) chatInfo.location;
-                    if (location.geo_point != null && !AndroidUtilities.openLocationExternally(getParentActivity(), location.geo_point.lat, location.geo_point._long, location.address)) {
-                        BulletinFactory.of(this)
-                            .createErrorBulletin(getString(R.string.GhostNoMapsApp))
-                            .show();
-                    }
+                    LocationActivity.openChatLocation(this, chatId, (TLRPC.TL_channelLocation) chatInfo.location);
                 }
             } else if (position == joinRow) {
                 onJoinClicked(false);
@@ -3824,7 +3820,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     layoutManager.scrollToPositionWithOffset(savedScrollPosition, savedScrollOffset - listView.getPaddingTop());
                 }
             } else if (position == bizLocationRow) {
-                openLocation(false);
+                // LoogriGram: to the maps app first, as every received location.
+                openLocation(true);
             } else if (position == channelRow) {
                 if (userInfo == null) return;
                 Bundle args = new Bundle();
@@ -13626,42 +13623,33 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         }
     }
 
-    // LoogriGram: inMapsApp is what it always is now - there is no map of
-    // ours to open instead, so a business address goes out either way: by
-    // coordinates when it has them, by street address when it does not.
+    // LoogriGram: a business's address goes to the installed maps app, as every
+    // received location does (the user, 2026-12-13) - from a tap on the row and
+    // from "Open in Maps" - with LoogriGram's own map when no maps app answers,
+    // and LoogriGram's map at once from "View location". An address without
+    // coordinates goes to the maps app as a search for it (geo:0,0?q=), not to
+    // maps.google.com as upstream sent it.
     private void openLocation(boolean inMapsApp) {
         if (userInfo == null || userInfo.business_location == null) return;
-        if (userInfo.business_location.geo_point != null) {
-            final TLRPC.GeoPoint geo = userInfo.business_location.geo_point;
-            if (!AndroidUtilities.openLocationExternally(getParentActivity(), geo.lat, geo._long, userInfo.business_location.address)) {
+        final TLRPC.GeoPoint geo = userInfo.business_location.geo_point;
+        final String address = userInfo.business_location.address;
+        if (geo != null) {
+            if (inMapsApp) {
+                LocationActivity.openPoint(this, getDialogId(), geo, address, address);
+            } else {
+                LocationActivity.showPoint(this, getDialogId(), geo, address, address);
+            }
+        } else if (!TextUtils.isEmpty(address) && getParentActivity() != null) {
+            try {
+                getParentActivity().startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(address))));
+            } catch (ActivityNotFoundException e) {
                 BulletinFactory.of(this)
                     .createErrorBulletin(getString(R.string.GhostNoMapsApp))
                     .show();
-            }
-        } else {
-            String domain;
-            if (BuildVars.isHuaweiStoreApp()) {
-                domain = "mapapp://navigation";
-            } else {
-                domain = "http://maps.google.com/maps";
-            }
-//                    if (myLocation != null) {
-//                        try {
-//                            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(String.format(Locale.US, domain + "?saddr=%f,%f&daddr=%f,%f", myLocation.getLatitude(), myLocation.getLongitude(), daddrLat, daddrLong)));
-//                            getParentActivity().startActivity(intent);
-//                        } catch (Exception e) {
-//                            FileLog.e(e);
-//                        }
-//                    } else {
-            try {
-                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(String.format(Locale.US, domain + "?q=" + userInfo.business_location.address)));
-                getParentActivity().startActivity(intent);
             } catch (Exception e) {
                 FileLog.e(e);
             }
-//                    }
         }
-
     }
 
     private boolean editRow(View view, int position) {

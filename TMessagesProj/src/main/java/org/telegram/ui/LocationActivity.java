@@ -2294,6 +2294,49 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
         chatLocation = location;
     }
 
+    // LoogriGram: a received location that is not live goes to the installed maps
+    // app (the user, 2026-12-13), and this map shows it only when no maps app
+    // answers. A point that comes without a message - a poll answer's place, a
+    // business's address - is shown as one, the way upstream opened them here.
+    public static void openPoint(BaseFragment parent, long dialogId, TLRPC.GeoPoint geo, String title, String address) {
+        if (parent == null || geo == null || AndroidUtilities.openLocationExternally(parent.getParentActivity(), geo.lat, geo._long, title)) {
+            return;
+        }
+        showPoint(parent, dialogId, geo, title, address);
+    }
+
+    // LoogriGram: the point in this map straight away - openPoint's fallback, and a
+    // business address's "View location".
+    public static void showPoint(BaseFragment parent, long dialogId, TLRPC.GeoPoint geo, String title, String address) {
+        if (parent == null || geo == null) {
+            return;
+        }
+        final TLRPC.TL_message message = new TLRPC.TL_message();
+        message.local_id = -1;
+        message.peer_id = parent.getMessagesController().getPeer(dialogId);
+        final TLRPC.TL_messageMediaGeo media = new TLRPC.TL_messageMediaGeo();
+        media.geo = geo;
+        media.address = address != null ? address : title;
+        message.media = media;
+        final LocationActivity fragment = new LocationActivity(3);
+        fragment.setResourceProvider(parent.getResourceProvider());
+        fragment.setSharingAllowed(false);
+        fragment.setMessageObject(new MessageObject(parent.getCurrentAccount(), message, false, false));
+        parent.presentFragment(fragment);
+    }
+
+    // LoogriGram: a group's address, as above: the maps app first, this map when
+    // none answers.
+    public static void openChatLocation(BaseFragment parent, long chatId, TLRPC.TL_channelLocation location) {
+        if (parent == null || location == null || location.geo_point == null
+                || AndroidUtilities.openLocationExternally(parent.getParentActivity(), location.geo_point.lat, location.geo_point._long, location.address)) {
+            return;
+        }
+        final LocationActivity fragment = new LocationActivity(LOCATION_TYPE_GROUP_VIEW);
+        fragment.setChatLocation(chatId, location);
+        parent.presentFragment(fragment);
+    }
+
     public void setDialogId(long did) {
         dialogId = did;
     }

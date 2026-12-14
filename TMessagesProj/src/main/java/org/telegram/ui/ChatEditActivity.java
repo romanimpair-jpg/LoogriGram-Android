@@ -835,18 +835,13 @@ public class ChatEditActivity extends BaseFragment implements ImageUpdater.Image
                 locationCell = new TextCell(context);
                 locationCell.setBackgroundDrawable(Theme.getSelectorDrawable(true));
                 typeEditContainer.addView(locationCell, LayoutHelper.createLinear(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-                // LoogriGram: a group's location was picked on a map. The row
-                // still shows the address a group already has, and opens it in
-                // a maps app; setting one needs a picker we do not have.
+                // LoogriGram: a group's location was picked on a map, which only
+                // People Nearby groups had and nothing makes now. The row shows
+                // the address a group already has and opens it in a maps app, or
+                // in LoogriGram's own map when none answers.
                 locationCell.setOnClickListener(v -> {
-                    if (!(info != null && info.location instanceof TLRPC.TL_channelLocation)) {
-                        return;
-                    }
-                    final TLRPC.TL_channelLocation location = (TLRPC.TL_channelLocation) info.location;
-                    if (location.geo_point != null && !AndroidUtilities.openLocationExternally(getParentActivity(), location.geo_point.lat, location.geo_point._long, location.address)) {
-                        BulletinFactory.of(ChatEditActivity.this)
-                            .createErrorBulletin(getString(R.string.GhostNoMapsApp))
-                            .show();
+                    if (info != null && info.location instanceof TLRPC.TL_channelLocation) {
+                        LocationActivity.openChatLocation(ChatEditActivity.this, chatId, (TLRPC.TL_channelLocation) info.location);
                     }
                 });
             }

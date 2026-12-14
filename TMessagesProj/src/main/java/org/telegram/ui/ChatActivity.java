@@ -35708,14 +35708,10 @@ public class ChatActivity extends BaseFragment implements
                 didPressWebPage(cell, media.webpage, media.webpage.url, media.safe);
             } else if (media.geo != null) {
                 // LoogriGram: out to a maps app, as a location in a message
-                // already goes. The label is the address, or the answer's own
-                // text when it has none.
+                // goes, and LoogriGram's own map when none answers. The label is
+                // the address, or the answer's own text when it has none.
                 final String label = media.address != null ? media.address : (answer != null && answer.text != null ? answer.text.text : null);
-                if (!AndroidUtilities.openLocationExternally(getParentActivity(), media.geo.lat, media.geo._long, label)) {
-                    BulletinFactory.of(ChatActivity.this)
-                        .createErrorBulletin(getString(R.string.GhostNoMapsApp))
-                        .show();
-                }
+                LocationActivity.openPoint(this, getDialogId(), media.geo, label, label);
             } else if (MessageObject.isAnyKindOfStickerOrEmoji(media.document)) {
                 ContentPreviewViewer.getInstance().setParentActivity(getParentActivity());
                 ContentPreviewViewer.getInstance().setDelegate(new ContentPreviewViewer.ContentPreviewViewerDelegate() {
@@ -36049,18 +36045,17 @@ public class ChatActivity extends BaseFragment implements
             } else if (message.type == MessageObject.TYPE_GEO) {
                 // LoogriGram: a live location opens LoogriGram's own map (above),
                 // the only one that can follow it; any other location goes out
-                // to whatever maps app is installed.
+                // to whatever maps app is installed (the user, 2026-12-13), and
+                // to LoogriGram's map only when none answers.
                 final TLRPC.MessageMedia media = message.messageOwner != null ? message.messageOwner.media : null;
                 final TLRPC.GeoPoint geo = media != null ? media.geo : null;
-                if (geo != null) {
-                    // title is on MessageMedia itself: set for a venue, null
-                    // for a plain or live location, which is what we want to
-                    // pass through either way.
-                    if (!AndroidUtilities.openLocationExternally(getParentActivity(), geo.lat, geo._long, media.title)) {
-                        BulletinFactory.of(ChatActivity.this)
-                            .createErrorBulletin(getString(R.string.GhostNoMapsApp))
-                            .show();
-                    }
+                // title is on MessageMedia itself: set for a venue, null for a
+                // plain location, which is what we want to pass through.
+                if (geo != null && !AndroidUtilities.openLocationExternally(getParentActivity(), geo.lat, geo._long, media.title)) {
+                    LocationActivity fragment = new LocationActivity(currentEncryptedChat == null ? 3 : 0);
+                    fragment.setDelegate((location, live, notify, scheduleDate) -> sendLocationMedia(location, notify, scheduleDate));
+                    fragment.setMessageObject(message);
+                    presentFragment(fragment);
                 }
             } else if (message.type == MessageObject.TYPE_FILE || message.type == MessageObject.TYPE_TEXT) {
                 if (message.getDocumentName().toLowerCase().endsWith("attheme")) {
