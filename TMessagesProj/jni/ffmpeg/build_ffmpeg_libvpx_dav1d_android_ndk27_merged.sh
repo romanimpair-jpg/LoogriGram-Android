@@ -958,6 +958,11 @@ PC
         # (--disable-postproc from the legacy script is gone: libpostproc was
         # removed in FFmpeg 8.0 and configure rejects the unknown option.)
         --disable-zlib
+        # LoogriGram: no IAMF (immersive audio in MP4, new since 7.0). The MOV
+        # demuxer pulls it in by default even under --disable-everything, and
+        # its parser has had a heap overflow (patches/0029); upstream's desktop
+        # build turns it off too (desktop-app/patches 76c76d46). 2026-12-16.
+        --disable-iamf
 
         "--extra-cflags=-fPIC -DANDROID $extra_cflags${COMMON_CFLAGS:+ $COMMON_CFLAGS} -I$vpx_prefix/include -I$dav1d_prefix/include -I$opus_headers"
         "--extra-ldflags=-Wl,-Bsymbolic -L$vpx_prefix/lib -L$dav1d_prefix/lib -L$opus_prefix"

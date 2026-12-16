@@ -308,9 +308,14 @@ jobs:
           done
           # LoogriGram: FFmpeg security fixes newer than the pinned release,
           # applied to its checkout after the tags are read and before the
-          # build (2026-12-13): FFmpeg's 921877e766, H.264 slices overlapping
-          # decoded macroblocks rejected - the fix desktop takes as its
-          # patches' ffmpeg/0030. release/8.1 has no backport yet.
+          # build, in file-name order. 0001 (2026-12-13): FFmpeg's 921877e766,
+          # H.264 slices overlapping decoded macroblocks rejected - desktop's
+          # patches' ffmpeg/0030. 0002, 0014, 0028, 0029 (2026-12-16), as
+          # desktop-app/patches 76c76d46 has them: MOV pssh side data appended
+          # in linear time, Vorbis extradata parsed once, HEVC slices of a
+          # non-current picture rejected, the MOV IAMF substream index copy
+          # sized by its entry count (moot with --disable-iamf, kept so both
+          # clients carry one set). None is in n8.1.4 or release/8.1 yet.
           for patch in TMessagesProj/jni/ffmpeg/patches/*.patch; do
             git -C TMessagesProj/jni/third_party/ffmpeg apply --verbose "$GITHUB_WORKSPACE/$patch"
           done
