@@ -315,7 +315,13 @@ jobs:
           # in linear time, Vorbis extradata parsed once, HEVC slices of a
           # non-current picture rejected, the MOV IAMF substream index copy
           # sized by its entry count (moot with --disable-iamf, kept so both
-          # clients carry one set). None is in n8.1.4 or release/8.1 yet.
+          # clients carry one set). 0031-0073 (2026-12-21), as desktop-app/
+          # patches cd9c2782 has them: 43 fixes for MOV, HEVC, H.264, MPEG-4
+          # and MPEG-1/2, Opus, AC-3, WMA Voice, Ogg and the generic demuxer
+          # (0063 is VDPAU's, not built here; kept for one set). And release-
+          # 8.1-*, FFmpeg's own 920c1c4348, 6aa0762472 and e1ffaa8dc5 from
+          # release/8.1, which upstream tdesktop does not build. 51 in all,
+          # desktop's set; none is in an FFmpeg release yet.
           for patch in TMessagesProj/jni/ffmpeg/patches/*.patch; do
             git -C TMessagesProj/jni/third_party/ffmpeg apply --verbose "$GITHUB_WORKSPACE/$patch"
           done
