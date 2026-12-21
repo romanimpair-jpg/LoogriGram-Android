@@ -79,7 +79,7 @@ Security fixes from newer Telegram releases, and from the desktop app's, are car
 - An image larger than 4096 pixels on a side opens scaled down, so zooming in shows less detail than the file has.
 - Pictures and files that a bot or a Mini App points to (inline results and their previews, Mini App downloads) load only from the internet: an address on your own phone or local network is refused, even when a redirect leads there.
 - A bot added to the attachment or side menu gets permission to message you only when you allow it. It used to get it with the terms of use, which never asked.
-- The video and audio decoding library (FFmpeg 8.1.4) carries five security fixes that no FFmpeg release has yet, the same set as the desktop app, and leaves out IAMF, a newer immersive-audio format in MP4 files whose reader had a memory-safety flaw. Such audio isn't played.
+- The video and audio decoding library (FFmpeg 8.1.4) carries 51 security fixes that no FFmpeg release has yet, the same set as the desktop app, and leaves out IAMF, a newer immersive-audio format in MP4 files whose reader had a memory-safety flaw. Such audio isn't played.
 
 ## Installing and updating
 
