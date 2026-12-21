@@ -4245,6 +4245,14 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
             setWebChromeClient(new WebChromeClient() {
                 @Override
                 public boolean onJsAlert(WebView view, String url, String message, JsResult result) {
+                    // LoogriGram: no page dialog while the passcode lock is
+                    // on - its window would open above the lock and be usable
+                    // there. Desktop's counterpart: lib_webview f754bed
+                    // (upstream e3a57ac0), 2026-12-21.
+                    if (SharedConfig.isWaitingForPasscodeEnter) {
+                        result.cancel();
+                        return true;
+                    }
                     final boolean[] done = new boolean[] { false };
                     new AlertDialog.Builder(context, botWebViewContainer == null ? null : botWebViewContainer.resourcesProvider)
                         .setTitle(bot ? DialogObject.getName(botId) : formatString(R.string.WebsiteSays, url))
@@ -4266,6 +4274,11 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
 
                 @Override
                 public boolean onJsConfirm(WebView view, String url, String message, JsResult result) {
+                    // LoogriGram: as in onJsAlert, nothing above the lock.
+                    if (SharedConfig.isWaitingForPasscodeEnter) {
+                        result.cancel();
+                        return true;
+                    }
                     final boolean[] done = new boolean[] { false };
                     new AlertDialog.Builder(context, botWebViewContainer == null ? null : botWebViewContainer.resourcesProvider)
                         .setTitle(bot ? DialogObject.getName(botId) : formatString(R.string.WebsiteSays, url))
@@ -4294,6 +4307,12 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
 
                 @Override
                 public boolean onJsPrompt(WebView view, String url, String message, String defaultValue, JsPromptResult result) {
+                    // LoogriGram: as in onJsAlert, nothing above the lock - a
+                    // prompt there could pose as the lock screen itself.
+                    if (SharedConfig.isWaitingForPasscodeEnter) {
+                        result.cancel();
+                        return true;
+                    }
                     final Theme.ResourcesProvider resourcesProvider = botWebViewContainer == null ? null : botWebViewContainer.resourcesProvider;
                     final boolean[] done = new boolean[] { false };
                     AlertDialog.Builder builder = new AlertDialog.Builder(context, resourcesProvider)
