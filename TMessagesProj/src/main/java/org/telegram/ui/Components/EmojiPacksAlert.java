@@ -325,8 +325,11 @@ public class EmojiPacksAlert extends BottomSheet implements NotificationCenter.N
                         // LoogriGram: a premium emoji went into the field anyway,
                         // to be refused with the subscription pitch at send. As on
                         // desktop (boxes/send_files_box.cpp), one the chat does not
-                        // take without Premium is simply not inserted.
+                        // take without Premium is not inserted, and the tap, which
+                        // did nothing else, says paid features are not supported
+                        // (the user, 2026-12-22).
                         if (ChatActivityEnterView.checkPremiumAnimatedEmoji(currentAccount, ((ChatActivity) fragment).getDialogId(), text)) {
+                            AlertsCreator.showPaidFeaturesUnsupported();
                             return;
                         }
                         ((Editable) ((ChatActivity) fragment).getChatActivityEnterView().messageEditText.getText()).append(text);

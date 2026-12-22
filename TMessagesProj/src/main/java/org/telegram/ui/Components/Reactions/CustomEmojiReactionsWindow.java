@@ -46,6 +46,7 @@ import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ChatActivity;
+import org.telegram.ui.Components.AlertsCreator;
 import org.telegram.ui.Components.AnimatedEmojiDrawable;
 import org.telegram.ui.Components.Bulletin;
 import org.telegram.ui.Components.CubicBezierInterpolator;
@@ -197,16 +198,21 @@ public class CustomEmojiReactionsWindow {
 
             @Override
             protected void onEmojiSelected(View emojiView, Long documentId, TLRPC.Document document) {
+                // LoogriGram: checked first since 2026-12-22, so that an empty
+                // choice is not answered below.
+                if (documentId == null && document == null) return;
                 // LoogriGram: a custom emoji reaction without Premium was refused
                 // with a bulletin selling Premium, its "more" opening the
                 // subscription sheet. It is still refused - the server would
-                // refuse it - but quietly, as on desktop (window/section_widget.cpp).
-                // This window lists no emoji packs, so only a long press on a
-                // custom reaction left in the recents gets here.
+                // refuse it - and, where desktop refuses quietly
+                // (window/section_widget.cpp), says paid features are not
+                // supported (the user, 2026-12-22). This window lists no emoji
+                // packs, so only a long press on a custom reaction left in the
+                // recents gets here.
                 if (baseFragment != null && !reactionsContainerLayout.channelReactions && reactionsContainerLayout.getWindowType() != SelectAnimatedEmojiDialog.TYPE_STICKER_SET_EMOJI) {
+                    AlertsCreator.showPaidFeaturesUnsupported();
                     return;
                 }
-                if (documentId == null && document == null) return;
                 if (document != null) {
                     AnimatedEmojiDrawable.getDocumentFetcher(UserConfig.selectedAccount).putDocument(document);
                 }

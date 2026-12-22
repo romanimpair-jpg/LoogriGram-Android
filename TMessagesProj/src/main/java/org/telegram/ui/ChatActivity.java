@@ -3524,9 +3524,13 @@ public class ChatActivity extends BaseFragment implements
                         selectedMessagesCanCopyIds[a].clear();
                         selectedMessagesCanStarIds[a].clear();
                     }
-                    // LoogriGram: a to-do list opened Premium's list editor here;
-                    // without Premium it is not edited.
-                    if (messageObject == null || !messageObject.isTodo()) {
+                    // LoogriGram: a to-do list opened Premium's list editor here.
+                    // Without Premium it is not edited, and the Edit button, which
+                    // our own to-do list still gets (canEditMessage), did nothing;
+                    // it says paid features are not supported (the user, 2026-12-22).
+                    if (messageObject != null && messageObject.isTodo()) {
+                        AlertsCreator.showPaidFeaturesUnsupported();
+                    } else {
                         startEditingMessageObject(messageObject);
                     }
                     hideActionMode();

@@ -145,6 +145,7 @@ import org.telegram.ui.ActionBar.MessageDrawable;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.AvatarSpan;
 import org.telegram.ui.ChatActivity;
+import org.telegram.ui.Components.AlertsCreator;
 import org.telegram.ui.Components.AnimatedEmojiDrawable;
 import org.telegram.ui.Components.AnimatedEmojiSpan;
 import org.telegram.ui.Components.AnimatedFileDrawable;
@@ -3437,7 +3438,15 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                         answers.add(answer);
                         delegate.didPressVoteButtons(this, answers, button.count, button.x + dp(50), button.y + namesOffset);
                     } else {
-                        if (lastPoll != null && lastPoll.multiple_choice) {
+                        if (button.task != null) {
+                            // LoogriGram: a tap on a task ticked it off, which the server
+                            // allows only for Premium accounts. It did nothing here, as on
+                            // desktop (history_view_todo_list.cpp), and says paid features
+                            // are not supported now (the user, 2026-12-22). It is checked
+                            // first: lastPoll is not reset for a to-do list, so a reused
+                            // cell's multiple-choice poll would take the tap below.
+                            AlertsCreator.showPaidFeaturesUnsupported();
+                        } else if (lastPoll != null && lastPoll.multiple_choice) {
                             if (currentMessageObject.checkedVotes.contains(answer)) {
                                 currentMessageObject.checkedVotes.remove(answer);
                                 pollCheckBox[pressedVoteButton].setChecked(false, true);
@@ -3446,10 +3455,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                                 pollCheckBox[pressedVoteButton].setChecked(true, true);
                             }
                             checkInstantButtonForPoll(true);
-                        } else if (button.task == null) {
-                            // LoogriGram: a tap on a task ticked it off, which the server
-                            // allows only for Premium accounts; nothing happens, as on
-                            // desktop (history_view_todo_list.cpp).
+                        } else {
                             pollVoteInProgressNum = pressedVoteButton;
                             pollVoteInProgress = true;
                             voteCurrentProgressTime = 0.0f;
@@ -6784,8 +6790,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     // had their own name and button here, and a gift auction's (further
                     // down) a countdown, its gift and its own button. Boosts, gift codes,
                     // auctions and stories are gone, so their links preview as the plain
-                    // page the server describes, as on desktop. A boost link still opens
-                    // its chat, and a story link its peer. A collectible gift's link
+                    // page the server describes, as on desktop. Opening a boost, gift
+                    // code, auction or collectible link says paid features are not
+                    // supported (LaunchActivity's paidFeature, 2026-12-22); a story
+                    // link opens its peer. A collectible gift's link
                     // (telegram_nft: the gift drawn large, "View collectible") and a gift
                     // collection's (telegram_collection: its icons, "View collection")
                     // are plain pages too, as desktop's c8a6090d.

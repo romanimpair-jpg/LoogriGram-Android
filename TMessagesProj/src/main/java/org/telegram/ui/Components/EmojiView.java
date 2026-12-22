@@ -1308,10 +1308,12 @@ public class EmojiView extends FrameLayout implements
                 // LoogriGram: a premium emoji that this chat does not take
                 // without Premium answered with a bulletin, alternately selling
                 // Premium and pointing to Saved Messages, where it could be used.
-                // It is still not inserted - the server refuses it - but that is
-                // all now, as on desktop (boxes/send_files_box.cpp). The panel no
-                // longer lists premium packs, so only a recent emoji gets here.
+                // It is still not inserted - the server refuses it - as on desktop
+                // (boxes/send_files_box.cpp), and the tap says paid features are
+                // not supported (the user, 2026-12-22). The panel no longer lists
+                // premium packs, so only a recent emoji gets here.
                 if (!MessageObject.isFreeEmoji(document) && !(delegate != null && delegate.isUserSelf()) && !allowEmojisForNonPremium && !isGroupEmojis) {
+                    AlertsCreator.showPaidFeaturesUnsupported();
                     return;
                 }
                 shownBottomTabAfterClick = SystemClock.elapsedRealtime();
