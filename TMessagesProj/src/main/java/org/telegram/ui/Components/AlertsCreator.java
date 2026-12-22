@@ -1638,6 +1638,11 @@ public class AlertsCreator {
 
     public static void showOpenUrlAlert(Context context, String url, boolean punycode, boolean tryTelegraph, boolean ask, boolean forceNotInternalForApps, long inlineReturn, Browser.Progress progress, @Nullable TLRPC.WebPage webPage, Theme.ResourcesProvider resourcesProvider) {
         if (!AndroidUtilities.isContextSafe(context)) return;
+        // LoogriGram: a TON link - a hidden link's or a bot button's - says paid
+        // features are not supported before any confirmation, as on desktop
+        // (HiddenUrlClickHandler::Open). It asked "Open this link?" first and
+        // was refused by openUrl after (the user, 2026-12-22).
+        if (Browser.refuseTonLink(url)) return;
         final String scheme = url == null ? null : Uri.parse(url).getScheme();
         if (Browser.isInternalUrl(url, null) || !ask || "mailto".equalsIgnoreCase(scheme)) {
             Browser.openUrl(context, Uri.parse(url), inlineReturn == 0, tryTelegraph, forceNotInternalForApps && checkInternalBotApp(url), progress, null, false, true, false);

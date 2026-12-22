@@ -1958,6 +1958,17 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
             case "web_app_open_link": {
                 try {
                     JSONObject jsonData = new JSONObject(eventData);
+                    // LoogriGram: a TON link the app asks to open says paid features
+                    // are not supported, as on desktop (Panel::openExternalLink;
+                    // the user, 2026-12-22). A ton://, tonsite:// or tc:// link was
+                    // dropped in silence unless the server lists its scheme for Mini
+                    // Apps (webAppAllowedProtocols); then, like a .ton address, it
+                    // reached openUrl only within ten seconds of a tap (onOpenUri),
+                    // where tc:// went on to a wallet app. The call has no answer
+                    // to give.
+                    if (Browser.refuseTonLink(jsonData.optString("url"))) {
+                        break;
+                    }
                     Uri uri = Uri.parse(jsonData.optString("url"));
                     String browser = jsonData.optString("try_browser");
                     if (MessagesController.getInstance(currentAccount).webAppAllowedProtocols != null &&

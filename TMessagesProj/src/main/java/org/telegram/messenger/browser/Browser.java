@@ -649,11 +649,15 @@ public class Browser {
     }
 
     // LoogriGram: TON links are refused outright (the user, 2026-12-10), as on
-    // desktop: ton:// payment links, tonsite:// links and .ton and .adnl
-    // addresses. Every way of opening a link turns one away through
-    // refuseTonLink: openUrl, the in-app and external browser openers, the
-    // in-app browser's and Mini Apps' page navigation (BotWebViewContainer),
-    // and Instant View's links, address bar and bookmarks (ArticleViewer).
+    // desktop: ton:// payment links, tonsite:// links, TON Connect's tc://
+    // links and .ton and .adnl addresses. Every way of opening a link turns one
+    // away through refuseTonLink: openUrl, the in-app and external browser
+    // openers, the confirmation for unusual links (AlertsCreator.showOpenUrlAlert),
+    // the in-app browser's and Mini Apps' page navigation and a Mini App's
+    // web_app_open_link (BotWebViewContainer), and Instant View's links,
+    // address bar and bookmarks (ArticleViewer). tc:// joined on 2026-12-22, as
+    // desktop's File::IsTonUrl has it: it was opened as an unknown scheme,
+    // which a wallet app installed for TON Connect answers.
     public static boolean isTonLink(String url) {
         if (url == null) {
             return false;
@@ -663,7 +667,7 @@ public class Browser {
             return true;
         }
         final String scheme = Uri.parse(url).getScheme();
-        return scheme != null && (scheme.equalsIgnoreCase("ton") || scheme.equalsIgnoreCase("tonsite"));
+        return scheme != null && (scheme.equalsIgnoreCase("ton") || scheme.equalsIgnoreCase("tonsite") || scheme.equalsIgnoreCase("tc"));
     }
 
     // LoogriGram: true when url is a TON link, which then says LoogriGram doesn't

@@ -162,8 +162,15 @@ public class LinkManager {
             if ("edit".equalsIgnoreCase(second)) {
                 // TODO
             }
+            // LoogriGram: emoji-status was upstream's TODO here, so the link fell
+            // through to LaunchActivity, which asked the server about an unknown
+            // link (help.getDeepLinkInfo). Emoji statuses are Premium's; it says
+            // paid features are not supported, as on desktop, whose link opened
+            // the main menu at its status button (desktop's 5a7f87e9cb; the user,
+            // 2026-12-22). settings/emoji-status, its alias, is in handleSettings.
             if ("emoji-status".equalsIgnoreCase(second)) {
-                // TODO
+                AlertsCreator.showPaidFeaturesUnsupported();
+                return true;
             }
         }
 
@@ -1088,8 +1095,11 @@ public class LinkManager {
         // Premium and Business upsells, the TON wallet and the gift selector.
         // None of those screens exist in this build. The links fell through to
         // the plain settings screen below; they say paid features are not
-        // supported now (the user, 2026-12-22), as a boost link does.
-        if ("stars".equalsIgnoreCase(first) || "premium".equalsIgnoreCase(first) || "business".equalsIgnoreCase(first) || "ton".equalsIgnoreCase(first) || "send-gift".equalsIgnoreCase(first)) {
+        // supported now (the user, 2026-12-22), as a boost link does. So does
+        // emoji-status, upstream desktop's alias of tg://chats/emoji-status (see
+        // handleTg): upstream Android never handled it, and it fell through to
+        // the plain settings screen too.
+        if ("stars".equalsIgnoreCase(first) || "premium".equalsIgnoreCase(first) || "business".equalsIgnoreCase(first) || "ton".equalsIgnoreCase(first) || "send-gift".equalsIgnoreCase(first) || "emoji-status".equalsIgnoreCase(first)) {
             AlertsCreator.showPaidFeaturesUnsupported();
             return true;
         }

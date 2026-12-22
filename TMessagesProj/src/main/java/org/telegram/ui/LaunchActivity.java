@@ -2569,7 +2569,10 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                                     // with the other paid features' (see paidFeature), say
                                     // paid features are not supported. Until 2026-12-22
                                     // tg:ton and tg:send_gift asked the server
-                                    // (help.getDeepLinkInfo), as other unknown links still do.
+                                    // (help.getDeepLinkInfo), as other unknown links still do,
+                                    // and so did tg:grams, which upstream desktop opens the
+                                    // TON screen with too and upstream Android never had
+                                    // (desktop's 23c6f81a42).
                                     } else {
                                         String tgPath = url.replace("tg://", "").replace("tg:", "");
                                         int index;
@@ -2590,6 +2593,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                                             case "stars_topup":
                                             case "stars":
                                             case "ton":
+                                            case "grams":
                                             case "send_gift":
                                                 paidFeature = true;
                                                 break;
