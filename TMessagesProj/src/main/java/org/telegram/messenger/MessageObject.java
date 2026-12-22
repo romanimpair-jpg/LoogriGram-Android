@@ -9706,6 +9706,23 @@ public class MessageObject {
         return false;
     }
 
+    // LoogriGram: a set of custom emoji none of which is free, which the emoji
+    // panel leaves out entirely (EmojiView.processEmoji lists a mixed set's free
+    // half). Adding one says paid features are not supported (EmojiPacksAlert,
+    // StickersAlert; the user, 2026-12-22, desktop's boxes/sticker_set_box.cpp),
+    // where upstream offered "Unlock Premium Emoji".
+    public static boolean isPremiumOnlyEmojiPack(TLRPC.TL_messages_stickerSet set) {
+        if (set == null || set.set == null || !set.set.emojis || set.documents == null || set.documents.isEmpty()) {
+            return false;
+        }
+        for (int i = 0; i < set.documents.size(); ++i) {
+            if (MessageObject.isFreeEmoji(set.documents.get(i))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
 
     public static boolean isPremiumEmojiPack(TLRPC.StickerSetCovered covered) {
         if (covered != null && covered.set != null && !covered.set.emojis) {

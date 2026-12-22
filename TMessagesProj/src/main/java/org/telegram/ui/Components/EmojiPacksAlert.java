@@ -1059,8 +1059,17 @@ public class EmojiPacksAlert extends BottomSheet implements NotificationCenter.N
 
         // LoogriGram: upstream's commented-out Premium filter stood around this
         // line, and an "Unlock Premium Emoji" button below that was already
-        // never shown. Both went with the button: every pack adds like any other.
-        ArrayList<TLRPC.TL_messages_stickerSet> canInstallPacks = new ArrayList<>(notInstalledPacks);
+        // never shown. Both went with the button, and every pack added like any
+        // other - a set of premium emoji only too, which the emoji panel then
+        // left out. Such a set is not added now: Add leaves it out, and says
+        // paid features are not supported when only such sets are left to add
+        // (MessageObject.isPremiumOnlyEmojiPack; the user, 2026-12-22).
+        ArrayList<TLRPC.TL_messages_stickerSet> canInstallPacks = new ArrayList<>();
+        for (int i = 0; i < notInstalledPacks.size(); ++i) {
+            if (!MessageObject.isPremiumOnlyEmojiPack(notInstalledPacks.get(i))) {
+                canInstallPacks.add(notInstalledPacks.get(i));
+            }
+        }
 
         boolean loadedNow = customEmojiPacks.inputStickerSets != null && allPacks.size() == customEmojiPacks.inputStickerSets.size();
         if (!loaded && loadedNow) {
@@ -1090,15 +1099,22 @@ public class EmojiPacksAlert extends BottomSheet implements NotificationCenter.N
             removeButtonView.setVisibility(View.GONE);
             updateShowButton(false);
         } else {
-            if (canInstallPacks.size() > 0) {
+            if (notInstalledPacks.size() > 0) {
+                // LoogriGram: with only sets of premium emoji left to add, Add counts
+                // them and says paid features are not supported (see canInstallPacks).
+                final ArrayList<TLRPC.TL_messages_stickerSet> addPacks = canInstallPacks.isEmpty() ? notInstalledPacks : canInstallPacks;
                 addButtonView.setVisibility(View.VISIBLE);
                 removeButtonView.setVisibility(View.GONE);
-                if (canInstallPacks.size() == 1) {
-                    addButtonView.setText(LocaleController.formatPluralString("AddManyEmojiCount", canInstallPacks.get(0).documents.size()));
+                if (addPacks.size() == 1) {
+                    addButtonView.setText(LocaleController.formatPluralString("AddManyEmojiCount", addPacks.get(0).documents.size()));
                 } else {
-                    addButtonView.setText(LocaleController.formatPluralString("AddManyEmojiPacksCount", canInstallPacks.size()));
+                    addButtonView.setText(LocaleController.formatPluralString("AddManyEmojiPacksCount", addPacks.size()));
                 }
                 addButtonView.setOnClickListener(ev -> {
+                    if (canInstallPacks.isEmpty()) {
+                        AlertsCreator.showPaidFeaturesUnsupported();
+                        return;
+                    }
                     final int count = canInstallPacks.size();
                     final int[] status = new int[2];
                     for (int i = 0; i < canInstallPacks.size(); ++i) {
@@ -1526,6 +1542,13 @@ public class EmojiPacksAlert extends BottomSheet implements NotificationCenter.N
                 addButtonView.setPadding(AndroidUtilities.dp(18), 0, AndroidUtilities.dp(18), 0);
                 addButtonView.setGravity(Gravity.CENTER);
                 addButtonView.setOnClickListener(e -> {
+                    // LoogriGram: a set of premium emoji only, which the emoji panel
+                    // leaves out, was added like any other; it says paid features
+                    // are not supported (the user, 2026-12-22; see updateButton).
+                    if (MessageObject.isPremiumOnlyEmojiPack(set)) {
+                        AlertsCreator.showPaidFeaturesUnsupported();
+                        return;
+                    }
                     installSet(dummyFragment, set, true);
                     toggle(true, true);
                 });
@@ -1696,7 +1719,9 @@ public class EmojiPacksAlert extends BottomSheet implements NotificationCenter.N
 
             // LoogriGram: a premium pack showed "Unlock" here in place of Add
             // without Premium, opening the subscription page. As on desktop
-            // (boxes/sticker_set_box.cpp), it simply adds like any other.
+            // (boxes/sticker_set_box.cpp), it shows Add like any other; for a set
+            // of premium emoji only, Add says paid features are not supported
+            // (see the constructor, 2026-12-22).
             toggle(set != null && MediaDataController.getInstance(currentAccount).isStickerPackInstalled(set.set.id), false);
         }
 

@@ -1449,7 +1449,9 @@ public class StickersAlert extends BottomSheet implements NotificationCenter.Not
             // LoogriGram: without Premium, an emoji pack holding premium emoji
             // had its Add button replaced by "Unlock Premium Emoji", opening the
             // subscription page. As on desktop (boxes/sticker_set_box.cpp), the
-            // pack simply adds like any other.
+            // pack shows Add like any other; for a set of premium emoji only,
+            // which the emoji panel leaves out, Add says paid features are not
+            // supported (below, 2026-12-22).
 
             final MediaDataController mediaDataController = MediaDataController.getInstance(currentAccount);
             boolean notInstalled;
@@ -1498,6 +1500,14 @@ public class StickersAlert extends BottomSheet implements NotificationCenter.Not
                     text = LocaleController.formatPluralString("AddManyStickersCount", stickerSet == null || stickerSet.documents == null ? 0 : stickerSet.documents.size());
                 }
                 setButton(v -> {
+                    // LoogriGram: a set of premium emoji only was added like any
+                    // other, and the emoji panel left it out; it says paid features
+                    // are not supported, the sheet staying open (the user,
+                    // 2026-12-22; desktop's boxes/sticker_set_box.cpp).
+                    if (MessageObject.isPremiumOnlyEmojiPack(stickerSet)) {
+                        AlertsCreator.showPaidFeaturesUnsupported();
+                        return;
+                    }
                     dismiss();
                     if (installDelegate != null) {
                         installDelegate.onStickerSetInstalled();
