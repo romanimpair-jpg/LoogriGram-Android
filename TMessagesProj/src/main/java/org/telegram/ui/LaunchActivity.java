@@ -1466,12 +1466,10 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     private boolean handleIntent(Intent intent, boolean isNew, boolean restore, boolean fromPassword, Browser.Progress progress, boolean rebuildFragments, boolean openedTelegram) {
         // LoogriGram: GiftInfoBottomSheet.handleIntent caught Premium gift-code
         // links here, t.me/giftcode and tg:giftcode, and offered to redeem the
-        // code. Premium is honoured for nobody, so they are links this client
-        // cannot open - see "giftcode/" below; tg:giftcode falls through to the
-        // unsupported branch with the other tg: links it has no screen for.
-        // LoogriGram: t.me/premium_multigift and tg:premium_multigift opened the
-        // sheet to gift Premium to several people (UserSelectorBottomSheet);
-        // they are links this client does not open.
+        // code, and UserSelectorBottomSheet.handleIntent t.me/premium_multigift
+        // and tg:premium_multigift, the sheet to gift Premium to several people.
+        // Premium is honoured for nobody, so both say paid features are not
+        // supported - see paidFeature below.
         if (AndroidUtilities.handleProxyIntent(this, intent, true)) {
             return true;
         }
@@ -1869,9 +1867,10 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                         String text = null;
                         // LoogriGram: a link to one of Telegram's paid features - a boost,
                         // an invoice, a gift code, Premium for several people, a
-                        // collectible gift or its auction, Stars - says so in a toast
-                        // (the user's request, 2026-12-22; desktop b3fdd8b944) instead of
-                        // asking the server about it or opening the channel.
+                        // collectible gift or its auction, Stars, the TON screen, sending
+                        // a gift - says so in a toast (the user's request, 2026-12-22;
+                        // desktop b3fdd8b944) instead of asking the server about it or
+                        // opening the channel.
                         boolean paidFeature = false;
                         Integer commentId = null;
                         int videoTimestamp = -1;
@@ -2098,10 +2097,13 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                                                 }
                                                 if (segments.size() > 0) {
                                                     username = segments.get(0);
-                                                    // LoogriGram: /c/<id> opened a collection of the peer's
-                                                    // gifts; the profile's Gifts tab is gone (desktop's
-                                                    // 1dcf631a), so the link opens the peer.
-                                                    if (segments.size() >= 3 && ("s".equals(segments.get(1)) || "a".equals(segments.get(1)))) {
+                                                    if (segments.size() >= 3 && "c".equals(segments.get(1))) {
+                                                        // LoogriGram: /c/<id> opened a collection of the peer's
+                                                        // gifts. The profile's Gifts tab is gone (desktop's
+                                                        // 1dcf631a) and the link opened just the peer; it says
+                                                        // paid features are not supported now - see paidFeature.
+                                                        paidFeature = true;
+                                                    } else if (segments.size() >= 3 && ("s".equals(segments.get(1)) || "a".equals(segments.get(1)))) {
                                                         // LoogriGram: /s/<id>, /s/live and /a/<id> opened a story,
                                                         // a live story or a story album. Stories are removed, so as
                                                         // on desktop the link opens the peer. The shape is still
@@ -2174,7 +2176,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                                 case "tg": {
                                     String url = data.toString();
                                     // LoogriGram: tg://premium_offer, which opened the Premium
-                                    // screen, stood first here; it is an unknown link now.
+                                    // screen, stood first here; it says paid features are not
+                                    // supported now - see paidFeature at the end.
                                     if (url.startsWith("tg:resolve") || url.startsWith("tg://resolve")) {
                                         url = url.replace("tg:resolve", "tg://telegram.org").replace("tg://resolve", "tg://telegram.org");
                                         data = Uri.parse(url);
@@ -2203,6 +2206,12 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                                             auth.put("public_key", data.getQueryParameter("public_key"));
                                             auth.put("callback_url", data.getQueryParameter("callback_url"));
                                         } else {
+                                            // LoogriGram: tg://resolve?domain=<name>&boost, the tg:
+                                            // form of t.me/<name>?boost, opened just the channel - see
+                                            // paidFeature (desktop's b3fdd8b944 has this form too).
+                                            if (data.getQueryParameter("boost") != null) {
+                                                paidFeature = true;
+                                            }
                                             botUser = data.getQueryParameter("start");
                                             botChat = data.getQueryParameter("startgroup");
                                             botChannel = data.getQueryParameter("startchannel");
@@ -2220,7 +2229,11 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                                             attachMenuBotToOpen = data.getQueryParameter("attach");
                                             messageId = Utilities.parseInt(data.getQueryParameter("post"));
                                             // LoogriGram: ?story= opened a story; the link opens the peer.
-                                            // LoogriGram: ?collection= opened a collection of gifts; see /c/ above.
+                                            // LoogriGram: ?collection= opened a collection of gifts; it
+                                            // says paid features are not supported, as /c/ above does.
+                                            if (data.getQueryParameter("collection") != null) {
+                                                paidFeature = true;
+                                            }
                                             openDirect = data.getBooleanQueryParameter("direct", false);
                                             if (messageId == 0) {
                                                 messageId = null;
@@ -2242,10 +2255,9 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                                             }
                                         }
                                     // LoogriGram: tg:invoice was handled here, fetching the
-                                    // invoice's payment form. It falls into the unsupported
-                                    // branch at the end now, like tg:stars_topup below.
-                                    // LoogriGram: tg:nft opened a collectible gift's sheet; it
-                                    // falls into the unsupported branch below now.
+                                    // invoice's payment form, and tg:nft opened a collectible
+                                    // gift's sheet. Both say paid features are not supported
+                                    // now, like tg:stars_topup below - see paidFeature.
                                     } else if (url.startsWith("tg:contact") || url.startsWith("tg://contact")) {
                                         url = url.replace("tg:contact", "tg://contact");
                                         data = Uri.parse(url);
@@ -2253,6 +2265,12 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                                     } else if (url.startsWith("tg:privatepost") || url.startsWith("tg://privatepost")) {
                                         url = url.replace("tg:privatepost", "tg://telegram.org").replace("tg://privatepost", "tg://telegram.org");
                                         data = Uri.parse(url);
+                                        // LoogriGram: tg://privatepost?channel=<id>&boost, the tg:
+                                        // form of t.me/c/<id>?boost, has no post and opened
+                                        // nothing - see paidFeature.
+                                        if (data.getQueryParameter("boost") != null) {
+                                            paidFeature = true;
+                                        }
                                         messageId = Utilities.parseInt(data.getQueryParameter("post"));
                                         channelId = Utilities.parseLong(data.getQueryParameter("channel"));
                                         if (messageId == 0 || channelId == 0) {
@@ -2547,11 +2565,11 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                                     // LoogriGram: tg:stars_topup, tg:ton, tg:stars and
                                     // tg:send_gift were handled here - the Stars top-up
                                     // sheet, the TON and Stars screens and the gift
-                                    // selector. None exist in this build, so these links
-                                    // now fall into the unsupported branch below, which is
-                                    // the honest answer: this client cannot open them. The paid
-                                    // features' links say so instead of asking the server
-                                    // (see paidFeature).
+                                    // selector. None exist in this build, so these links,
+                                    // with the other paid features' (see paidFeature), say
+                                    // paid features are not supported. Until 2026-12-22
+                                    // tg:ton and tg:send_gift asked the server
+                                    // (help.getDeepLinkInfo), as other unknown links still do.
                                     } else {
                                         String tgPath = url.replace("tg://", "").replace("tg:", "");
                                         int index;
@@ -2571,6 +2589,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                                             case "stargift_auction":
                                             case "stars_topup":
                                             case "stars":
+                                            case "ton":
+                                            case "send_gift":
                                                 paidFeature = true;
                                                 break;
                                             default:
@@ -2588,7 +2608,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                         }
                         if (code != null || UserConfig.getInstance(currentAccount).isClientActivated()) {
                             if (paidFeature) {
-                                Toast.makeText(LaunchActivity.this, LocaleController.getString(R.string.LoogriGramPaidFeaturesUnsupported), Toast.LENGTH_SHORT).show();
+                                AlertsCreator.showPaidFeaturesUnsupported();
                             } else if (phone != null || phoneHash != null) {
                                 AlertDialog cancelDeleteProgressDialog = new AlertDialog(LaunchActivity.this, AlertDialog.ALERT_TYPE_SPINNER);
                                 cancelDeleteProgressDialog.setCanCancel(false);
@@ -3859,8 +3879,9 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                         }
 
                         // LoogriGram: a boost link - t.me/boost/name, t.me/name?boost -
-                        // opened the "boost this channel" sheet here. It opens the
-                        // chat it names now, like any other link to it.
+                        // opened the "boost this channel" sheet here. It never gets
+                        // here now: it says paid features are not supported
+                        // (paidFeature in handleIntent).
 
                         if (botAppStartParam != null) {
                             TLRPC.User user = MessagesController.getInstance(intentAccount).getUser(peerId);
@@ -4810,8 +4831,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                     args.putByteArray("poll_option_id", pollOptionId);
                 }
                 TLRPC.Chat chatLocal = MessagesController.getInstance(currentAccount).getChat(channelId);
-                // LoogriGram: as above, a private channel's boost link opens the
-                // channel rather than the boost sheet.
+                // LoogriGram: as above, a private channel's boost link opened the
+                // boost sheet here; it says paid features are not supported now.
                 if (chatLocal != null && chatLocal.forum) {
                     openForumFromLink(-channelId, messageId, null, taskId, pollOptionId, () -> {
                         try {

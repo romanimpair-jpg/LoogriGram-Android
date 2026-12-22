@@ -20,7 +20,6 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.widget.Toast;
 
 import org.telegram.messenger.AccountInstance;
 import org.telegram.messenger.AndroidUtilities;
@@ -51,6 +50,7 @@ import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.BottomSheetTabs;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.BubbleActivity;
+import org.telegram.ui.Components.AlertsCreator;
 import org.telegram.ui.LaunchActivity;
 
 import java.lang.ref.WeakReference;
@@ -384,8 +384,7 @@ public class Browser {
         if (context == null || uri == null) {
             return;
         }
-        if (isTonLink(uri.toString())) {
-            Toast.makeText(context, LocaleController.getString(R.string.LoogriGramLinkUnsupported), Toast.LENGTH_SHORT).show();
+        if (refuseTonLink(uri.toString())) {
             return;
         }
         if (!keepWebAuthTokens) {
@@ -581,6 +580,12 @@ public class Browser {
     }
 
     public static boolean openInTelegramBrowser(Context context, String url, Browser.Progress progress) {
+        // LoogriGram: a link's "Open in in-app browser" and the in-app browser's
+        // history lead here past openUrl, so TON is turned away here too
+        // (refuseTonLink), 2026-12-22. It reports the link as handled.
+        if (refuseTonLink(url)) {
+            return true;
+        }
         if (LaunchActivity.instance != null) {
             BottomSheetTabs tabs = LaunchActivity.instance.getBottomSheetTabs();
             if (tabs != null && tabs.tryReopenTab(url) != null) {
@@ -605,6 +610,10 @@ public class Browser {
     }
     public static boolean openInExternalBrowser(Context context, String url, boolean allowIntent, String browser) {
         if (url == null) return false;
+        // LoogriGram: a link's "Open in system browser" and the in-app browser's
+        // "Open in external app" lead here past openUrl, and a ton:// address
+        // would reach a wallet app; refused as there (refuseTonLink), 2026-12-22.
+        if (refuseTonLink(url)) return true;
         try {
             Uri uri = Uri.parse(url);
             final boolean isIntentScheme = uri.getScheme() != null && uri.getScheme().equalsIgnoreCase("intent");
@@ -641,7 +650,10 @@ public class Browser {
 
     // LoogriGram: TON links are refused outright (the user, 2026-12-10), as on
     // desktop: ton:// payment links, tonsite:// links and .ton and .adnl
-    // addresses. openUrl turns every one away.
+    // addresses. Every way of opening a link turns one away through
+    // refuseTonLink: openUrl, the in-app and external browser openers, the
+    // in-app browser's and Mini Apps' page navigation (BotWebViewContainer),
+    // and Instant View's links, address bar and bookmarks (ArticleViewer).
     public static boolean isTonLink(String url) {
         if (url == null) {
             return false;
@@ -652,6 +664,18 @@ public class Browser {
         }
         final String scheme = Uri.parse(url).getScheme();
         return scheme != null && (scheme.equalsIgnoreCase("ton") || scheme.equalsIgnoreCase("tonsite"));
+    }
+
+    // LoogriGram: true when url is a TON link, which then says LoogriGram doesn't
+    // support Telegram's paid features (the user, 2026-12-22: a TON link and a
+    // boost link should work the same). It said "LoogriGram can't open this
+    // link." before.
+    public static boolean refuseTonLink(String url) {
+        if (!isTonLink(url)) {
+            return false;
+        }
+        AlertsCreator.showPaidFeaturesUnsupported();
+        return true;
     }
 
     public static boolean openInExternalApp(Context context, String url, boolean allowIntent) {

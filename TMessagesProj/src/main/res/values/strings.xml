@@ -9543,9 +9543,11 @@
          confirmation before a chat is sent to it (RequestPeerRequirementsCell);
          desktop's "lng_request_peer_rights_other". -->
     <string name="LoogriGramOtherAdminRights">Other administrator rights</string>
-    <!-- LoogriGram: a refused link (Browser.openUrl): TON links for now;
-         desktop's "lng_open_link_unsupported". -->
-    <string name="LoogriGramLinkUnsupported">LoogriGram can\'t open this link.</string>
+    <!-- LoogriGram: what every way left into one of Telegram's paid features
+         says (AlertsCreator.showPaidFeaturesUnsupported), TON links included:
+         they had "LoogriGram can't open this link." (LoogriGramLinkUnsupported,
+         deleted 2026-12-22 with its last reader). Desktop's
+         LoogriGram::Lang::PaidFeatureUnsupported(). -->
     <string name="LoogriGramPaidFeaturesUnsupported">LoogriGram doesn\'t support Telegram\'s paid features.</string>
     <!-- LoogriGram: the bad-proxy notice (LaunchActivity), desktop's wording
          since upstream 3b8baf09ba; it replaces "UseProxyTelegramError". -->

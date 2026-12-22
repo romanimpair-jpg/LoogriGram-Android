@@ -654,6 +654,15 @@ public class AlertsCreator {
         return toast;
     }
 
+    // LoogriGram: what every way left into one of Telegram's paid features says -
+    // a link, a Mini App's request, a button whose feature is gone. The user,
+    // 2026-12-22: "all the places where we took out functionality due to its
+    // attachment to real world money interaction should lead to this message."
+    // Desktop's counterpart is LoogriGram::Lang::PaidFeatureUnsupported().
+    public static void showPaidFeaturesUnsupported() {
+        Toast.makeText(ApplicationLoader.applicationContext, LocaleController.getString(R.string.LoogriGramPaidFeaturesUnsupported), Toast.LENGTH_SHORT).show();
+    }
+
     public static AlertDialog showUpdateAppAlert(final Context context, final String text, boolean updateApp) {
         if (context == null || text == null) {
             return null;

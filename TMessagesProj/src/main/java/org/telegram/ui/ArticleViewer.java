@@ -3858,6 +3858,11 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
     @Override
     public void openWebpageUrl(String url, String anchor, Browser.Progress progress) {
         if (parentActivity == null || parentActivity.isFinishing()) return;
+        // LoogriGram: a TON link in an article went to an installed wallet app
+        // (openInExternalApp), or was sent to the server as a page to fetch
+        // (messages.getWebPage) and then opened. Refused as every TON link is
+        // (Browser.refuseTonLink), 2026-12-22.
+        if (Browser.refuseTonLink(url)) return;
         if (pages[0] != null && pages[0].isLocal()) {
             String format = LocaleController.getString(R.string.OpenUrlAlert2);
             int index = format.indexOf("%");
@@ -4453,6 +4458,10 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
                             if (uri != null && uri.getScheme() == null && uri.getHost() == null && uri.getPath() != null) {
                                 url = Browser.replace(uri, "https", null, uri.getEncodedPath(), "/");
                             }
+                            // LoogriGram: a typed TON address was loaded as is and
+                            // failed; refused as every TON link is
+                            // (Browser.refuseTonLink), 2026-12-22.
+                            if (Browser.refuseTonLink(url)) return;
                             page.getWebView().loadUrl(url);
                         } else {
                             AddressBarList.pushRecentSearch(activity, url);
@@ -5114,6 +5123,10 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
     public void openBookmark(String link) {
         if (parentActivity == null) return;
         if (link == null) return;
+        // LoogriGram: a bookmarked TON address went to a wallet app
+        // (openInExternalApp) or was loaded as is. Refused as every TON link is
+        // (Browser.refuseTonLink), 2026-12-22.
+        if (Browser.refuseTonLink(link)) return;
         actionBar.showAddress(false, true);
         if (Browser.isInternalUri(Uri.parse(link), null)) {
             if (sheet != null) {
@@ -5131,6 +5144,10 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
 
     public void openHistoryEntry(BrowserHistory.Entry entry) {
         if (parentActivity == null || entry == null) return;
+        // LoogriGram: the history keeps the tonsite:// addresses TON Sites were
+        // saved under before 2026-12-10; one was loaded as is. Refused as every
+        // TON link is (Browser.refuseTonLink), 2026-12-22.
+        if (Browser.refuseTonLink(entry.url)) return;
         actionBar.showAddress(false, true);
         if (pages[0] == null || pages[0].getWebView() == null) {
             Browser.openInTelegramBrowser(parentActivity, entry.url, null);

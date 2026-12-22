@@ -11,7 +11,6 @@ import android.os.Bundle;
 import android.text.TextUtils;
 
 import org.telegram.messenger.AndroidUtilities;
-import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.ContactsController;
 import org.telegram.messenger.FileLog;
@@ -102,8 +101,8 @@ public class LinkManager {
         final String second = segments.size() > 1 ? segments.get(1) : null;
 
         // LoogriGram: invoice links ($slug, invoice/slug) opened a payment
-        // form here. They fall through to LaunchActivity, which answers them
-        // as links this client cannot open.
+        // form here. They fall through to LaunchActivity, which says paid
+        // features are not supported (its paidFeature).
 
 
         if ("oauth".equalsIgnoreCase(first))
@@ -254,6 +253,13 @@ public class LinkManager {
             return true;
         }
         if ("folders".equalsIgnoreCase(first)) { // open_settings = 4;
+            // LoogriGram: "show-tags" scrolled to the folder tags switch, which is
+            // Premium's and not drawn, so it opened Folders without it. It says
+            // paid features are not supported (the user, 2026-12-22).
+            if ("show-tags".equalsIgnoreCase(second)) {
+                AlertsCreator.showPaidFeaturesUnsupported();
+                return true;
+            }
 
             final FiltersSetupActivity f = new FiltersSetupActivity();
             presentFragment(new FiltersSetupActivity());
@@ -261,8 +267,6 @@ public class LinkManager {
             if ("create".equalsIgnoreCase(second)) {
                 AndroidUtilities.runOnUIThread(() -> f.createFolder(getParentLayout()), 300);
             }
-            // LoogriGram: "show-tags" scrolled to the folder tags switch, which
-            // is not drawn.
 
             return true;
         }
@@ -275,12 +279,17 @@ public class LinkManager {
                 presentFragment(new RestrictedLanguagesSelectActivity());
                 return true;
             }
+            // LoogriGram: translate-chats scrolled to "Translate Entire Chats", a
+            // Premium switch that is not drawn (LanguageSelectActivity), so it
+            // opened the screen without it. It says paid features are not
+            // supported (the user, 2026-12-22).
+            if ("translate-chats".equalsIgnoreCase(second)) {
+                AlertsCreator.showPaidFeaturesUnsupported();
+                return true;
+            }
             presentFragment(new LanguageSelectActivity());
             if ("show-button".equalsIgnoreCase(second)) {
                 scrollTo("manualTranslationPosition");
-            }
-            if ("translate-chats".equalsIgnoreCase(second)) {
-                scrollTo("autoTranslationPosition");
             }
             return true;
         }
@@ -292,14 +301,14 @@ public class LinkManager {
             presentFragment(new PrivacyControlActivity(ContactsController.PRIVACY_RULES_TYPE_PHONE));
             return true;
         }
-        if ("premium_sms".equalsIgnoreCase(first)) { // open_settings = 13;
-            if (ApplicationLoader.applicationLoaderInstance != null) {
-                final BaseFragment fragment = ApplicationLoader.applicationLoaderInstance.openSettings(13);
-                if (fragment != null) {
-                    presentFragment(fragment);
-                    return true;
-                }
-            }
+        // LoogriGram: premium_sms (open_settings = 13) asked the app module for
+        // Telegram's send-SMS-for-Premium programme, which only the standalone
+        // build has; this one answered nothing, and the link fell through to the
+        // plain settings screen. It says paid features are not supported now,
+        // like the stars and premium links below (the user, 2026-12-22).
+        if ("premium_sms".equalsIgnoreCase(first)) {
+            AlertsCreator.showPaidFeaturesUnsupported();
+            return true;
         }
         if ("login_email".equalsIgnoreCase(first)) { // open_settings = 15;
             init();
@@ -499,12 +508,19 @@ public class LinkManager {
                 return true;
             }
 
+            // LoogriGram: my-profile/gifts scrolled to our profile's Gifts tab,
+            // which is gone with gifts, so it opened the profile. It says paid
+            // features are not supported (the user, 2026-12-22).
+            if ("gifts".equalsIgnoreCase(second)) {
+                AlertsCreator.showPaidFeaturesUnsupported();
+                return true;
+            }
+
             final Bundle args = new Bundle();
             args.putLong("user_id", getUserConfig().getClientUserId());
             args.putBoolean("my_profile", true);
-            // LoogriGram: my-profile/gifts (and my-profile/posts, which upstream
-            // also pointed at the Gifts tab) scrolled to our gifts. That tab is
-            // gone (desktop's 1dcf631a drops the link), so both open the profile.
+            // LoogriGram: my-profile/posts, which upstream also pointed at the
+            // Gifts tab, opens the profile (desktop's 1dcf631a drops the link).
             final ProfileActivity f = new ProfileActivity(args);
             presentFragment(f);
 
@@ -603,6 +619,16 @@ public class LinkManager {
         }
 
         if ("privacy".equalsIgnoreCase(first)) { // open_settings = 12;
+            // LoogriGram: voice, messages (with set-price and remove-fee) and gifts
+            // (with show-icon and accepted-types) opened Premium's voice-message
+            // and new-chat rules, the price for messages and the gift settings.
+            // Those screens are deleted, as on desktop, and the links opened
+            // Privacy and Security without them; they say paid features are not
+            // supported (the user, 2026-12-22).
+            if ("voice".equalsIgnoreCase(second) || "messages".equalsIgnoreCase(second) || "gifts".equalsIgnoreCase(second)) {
+                AlertsCreator.showPaidFeaturesUnsupported();
+                return true;
+            }
             if ("data-settings".equalsIgnoreCase(second) && "delete-cloud-drafts".equalsIgnoreCase(third)) {
                 presentFragment(new DataSettingsActivity());
                 scrollTo("clearDraftsRow");
@@ -735,8 +761,8 @@ public class LinkManager {
                 if ("never-share".equalsIgnoreCase(third) || "never-share".equalsIgnoreCase(fourth) ||
                     "never".equalsIgnoreCase(third) || "never".equalsIgnoreCase(fourth))
                     scrollTo("nobodyRow");
-                // LoogriGram: voice, messages and gifts had screens here, all
-                // deleted as on desktop; their links open Privacy and Security.
+                // LoogriGram: voice, messages and gifts had screens here; see the
+                // top of this section.
                 if ("last-seen".equalsIgnoreCase(second) && "hide-read-time".equalsIgnoreCase(third))
                     scrollTo("readRow");
                 if ("profile-photos".equalsIgnoreCase(second)) {
@@ -789,10 +815,8 @@ public class LinkManager {
                 scrollTo("forwardsRow");
             if ("calls".equalsIgnoreCase(second))
                 scrollTo("callsRow");
-            if ("voice".equalsIgnoreCase(second))
-                scrollTo("voicesRow");
-            if ("messages".equalsIgnoreCase(second))
-                scrollTo("noncontactsRow");
+            // LoogriGram: voice and messages scrolled to their rows here; see the
+            // top of this section.
             if ("invites".equalsIgnoreCase(second))
                 scrollTo("groupsRow");
             if ("self-destruct".equalsIgnoreCase(second))
@@ -965,8 +989,14 @@ public class LinkManager {
                     scrollTo("uploadImageRow");
                 return true;
             }
-            // LoogriGram: your-color and color opened PeerColorActivity, deleted
-            // with our own name and profile colour; they open Appearance now.
+            // LoogriGram: your-color and color opened PeerColorActivity, or scrolled
+            // Appearance to its row - our own name and profile colour, Premium's,
+            // deleted in the Premium pass - and then opened Appearance without it.
+            // They say paid features are not supported (the user, 2026-12-22).
+            if ("your-color".equalsIgnoreCase(second) || "color".equalsIgnoreCase(second)) {
+                AlertsCreator.showPaidFeaturesUnsupported();
+                return true;
+            }
             if (!TextUtils.isEmpty(third) && "stickers-and-emoji".equalsIgnoreCase(second)) {
                 if (!TextUtils.isEmpty(fourth) && "archived".equalsIgnoreCase(third)) {
                     presentFragment(new ArchivedStickersActivity(MediaDataController.TYPE_IMAGE));
@@ -1052,12 +1082,17 @@ public class LinkManager {
             return true;
         }
 
-        // LoogriGram: the stars, premium, business, ton and send-gift settings
-        // links were handled here - buying Stars, the Premium and Business
-        // upsells, the TON wallet, bot revenue stats, the affiliate programme
-        // and the gift selector. None of those screens are reachable in this
-        // build, so the links are not special-cased any more and fall through
-        // to the plain settings screen at the end of this method.
+        // LoogriGram: the stars (top-up, stats, gift, earn), premium, business,
+        // ton and send-gift (self) settings links were handled here - buying
+        // Stars, bot revenue stats, gifting Stars, the affiliate programme, the
+        // Premium and Business upsells, the TON wallet and the gift selector.
+        // None of those screens exist in this build. The links fell through to
+        // the plain settings screen below; they say paid features are not
+        // supported now (the user, 2026-12-22), as a boost link does.
+        if ("stars".equalsIgnoreCase(first) || "premium".equalsIgnoreCase(first) || "business".equalsIgnoreCase(first) || "ton".equalsIgnoreCase(first) || "send-gift".equalsIgnoreCase(first)) {
+            AlertsCreator.showPaidFeaturesUnsupported();
+            return true;
+        }
 
         // LoogriGram: .../ask-question, .../faq, .../features and .../privacy-policy
         // opened Telegram's support chat, FAQ, features and privacy pages; the
