@@ -3624,6 +3624,19 @@ public class MessageObject {
         return false;
     }
 
+    // LoogriGram: whether the message carries this reaction from anyone; a custom
+    // emoji one may then be added without Premium (ChatActivity's double tap,
+    // after desktop's ShowReactPremiumError, 2026-12-22).
+    public boolean hasReaction(ReactionsLayoutInBubble.VisibleReaction reaction) {
+        if (!hasReactions() || reaction == null) return false;
+        for (int i = 0; i < messageOwner.reactions.results.size(); ++i) {
+            if (reaction.isSame(messageOwner.reactions.results.get(i).reaction)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
 
     public static void updatePollResults(TLRPC.TL_messageMediaPoll media, TLRPC.PollResults results) {
         if (media == null || results == null) {

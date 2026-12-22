@@ -500,6 +500,13 @@ public class AlertsCreator {
                     case "SCHEDULE_TOO_MUCH":
                         showSimpleToast(fragment, LocaleController.getString(R.string.MessageScheduledLimitReached));
                         break;
+                    // LoogriGram: a send the server keeps for Premium accounts. Upstream
+                    // had no case for it, so the message just failed without a word;
+                    // it says paid features are not supported, as desktop's
+                    // ApiWrap::sendMessageFail does (the user, 2026-12-22).
+                    case "PREMIUM_ACCOUNT_REQUIRED":
+                        showPaidFeaturesUnsupported();
+                        break;
                 }
             }
         } else if (request instanceof TLRPC.TL_messages_importChatInvite) {

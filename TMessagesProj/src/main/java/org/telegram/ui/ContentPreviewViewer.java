@@ -700,10 +700,17 @@ public class ContentPreviewViewer {
             } else if (currentContentType == CONTENT_TYPE_STICKER) {
                 // LoogriGram: a premium sticker's menu was replaced by the "Unlock
                 // Premium Stickers" pitch. It still gets no menu - its Send would be
-                // refused by the server - but the preview simply stays up without
-                // one, as desktop refuses such a sticker quietly
-                // (window/section_widget.cpp).
+                // refused by the server - and the preview stays up without one. Where
+                // the menu would offer Send (a tap in a pack's sheet opened from a
+                // chat), that said nothing; it says paid features are not supported,
+                // as desktop's refusal to send such a sticker does
+                // (window/section_widget.cpp, ShowSendPremiumError; the user,
+                // 2026-12-22). A preview with no Send to offer, such as a held
+                // sticker in a chat, stays quiet.
                 if (MessageObject.isPremiumSticker(currentDocument)) {
+                    if (delegate != null && delegate.needSend(currentContentType)) {
+                        AlertsCreator.showPaidFeaturesUnsupported();
+                    }
                     return;
                 }
                 final boolean inFavs = MediaDataController.getInstance(currentAccount).isStickerInFavorites(currentDocument);

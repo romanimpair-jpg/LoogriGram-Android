@@ -1839,7 +1839,17 @@ public class ChatActivity extends BaseFragment implements
                 if (!available) {
                     return;
                 }
-                selectReaction(view, messageObject, null, null, x, y, ReactionsLayoutInBubble.VisibleReaction.fromEmojicon(reactionString), true, false, false, false);
+                final ReactionsLayoutInBubble.VisibleReaction customReaction = ReactionsLayoutInBubble.VisibleReaction.fromEmojicon(reactionString);
+                // LoogriGram: a custom emoji quick reaction, left from a subscription,
+                // is Premium's unless the message already carries it or a channel
+                // offers it - desktop's ShowReactPremiumError. It was sent for the
+                // server to refuse; it says paid features are not supported (the
+                // user, 2026-12-22).
+                if (!ChatObject.isChannelAndNotMegaGroup(currentChat) && !messageObject.hasReaction(customReaction)) {
+                    AlertsCreator.showPaidFeaturesUnsupported();
+                    return;
+                }
+                selectReaction(view, messageObject, null, null, x, y, customReaction, true, false, false, false);
             } else {
                 TLRPC.TL_availableReaction reaction = getMediaDataController().getReactionsMap().get(reactionString);
                 if (reaction == null) {

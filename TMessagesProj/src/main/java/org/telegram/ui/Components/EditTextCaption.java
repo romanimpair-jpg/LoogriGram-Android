@@ -963,7 +963,15 @@ public class EditTextCaption extends EditTextBoldCursor implements FloatingToolb
                 try {
                     String html = clipData.getItemAt(0).getHtmlText();
                     SpannableStringBuilder pasted = new SpannableStringBuilder(CopyUtilities.fromHTML(html));
+                    // LoogriGram: the custom emoji the field leaves out were dropped in
+                    // silence; a paste that loses any says paid features are not supported,
+                    // once however many it loses, as desktop's
+                    // InitMessageFieldHandlers does (the user, 2026-12-22).
+                    final int customEmojiPasted = pasted.getSpans(0, pasted.length(), AnimatedEmojiSpan.class).length;
                     stripPastedPremiumEmoji(pasted);
+                    if (pasted.getSpans(0, pasted.length(), AnimatedEmojiSpan.class).length < customEmojiPasted) {
+                        AlertsCreator.showPaidFeaturesUnsupported();
+                    }
                     Emoji.replaceEmoji(pasted, getPaint().getFontMetricsInt(), false, null);
                     AnimatedEmojiSpan[] spans = pasted.getSpans(0, pasted.length(), AnimatedEmojiSpan.class);
                     if (spans != null) {

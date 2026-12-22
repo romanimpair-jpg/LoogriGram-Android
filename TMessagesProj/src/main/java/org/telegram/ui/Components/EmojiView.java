@@ -1311,7 +1311,8 @@ public class EmojiView extends FrameLayout implements
                 // It is still not inserted - the server refuses it - as on desktop
                 // (boxes/send_files_box.cpp), and the tap says paid features are
                 // not supported (the user, 2026-12-22). The panel no longer lists
-                // premium packs, so only a recent emoji gets here.
+                // premium packs, so only a recent emoji gets here, or a search
+                // result: the search still offers the server's emoji and sets.
                 if (!MessageObject.isFreeEmoji(document) && !(delegate != null && delegate.isUserSelf()) && !allowEmojisForNonPremium && !isGroupEmojis) {
                     AlertsCreator.showPaidFeaturesUnsupported();
                     return;
@@ -2219,9 +2220,11 @@ public class EmojiView extends FrameLayout implements
                 StickerEmojiCell cell = (StickerEmojiCell) view;
                 // LoogriGram: a premium sticker opened its preview here, carrying
                 // the "Unlock Premium Stickers" pitch. None is listed any more;
-                // should one get here, it refuses quietly, as on desktop
-                // (window/section_widget.cpp).
+                // should one get here, it is refused and says paid features are
+                // not supported, as on desktop (window/section_widget.cpp,
+                // ShowSendPremiumError; the user, 2026-12-22). It refused quietly.
                 if (cell.getSticker() != null && MessageObject.isPremiumSticker(cell.getSticker())) {
+                    AlertsCreator.showPaidFeaturesUnsupported();
                     return;
                 }
                 ContentPreviewViewer.getInstance().reset();
