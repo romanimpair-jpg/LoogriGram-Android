@@ -80,6 +80,9 @@ Security fixes from newer Telegram releases, and from the desktop app's, are car
 - Pictures and files that a bot or a Mini App points to (inline results and their previews, Mini App downloads) load only from the internet: an address on your own phone or local network is refused, even when a redirect leads there.
 - A bot added to the attachment or side menu gets permission to message you only when you allow it. It used to get it with the terms of use, which never asked.
 - The video and audio decoding library (FFmpeg 8.1.4) carries 51 security fixes that no FFmpeg release has yet, the same set as the desktop app, and leaves out IAMF, a newer immersive-audio format in MP4 files whose reader had a memory-safety flaw. Such audio isn't played.
+- A bot start link (`t.me/somebot?start=…`) that opens a chat you already have with that bot no longer sends its start command by itself: the Start button waits for you. The link's author chooses what that command carries. A link tapped inside the bot's own chat still starts at once.
+- While the app is locked with your passcode, a web page or Mini App can't show its own alert, confirmation or text prompt; it is answered "cancel". Such a dialog used to open above the lock screen.
+- A location you pick as a private reply to a bot's message in a group isn't sent at all if the bot deletes that message before you've chosen. It used to go to the whole group.
 
 ## Installing and updating
 
