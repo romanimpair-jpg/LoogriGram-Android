@@ -10563,6 +10563,15 @@ public class ChatActivity extends BaseFragment implements
         if (mentionContainer == null) {
             return;
         }
+        // LoogriGram: an inline bot's invoice was sent as an invoice message for
+        // others to pay, which we then held unshown, so the tap seemed to do
+        // nothing. It says paid features are not supported and sends nothing,
+        // leaving the query and the reply as they were (the user, 2026-12-22).
+        // A secret chat refuses it before this (InvoiceCantSendSecretChat).
+        if (result.send_message instanceof TLRPC.TL_botInlineMessageMediaInvoice) {
+            AlertsCreator.showPaidFeaturesUnsupported();
+            return;
+        }
         long uid = mentionContainer.getAdapter().getContextBotId();
         HashMap<String, String> params = new HashMap<>();
         params.put("id", result.id);

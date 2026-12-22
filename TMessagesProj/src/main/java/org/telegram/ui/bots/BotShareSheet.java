@@ -37,6 +37,7 @@ import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Cells.ChatActionCell;
 import org.telegram.ui.Cells.ChatMessageCell;
+import org.telegram.ui.Components.AlertsCreator;
 import org.telegram.ui.Components.BottomSheetWithRecyclerListView;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.RecyclerListView;
@@ -81,6 +82,19 @@ public class BotShareSheet extends BottomSheetWithRecyclerListView {
         ConnectionsManager.getInstance(currentAccount).sendRequest(req, (res, err) -> AndroidUtilities.runOnUIThread(() -> {
             if (res instanceof TLRPC.TL_messages_preparedInlineMessage) {
                 final TLRPC.TL_messages_preparedInlineMessage result = (TLRPC.TL_messages_preparedInlineMessage) res;
+                // LoogriGram: a Mini App's prepared message that is an invoice was
+                // shown to be sent as one, for others to pay - a payment, made here
+                // in neither direction, in a preview we hold unshown
+                // (LoogriGramHidden). It says paid features are not supported and
+                // is answered as a share the user declined (the user, 2026-12-22).
+                if (result.result.send_message instanceof TLRPC.TL_botInlineMessageMediaInvoice) {
+                    progressDialog.dismiss();
+                    AlertsCreator.showPaidFeaturesUnsupported();
+                    if (whenDone != null) {
+                        whenDone.run("USER_DECLINED", null);
+                    }
+                    return;
+                }
                 if (result.result.send_message instanceof TLRPC.TL_botInlineMessageMediaWebPage) {
                     final TLRPC.TL_botInlineMessageMediaWebPage m = (TLRPC.TL_botInlineMessageMediaWebPage) result.result.send_message;
                     if (!TextUtils.isEmpty(m.url)) {
@@ -622,21 +636,8 @@ public class BotShareSheet extends BottomSheetWithRecyclerListView {
                     msg.flags |= TLObject.FLAG_7;
                     msg.entities = m.entities;
                 }
-            } else if (message instanceof TLRPC.TL_botInlineMessageMediaInvoice) {
-                final TLRPC.TL_botInlineMessageMediaInvoice m = (TLRPC.TL_botInlineMessageMediaInvoice) message;
-                final TLRPC.TL_messageMediaInvoice media = new TLRPC.TL_messageMediaInvoice();
-                media.shipping_address_requested = m.shipping_address_requested;
-                media.test = m.test;
-                media.title = m.title;
-                media.description = m.description;
-                if (TLObject.hasFlag(m.flags, TLObject.FLAG_0)) {
-                    media.flags |= TLObject.FLAG_7;
-                    media.webPhoto = m.photo;
-                }
-                media.currency = m.currency;
-                media.total_amount = m.total_amount;
-                msg.flags |= 512;
-                msg.media = media;
+            // LoogriGram: an invoice's preview was built here; share() refuses an
+            // invoice before this sheet is made, 2026-12-22.
             } else if (message instanceof TLRPC.TL_botInlineMessageMediaWebPage) {
                 final TLRPC.TL_botInlineMessageMediaWebPage m = (TLRPC.TL_botInlineMessageMediaWebPage) message;
                 final TLRPC.TL_messageMediaWebPage media = new TLRPC.TL_messageMediaWebPage();

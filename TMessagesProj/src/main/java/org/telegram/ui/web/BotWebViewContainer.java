@@ -2018,8 +2018,11 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
                     // LoogriGram: the mini app asked us to pay an invoice. Upstream
                     // fetched its payment form and opened it; nothing is paid here,
                     // so it gets the answer it already handles for a form that
-                    // could not be fetched, straight away rather than never.
+                    // could not be fetched, straight away rather than never, and
+                    // the user is told paid features are not supported (the user,
+                    // 2026-12-22) instead of nothing happening.
                     onInvoiceStatusUpdate(slug, "failed");
+                    AlertsCreator.showPaidFeaturesUnsupported();
                 } catch (JSONException e) {
                     FileLog.e(e);
                 }
@@ -2598,8 +2601,11 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
                 // LoogriGram: a bot may not set our emoji status. Nothing here draws
                 // one, and wearing one is Premium's. The request is answered the
                 // way upstream's sheet answered a refusal, so the page is not left
-                // waiting. Desktop does the same.
+                // waiting. Desktop does the same. The user, who just tapped
+                // something to ask for it, is told paid features are not
+                // supported (2026-12-22).
                 notifyEvent(requestContext, "emoji_status_failed", obj("error", "USER_DECLINED"));
+                AlertsCreator.showPaidFeaturesUnsupported();
                 break;
             }
             case "web_app_request_emoji_status_access": {
@@ -2608,8 +2614,9 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
                 }
                 // LoogriGram: the permission is never granted - see above - and one
                 // held from before is revoked when the bot's full info arrives
-                // (MessagesController.loadFullUser).
+                // (MessagesController.loadFullUser). Said as above, 2026-12-22.
                 notifyEmojiStatusAccess(requestContext, "cancelled");
+                AlertsCreator.showPaidFeaturesUnsupported();
                 break;
             }
             case "web_app_request_safe_area": {
@@ -4016,6 +4023,13 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
                 @Override
                 public boolean shouldOverrideUrlLoading(WebView view, String url) {
                     if (url == null) return false;
+                    // LoogriGram: a page going to a TON link. The in-app browser
+                    // handed one to an installed wallet app first (openInExternalApp,
+                    // below), and a Mini App tried to load it itself. Refused as every
+                    // TON link is (Browser.refuseTonLink), 2026-12-22.
+                    if (Browser.refuseTonLink(url)) {
+                        return true;
+                    }
                     if (url.trim().startsWith("sms:")) {
                         return false;
                     }
