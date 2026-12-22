@@ -93,7 +93,11 @@ public:
             for (auto &channel : resultChannels) {
                 auto mappedChannelIndex = getCurrentMappedChannelIndex(channel.ssrc);
 
-                if (mappedChannelIndex) {
+                // LoogriGram: upstream 38dcea1 - a channel id the part's own metadata maps past its channel
+                // count would read outside the samples: treat it as unmapped.
+                if (mappedChannelIndex
+                    && mappedChannelIndex.value() >= 0
+                    && mappedChannelIndex.value() < readResult.numChannels) {
                     int sourceChannelIndex = mappedChannelIndex.value();
                     for (int j = 0; j < readResult.numSamples; j++) {
                         channel.pcmData.push_back(_pcm10ms[sourceChannelIndex + j * readResult.numChannels]);

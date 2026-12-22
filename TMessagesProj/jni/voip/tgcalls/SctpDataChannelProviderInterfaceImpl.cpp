@@ -118,9 +118,13 @@ void SctpDataChannelProviderInterfaceImpl::OnReadyToSend() {
 void SctpDataChannelProviderInterfaceImpl::OnTransportClosed(webrtc::RTCError error) {
     assert(_threads->getNetworkThread()->IsCurrent());
 
-    if (_onTerminated) {
-        _onTerminated();
-    }
+    // LoogriGram: later, outside the transport's notification: the restart destroys this
+    // provider and its SCTP transport (upstream ffbf1c8).
+    _threads->getNetworkThread()->PostTask(webrtc::SafeTask(_safety.flag(), [this]() {
+        if (_onTerminated) {
+            _onTerminated();
+        }
+    }));
 }
 
 void SctpDataChannelProviderInterfaceImpl::OnDataReceived(int channel_id, webrtc::DataMessageType type, const rtc::CopyOnWriteBuffer& buffer) {

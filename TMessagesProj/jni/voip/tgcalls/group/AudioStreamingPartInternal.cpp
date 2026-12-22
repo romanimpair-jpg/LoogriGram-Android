@@ -366,7 +366,8 @@ void AudioStreamingPartInternal::fillPcmBuffer(AudioStreamingPartPersistentDecod
     } break;
 
     case AV_SAMPLE_FMT_FLT: {
-        float *floatData = (float *)&_frame->data[0];
+        // LoogriGram: upstream 38dcea1 - the samples, not the frame's array of plane pointers.
+        float *floatData = (float *)_frame->data[0];
 #if LIBAVFORMAT_VERSION_MAJOR >= 59
         for (int i = 0; i < _frame->nb_samples * _frame->ch_layout.nb_channels; i++) {
             _pcmBuffer[i] = sampleFloatToInt16(floatData[i]);
@@ -393,7 +394,10 @@ void AudioStreamingPartInternal::fillPcmBuffer(AudioStreamingPartPersistentDecod
     } break;
 
     default: {
-        RTC_FATAL() << "Unexpected sample_fmt";
+        // LoogriGram: upstream 38dcea1 - a format the part may carry (24-bit FLAC decodes to one) ends the
+        // part instead of aborting the app.
+        _didReadToEnd = true;
+        return;
     } break;
     }
 

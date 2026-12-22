@@ -69,6 +69,11 @@ public:
     }
     
     int decode(AVPacket &packet, AVFrame *frame) {
+        // LoogriGram: upstream 38dcea1 - no decoder was found for the stream: FFmpeg would dereference a
+        // null context.
+        if (!_codecContext) {
+            return -1;
+        }
         int ret = avcodec_send_packet(_codecContext, &packet);
         if (ret < 0) {
             return ret;

@@ -6,6 +6,7 @@
 #include "api/data_channel_interface.h"
 #include "pc/sctp_data_channel.h"
 #include "media/sctp/sctp_transport_factory.h"
+#include "api/task_queue/pending_task_safety_flag.h"
 
 #include "StaticThreads.h"
 
@@ -66,6 +67,7 @@ private:
 
     bool _isSctpTransportStarted = false;
     bool _isDataChannelOpen = false;
+    webrtc::ScopedTaskSafety _safety;
 
 };
 

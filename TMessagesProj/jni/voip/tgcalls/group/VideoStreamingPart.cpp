@@ -613,6 +613,12 @@ public:
 
             return VideoStreamingPartFrame(_endpointId, videoFrame, _frame.pts(_videoStream, _firstFramePts), _frameIndex);
         } else {
+            // LoogriGram: upstream 38dcea1 - only planar 4:2:0 frames can be copied as I420: a gray or
+            // paletted frame has no colour planes, and the copy aborts.
+            const auto format = _frame.frame()->format;
+            if (format != AV_PIX_FMT_YUV420P && format != AV_PIX_FMT_YUVJ420P) {
+                return absl::nullopt;
+            }
             webrtc::scoped_refptr<webrtc::I420Buffer> i420Buffer = webrtc::I420Buffer::Copy(
                 _frame.frame()->width,
                 _frame.frame()->height,
