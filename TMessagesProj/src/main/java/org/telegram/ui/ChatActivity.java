@@ -1284,10 +1284,28 @@ public class ChatActivity extends BaseFragment implements
         return isTopic || chatMode == MODE_SAVED || chatMode == MODE_SUGGESTIONS ? threadMessageId : 0L;
     }
 
+    // LoogriGram: the reply a location screen opened with. A bot's private
+    // (ephemeral) message replied to there may vanish before a point comes
+    // back - the bot can delete it at any time - and the location would then
+    // go to the whole group instead of privately to the bot. Desktop's
+    // counterpart is upstream 2fd78564a8 (2026-12-22).
+    private MessageObject locationReplyAtOpen;
+
+    public void rememberLocationReply() {
+        locationReplyAtOpen = replyingMessageObject;
+    }
+
     // LoogriGram: sends a location the user chose in LoogriGramLocationChooser - what
     // upstream's didSelectLocation did for the map screen, gone with Google Maps
     // (2026-12-13).
     public void sendLocationMedia(TLRPC.MessageMedia location, boolean notify, int scheduleDate) {
+        final MessageObject openedWith = locationReplyAtOpen;
+        locationReplyAtOpen = null;
+        if (openedWith != null && openedWith.isEphemeral()
+                && (replyingMessageObject == null || replyingMessageObject.getId() != openedWith.getId())) {
+            // LoogriGram: the private target is gone, so nothing is sent.
+            return;
+        }
         SendMessagesHelper.SendMessageParams params = SendMessagesHelper.SendMessageParams.of(location, dialog_id, replyingMessageObject, getThreadMessage(), null, null, notify, scheduleDate, 0);
         params.sendMessageChatArguments = getMessageChatSendParams();
         params.monoForumPeer = getSendMonoForumPeerId();
@@ -36038,6 +36056,7 @@ public class ChatActivity extends BaseFragment implements
                 LocationActivity fragment = new LocationActivity(currentChat == null || ChatObject.canSendMessages(currentChat) || currentChat.megagroup ? 2 : LocationActivity.LOCATION_TYPE_LIVE_VIEW);
                 fragment.setDelegate((location, live, notify, scheduleDate) -> sendLocationMedia(location, notify, scheduleDate));
                 fragment.setMessageObject(message);
+                rememberLocationReply();
                 presentFragment(fragment);
             } else if (message.type == MessageObject.TYPE_GEO) {
                 // LoogriGram: a live location opens LoogriGram's own map (above),
@@ -36052,6 +36071,7 @@ public class ChatActivity extends BaseFragment implements
                     LocationActivity fragment = new LocationActivity(currentEncryptedChat == null ? 3 : 0);
                     fragment.setDelegate((location, live, notify, scheduleDate) -> sendLocationMedia(location, notify, scheduleDate));
                     fragment.setMessageObject(message);
+                    rememberLocationReply();
                     presentFragment(fragment);
                 }
             } else if (message.type == MessageObject.TYPE_FILE || message.type == MessageObject.TYPE_TEXT) {

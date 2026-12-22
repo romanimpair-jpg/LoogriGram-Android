@@ -93,6 +93,9 @@ public final class LoogriGramLocationChooser {
         if (activity == null) {
             return;
         }
+        // LoogriGram: what the location will reply to, checked again when it
+        // is sent (ChatActivity.sendLocationMedia).
+        chat.rememberLocationReply();
         final ArrayList<Integer> ids = new ArrayList<>();
         final ArrayList<CharSequence> items = new ArrayList<>();
         ids.add(ITEM_CURRENT);
