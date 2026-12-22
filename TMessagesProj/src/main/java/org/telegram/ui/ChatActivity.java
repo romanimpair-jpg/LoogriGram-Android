@@ -19420,18 +19420,12 @@ public class ChatActivity extends BaseFragment implements
             });
         }
 
-        if (did == dialog_id && !messages.isEmpty() && currentUser != null && (bottomOverlayStartButton != null && bottomOverlayStartButton.getVisibility() == View.VISIBLE)) {
-            if (!TextUtils.isEmpty(botUser) && !sentBotStart && chatMode == 0) {
-                sentBotStart = true;
-                getMessagesController().sendBotStart(currentUser, botUser);
-
-                bottomChannelButtonsLayout.setVisibility(View.GONE);
-                if (!isInsideContainer) {
-                    chatActivityEnterView.setVisibility(View.VISIBLE);
-                }
-                chatActivityEnterView.setBotInfo(botInfo);
-            }
-        }
+        // LoogriGram: a start link that opens an existing bot chat no longer
+        // sends /start with its token by itself once the messages load: the
+        // Start button stays for the user to press. The link's author picks
+        // the token, e.g. to tie the account to their session. Desktop's
+        // counterpart is upstream 52fbd0f1c1 (2026-12-22); a link clicked in
+        // the open bot chat itself still starts at once (setBotUser).
 
         if (!UserObject.isBotForum(currentUser)) {
             checkNewMessagesOnQuoteEdit(true);
@@ -25001,10 +24995,9 @@ public class ChatActivity extends BaseFragment implements
                 if (getParentActivity() != null) {
                     AndroidUtilities.hideKeyboard(getParentActivity().getCurrentFocus());
                 }
-
-                if (!messages.isEmpty() && currentUser != null && botUser.length() != 0) {
-                    sentBotStart = true;
-                }
+                // LoogriGram: a pending start token keeps the Start button,
+                // whatever the chat holds - nothing sends it but a press
+                // (see the messages-loaded note above).
             } else {
                 bottomOverlayChatText.setText(LocaleController.getString(R.string.DeleteThisChat));
             }
