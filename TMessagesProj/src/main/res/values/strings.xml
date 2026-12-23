@@ -8580,7 +8580,6 @@
     <string name="TodoMenuTabList">List</string>
     <string name="PollMenuTabOption">Option</string>
     <string name="PollMenuTabPoll">Poll</string>
-    <string name="TodoDeleteItem">Delete Item</string>
     <string name="MessageTodo">Checklist</string>
     <string name="MessageTodoName">%s</string>
     <string name="MessageGroupTodoList">Group Checklist</string>

@@ -10459,6 +10459,12 @@ public class MessageObject {
             return false;
         }
         final TLRPC.MessageMedia media = getMedia(message);
+        // LoogriGram: a to-do list was edited in Premium's list editor, and the
+        // server takes the edit only from Premium accounts, so it gets no Edit
+        // here - desktop has none either (the user, 2026-12-23).
+        if (media instanceof TLRPC.TL_messageMediaToDo) {
+            return false;
+        }
         if (media != null && (isRoundVideoDocument(media.document) || isStickerDocument(media.document) || isAnimatedStickerDocument(media.document, true) || isLocationMessage(message))) {
             return false;
         }

@@ -3534,15 +3534,9 @@ public class ChatActivity extends BaseFragment implements
                         selectedMessagesCanCopyIds[a].clear();
                         selectedMessagesCanStarIds[a].clear();
                     }
-                    // LoogriGram: a to-do list opened Premium's list editor here.
-                    // Without Premium it is not edited, and the Edit button, which
-                    // our own to-do list still gets (canEditMessage), did nothing;
-                    // it says paid features are not supported (the user, 2026-12-22).
-                    if (messageObject != null && messageObject.isTodo()) {
-                        AlertsCreator.showPaidFeaturesUnsupported();
-                    } else {
-                        startEditingMessageObject(messageObject);
-                    }
+                    // LoogriGram: a to-do list opened Premium's list editor here; it
+                    // gets no Edit button now (MessageObject.canEditMessage).
+                    startEditingMessageObject(messageObject);
                     hideActionMode();
                     updatePinnedMessageView(true);
                     updateVisibleRows();
@@ -35083,45 +35077,9 @@ public class ChatActivity extends BaseFragment implements
                 });
                 popupLayout.addView(copyLink);
             }
-            if (messageObject.canEditMessage(currentChat) && media.todo.list.size() > 1) {
-                if (showCompletion) {
-                    ActionBarPopupWindow.GapView gap = new ActionBarPopupWindow.GapView(getContext(), getResourceProvider());
-                    gap.setTag(R.id.fit_width_tag, 1);
-                    popupLayout.addView(gap, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 8));
-                    showCompletion = false;
-                }
-
-                ActionBarMenuSubItem deleteItem = new ActionBarMenuSubItem(getContext(), false, false);
-                deleteItem.setTextAndIcon(getString(R.string.TodoDeleteItem), R.drawable.msg_delete);
-                deleteItem.setMinimumWidth(160);
-                deleteItem.setOnClickListener(view -> {
-                    if (scrimPopupWindow != null) {
-                        scrimPopupWindow.dismiss();
-                    }
-
-                    for (int i = 0; i < media.todo.list.size(); ++i) {
-                        final TLRPC.TodoItem item = media.todo.list.get(i);
-                        if (item.id == task.id) {
-                            media.todo.list.remove(i);
-                            i--;
-                        }
-                    }
-                    for (int i = 0; i < media.completions.size(); ++i) {
-                        final TLRPC.TodoCompletion c = media.completions.get(i);
-                        if (c.id == task.id) {
-                            media.completions.remove(i);
-                            if (media.completions.isEmpty()) {
-                                media.flags &=~ 1;
-                            }
-                            i--;
-                        }
-                    }
-                    messageObject.messageOwner.media = media;
-                    getSendMessagesHelper().editMessage(messageObject, null, null, null, null, null, null, false, false, null);
-                    updateVisibleRows();
-                });
-                popupLayout.addView(deleteItem);
-            }
+            // LoogriGram: "Delete task" edited one's own to-do list, which the server
+            // takes only from Premium accounts; to-do lists get no edits here
+            // (MessageObject.canEditMessage, the user, 2026-12-23).
 
             Rect backgroundPaddings = new Rect();
             Drawable shadowDrawable2 = ContextCompat.getDrawable(getParentActivity(), R.drawable.popup_fixed_alert4).mutate();
