@@ -649,13 +649,10 @@ public class ApplicationLoader extends Application {
 
     }
 
-    public boolean checkApkInstallPermissions(final Context context) {
-        return false;
-    }
-
-    public boolean openApkInstall(Activity activity, TLRPC.Document document) {
-        return false;
-    }
+    // LoogriGram: checkApkInstallPermissions and openApkInstall, the hooks that
+    // installed an update Telegram's servers sent as a document, went with
+    // their last caller, the blocking update screen (BlockingUpdateView,
+    // 2026-12-23). Our own updater installs through LoogriGramUpdate.install.
 
     public boolean showUpdateAppPopup(Context context, TLRPC.TL_help_appUpdate update, int account) {
         return false;

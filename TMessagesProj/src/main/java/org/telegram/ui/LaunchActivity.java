@@ -153,7 +153,6 @@ import org.telegram.ui.Components.AlertsCreator;
 import org.telegram.ui.Components.AttachBotIntroTopView;
 import org.telegram.ui.Components.AudioPlayerAlert;
 import org.telegram.ui.Components.BatteryDrawable;
-import org.telegram.ui.Components.BlockingUpdateView;
 import org.telegram.ui.Components.Bulletin;
 import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.Components.CubicBezierInterpolator;
@@ -275,7 +274,6 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     private PasscodeViewDialog passcodeDialog;
     private List<PasscodeView> overlayPasscodeViews = new ArrayList<>();
     private TermsOfServiceView termsOfServiceView;
-    private BlockingUpdateView blockingUpdateView;
     public final ArrayList<Dialog> visibleDialogs = new ArrayList<>();
     private Dialog proxyErrorDialog;
     private SelectAnimatedEmojiDialog.SelectAnimatedEmojiDialogWindow selectAnimatedEmojiDialog;
@@ -1322,14 +1320,6 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             rightActionBarLayout.getView().setVisibility(View.GONE);
             backgroundTablet.setVisibility(!actionBarLayout.getFragmentStack().isEmpty() ? View.GONE : View.VISIBLE);
         }
-    }
-
-    private void showUpdateActivity(int account, TLRPC.TL_help_appUpdate update, boolean check) {
-        if (blockingUpdateView == null) {
-            blockingUpdateView = new BlockingUpdateView(LaunchActivity.this);
-            drawerLayoutContainer.addView(blockingUpdateView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
-        }
-        blockingUpdateView.show(account, update, check);
     }
 
     private void showTosActivity(int account, TLRPC.TL_help_termsOfService tos) {
@@ -5355,12 +5345,13 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     // now drive LoogriGramUpdate, which reads this fork's own GitHub releases.
     // force comes from a caller that asked explicitly. The resume calls pass
     // false: the updater always asks on the first of a run, then at most once
-    // an hour.
-    public void checkAppUpdate(boolean force, Browser.Progress progress) {
+    // an hour. The Browser.Progress that followed force is gone: every caller
+    // passed null (2026-12-23). The "Update" buttons on a message in a chat or
+    // the admin log, which called this for Telegram's standalone build, run
+    // AlertsCreator.checkForUpdates now, which also says what it found; left
+    // here are the resume check and item 9 of the hidden debug menu.
+    public void checkAppUpdate(boolean force) {
         LoogriGramUpdate.getInstance().checkForUpdate(force);
-        if (progress != null) {
-            progress.end();
-        }
     }
 
     public Dialog showAlertDialog(AlertDialog.Builder builder) {
@@ -6211,10 +6202,13 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         }
         if (UserConfig.getInstance(UserConfig.selectedAccount).unacceptedTermsOfService != null) {
             showTosActivity(UserConfig.selectedAccount, UserConfig.getInstance(UserConfig.selectedAccount).unacceptedTermsOfService);
-        } else if (SharedConfig.pendingAppUpdate != null && SharedConfig.pendingAppUpdate.can_not_skip) {
-            showUpdateActivity(UserConfig.selectedAccount, SharedConfig.pendingAppUpdate, true);
         }
-        checkAppUpdate(false, null);
+        // LoogriGram: an update of Telegram's that can't be skipped opened its
+        // blocking update screen here (BlockingUpdateView, deleted 2026-12-23),
+        // whose Update button opened the store page. Only Telegram's updater
+        // set SharedConfig.pendingAppUpdate, and it never runs here:
+        // checkAppUpdate below is ours.
+        checkAppUpdate(false);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             ApplicationLoader.canDrawOverlays = Settings.canDrawOverlays(this);

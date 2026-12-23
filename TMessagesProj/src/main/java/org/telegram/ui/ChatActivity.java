@@ -36099,42 +36099,15 @@ public class ChatActivity extends BaseFragment implements
             }
         }
 
+        // LoogriGram: the Update button on a message this version can't show
+        // (ChatMessageUnsupportedCell) and on a part of one (RichMessageLayout's
+        // unsupported block). With "Update LoogriGram" below (type 21) it opened
+        // the store page, this repository's page here, or for Telegram's own
+        // standalone build checked Telegram's updates. It runs LoogriGram's
+        // update check now, as Settings' row does (the user, 2026-12-23).
         @Override
         public void didPressAppUpdateButton() {
-            didPressAppUpdateButtonInternal();
-        }
-        
-        private void didPressAppUpdateButtonInternal() {
-            if (ApplicationLoader.isStandaloneBuild()) {
-                if (LaunchActivity.instance != null) {
-                    /*
-                    if (progressDialogCurrent != null) {
-                        progressDialogCurrent.cancel(true);
-                    }
-                    progressDialogCurrent = cell == null || cell.getMessageObject() == null ? null : new Browser.Progress() {
-                        @Override
-                        public void init() {
-                            progressDialogAtMessageId = cell.getMessageObject().getId();
-                            progressDialogAtMessageType = PROGRESS_INSTANT;
-                            progressDialogLinkSpan = null;
-                            cell.invalidate();
-                        }
-
-                        @Override
-                        public void end(boolean replaced) {
-                            if (!replaced) {
-                                AndroidUtilities.runOnUIThread(ChatActivity.this::resetProgressDialogLoading, 250);
-                            }
-                        }
-                    };
-                    */
-                    LaunchActivity.instance.checkAppUpdate(true, null);
-                }
-            } else if (BuildVars.isHuaweiStoreApp()) {
-                Browser.openUrl(getContext(), BuildVars.HUAWEI_STORE_URL);
-            } else {
-                Browser.openUrl(getContext(), BuildVars.PLAYSTORE_APP_URL);
-            }
+            AlertsCreator.checkForUpdates(ChatActivity.this);
         }
 
         @Override
@@ -36143,7 +36116,7 @@ public class ChatActivity extends BaseFragment implements
             // LoogriGram: type 19 was a giveaway's "Learn more", its status
             // dialog. Giveaways are held unshown; see ChatMessageCell.
             if (type == 21) {
-                didPressAppUpdateButtonInternal();
+                AlertsCreator.checkForUpdates(ChatActivity.this);
             } else if (type == ChatMessageCell.INSTANT_BUTTON_TYPE_ADD_OPTION) {
                 pollAddOptionModeComplete(cell);
             } else if (type == ChatMessageCell.INSTANT_BUTTON_TYPE_VIEW_VOTES_PUBLIC_LIST) {

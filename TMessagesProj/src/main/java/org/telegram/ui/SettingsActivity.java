@@ -94,6 +94,7 @@ import org.telegram.ui.ActionBar.INavigationLayout;
 import org.telegram.ui.ActionBar.SimpleTextView;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Cells.SettingsSearchCell;
+import org.telegram.ui.Components.AlertsCreator;
 import org.telegram.ui.Components.AvatarDrawable;
 import org.telegram.ui.Components.BackupImageView;
 import org.telegram.messenger.LoogriGramUpdate;
@@ -774,16 +775,10 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 break;
 
             case 24:
-                // LoogriGram: a newer build found here re-opens the download
-                // prompt from the update tab; this only reports the other two
-                // outcomes.
-                LoogriGramUpdate.getInstance().checkForUpdate(true, result -> {
-                    if (result == LoogriGramUpdate.RESULT_CURRENT) {
-                        BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, formatString(R.string.LoogriGramUpdateCurrent, LoogriGramUpdate.currentTag())).show();
-                    } else if (result == LoogriGramUpdate.RESULT_FAILED) {
-                        BulletinFactory.of(this).createSimpleBulletin(R.raw.error, getString(R.string.LoogriGramUpdateFailed)).show();
-                    }
-                });
+                // LoogriGram: the manual update check. Every other "Update" in
+                // the app runs the same one now (the user, 2026-12-23), so its
+                // body moved to AlertsCreator.checkForUpdates.
+                AlertsCreator.checkForUpdates(this);
                 break;
 
             case 20:
@@ -1401,7 +1396,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             } else if (which == 8) { // ?
                 SharedConfig.toggleRoundCamera16to9();
             } else if (which == 9) { // Check app update
-                ((LaunchActivity) getParentActivity()).checkAppUpdate(true, null);
+                // LoogriGram: without the Browser.Progress every caller passed as null.
+                ((LaunchActivity) getParentActivity()).checkAppUpdate(true);
             } else if (which == 10) { // Read all chats
                 getMessagesStorage().readAllDialogs(-1);
             } else if (which == 11) { // Voip audio effects

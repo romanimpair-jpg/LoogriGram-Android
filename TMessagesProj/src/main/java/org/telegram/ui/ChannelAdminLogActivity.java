@@ -2903,17 +2903,14 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
                         return ChatObject.isForum(currentChat);
                     }
 
+                    // LoogriGram: the Update button on a part of a message this
+                    // version can't show (RichMessageLayout's unsupported block)
+                    // opened the store page, this repository's page here. It runs
+                    // LoogriGram's update check now, as in a chat (the user,
+                    // 2026-12-23).
                     @Override
                     public void didPressAppUpdateButton() {
-                        if (ApplicationLoader.isStandaloneBuild()) {
-                            if (LaunchActivity.instance != null) {
-                                LaunchActivity.instance.checkAppUpdate(true, null);
-                            }
-                        } else if (BuildVars.isHuaweiStoreApp()) {
-                            Browser.openUrl(getContext(), BuildVars.HUAWEI_STORE_URL);
-                        } else {
-                            Browser.openUrl(getContext(), BuildVars.PLAYSTORE_APP_URL);
-                        }
+                        AlertsCreator.checkForUpdates(ChannelAdminLogActivity.this);
                     }
 
                     @Override
@@ -3229,7 +3226,14 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
                     @Override
                     public void didPressInstantButton(ChatMessageCell cell, int type) {
                         MessageObject messageObject = cell.getMessageObject();
-                        if (messageObject.currentEvent != null && messageObject.currentEvent.action instanceof TLRPC.TL_channelAdminLogEventActionEditMessage) {
+                        // LoogriGram: "Update LoogriGram" on a message this version
+                        // can't show (type 21) did nothing here - an unsupported
+                        // message has no page to open - or, on an edit, opened the
+                        // message in its chat. It runs LoogriGram's update check, as
+                        // in a chat (the user, 2026-12-23).
+                        if (type == 21) {
+                            AlertsCreator.checkForUpdates(ChannelAdminLogActivity.this);
+                        } else if (messageObject.currentEvent != null && messageObject.currentEvent.action instanceof TLRPC.TL_channelAdminLogEventActionEditMessage) {
                             Bundle args = new Bundle();
                             args.putLong("chat_id", -messageObject.getDialogId());
                             args.putInt("message_id", messageObject.getRealId());
@@ -3398,17 +3402,13 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
             } else if (viewType == 10) {
                 ChatMessageUnsupportedCell cell = new ChatMessageUnsupportedCell(mContext, resourceProvider);
                 cell.setDelegate(new ChatMessageCell.ChatMessageCellDelegate() {
+                    // LoogriGram: the Update button on a message this version
+                    // can't show opened the store page, this repository's page
+                    // here. It runs LoogriGram's update check now, as in a chat
+                    // (the user, 2026-12-23).
                     @Override
                     public void didPressAppUpdateButton() {
-                        if (ApplicationLoader.isStandaloneBuild()) {
-                            if (LaunchActivity.instance != null) {
-                                LaunchActivity.instance.checkAppUpdate(true, null);
-                            }
-                        } else if (BuildVars.isHuaweiStoreApp()) {
-                            Browser.openUrl(getContext(), BuildVars.HUAWEI_STORE_URL);
-                        } else {
-                            Browser.openUrl(getContext(), BuildVars.PLAYSTORE_APP_URL);
-                        }
+                        AlertsCreator.checkForUpdates(ChannelAdminLogActivity.this);
                     }
                 });
                 view = cell;

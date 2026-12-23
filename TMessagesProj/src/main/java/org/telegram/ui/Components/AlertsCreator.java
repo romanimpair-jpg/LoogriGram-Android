@@ -79,13 +79,13 @@ import androidx.core.util.Consumer;
 import org.telegram.messenger.AccountInstance;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
-import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.ContactsController;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.Emoji;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.LocaleController;
+import org.telegram.messenger.LoogriGramUpdate;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.MessagesStorage;
@@ -680,6 +680,35 @@ public class AlertsCreator {
         Toast.makeText(ApplicationLoader.applicationContext, LocaleController.getString(R.string.LoogriGramLinkUnsupported), Toast.LENGTH_SHORT).show();
     }
 
+    // LoogriGram: what every "Update" in the app does - Settings' "Check for
+    // updates", the update alert below, and a message or part of one this
+    // version can't show. All but the first opened a store page: Telegram's
+    // Google Play listing upstream, this repository's page here
+    // (BuildVars.PLAYSTORE_APP_URL, deleted with its last reader). Now they
+    // all ask this repository's releases (LoogriGramUpdate), as the Settings
+    // row did on its own: a newer build re-opens the download prompt from the
+    // update tab, and the other two answers are said where fragment shows
+    // them - or, with none, wherever the user is when the answer comes (the
+    // user, 2026-12-23). The update tab lives in the main screen, so with no
+    // account logged in a newer build found here waits until there is one.
+    public static void checkForUpdates(BaseFragment fragment) {
+        LoogriGramUpdate.getInstance().checkForUpdate(true, result -> {
+            if (result == LoogriGramUpdate.RESULT_CURRENT) {
+                BulletinFactory.of(fragment).createSimpleBulletin(R.raw.contact_check, LocaleController.formatString(R.string.LoogriGramUpdateCurrent, LoogriGramUpdate.currentTag())).show();
+            } else if (result == LoogriGramUpdate.RESULT_FAILED) {
+                BulletinFactory.of(fragment).createSimpleBulletin(R.raw.error, LocaleController.getString(R.string.LoogriGramUpdateFailed)).show();
+            }
+        });
+    }
+
+    // LoogriGram: the "Update app" button runs our update check (checkForUpdates,
+    // above) where it opened the store page. Every such alert comes through
+    // here: Passport answered APP_VERSION_OUTDATED or uses an algorithm this
+    // version doesn't know; a two-step password it can't handle - at login
+    // (after the number, a code, an email code, a phrase or a passkey), in
+    // Privacy and Security, the two-step settings and a
+    // tg://settings/privacy/2sv link; and a link the server says needs a newer
+    // app (help.getDeepLinkInfo with update_app).
     public static AlertDialog showUpdateAppAlert(final Context context, final String text, boolean updateApp) {
         if (context == null || text == null) {
             return null;
@@ -689,7 +718,7 @@ public class AlertsCreator {
         builder.setMessage(text);
         builder.setPositiveButton(LocaleController.getString(R.string.OK), null);
         if (updateApp) {
-            builder.setNegativeButton(LocaleController.getString(R.string.UpdateApp), (dialog, which) -> Browser.openUrl(context, BuildVars.PLAYSTORE_APP_URL));
+            builder.setNegativeButton(LocaleController.getString(R.string.UpdateApp), (dialog, which) -> checkForUpdates(null));
         }
         return builder.show();
     }

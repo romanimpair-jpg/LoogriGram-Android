@@ -38,12 +38,12 @@ public class BuildVars {
     public static String SAFETYNET_KEY = "";
     public static String GOOGLE_AUTH_CLIENT_ID = "";
 
-    // These are the "your client is too old, update it" destinations. Upstream
-    // points them at the official app's store pages, which for this fork would
-    // send the user off to install Telegram instead. There is no auto-update
-    // here, so the honest destination is where the build actually comes from.
-    public static String PLAYSTORE_APP_URL = "https://github.com/romanimpair-jpg/LoogriGram-Android";
-    public static String HUAWEI_STORE_URL = "https://github.com/romanimpair-jpg/LoogriGram-Android";
+    // LoogriGram: PLAYSTORE_APP_URL and HUAWEI_STORE_URL stood here, the "your
+    // client is too old, update it" destinations: the official app's store
+    // pages upstream, this repository's page here. Every "Update" in the app
+    // runs our own update check now (AlertsCreator.checkForUpdates), so they
+    // went with their last readers (2026-12-23), as did isHuaweiStoreApp()
+    // below, which only chose between them.
 
     public static String HUAWEI_APP_ID = "101184875";
 
@@ -84,10 +84,7 @@ public class BuildVars {
         return betaApp;
     }
 
-
-    public static boolean isHuaweiStoreApp() {
-        return ApplicationLoader.isHuaweiStoreBuild();
-    }
+    // LoogriGram: isHuaweiStoreApp() stood here; see the store pages above.
 
     public static String getSmsHash() {
         return ApplicationLoader.isStandaloneBuild() ? "w0lkcmTZkKh" : (DEBUG_VERSION ? "O2P2z+/jBpJ" : "oLeq9AcOZkT");
