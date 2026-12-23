@@ -2553,7 +2553,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                                     } else if ((url.startsWith("tg:scanqr") || url.startsWith("tg://scanqr"))) {
                                         scanQr = true;
                                     // LoogriGram: tg:addcontact opened New Contact with a name
-                                    // and number; there are no contacts (2026-12-06).
+                                    // and number; there are no contacts (2026-12-06), and
+                                    // LinkManager says LoogriGram can't open it.
                                     } else if (url.startsWith("tg:addlist") || url.startsWith("tg://addlist")) {
                                         url = url.replace("tg:addlist", "tg://telegram.org").replace("tg://addlist", "tg://telegram.org");
                                         data = Uri.parse(url);

@@ -670,6 +670,16 @@ public class AlertsCreator {
         Toast.makeText(ApplicationLoader.applicationContext, LocaleController.getString(R.string.LoogriGramPaidFeaturesUnsupported), Toast.LENGTH_SHORT).show();
     }
 
+    // LoogriGram: what a link to a feature this fork removed says when nothing
+    // of it is left to open - Telegram's help pages, the contact list and New
+    // Contact, the story camera, an AI compose style. They asked the server
+    // about an unknown link (help.getDeepLinkInfo), did nothing or opened an
+    // unrelated screen (the user, 2026-12-23). Desktop's counterpart is
+    // tr::lng_open_link_unsupported, shown as a toast.
+    public static void showLinkUnsupported() {
+        Toast.makeText(ApplicationLoader.applicationContext, LocaleController.getString(R.string.LoogriGramLinkUnsupported), Toast.LENGTH_SHORT).show();
+    }
+
     public static AlertDialog showUpdateAppAlert(final Context context, final String text, boolean updateApp) {
         if (context == null || text == null) {
             return null;

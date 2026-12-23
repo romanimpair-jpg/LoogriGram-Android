@@ -9546,9 +9546,14 @@
     <!-- LoogriGram: what every way left into one of Telegram's paid features
          says (AlertsCreator.showPaidFeaturesUnsupported), TON links included:
          they had "LoogriGram can't open this link." (LoogriGramLinkUnsupported,
-         deleted 2026-12-22 with its last reader). Desktop's
-         LoogriGram::Lang::PaidFeatureUnsupported(). -->
+         below). Desktop's LoogriGram::Lang::PaidFeatureUnsupported(). -->
     <string name="LoogriGramPaidFeaturesUnsupported">LoogriGram doesn\'t support Telegram\'s paid features.</string>
+    <!-- LoogriGram: what a link to a removed feature with nothing left to open
+         says (AlertsCreator.showLinkUnsupported): Telegram's help pages, the
+         contact list and New Contact, the story camera, an AI compose style.
+         Deleted on 2026-12-22 when TON links stopped using it, back on
+         2026-12-23 for these (the user). Desktop's lng_open_link_unsupported. -->
+    <string name="LoogriGramLinkUnsupported">LoogriGram can\'t open this link.</string>
     <!-- LoogriGram: the bad-proxy notice (LaunchActivity), desktop's wording
          since upstream 3b8baf09ba; it replaces "UseProxyTelegramError". -->
     <string name="LoogriGramProxyMisconfigured">The proxy you are using is not configured correctly. Do you want to disable it and use your system connection settings?</string>

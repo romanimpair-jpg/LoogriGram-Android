@@ -104,6 +104,17 @@ public class LinkManager {
         // form here. They fall through to LaunchActivity, which says paid
         // features are not supported (its paidFeature).
 
+        // LoogriGram: addstyle/<slug> previewed an AI compose style and offered
+        // to add it (handleAiStyle, deleted with AI compose in 962d6d076). Since
+        // then LaunchActivity took it for the username "addstyle" with a bot app
+        // named <slug> and asked the server to resolve them. It says LoogriGram
+        // can't open it now, as desktop's does (desktop's 70d01869e6; the user,
+        // 2026-12-23). t.me/addstyle alone stays a username link, as upstream's
+        // handler left it.
+        if ("addstyle".equalsIgnoreCase(first) && !TextUtils.isEmpty(second)) {
+            AlertsCreator.showLinkUnsupported();
+            return true;
+        }
 
         if ("oauth".equalsIgnoreCase(first))
             return handleOAuth(uri, uri.getQueryParameter("startapp"));
@@ -179,6 +190,14 @@ public class LinkManager {
                 presentFragment(new GroupCreateActivity(new Bundle()), false);
                 return true;
             }
+            // LoogriGram: new/contact opened New Contact, deleted with contacts
+            // (158a5fb0f); since then it fell through to New Message below. It
+            // says LoogriGram can't open it, as desktop's does (desktop's
+            // 0fe6a8d038; the user, 2026-12-23).
+            if ("contact".equalsIgnoreCase(second)) {
+                AlertsCreator.showLinkUnsupported();
+                return true;
+            }
             if ("channel".equalsIgnoreCase(second)) {
                 SharedPreferences preferences = MessagesController.getGlobalMainSettings();
                 if (!BuildVars.DEBUG_VERSION && preferences.getBoolean("channel_intro", false)) {
@@ -197,14 +216,38 @@ public class LinkManager {
         }
 
         // LoogriGram: post, post/video and post/live opened the story camera.
-        // Stories are not posted here; those links fall through to
-        // LaunchActivity, which answers them as links this client cannot open.
+        // Stories are not posted here (cdca4e1c), and the links fell through to
+        // LaunchActivity, which asked the server about them as unknown links
+        // (help.getDeepLinkInfo) and showed whatever it answered. They say
+        // LoogriGram can't open them now (the user, 2026-12-23).
+        if ("post".equalsIgnoreCase(first)) {
+            AlertsCreator.showLinkUnsupported();
+            return true;
+        }
 
-        // LoogriGram: tg://new/contact and tg://contacts (the list, /new, /search,
-        // /sort, /invite) opened New Contact or the contact list. There are no
-        // contacts (2026-12-06); those links fall through to LaunchActivity,
-        // which answers them as links this client cannot open.
+        // LoogriGram: addstyle?slug= previewed an AI compose style and offered to
+        // add it (handleAiStyle, deleted with AI compose in 962d6d076); since
+        // then LaunchActivity asked the server about it as an unknown link. It
+        // says LoogriGram can't open it now, with or without a slug, as
+        // desktop's does (desktop's 70d01869e6; the user, 2026-12-23).
+        if ("addstyle".equalsIgnoreCase(first)) {
+            AlertsCreator.showLinkUnsupported();
+            return true;
+        }
 
+        // LoogriGram: contacts (the list, /new, /search, /sort, /invite) opened
+        // the contact list or New Contact, and addcontact (LaunchActivity's)
+        // New Contact with a name and number. There are no contacts
+        // (2026-12-06): LaunchActivity read tg://contacts as a contact token
+        // link without a token and did nothing, and asked the server about
+        // tg:addcontact as an unknown link (help.getDeepLinkInfo). Both say
+        // LoogriGram can't open them now, as desktop's tg://contacts does
+        // (desktop's 70d01869e6; the user, 2026-12-23). tg://contact?token=,
+        // someone's temporary profile link, still opens their chat there.
+        if ("contacts".equalsIgnoreCase(first) || "addcontact".equalsIgnoreCase(first)) {
+            AlertsCreator.showLinkUnsupported();
+            return true;
+        }
 
         return false;
     }
@@ -1112,9 +1155,16 @@ public class LinkManager {
             return true;
         }
 
-        // LoogriGram: .../ask-question, .../faq, .../features and .../privacy-policy
-        // opened Telegram's support chat, FAQ, features and privacy pages; the
-        // Help section is gone, and the links open the settings screen.
+        // LoogriGram: ask-question (or ask-a-question), faq, features and
+        // privacy-policy opened Telegram's support chat, its FAQ, its features
+        // page and its privacy policy. Telegram's help is gone from this client
+        // (4caec8fd, 46fc6ede), and the links opened the plain settings screen
+        // instead; they say LoogriGram can't open them now, as desktop's do
+        // (desktop's 0fe6a8d038; the user, 2026-12-23).
+        if ("ask-question".equalsIgnoreCase(first) || "ask-a-question".equalsIgnoreCase(first) || "faq".equalsIgnoreCase(first) || "features".equalsIgnoreCase(first) || "privacy-policy".equalsIgnoreCase(first)) {
+            AlertsCreator.showLinkUnsupported();
+            return true;
+        }
 
         presentFragment(new SettingsActivity());
         return true;
