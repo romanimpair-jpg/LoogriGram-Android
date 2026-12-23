@@ -100,7 +100,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     // pager position, and the pager drops from four pages to three.
     private static final int POSITION_NONE = -1;
     private static final int POSITION_CHATS = 0;
-    private static final int POSITION_CALLS_OR_SETTINGS = 1;
+    // LoogriGram: package-private, for LinkManager's tg://settings/chats/search,
+    // which named upstream's page 2 by number.
+    static final int POSITION_CALLS_OR_SETTINGS = 1;
     private static final int POSITION_PROFILE = 2;
 
     private static final int INDEX_CHATS = 0;

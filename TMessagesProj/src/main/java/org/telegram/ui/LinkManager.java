@@ -375,7 +375,11 @@ public class LinkManager {
         if ("chats".equalsIgnoreCase(first)) {
             final INavigationLayout layout = getParentLayout();
             MainTabsActivity mainFragment = null;
-            for (int i = layout.getFragmentStack().size() - 1; i >= 0; ++i) {
+            // LoogriGram: this loop counted up (++i) from the top of the stack, so
+            // from any screen above the main tabs - the chat a link was tapped in -
+            // it closed that screen and then read past the end of the stack, and
+            // the app crashed (upstream's, still in 13.4.6). It counts down.
+            for (int i = layout.getFragmentStack().size() - 1; i >= 0; --i) {
                 if (layout.getFragmentStack().get(i) instanceof MainTabsActivity) {
                     mainFragment = (MainTabsActivity) layout.getFragmentStack().get(i);
                     break;
@@ -387,7 +391,10 @@ public class LinkManager {
 
             if (mainFragment != null) {
                 if ("search".equalsIgnoreCase(second)) {
-                    mainFragment.viewPager.scrollToPosition(2);
+                    // LoogriGram: upstream's page 2 here is the Settings (or Calls)
+                    // page. With the Contacts tab gone, page 2 is the profile, so
+                    // the page is named.
+                    mainFragment.viewPager.scrollToPosition(MainTabsActivity.POSITION_CALLS_OR_SETTINGS);
                     return true;
                 }
             }
