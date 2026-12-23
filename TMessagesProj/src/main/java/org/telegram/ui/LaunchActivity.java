@@ -26,7 +26,6 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
-import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -39,7 +38,6 @@ import android.os.Parcelable;
 import android.os.StatFs;
 import android.os.StrictMode;
 import android.os.SystemClock;
-import android.provider.ContactsContract;
 import android.provider.Settings;
 import android.text.SpannableStringBuilder;
 import android.text.TextUtils;
@@ -2648,34 +2646,17 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                                     message = " " + message;
                                 }
                                 runLinkRequest(intentAccount[0], username, group, sticker, emoji, botUser, botChat, botChannel, botChatAdminParams, message, contactToken, folderSlug, text, hasUrl, messageId, channelId, threadId, commentId, game, auth, lang, unsupportedUrl, code, login, wallPaper, theme, voicechat, videochat, livestream, 0, videoTimestamp, setAsAttachBot, attachMenuBotToOpen, attachMenuBotChoose, botAppMaybe, startApp, progress, forceNotInternalForApps, chatLinkSlug, botCompact, botFullscreen, openedTelegram, openProfile, forceRequest, taskId, openDirect, optionId);
-                            } else {
-                                try (Cursor cursor = getContentResolver().query(intent.getData(), null, null, null, null)) {
-                                    if (cursor != null) {
-                                        if (cursor.moveToFirst()) {
-                                            long userId = cursor.getLong(cursor.getColumnIndex(ContactsContract.Data.DATA4));
-                                            int accountId = Utilities.parseInt(cursor.getString(cursor.getColumnIndex(ContactsContract.RawContacts.ACCOUNT_NAME)));
-                                            for (int a = -1; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
-                                                int i = a == -1 ? intentAccount[0] : a;
-                                                if ((a == -1 && MessagesStorage.getInstance(i).containsLocalDialog(userId)) || UserConfig.getInstance(i).getClientUserId() == accountId) {
-                                                    intentAccount[0] = i;
-                                                    switchToAccount(intentAccount[0], true);
-                                                    break;
-                                                }
-                                            }
-                                            NotificationCenter.getInstance(intentAccount[0]).postNotificationName(NotificationCenter.closeChats);
-                                            push_user_id = userId;
-                                            String mimeType = cursor.getString(cursor.getColumnIndex(ContactsContract.Data.MIMETYPE));
-                                            if (TextUtils.equals(mimeType, "vnd.android.cursor.item/vnd.com.loogrimedia.loogrigram.android.call")) {
-                                                audioCallUser = true;
-                                            } else if (TextUtils.equals(mimeType, "vnd.android.cursor.item/vnd.com.loogrimedia.loogrigram.android.call.video")) {
-                                                videoCallUser = true;
-                                            }
-                                        }
-                                    }
-                                } catch (Exception e) {
-                                    FileLog.e(e);
-                                }
                             }
+                            // LoogriGram: an else here opened the chat, or started the
+                            // call, of a row in the phone's address book (Message,
+                            // Call and Video call via this app), reading the user
+                            // from the row's ContactsContract data. Only this app's
+                            // own address book code wrote such rows, and it went with
+                            // the address book (116c8df4e), as did the manifest's
+                            // filters for those rows' MIME types; the manifest's note
+                            // said this handling went too, and it hadn't. All that
+                            // still reached it was a link that set none of the above,
+                            // which it queried as a content URI and failed on.
                         }
                     }
                 } else if (intent.getAction().equals("org.telegram.messenger.OPEN_ACCOUNT")) {

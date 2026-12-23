@@ -9700,30 +9700,8 @@ public class MessagesStorage extends BaseController {
         return str.toString().toLowerCase();
     }
 
-    public boolean containsLocalDialog(long did) {
-        CountDownLatch countDownLatch = new CountDownLatch(1);
-        Boolean[] result = new Boolean[] { false };
-        storageQueue.postRunnable(() -> {
-            SQLiteCursor cursor = null;
-            try {
-                cursor = database.queryFinalized("SELECT date FROM dialogs WHERE did = " + did);
-                result[0] = cursor.next();
-            } catch (Exception e) {
-                checkSQLException(e);
-            } finally {
-                if (cursor != null) {
-                    cursor.dispose();
-                }
-            }
-            countDownLatch.countDown();
-        });
-        try {
-            countDownLatch.await();
-        } catch (Exception e) {
-            checkSQLException(e);
-        }
-        return result[0];
-    }
+    // LoogriGram: containsLocalDialog stood here, used only to pick the account
+    // for an address book row's chat in LaunchActivity, deleted with it.
 
     private void putUsersInternal(List<TLRPC.User> users) throws Exception {
         if (users == null || users.isEmpty()) {
