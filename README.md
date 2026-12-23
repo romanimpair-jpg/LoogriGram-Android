@@ -36,6 +36,7 @@ One switch in the tab bar, where the Contacts tab used to be.
 - **Special treatment of people writing to you for the first time.** With contacts gone everyone is new, so there is no bar offering to block or report them, no "invited you to this group" pill, no card about them (their phone number's country, sign-up date, groups in common, recent name or photo changes), and no prompt to archive new chats.
 - **Content protection.** Copying, saving, sharing and screenshots work on everything, including chats whose owners restrict saving, and the app no longer tells anyone you took a screenshot. View-once and self-destructing media can be saved too, while they last: a view-once item is gone once opened. Forwarding protected messages still isn't possible: Telegram's servers refuse it.
 - **Telegram's own updates.** Updates come from this repository instead (see below).
+- **Links to what's gone.** A link that would open something removed above with nothing left to show, such as an AI compose style, the contact list or Telegram's FAQ, says "LoogriGram can't open this link." A link to a removed setting opens the settings page it was on, and a story link opens the chat of whoever posted it. Links to paid features say so instead (see above).
 
 ### Changed defaults
 
