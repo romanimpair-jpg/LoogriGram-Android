@@ -1,7 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="AppName">تيليجرام</string>
-    <string name="AppNameBeta">(Beta) تيليجرام</string>
+    <!-- LoogriGram: the app's own name, as in values/strings.xml. Every string
+         here whose English this fork renamed from Telegram says LoogriGram:
+         LocaleController's KEEP_COMPILED reads this file, not the cloud pack,
+         with the app in this language, as the launcher does with the phone.
+         Telegram the service keeps its name (the user, 2026-12-23). -->
+    <string name="AppName">LoogriGram</string>
+    <string name="AppNameBeta">(Beta) LoogriGram</string>
     <string name="LanguageName">العربية</string>
     <string name="English">الإنجليزية</string>
     <string name="LanguageNameInEnglish">Arabic</string>
@@ -39,7 +44,7 @@
     <string name="SentFragmentCode">يمكنك الحصول على الرمز لـ %1$s في قسم Anonymous Numbers على Fragment.</string>
     <string name="SentSmsCodeTitle">أدخل الرمز</string>
     <string name="OpenFragment">فتح Fragment</string>
-    <string name="SentCallCode">يتم الاتصال على رقمك **%1$s**.\n\nلا حاجة للرد، سيقوم تليجرام بعملية التفعيل تلقائيًا.</string>
+    <string name="SentCallCode">يتم الاتصال على رقمك **%1$s**.\n\nلا حاجة للرد، سيقوم LoogriGram بعملية التفعيل تلقائيًا.</string>
     <string name="SentCallOnly">يتم الاتصال برقمك **%1$s** لإملاء رمز التفعيل.</string>
     <string name="CallText">سيتصل بك تيليجرام بعد %2$02d:%1$d</string>
     <string name="SmsText">سنرسل لك رسالة نصيّة SMS بعد %1$d:%2$02d</string>
@@ -180,8 +185,8 @@
     <string name="NotificationGroupFew">أرسل %1$s %3$s لمجموعة %2$s</string>
     <string name="NotificationGroupAlbum">أرسل %1$s حُزمة وسائط لمجموعة %2$s</string>
     <string name="NotificationGroupForwardedFew">أعاد %1$s تحويل %3$s لمجموعة %2$s</string>
-    <string name="NotificationHiddenName">تيليجرام</string>
-    <string name="NotificationHiddenChatName">تيليجرام</string>
+    <string name="NotificationHiddenName">LoogriGram</string>
+    <string name="NotificationHiddenChatName">LoogriGram</string>
     <string name="NotificationHiddenChatUserName">مستخدم</string>
     <string name="NotificationHiddenMessage">رسالة جديدة</string>
     <string name="Reply">رد</string>
@@ -245,7 +250,7 @@
     <string name="NotificationActionPinnedGeoLiveUser">ثبّت %1$s موقعًا مباشرًا</string>
     <string name="NotificationActionPinnedGifUser">ثبّت %1$s صورة متحركة</string>
     <string name="NotificationActionPinnedMusicUser">ثبّت %1$s ملفًا صوتيًا</string>
-    <string name="SecretChatName">تيليجرام</string>
+    <string name="SecretChatName">LoogriGram</string>
     <!--usernames-->
     <string name="Username">اسم المستخدم</string>
     <string name="UsernameAlso">أيضًا %1$s</string>
@@ -295,7 +300,7 @@
     <string name="NotificationsAndSounds">الإشعارات والأصوات</string>
     <string name="CustomNotifications">الإشعارات المخصصة</string>
     <string name="ProfilePopupNotification">الإشعارات المنبثقة</string>
-    <string name="ProfilePopupNotificationInfo">ستظهر الرسائل الجديدة من هذا المستخدم على الشاشة حتى لو كنت خارج تطبيق تيليجرام.</string>
+    <string name="ProfilePopupNotificationInfo">ستظهر الرسائل الجديدة من هذا المستخدم على الشاشة حتى لو كنت خارج تطبيق LoogriGram.</string>
     <string name="NotificationsLed">الضوء</string>
     <string name="NotificationsLedColor">اللون</string>
     <string name="ColorBlue">أزرق</string>
@@ -392,7 +397,7 @@
     <string name="LanguageUnknownTitle">البيانات غير كافية</string>
     <string name="LanguageUnsupportedError">تعذر العثور على اللغة.</string>
     <string name="LanguageSame">أنت تستخدم حزمة اللغة (**%1$s**) بالفعل، يمكنك تغيير لغتك في أي وقت عبر الإعدادات.</string>
-    <string name="LanguageUnknownCustomAlert">للأسف، لا تحتوي حزمة اللغة المخصصةُ هذه (**%1$s **) على بيانات لتيليجرام للأندرويد.</string>
+    <string name="LanguageUnknownCustomAlert">للأسف، لا تحتوي حزمة اللغة المخصصةُ هذه (**%1$s **) على بيانات لـ LoogriGram.</string>
     <string name="TelegramFaq">الأسئلة الشائعة</string>
     <string name="AddAccount">إضافة حساب</string>
     <string name="SelectAccount">اختيار حساب</string>
@@ -529,7 +534,7 @@
     <string name="DirectShare">مشاركة مباشرة</string>
     <string name="DirectShareInfo">إظهار آخر المحادثات في قائمة المشاركة</string>
     <string name="Emoji">الرموز التعبيرية</string>
-    <string name="TelegramVersion">تيليجرام للأندرويد %1$s</string>
+    <string name="TelegramVersion">LoogriGram للأندرويد %1$s</string>
     <string name="ChangeLanguageLater">يمكنك تغيير لغة التطبيق لاحقًا من الإعدادات.</string>
     <string name="ChooseYourLanguage">اختيار اللغة</string>
     <string name="ChooseYourLanguageOther">أخرى</string>
@@ -565,7 +570,7 @@
     <string name="UseProxyTelegram">بروكسي MTProto</string>
     <string name="UseProxyTelegramError">لم يتم إعداد البروكسي الذي تستخدمه بشكل صحيح وسيتم تعطيله. يرجى العثور على واحد آخر.</string>
     <string name="UseProxySponsor">راعي البروكسي</string>
-    <string name="UseProxySponsorInfo">تُعرض هذه القناة من قبل البروكسي. يمكنك إزالة هذه القناة من قائمة محادثاتك بتعطيل اتصال البروكسي من إعدادات تيليجرام&gt; البيانات والتخزين.</string>
+    <string name="UseProxySponsorInfo">تُعرض هذه القناة من قبل البروكسي. يمكنك إزالة هذه القناة من قائمة محادثاتك بتعطيل اتصال البروكسي من إعدادات LoogriGram&gt; البيانات والتخزين.</string>
     <string name="UseProxyInfo">إعدادات بروكسي SOCKS5</string>
     <string name="UseProxyTelegramInfo">إعدادات بروكسي MTProto.</string>
     <string name="UseProxyTelegramInfo2">قد يعرض هذا البروكسي قناة إعلانية في قائمة محادثاتك.\nلن يكشف هذا عن نشاطك في تيليجرام.</string>
@@ -605,7 +610,7 @@
     <string name="ClearSelectedCache">مسح المُحددة</string>
     <string name="ClearCacheInfo">"تفريغ بعض المساحة من جهازك؛ ستبقى وسائطك في السحابة. "</string>
     <string name="ClearingCache">يتم مسح التخزين المؤقت</string>
-    <string name="ClearingCacheDescription">يرجى إبقاء النافذة مفتوحة أثناء قيام تيليجرام بتنظيف تخزينك المؤقت.</string>
+    <string name="ClearingCacheDescription">يرجى إبقاء النافذة مفتوحة أثناء قيام LoogriGram بتنظيف تخزينك المؤقت.</string>
     <string name="ChangePhoneNumber">تغيير رقم الهاتف</string>
     <string name="ChangePhoneNumberInfo">نقلُ حسابك مع ما يحويه من محادثات ووسائطَ لرقمٍ آخر.</string>
     <string name="ChangePhoneNumberSuccessWithPhone">تم تغيير رقم هاتفك بنجاح إلى %1$s.</string>
@@ -632,9 +637,9 @@
     <string name="AuthAnotherClientInfo2">يرجى فتح تيليجرام على سطح المكتب للحصول على رمز QR.</string>
     <string name="AuthAnotherClientInfo3">امسح رمز الـ QR لربط حسابك.</string>
     <string name="AuthAnotherClientUrl">يمكن استخدام هذا الرمز للسماح لشخص ما بتسجيل الدخول إلى حسابك في تيليجرام.\n\nلتأكيد عملية تسجيل الدخول؛ يرجى الذهاب إلى الإعدادات &gt; الأجهزة &gt; مسح QR وامسح الرمز.</string>
-    <string name="QRCodePermissionNoCameraWithHint">يحتاج **تيليجرام** الوصول للكاميرا ليتمكن من مسح رموز QR. يرجى الذهاب إلى الإعدادات &gt; الأذونات &gt; تشغيل **الكاميرا**.</string>
+    <string name="QRCodePermissionNoCameraWithHint">يحتاج **LoogriGram** الوصول للكاميرا ليتمكن من مسح رموز QR. يرجى الذهاب إلى الإعدادات &gt; الأذونات &gt; تشغيل **الكاميرا**.</string>
     <string name="SetProfilePhoto">"تعيين صورة للملف الشخصي "</string>
-    <string name="AppUpdate">تحديث تيليجرام</string>
+    <string name="AppUpdate">تحديث LoogriGram</string>
     <string name="AppUpdateVersionAndSize">الإصدار %1$s • %2$s</string>
     <string name="AppUpdateDownloading">يتم التنزيل… %1$d%%</string>
     <string name="AppUpdateNow">تحديثه الآن</string>
@@ -671,17 +676,17 @@
     <string name="ChannelDescriptionChanged">تم تحديث وصف القناة.</string>
     <string name="CheckPhoneNumberYes">نعم</string>
     <!--permissions-->
-    <string name="PermissionStorageWithHint">يحتاج تيليجرام الوصول إلى التخزين للتمكّن من إرسال وحفظ: الصور، الفيديو، الوسائط والمستندات. يرجى تمكين **الملفات والوسائط** في إعدادات الهاتف &gt; الأذونات.</string>
-    <string name="PermissionNoAudioWithHint">يحتاج تيليجرام الوصول إلى المايكروفون لتتمكنوا من إرسال الرسائل الصوتية. يرجى تمكين **المايكروفون** في إعدادات الهاتف &gt; الأذونات.</string>
-    <string name="PermissionNoAudioVideoWithHint">يحتاج تيليجرام الوصول إلى المايكروفون لتتمكنوا من إرسال الرسائل الصوتية. يرجى تمكين **المايكروفون** في إعدادات الهاتف &gt; الأذونات.</string>
-    <string name="PermissionNoCameraWithHint">يحتاج تيليجرام الوصول إلى الكاميرا لتتمكنوا من التقاط الصور والمقاطع المرئية. يرجى تمكين **الكاميرا** في إعدادات الهاتف &gt; الأذونات.</string>
-    <string name="PermissionNoCameraMicVideo">يحتاج تيليجرام الوصول إلى المايكروفون لتتمكنوا من إرسال الرسائل المرئية. يرجى تمكين **المايكروفون** في إعدادات الهاتف &gt; الأذونات.</string>
-    <string name="PermissionNoLocationFriends">يحتاج **تيليجرام** الوصول إلى الموقع لتتمكنوا من مشاركته مع أصدقائكم. يرجى تمكين **الموقع** في إعدادات الهاتف &gt; الأذونات.</string>
-    <string name="PermissionNoStorageAvatar">يحتاج تيليجرام الوصول إلى التخزين لتمكينك من رفع صور للملف الشخصي. يرجى تمكين **الملفات والوسائط** في إعدادات الهاتف &gt; الأذونات.</string>
-    <string name="PermissionDrawAboveOtherApps">يحتاج تيليجرام إلى صلاحية الظهور فوق التطبيقات لتشغيل المقاطع المرئية في وضع (صورة في الصورة).</string>
-    <string name="PermissionDrawAboveOtherAppsGroupCall">"يتيح لك الوضع العائم استخدام المايكروفون ومعرفة من الذي يتحدث عندما تكون خارج تيليجرام. "</string>
+    <string name="PermissionStorageWithHint">يحتاج LoogriGram الوصول إلى التخزين للتمكّن من إرسال وحفظ: الصور، الفيديو، الوسائط والمستندات. يرجى تمكين **الملفات والوسائط** في إعدادات الهاتف &gt; الأذونات.</string>
+    <string name="PermissionNoAudioWithHint">يحتاج LoogriGram الوصول إلى المايكروفون لتتمكنوا من إرسال الرسائل الصوتية. يرجى تمكين **المايكروفون** في إعدادات الهاتف &gt; الأذونات.</string>
+    <string name="PermissionNoAudioVideoWithHint">يحتاج LoogriGram الوصول إلى المايكروفون لتتمكنوا من إرسال الرسائل الصوتية. يرجى تمكين **المايكروفون** في إعدادات الهاتف &gt; الأذونات.</string>
+    <string name="PermissionNoCameraWithHint">يحتاج LoogriGram الوصول إلى الكاميرا لتتمكنوا من التقاط الصور والمقاطع المرئية. يرجى تمكين **الكاميرا** في إعدادات الهاتف &gt; الأذونات.</string>
+    <string name="PermissionNoCameraMicVideo">يحتاج LoogriGram الوصول إلى المايكروفون لتتمكنوا من إرسال الرسائل المرئية. يرجى تمكين **المايكروفون** في إعدادات الهاتف &gt; الأذونات.</string>
+    <string name="PermissionNoLocationFriends">يحتاج **LoogriGram** الوصول إلى الموقع لتتمكنوا من مشاركته مع أصدقائكم. يرجى تمكين **الموقع** في إعدادات الهاتف &gt; الأذونات.</string>
+    <string name="PermissionNoStorageAvatar">يحتاج LoogriGram الوصول إلى التخزين لتمكينك من رفع صور للملف الشخصي. يرجى تمكين **الملفات والوسائط** في إعدادات الهاتف &gt; الأذونات.</string>
+    <string name="PermissionDrawAboveOtherApps">يحتاج LoogriGram إلى صلاحية الظهور فوق التطبيقات لتشغيل المقاطع المرئية في وضع (صورة في الصورة).</string>
+    <string name="PermissionDrawAboveOtherAppsGroupCall">"يتيح لك الوضع العائم استخدام المايكروفون ومعرفة من الذي يتحدث عندما تكون خارج LoogriGram. "</string>
     <string name="PermissionOpenSettings">الإعدادات</string>
-    <string name="PermissionXiaomiLockscreen">يرجى السماح لتيليجرام بالظهور على شاشة القفل للتمكن من إجراء المكالمات دون مشاكل.</string>
+    <string name="PermissionXiaomiLockscreen">يرجى السماح لـ LoogriGram بالظهور على شاشة القفل للتمكن من إجراء المكالمات دون مشاكل.</string>
     <string name="PermissionBackgroundLocation">"لمشاركة موقعك المباشر في هذه المحادثة؛ يحتاج تيليجرام الوصول إلى موقعك باستمرار، بما في ذلك أثناء عمل التطبيق في الخلفية.\n\n سنستخدم موقعك للمدة التي تختارها أنت فقط ويمكنك التوقف عن مشاركته في أي وقت. لن نستخدم موقعك لأي غرض بخلاف مشاركته في هذه المحادثة. "</string>
     <string name="PermissionDrawAboveOtherAppsTitle">صورة داخل&#160;صورة</string>
     <string name="PermissionDrawAboveOtherAppsGroupCallTitle">المحادثة المرئية العائمة</string>
@@ -959,7 +964,7 @@
     <string name="ActionBotDocumentRentalAgreement">عقد الإيجار</string>
     <string name="ActionBotDocumentPhone">رقم الهاتف</string>
     <string name="ActionBotDocumentEmail">عنوان البريد الإلكتروني</string>
-    <string name="UnsupportedMedia2">نسختك الحالية من تيليجرام لا تدعم هذه الرسالة. يرجى تحديث التطبيق إلى أحدث نسخة.</string>
+    <string name="UnsupportedMedia2">نسختك الحالية من LoogriGram لا تدعم هذه الرسالة. يرجى تحديث التطبيق إلى أحدث نسخة.</string>
     <string name="YourVersionIsLatest">نسختك محدثة.</string>
     <string name="AttachPhoto">صورة</string>
     <string name="AttachVideo">مقطع مرئي</string>
@@ -992,8 +997,8 @@
     <string name="DeleteAll">حذف الكل</string>
     <string name="StopLoadingTitle">إيقاف التحميل؟</string>
     <string name="StopLoading">هل تريدون إلغاء التحميل؟</string>
-    <string name="UpdateTelegram">تحديث تيليجرام</string>
-    <string name="UpdateAppAlert">عذرًا، تطبيق تيليجرام الذي تملكه قديم ولا يمكنه التعامل مع هذا الطلب، يرجى القيام بتحديثه.</string>
+    <string name="UpdateTelegram">تحديث LoogriGram</string>
+    <string name="UpdateAppAlert">عذرًا، تطبيق LoogriGram الذي تملكه قديم ولا يمكنه التعامل مع هذا الطلب، يرجى القيام بتحديثه.</string>
     <string name="InvalidPhoneNumber">رقم هاتف غير صالح، يرجى التحقق من الرقم والمحاولة مرة أخرى.</string>
     <string name="PleaseLoginPassport">يرجى تسجيل الدخول إلى حسابك في تيليجرام لتتمكن من استخدام جواز تيليجرام.</string>
     <string name="BannedPhoneNumber">"هذا الرقم محظور "</string>
@@ -1099,10 +1104,10 @@
     <string name="SecretLinkPreviewAlert">هل ترغبون في تفعيل معاينة الروابط المطولة في المحادثات السرية؟ مع العلم أن معاينة الروابط يتم توليدها على خوادم تيليجرام.</string>
     <string name="SecretChatContextBotAlert">يرجى ملاحظة أن بوتات المحتوى الاستعلامي يتم تطويرها من مطورين مستقلين. لكي تعمل هذه البوتات، ما تكتبه بعد اسم مستخدم البوت يذهب لمطور البوت.</string>
     <string name="EditMessageError">المعذرة، لا يمكنك تعديل هذه الرسالة.</string>
-    <string name="AllowReadCall">يرجى السماح لتيليجرام باستلام المكالمات ليتمكن من إدخال الرمز لك تلقائيًا.</string>
-    <string name="AllowReadCallAndLog">يرجى السماح لتيليجرام بتلقي وقراءة سجل المكالمات لنتمكن من إدخال الرمز لك تلقائيًا.</string>
-    <string name="AllowReadCallLog">يرجى السماح لتيليجرام بقراءة سجل المكالمات لنتمكن من إدخال الرمز لك تلقائيًا.</string>
-    <string name="AllowFillNumber">يرجى السماح لتيليجرام بتلقي المكالمات لنتمكن من تفعيل رقم هاتفك تلقائيًا.</string>
+    <string name="AllowReadCall">يرجى السماح لـ LoogriGram باستلام المكالمات ليتمكن من إدخال الرمز لك تلقائيًا.</string>
+    <string name="AllowReadCallAndLog">يرجى السماح لـ LoogriGram بتلقي وقراءة سجل المكالمات لنتمكن من إدخال الرمز لك تلقائيًا.</string>
+    <string name="AllowReadCallLog">يرجى السماح لـ LoogriGram بقراءة سجل المكالمات لنتمكن من إدخال الرمز لك تلقائيًا.</string>
+    <string name="AllowFillNumber">يرجى السماح لـ LoogriGram بتلقي المكالمات لنتمكن من تفعيل رقم هاتفك تلقائيًا.</string>
     <string name="UserRestricted">المعذرة، ليس مسموحًا لك القيام بهذا.</string>
     <string name="YouBlockedUser">المعذرة، لا يمكنك إضافة هذا المستخدم أو البوت للمجموعات بسبب أنك قمت بحظره. فضلًا قم بإزالة الحظر للاستمرار.</string>
     <string name="AddAdminErrorNotAMember">لا يمكنك إضافة هذا المستخدم كمشرف لأنه ليس عضوًا في هذه المجموعة وغير مسموح لك بإضافته.</string>
@@ -1137,7 +1142,7 @@
     <string name="TosUpdateDecline">للأسف، لا توجد خيارات أخرى. على عكس التطبيقات الأخرى؛ لا تستخدم تيليجرام بيانات المستخدمين لاستهدافهم بالإعلانات أو لأغراض تجارية أخرى. يخزن تيليجرام فقط المعلومات التي يحتاجها للعمل كخدمة سحابية غنية بالميزات. يمكنك ضبط كيفية استخدام بياناتك في إعدادات الخصوصية والأمان.\n\nإذا لم تكن مرتاحًا لاحتياجات تيليجرام المتواضعة؛ لن نتمكن من تزويدك بهذه الخدمة.</string>
     <string name="TosDeclineDeleteAccount">تحذير، سيؤدي هذا إلى حذف حسابك في تيليجرام بشكل نهائي بالإضافة لجميع البيانات التي تخزنها في سحابة تيليجرام.\n\nهام: يمكنك الإلغاء الآن وتصدير بياناتك قبل حذف حسابك عوضًا عن خسارتها كلها. (للقيام بذلك، افتح النسخة الأخيرة من تيليجرام لسطح المكتب وتوجه إلى الإعدادات &gt; إعدادات متقدمة &gt; تصدير بيانات تيليجرام).</string>
     <!--Intro view-->
-    <string name="Page1Title">تيليجرام</string>
+    <string name="Page1Title">LoogriGram</string>
     <string name="Page2Title">سريع</string>
     <string name="Page3Title">مجاني</string>
     <string name="Page4Title">آمن</string>

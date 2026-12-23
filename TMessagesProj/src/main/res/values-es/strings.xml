@@ -1,7 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="AppName">Telegram</string>
-    <string name="AppNameBeta">Telegram Beta</string>
+    <!-- LoogriGram: the app's own name, as in values/strings.xml. Every string
+         here whose English this fork renamed from Telegram says LoogriGram:
+         LocaleController's KEEP_COMPILED reads this file, not the cloud pack,
+         with the app in this language, as the launcher does with the phone.
+         Telegram the service keeps its name (the user, 2026-12-23). -->
+    <string name="AppName">LoogriGram</string>
+    <string name="AppNameBeta">LoogriGram Beta</string>
     <string name="LanguageName">Español</string>
     <string name="English">Inglés</string>
     <string name="LanguageNameInEnglish">Spanish</string>
@@ -39,7 +44,7 @@
     <string name="SentFragmentCode">Obtén el código de %1$s en la sección Anonymous Numbers en Fragment.</string>
     <string name="SentSmsCodeTitle">Pon el código</string>
     <string name="OpenFragment">Abrir Fragment</string>
-    <string name="SentCallCode">Estamos llamando al número **%1$s**.\n\nNo contestes. Telegram hará todo el proceso automáticamente.</string>
+    <string name="SentCallCode">Estamos llamando al número **%1$s**.\n\nNo contestes. LoogriGram hará todo el proceso automáticamente.</string>
     <string name="SentCallOnly">Llamando a tu número **%1$s** para dictar el código.</string>
     <string name="CallText">Telegram te llamará en %1$d:%2$02d</string>
     <string name="SmsText">Enviándote un SMS en %1$d:%2$02d</string>
@@ -180,8 +185,8 @@
     <string name="NotificationGroupFew">%1$s envió %3$s al grupo %2$s</string>
     <string name="NotificationGroupAlbum">%1$s envió un álbum al grupo %2$s</string>
     <string name="NotificationGroupForwardedFew">%1$s reenvió %3$s al grupo %2$s</string>
-    <string name="NotificationHiddenName">Telegram</string>
-    <string name="NotificationHiddenChatName">Telegram</string>
+    <string name="NotificationHiddenName">LoogriGram</string>
+    <string name="NotificationHiddenChatName">LoogriGram</string>
     <string name="NotificationHiddenChatUserName">Usuario</string>
     <string name="NotificationHiddenMessage">Mensaje nuevo</string>
     <string name="Reply">Responder</string>
@@ -245,7 +250,7 @@
     <string name="NotificationActionPinnedGeoLiveUser">%1$s fijó una ubicación en tiempo real</string>
     <string name="NotificationActionPinnedGifUser">%1$s fijó un GIF</string>
     <string name="NotificationActionPinnedMusicUser">%1$s fijó un audio</string>
-    <string name="SecretChatName">Telegram</string>
+    <string name="SecretChatName">LoogriGram</string>
     <!--usernames-->
     <string name="Username">Nombre de usuario</string>
     <string name="UsernameAlso">también %1$s</string>
@@ -295,7 +300,7 @@
     <string name="NotificationsAndSounds">Notificaciones y sonidos</string>
     <string name="CustomNotifications">Notificaciones personalizadas</string>
     <string name="ProfilePopupNotification">Notificación pop-up</string>
-    <string name="ProfilePopupNotificationInfo">Los mensajes nuevos de este contacto aparecerán en tu pantalla cuando no estés usando Telegram.</string>
+    <string name="ProfilePopupNotificationInfo">Los mensajes nuevos de este contacto aparecerán en tu pantalla cuando no estés usando LoogriGram.</string>
     <string name="NotificationsLed">Luz</string>
     <string name="NotificationsLedColor">Color</string>
     <string name="ColorBlue">Azul</string>
@@ -392,7 +397,7 @@
     <string name="LanguageUnknownTitle">Datos insuficientes</string>
     <string name="LanguageUnsupportedError">Idioma no encontrado.</string>
     <string name="LanguageSame">Ya estás usando este pack de idioma (**%1$s**). Puedes cambiar el idioma cuando quieras en Ajustes.</string>
-    <string name="LanguageUnknownCustomAlert">Lamentablemente, este pack de idioma personalizado (**%1$s**) no contiene datos para Telegram Android.</string>
+    <string name="LanguageUnknownCustomAlert">Lamentablemente, este pack de idioma personalizado (**%1$s**) no contiene datos para LoogriGram.</string>
     <string name="TelegramFaq">Preguntas frecuentes</string>
     <string name="AddAccount">Añadir cuenta</string>
     <string name="SelectAccount">Elige una cuenta</string>
@@ -529,7 +534,7 @@
     <string name="DirectShare">Direct Share</string>
     <string name="DirectShareInfo">Chats recientes al compartir en Android</string>
     <string name="Emoji">Emojis</string>
-    <string name="TelegramVersion">Telegram para Android %1$s</string>
+    <string name="TelegramVersion">LoogriGram para Android %1$s</string>
     <string name="ChangeLanguageLater">Puedes cambiar el idioma más tarde en Ajustes.</string>
     <string name="ChooseYourLanguage">Elige tu idioma</string>
     <string name="ChooseYourLanguageOther">Otro</string>
@@ -565,7 +570,7 @@
     <string name="UseProxyTelegram">Proxy MTProto</string>
     <string name="UseProxyTelegramError">El proxy que estás usando no está configurado correctamente y será desactivado. Por favor, encuentra otro.</string>
     <string name="UseProxySponsor">Patrocinador del proxy</string>
-    <string name="UseProxySponsorInfo">Este canal es mostrado por tu servidor proxy. Para quitar este canal de tu lista de chats, desactiva el proxy en Ajustes de Telegram &gt; Datos y almacenamiento.</string>
+    <string name="UseProxySponsorInfo">Este canal es mostrado por tu servidor proxy. Para quitar este canal de tu lista de chats, desactiva el proxy en Ajustes de LoogriGram &gt; Datos y almacenamiento.</string>
     <string name="UseProxyInfo">Ajustes de proxy SOCKS5.</string>
     <string name="UseProxyTelegramInfo">Ajustes de proxy MTProto.</string>
     <string name="UseProxyTelegramInfo2">Este proxy podría mostrar un canal patrocinado en tu lista de chats. Esto no revela nada de tu tráfico en Telegram.</string>
@@ -605,7 +610,7 @@
     <string name="ClearSelectedCache">Borrar lo seleccionado</string>
     <string name="ClearCacheInfo">Libera espacio en tu dispositivo; tu multimedia permanecerá en la nube.</string>
     <string name="ClearingCache">Borrando la caché…</string>
-    <string name="ClearingCacheDescription">Mantén abierta esta ventana mientras Telegram borra la caché.</string>
+    <string name="ClearingCacheDescription">Mantén abierta esta ventana mientras LoogriGram borra la caché.</string>
     <string name="ChangePhoneNumber">Cambiar el número de teléfono</string>
     <string name="ChangePhoneNumberInfo">Traslada tu cuenta, chats y multimedia a un nuevo número.</string>
     <string name="ChangePhoneNumberSuccessWithPhone">Tu número fue cambiado a %1$s.</string>
@@ -632,9 +637,9 @@
     <string name="AuthAnotherClientInfo2">Inicia Telegram Desktop para obtener el código QR.</string>
     <string name="AuthAnotherClientInfo3">Escanea el código QR para conectar tu cuenta.</string>
     <string name="AuthAnotherClientUrl">Este código se puede utilizar para permitir que alguien inicie sesión en tu cuenta de Telegram.\n\nPara confirmar el inicio de sesión, ve a Ajustes &gt; Dispositivos &gt; Escanear QR y escanea el código.</string>
-    <string name="QRCodePermissionNoCameraWithHint">**Telegram** necesita acceso a la cámara para que puedas escanear códigos QR. Toca Ajustes &gt; Permisos, y activa **Cámara**.</string>
+    <string name="QRCodePermissionNoCameraWithHint">**LoogriGram** necesita acceso a la cámara para que puedas escanear códigos QR. Toca Ajustes &gt; Permisos, y activa **Cámara**.</string>
     <string name="SetProfilePhoto">Poner foto de perfil</string>
-    <string name="AppUpdate">Actualizar Telegram</string>
+    <string name="AppUpdate">Actualizar LoogriGram</string>
     <string name="AppUpdateVersionAndSize">Versión %1$s • %2$s</string>
     <string name="AppUpdateDownloading">Descargando… %1$d %%</string>
     <string name="AppUpdateNow">Actualizar ahora</string>
@@ -1016,7 +1021,7 @@
     <string name="ActionBotDocumentRentalAgreement">Contrato de alquiler</string>
     <string name="ActionBotDocumentPhone">Número de teléfono</string>
     <string name="ActionBotDocumentEmail">Dirección de correo</string>
-    <string name="UnsupportedMedia2">Tu versión de Telegram no es compatible con este mensaje. Actualiza tu app a la última versión.</string>
+    <string name="UnsupportedMedia2">Tu versión de LoogriGram no es compatible con este mensaje. Actualiza tu app a la última versión.</string>
     <string name="YourVersionIsLatest">Tu versión está actualizada.</string>
     <string name="AttachPhoto">Foto</string>
     <string name="AttachVideo">Video</string>
@@ -1049,8 +1054,8 @@
     <string name="DeleteAll">Eliminar todo</string>
     <string name="StopLoadingTitle">¿Detener la carga?</string>
     <string name="StopLoading">¿Quieres detener la carga?</string>
-    <string name="UpdateTelegram">Actualiza Telegram</string>
-    <string name="UpdateAppAlert">Lo sentimos, tu app de Telegram no está actualizada y no puede procesar esta solicitud. Por favor, actualiza Telegram.</string>
+    <string name="UpdateTelegram">Actualiza LoogriGram</string>
+    <string name="UpdateAppAlert">Lo sentimos, tu app de LoogriGram no está actualizada y no puede procesar esta solicitud. Por favor, actualiza LoogriGram.</string>
     <string name="InvalidPhoneNumber">Número de teléfono inválido. Por favor, revisa el número y reinténtalo.</string>
     <string name="PleaseLoginPassport">Por favor, inicia sesión en tu cuenta de Telegram para usar Telegram Passport.</string>
     <string name="BannedPhoneNumber">Este número de teléfono está suspendido.</string>
@@ -1156,10 +1161,10 @@
     <string name="SecretLinkPreviewAlert">¿Quieres activar las vistas previas de enlaces ampliadas en los chats secretos? Ten en cuenta que son generadas en los servidores de Telegram.</string>
     <string name="SecretChatContextBotAlert">Ten en cuenta que los bots integrados son hechos por terceros. Para que el bot funcione, los símbolos escritos después del nombre de usuario del bot son enviados a su respectivo desarrollador.</string>
     <string name="EditMessageError">Lo sentimos, no puedes editar este mensaje.</string>
-    <string name="AllowReadCall">Por favor, permite a Telegram recibir llamadas para que podamos ingresar automáticamente el código por ti.</string>
-    <string name="AllowReadCallAndLog">Por favor, permite a Telegram recibir llamadas y leer el registro de llamadas para que podamos poner automáticamente el código por ti.</string>
-    <string name="AllowReadCallLog">Por favor, permite a Telegram leer el registro de llamadas para que podamos poner automáticamente el código por ti.</string>
-    <string name="AllowFillNumber">Por favor, permite a Telegram recibir llamadas para que podamos confirmar tu número de teléfono automáticamente.</string>
+    <string name="AllowReadCall">Por favor, permite a LoogriGram recibir llamadas para que podamos ingresar automáticamente el código por ti.</string>
+    <string name="AllowReadCallAndLog">Por favor, permite a LoogriGram recibir llamadas y leer el registro de llamadas para que podamos poner automáticamente el código por ti.</string>
+    <string name="AllowReadCallLog">Por favor, permite a LoogriGram leer el registro de llamadas para que podamos poner automáticamente el código por ti.</string>
+    <string name="AllowFillNumber">Por favor, permite a LoogriGram recibir llamadas para que podamos confirmar tu número de teléfono automáticamente.</string>
     <string name="UserRestricted">Lo sentimos, no tienes permitido hacer esto.</string>
     <string name="YouBlockedUser">No puedes añadir a este usuario o bot al grupo porque lo has bloqueado. Por favor, desbloquéalo para continuar.</string>
     <string name="AddAdminErrorNotAMember">No puedes añadir a este usuario como admin. porque no es un miembro de este grupo y no tienes permitido añadirlo.</string>
@@ -1194,22 +1199,22 @@
     <string name="TosUpdateDecline">Lamentablemente, no hay otras opciones. A diferencia de otras apps, Telegram no usa los datos de los usuarios para publicidad dirigida u otros propósitos comerciales. Telegram sólo almacena la información que necesita para funcionar como un servicio en la nube. Puedes ajustar cómo usamos tus datos en los ajustes de privacidad y seguridad.\n\nSi no estás de acuerdo con los modestos requisitos de Telegram, no podremos brindarte este servicio.</string>
     <string name="TosDeclineDeleteAccount">Advertencia: Esto eliminará de forma irreversible tu cuenta de Telegram y todos los datos que almacenas en la nube de Telegram.\n\nImportante: Puedes “Cancelar” ahora y exportar tus datos primero en lugar de perderlos. (Para hacerlo, abre la última versión de Telegram Desktop y ve a Ajustes &gt; Avanzados &gt; Exportar datos de Telegram).</string>
     <!--permissions-->
-    <string name="PermissionStorageWithHint">**Telegram** necesita acceso al almacenamiento para que puedas enviar y guardar fotos, videos, música y otros archivos. Toca Ajustes &gt; Permisos, y activa **Archivos y contenido multimedia**.</string>
-    <string name="PermissionNoAudioWithHint">**Telegram** necesita acceso al micrófono para que puedas enviar mensajes de voz. Toca Ajustes &gt; Permisos, y activa **Micrófono**.</string>
-    <string name="PermissionNoAudioVideoWithHint">**Telegram** necesita acceso al micrófono para que puedas enviar mensajes de voz. Toca Ajustes &gt; Permisos, y activa **Micrófono**.</string>
-    <string name="PermissionNoCameraWithHint">**Telegram** necesita acceso a la cámara para que puedas tomar fotos y videos. Toca Ajustes &gt; Permisos, y activa **Cámara**.</string>
-    <string name="PermissionNoCameraMicVideo">**Telegram** necesita acceso a la cámara y al micrófono para que puedas enviar videomensajes. Toca Ajustes &gt; Permisos, y activa **Micrófono** y **Cámara**.</string>
-    <string name="PermissionNoLocationFriends">**Telegram** necesita acceso a la ubicación para que puedas compartirla con tus amigos. Toca Ajustes &gt; Permisos, y activa **Ubicación**.</string>
-    <string name="PermissionNoStorageAvatar">**Telegram** necesita acceso al almacenamiento para que puedas subir fotos de perfil. Toca Ajustes &gt; Permisos, y activa **Archivos y contenido multimedia**.</string>
-    <string name="PermissionDrawAboveOtherApps">Telegram necesita acceso a mostrarse sobre otras aplicaciones para usar el modo imagen en imagen.</string>
-    <string name="PermissionDrawAboveOtherAppsGroupCall">El modo de superposición te permite usar la opción de pulsar para hablar y ver quién está hablando aunque estés fuera de Telegram.</string>
+    <string name="PermissionStorageWithHint">**LoogriGram** necesita acceso al almacenamiento para que puedas enviar y guardar fotos, videos, música y otros archivos. Toca Ajustes &gt; Permisos, y activa **Archivos y contenido multimedia**.</string>
+    <string name="PermissionNoAudioWithHint">**LoogriGram** necesita acceso al micrófono para que puedas enviar mensajes de voz. Toca Ajustes &gt; Permisos, y activa **Micrófono**.</string>
+    <string name="PermissionNoAudioVideoWithHint">**LoogriGram** necesita acceso al micrófono para que puedas enviar mensajes de voz. Toca Ajustes &gt; Permisos, y activa **Micrófono**.</string>
+    <string name="PermissionNoCameraWithHint">**LoogriGram** necesita acceso a la cámara para que puedas tomar fotos y videos. Toca Ajustes &gt; Permisos, y activa **Cámara**.</string>
+    <string name="PermissionNoCameraMicVideo">**LoogriGram** necesita acceso a la cámara y al micrófono para que puedas enviar videomensajes. Toca Ajustes &gt; Permisos, y activa **Micrófono** y **Cámara**.</string>
+    <string name="PermissionNoLocationFriends">**LoogriGram** necesita acceso a la ubicación para que puedas compartirla con tus amigos. Toca Ajustes &gt; Permisos, y activa **Ubicación**.</string>
+    <string name="PermissionNoStorageAvatar">**LoogriGram** necesita acceso al almacenamiento para que puedas subir fotos de perfil. Toca Ajustes &gt; Permisos, y activa **Archivos y contenido multimedia**.</string>
+    <string name="PermissionDrawAboveOtherApps">LoogriGram necesita acceso a mostrarse sobre otras aplicaciones para usar el modo imagen en imagen.</string>
+    <string name="PermissionDrawAboveOtherAppsGroupCall">El modo de superposición te permite usar la opción de pulsar para hablar y ver quién está hablando aunque estés fuera de LoogriGram.</string>
     <string name="PermissionOpenSettings">Ajustes</string>
-    <string name="PermissionXiaomiLockscreen">Por favor, permite a Telegram aparecer en la pantalla bloqueada para que las llamadas funcionen correctamente.</string>
+    <string name="PermissionXiaomiLockscreen">Por favor, permite a LoogriGram aparecer en la pantalla bloqueada para que las llamadas funcionen correctamente.</string>
     <string name="PermissionBackgroundLocation">Para compartir tu ubicación en tiempo real en este chat, Telegram necesita acceso a tu ubicación todo el tiempo, incluyendo cuando la aplicación está en segundo plano.\n\nAccederemos a tu ubicación sólo durante el tiempo que elijas, y puedes dejar de compartirla en cualquier momento. No la usaremos para ningún otro propósito que no sea el de compartirla en este chat.</string>
     <string name="PermissionDrawAboveOtherAppsTitle">Modo imagen en imagen</string>
     <string name="PermissionDrawAboveOtherAppsGroupCallTitle">Superposición del videochat</string>
     <!--Intro view-->
-    <string name="Page1Title">Telegram</string>
+    <string name="Page1Title">LoogriGram</string>
     <string name="Page2Title">Rápido</string>
     <string name="Page3Title">Gratuito</string>
     <string name="Page4Title">Seguro</string>

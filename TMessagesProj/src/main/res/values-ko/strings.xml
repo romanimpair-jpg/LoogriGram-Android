@@ -1,7 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="AppName">텔레그램</string>
-    <string name="AppNameBeta">텔레그램</string>
+    <!-- LoogriGram: the app's own name, as in values/strings.xml. Every string
+         here whose English this fork renamed from Telegram says LoogriGram:
+         LocaleController's KEEP_COMPILED reads this file, not the cloud pack,
+         with the app in this language, as the launcher does with the phone.
+         Telegram the service keeps its name (the user, 2026-12-23). -->
+    <string name="AppName">LoogriGram</string>
+    <string name="AppNameBeta">LoogriGram</string>
     <string name="LanguageName">한국어</string>
     <string name="English">영어</string>
     <string name="LanguageNameInEnglish">한국어</string>
@@ -39,7 +44,7 @@
     <string name="SentFragmentCode">**Fragment**의 Anonymous Numbers 섹션에서 **%1$s**의 코드를 받으세요.</string>
     <string name="SentSmsCodeTitle">코드를 입력하세요</string>
     <string name="OpenFragment">Fragment 열기</string>
-    <string name="SentCallCode">**%1$s** 번호로 인증 전화를 걸었습니다. \n\n전화를 받지 마세요. 텔레그램이 모든 것을 자동으로 처리합니다.</string>
+    <string name="SentCallCode">**%1$s** 번호로 인증 전화를 걸었습니다. \n\n전화를 받지 마세요. LoogriGram이 모든 것을 자동으로 처리합니다.</string>
     <string name="SentCallOnly">코드를 불러 드리기 위해 **%1$s** 번호로 전화합니다.</string>
     <string name="CallText">%1$d:%2$02d 뒤에 텔레그램에서 전화합니다.</string>
     <string name="SmsText">%1$d:%2$02d 뒤에 SMS를 보냅니다</string>
@@ -193,8 +198,8 @@
     <string name="NotificationGroupFew">%1$s 님이 %2$s 그룹에 %3$s을(를) 보냈습니다</string>
     <string name="NotificationGroupAlbum">%1$s 님이 사진첩을 %2$s 그룹에 보냈습니다</string>
     <string name="NotificationGroupForwardedFew">%1$s 님이 %2$s 그룹에 %3$s을(를) 전달했습니다</string>
-    <string name="NotificationHiddenName">텔레그램</string>
-    <string name="NotificationHiddenChatName">텔레그램</string>
+    <string name="NotificationHiddenName">LoogriGram</string>
+    <string name="NotificationHiddenChatName">LoogriGram</string>
     <string name="NotificationHiddenChatUserName">사용자</string>
     <string name="NotificationHiddenMessage">새로운 메시지</string>
     <string name="Reply">답장</string>
@@ -258,7 +263,7 @@
     <string name="NotificationActionPinnedGeoLiveUser">%1$s님이 실시간 위치를 고정했습니다</string>
     <string name="NotificationActionPinnedGifUser">%1$s님이 GIF를 고정했습니다</string>
     <string name="NotificationActionPinnedMusicUser">%1$s님이 오디오 파일을 고정했습니다</string>
-    <string name="SecretChatName">텔레그램</string>
+    <string name="SecretChatName">LoogriGram</string>
     <!--contacts view-->
     <string name="TodayAt">오늘</string>
     <string name="YesterdayAt">어제</string>
@@ -317,7 +322,7 @@
     <string name="NotificationsAndSounds">알림 및 소리</string>
     <string name="CustomNotifications">맞춤 알림</string>
     <string name="ProfilePopupNotification">팝업 알림</string>
-    <string name="ProfilePopupNotificationInfo">텔레그램이 꺼져 있을 때 이 연락처에서 보낸 새로운 메시지가 화면에 나타납니다.</string>
+    <string name="ProfilePopupNotificationInfo">LoogriGram이 꺼져 있을 때 이 연락처에서 보낸 새로운 메시지가 화면에 나타납니다.</string>
     <string name="NotificationsLed">빛</string>
     <string name="NotificationsLedColor">색상</string>
     <string name="ColorBlue">파란색</string>
@@ -413,7 +418,7 @@
     <string name="LanguageUnknownTitle">데이터가 부족합니다</string>
     <string name="LanguageUnsupportedError">해당 언어가 없습니다.</string>
     <string name="LanguageSame">이 언어 묶음(**%1$s**)을 이미 사용하고 계십니다. 설정에서 언제든지 언어를 되돌리실 수 있습니다.</string>
-    <string name="LanguageUnknownCustomAlert">안타깝게도 이 맞춤 언어 묶음(**%1$s**)에는 Android 텔레그램용 데이터가 들어 있지 않습니다.</string>
+    <string name="LanguageUnknownCustomAlert">안타깝게도 이 맞춤 언어 묶음(**%1$s**)에는 LoogriGram용 데이터가 들어 있지 않습니다.</string>
     <string name="TelegramFaq">자주 묻는 질문</string>
     <string name="AddAccount">계정 추가</string>
     <string name="SelectAccount">계정을 선택하세요</string>
@@ -550,7 +555,7 @@
     <string name="DirectShare">바로 공유</string>
     <string name="DirectShareInfo">안드로이드 공유 메뉴에 최근 대화방을 표시합니다</string>
     <string name="Emoji">이모지</string>
-    <string name="TelegramVersion">Android용 텔레그램 %1$s</string>
+    <string name="TelegramVersion">Android용 LoogriGram %1$s</string>
     <string name="DebugMenu">디버그 메뉴</string>
     <string name="DebugMenuLongPress">디버그 메뉴로 이동하려면 길게 눌러주세요</string>
     <string name="DebugSendLogs">로그 보내기</string>
@@ -607,7 +612,7 @@
     <string name="UseProxyTelegram">MTProto 프록시</string>
     <string name="UseProxyTelegramError">사용하고 계신 프록시는 올바르게 설정되지 않았기에 비활성화될 것입니다. 다른 프록시를 사용해 주세요.</string>
     <string name="UseProxySponsor">프록시 협찬</string>
-    <string name="UseProxySponsorInfo">이 채널은 회원님의 프록시 서버로 인해 나타났습니다. 채널을 대화방 목록에서 제거하려면, 텔레그램 설정 &gt; 데이터 및 저장소에서 프록시 사용을 해제하세요.</string>
+    <string name="UseProxySponsorInfo">이 채널은 회원님의 프록시 서버로 인해 나타났습니다. 채널을 대화방 목록에서 제거하려면, LoogriGram 설정 &gt; 데이터 및 저장소에서 프록시 사용을 해제하세요.</string>
     <string name="UseProxyInfo">SOCKS5 프록시 설정입니다.</string>
     <string name="UseProxyTelegramInfo">MTProto 프록시 설정입니다.</string>
     <string name="UseProxyTelegramInfo2">이 프록시를 사용하시면 후원 채널이 대화방 목록에 표시될 수 있습니다. 회원님의 텔레그램 트래픽은 전혀 공개되지 않습니다.</string>
@@ -647,7 +652,7 @@
     <string name="ClearSelectedCache">선택내역 비우기</string>
     <string name="ClearCacheInfo">기기의 저장 공간을 확보합니다. 미디어는 클라우드에 보관됩니다.</string>
     <string name="ClearingCache">캐시 비우는 중...</string>
-    <string name="ClearingCacheDescription">텔레그램이 캐시를 초기화하는 동안 이 창을 계속 열어두세요.</string>
+    <string name="ClearingCacheDescription">LoogriGram이 캐시를 초기화하는 동안 이 창을 계속 열어두세요.</string>
     <string name="ChangePhoneNumber">전화번호 변경</string>
     <string name="ChangePhoneNumberInfo">계정과 대화, 미디어를 새 번호로 옮기세요.</string>
     <string name="ChangePhoneNumberSuccessWithPhone">전화번호가 성공적으로 %1$s으로 변경되었습니다.</string>
@@ -674,9 +679,9 @@
     <string name="AuthAnotherClientInfo2">QR 코드를 받으려면 텔레그램 데스크탑을 실행하세요.</string>
     <string name="AuthAnotherClientInfo3">회원님의 계정을 연결하려면 QR 코드를 스캔하세요.</string>
     <string name="AuthAnotherClientUrl">이 코드는 누군가가 회원님의 텔레그램 계정에 로그인할 수 있도록 하는 데 사용될 수 있습니다.\n\n텔레그램 로그인을 인증하려면, 설정 &gt; 기기 &gt; QR 코드 스캔으로 이동하여 코드를 스캔해 주세요.</string>
-    <string name="QRCodePermissionNoCameraWithHint">**텔레그램**이 QR 코드를 스캔하려면 카메라 접근권한이 필요합니다. 설정을 탭하고 -&gt; 권한으로 이동 하신 후, **카메라**를 활성화해주세요.</string>
+    <string name="QRCodePermissionNoCameraWithHint">**LoogriGram**이 QR 코드를 스캔하려면 카메라 접근권한이 필요합니다. 설정을 탭하고 -&gt; 권한으로 이동 하신 후, **카메라**를 활성화해주세요.</string>
     <string name="SetProfilePhoto">프로필 사진 설정</string>
-    <string name="AppUpdate">텔레그램 업데이트</string>
+    <string name="AppUpdate">LoogriGram 업데이트</string>
     <string name="AppUpdateVersionAndSize">버전  %1$s • %2$s</string>
     <string name="AppUpdateDownloading">%1$d%% 다운로드 중...</string>
     <string name="AppUpdateNow">지금 업데이트 하세요</string>
@@ -722,7 +727,7 @@
     <string name="PasscodeSwitchToPIN">PIN으로 전환</string>
     <string name="PasscodesDoNotMatchTryAgain">암호가 일치하지 않습니다. 다시 시도해주세요.</string>
     <string name="EnterYourPasscode">암호를 입력하세요</string>
-    <string name="EnterYourPasscodeInfo">이 설정을 관리하려면 현재 텔레그램 암호를 입력해주세요.</string>
+    <string name="EnterYourPasscodeInfo">이 설정을 관리하려면 현재 LoogriGram 암호를 입력해주세요.</string>
     <string name="ForgotPasscode">암호를 잊어버리셨나요?</string>
     <string name="ForgotPasscodeInfo">암호를 잊어버리셨다면,  앱을 삭제 후 재설치 해주세요. \n\n비밀 대화는 모두 사라집니다.</string>
     <string name="PasscodeScreenHint">대화 목록 상단의 잠금 아이콘을 탭하여 앱을 잠글 수 있습니다.</string>
@@ -730,7 +735,7 @@
     <string name="DisablePasscodeConfirmMessage">정말 암호를 비활성화 하겠습니까?</string>
     <string name="DisablePasscodeTurnOff">끄기</string>
     <string name="EnterNewPasscode">새 암호를 입력하세요</string>
-    <string name="EnterYourTelegramPasscode">텔레그램 암호 입력</string>
+    <string name="EnterYourTelegramPasscode">LoogriGram 암호 입력</string>
     <string name="AutoLock">자동 잠금</string>
     <string name="AutoLockInfo">일정 시간이 지나면 암호를 묻게 됩니다.</string>
     <string name="AutoLockInTime">%1$s 뒤</string>
@@ -740,7 +745,7 @@
     <string name="ScreenCaptureHeader">작업전환에 있는 앱 내용</string>
     <string name="ScreenCaptureShowContent">내용 보기</string>
     <string name="ScreenCaptureInfo">위 기능을 끄면, 앱 안에서 화면을 캡처하실 수 없지만 앱 전환 화면에서 대화 내용이 숨겨집니다.</string>
-    <string name="ScreenCaptureAlert">앱 전환 화면에서 대화 내용이나 목록이 숨겨지지만, 텔레그램에서 스크린샷을 찍으실 수 없습니다.\n\n이 기능을 사용하려면 앱을 다시 시작하셔야 할 수도 있습니다.</string>
+    <string name="ScreenCaptureAlert">앱 전환 화면에서 대화 내용이나 목록이 숨겨지지만, LoogriGram에서 스크린샷을 찍으실 수 없습니다.\n\n이 기능을 사용하려면 앱을 다시 시작하셔야 할 수도 있습니다.</string>
     <string name="TooManyTries">너무 많이 시도하셨습니다.\n%1$s초 뒤에 다시 시도해 주세요.</string>
     <!--password view-->
     <string name="TwoStepVerification">2단계 인증</string>
@@ -875,8 +880,8 @@
     <string name="DeleteAll">모두 삭제</string>
     <string name="StopLoadingTitle">로딩을 중단할까요?</string>
     <string name="StopLoading">불러오기를 중단할까요?</string>
-    <string name="UpdateTelegram">텔레그램을 업데이트하세요</string>
-    <string name="UpdateAppAlert">죄송합니다. 텔레그램 앱이 최신 버전이 아니기에 이 요청을 받을 수 없습니다. 텔레그램을 업데이트해 주세요.</string>
+    <string name="UpdateTelegram">LoogriGram을 업데이트하세요</string>
+    <string name="UpdateAppAlert">죄송합니다. LoogriGram 앱이 최신 버전이 아니기에 이 요청을 받을 수 없습니다. LoogriGram을 업데이트해 주세요.</string>
     <string name="InvalidPhoneNumber">전화번호가 잘못되었습니다. 번호를 확인하여 다시 시도해 주세요.</string>
     <string name="PleaseLoginPassport">텔레그램 패스포트를 사용하려면 텔레그램 계정에 로그인해 주세요.</string>
     <string name="BannedPhoneNumber">차단된 전화번호입니다.</string>
@@ -980,10 +985,10 @@
     <string name="SecretLinkPreviewAlert">비밀 대화에서 링크 미리보기를 활성화하시겠습니까? 링크 미리보기는 텔레그램 서버에서 만들어지는 점을 유의하시기 바랍니다.</string>
     <string name="SecretChatContextBotAlert">인라인 봇은 제3 개발자가 제공한다는 점을 유의하시기 바랍니다. 봇이 작동을 하기 위해서, 봇의 사용자명 뒤에 입력한 내역이 해당 개발자에게 보내지게 됩니다.</string>
     <string name="EditMessageError">죄송합니다. 메시지를 수정할 수 없습니다.</string>
-    <string name="AllowReadCall">텔레그램이 전화를 수신 할 수 있도록 설정해주셔야 자동으로 코드 입력이 가능합니다.</string>
-    <string name="AllowReadCallAndLog">텔레그램이 전화를 수신하고 통화 기록을 살필 수 있도록 허용해 주세요. 코드를 자동으로 입력해 드릴 수 있습니다.</string>
-    <string name="AllowReadCallLog">텔레그램이 통화 기록을 살필 수 있도록 허용해 주세요. 코드를 자동으로 입력해 드릴 수 있습니다.</string>
-    <string name="AllowFillNumber">텔레그램이 전화를 받을 수 있도록 허용해 주셔야 회원님의 전화번호를 자동으로 확인할 수 있습니다.</string>
+    <string name="AllowReadCall">LoogriGram이 전화를 수신 할 수 있도록 설정해주셔야 자동으로 코드 입력이 가능합니다.</string>
+    <string name="AllowReadCallAndLog">LoogriGram이 전화를 수신하고 통화 기록을 살필 수 있도록 허용해 주세요. 코드를 자동으로 입력해 드릴 수 있습니다.</string>
+    <string name="AllowReadCallLog">LoogriGram이 통화 기록을 살필 수 있도록 허용해 주세요. 코드를 자동으로 입력해 드릴 수 있습니다.</string>
+    <string name="AllowFillNumber">LoogriGram이 전화를 받을 수 있도록 허용해 주셔야 회원님의 전화번호를 자동으로 확인할 수 있습니다.</string>
     <string name="UserRestricted">죄송합니다. 이 작업은 진행하실 수 없습니다.</string>
     <string name="YouBlockedUser">죄송합니다. 차단된 사용자나 봇은 그룹에 추가하실 수 없습니다. 먼저 차단을 해제해 주세요.</string>
     <string name="AddAdminErrorNotAMember">이 사용자는 그룹의 참가자가 아니며 회원님에게 사용자를 초대할 권한이 없기에 관리자에 추가하실 수 없습니다.</string>
@@ -1018,17 +1023,17 @@
     <string name="TosUpdateDecline">유감스럽지만, 다른 방법이 없습니다. 다른 앱과 달리, 텔레그램은 광고 타겟팅이나 다른 상업적 목적으로 사용자 데이터를 사용하지 않습니다. 텔레그램은 기능이 풍부한 클라우드 서비스로서 작동하는 데 필요한 정보만을 저장합니다. 개인 정보 및 보안 설정에서 내 데이터에 대한 제어를 할 수 있습니다.\n\n만약 텔레그램의 간소한 요구 사항에 두루 동의하실 수 없다면 저희로서 이 서비스를 제공해 드리기가 어렵습니다.</string>
     <string name="TosDeclineDeleteAccount">주의요망, 텔레그램 클라우드에 저장하신 모든 데이터와 회원님의 텔레그램 계정이 삭제되며, 되돌릴 수 없습니다.\n\n중요: 지금 취소하여 데이터를 잃어버리기 전에 먼저 내보내실 수 있습니다. (최신 텔레그램 데스크톱을 열고 설정 &gt; 고급 설정 &gt; 텔레그램 데이터 내보내기에서 진행하실 수 있습니다.)</string>
     <!--permissions-->
-    <string name="PermissionStorageWithHint">**텔레그램**이 사진, 동영상, 음악과 그 밖의 문서를 보내고 저장하려면 저장 공간 접근 권한이 필요합니다. 설정 &gt; 권한을 탭하고 **파일과 미디어**를 활성화 해주세요.</string>
-    <string name="PermissionNoAudioWithHint">**텔레그램**이 음성 메시지를 보내려면 마이크 접근 권한이 필요합니다. 설정 &gt; 권한을 탭하고 **마이크**를 활성화 해주세요.</string>
-    <string name="PermissionNoAudioVideoWithHint">**텔레그램**이 음성 메시지를 보내려면 마이크 접근 권한이 필요합니다. 설정 &gt; 권한을 탭하고 **마이크**를 활성화 해주세요.</string>
-    <string name="PermissionNoCameraWithHint">**텔레그램**이 사진 및 동영상을 찍으려면 접근 권한이 필요합니다. 설정 &gt; 권한을 탭하고 **카메라**를 활성화 해주세요.</string>
-    <string name="PermissionNoCameraMicVideo">**텔레그램**이 영상 메시지를 보내려면 카메라와 마이크 접근 권한이 필요합니다. 설정 &gt; 권한을 탭하고 **마이크**와 **카메라**를 활성화 해주세요.</string>
-    <string name="PermissionNoLocationFriends">**텔레그램**이 친구들과 위치를 공유하려면 위치 접근 권한이 필요합니다. 설정 &gt; 권한을 탭하고 **위치**를 활성화 해주세요.</string>
-    <string name="PermissionNoStorageAvatar">**텔레그램**이 프로필 사진 및 영상을 업로드하기 위하여 저장 접근 권한이 필요합니다. 설정 &gt; 권한을 탭하고 **파일 및 미디어**를 활성화 해주세요.</string>
-    <string name="PermissionDrawAboveOtherApps">화면속화면 모드로 동영상을 재생하려면 텔레그램에게 다른 앱 위에 그릴 수 있는 권한을 부여하셔야 합니다.</string>
-    <string name="PermissionDrawAboveOtherAppsGroupCall">오버레이 모드는 푸시-투-토크시, 텔레그램을 나가더라도 누가 대화를 하는지 알 수 있게 됩니다.</string>
+    <string name="PermissionStorageWithHint">**LoogriGram**이 사진, 동영상, 음악과 그 밖의 문서를 보내고 저장하려면 저장 공간 접근 권한이 필요합니다. 설정 &gt; 권한을 탭하고 **파일과 미디어**를 활성화 해주세요.</string>
+    <string name="PermissionNoAudioWithHint">**LoogriGram**이 음성 메시지를 보내려면 마이크 접근 권한이 필요합니다. 설정 &gt; 권한을 탭하고 **마이크**를 활성화 해주세요.</string>
+    <string name="PermissionNoAudioVideoWithHint">**LoogriGram**이 음성 메시지를 보내려면 마이크 접근 권한이 필요합니다. 설정 &gt; 권한을 탭하고 **마이크**를 활성화 해주세요.</string>
+    <string name="PermissionNoCameraWithHint">**LoogriGram**이 사진 및 동영상을 찍으려면 접근 권한이 필요합니다. 설정 &gt; 권한을 탭하고 **카메라**를 활성화 해주세요.</string>
+    <string name="PermissionNoCameraMicVideo">**LoogriGram**이 영상 메시지를 보내려면 카메라와 마이크 접근 권한이 필요합니다. 설정 &gt; 권한을 탭하고 **마이크**와 **카메라**를 활성화 해주세요.</string>
+    <string name="PermissionNoLocationFriends">**LoogriGram**이 친구들과 위치를 공유하려면 위치 접근 권한이 필요합니다. 설정 &gt; 권한을 탭하고 **위치**를 활성화 해주세요.</string>
+    <string name="PermissionNoStorageAvatar">**LoogriGram**이 프로필 사진 및 영상을 업로드하기 위하여 저장 접근 권한이 필요합니다. 설정 &gt; 권한을 탭하고 **파일 및 미디어**를 활성화 해주세요.</string>
+    <string name="PermissionDrawAboveOtherApps">화면속화면 모드로 동영상을 재생하려면 LoogriGram에게 다른 앱 위에 그릴 수 있는 권한을 부여하셔야 합니다.</string>
+    <string name="PermissionDrawAboveOtherAppsGroupCall">오버레이 모드는 푸시-투-토크시, LoogriGram을 나가더라도 누가 대화를 하는지 알 수 있게 됩니다.</string>
     <string name="PermissionOpenSettings">설정</string>
-    <string name="PermissionXiaomiLockscreen">통화가 제대로 실행되도록 텔레그램이 잠금 화면에 나타나는 것을 허용해 주세요.</string>
+    <string name="PermissionXiaomiLockscreen">통화가 제대로 실행되도록 LoogriGram이 잠금 화면에 나타나는 것을 허용해 주세요.</string>
     <string name="PermissionBackgroundLocation">이 대화에서 실시간 위치를 공유 하려면, 텔레그램이 항상 위치에 대해 접근 권한이, 백그라운드 실행시도 포함,  부여되어야 합니다.\n\n회원님이 설정한 시간에만 위치에 접근을 하게 되며, 언제든지 중지를 할 수 있습니다. 텔레그램은 대화에 위치를 공유하는 것 이외에 해당 정보를 일절 사용 하지 않습니다.</string>
     <string name="PermissionDrawAboveOtherAppsTitle">화면-속-화면</string>
     <string name="PermissionDrawAboveOtherAppsGroupCallTitle">영상 대화 오버레이</string>

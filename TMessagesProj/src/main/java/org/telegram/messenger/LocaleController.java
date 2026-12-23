@@ -1445,6 +1445,13 @@ public class LocaleController {
     // Only strings naming *this program* belong here. References to Telegram
     // the service ("Anyone on Telegram can join...") are accurate and stay.
     // The desktop fork carries the same list as KeepCompiledString.
+    //
+    // LoogriGram: "compiled" means the resource for the app's language (and
+    // the launcher label's for the phone's), so the bundled translations
+    // (values-ar, -de, -es, -it, -ko, -nl, -pt-rBR, -ru, -uk) say LoogriGram
+    // in these keys too, as the English does; they said Telegram until
+    // 2026-12-23 (the user). A key added here needs its translations renamed
+    // with it.
     private static final HashSet<String> KEEP_COMPILED = new HashSet<>(Arrays.asList(
         "AppName",
         "AppNameBeta",
