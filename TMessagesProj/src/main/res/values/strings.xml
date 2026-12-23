@@ -1141,7 +1141,6 @@
     <string name="OpenChannelDirect">CONTACT CHANNEL</string>
     <string name="OpenMessage">VIEW MESSAGE</string>
     <string name="OpenBot">OPEN BOT</string>
-    <string name="OpenAIStyle">VIEW STYLE</string>
     <string name="OpenInstantView">Instant View</string>
     <string name="OpenLocalInstantView">Instant View</string>
     <string name="SponsoredMessage">sponsored</string>
