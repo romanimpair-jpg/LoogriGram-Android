@@ -9502,10 +9502,6 @@
          offered beside the switch. See PostSuggestionsEditActivity. -->
     <string name="LoogriGramDirectMessagesHint">Allow users to send messages to your channel.</string>
     <string name="LoogriGramDirectMessagesOn">On</string>
-    <!-- LoogriGram: a mini app asked to share media to our story. Stories are
-         not posted here; the desktop fork answers the same way. See
-         BotWebViewContainer's web_app_share_to_story. -->
-    <string name="LoogriGramNoShareToStory">Sharing to Stories is not supported in LoogriGram.</string>
     <!-- LoogriGram: the updater. See LoogriGramUpdate and the update tab in
          MainTabsActivity. The tag is this build's short commit sha. -->
     <string name="LoogriGramUpdateTab">Update?</string>
@@ -9552,6 +9548,12 @@
          Deleted on 2026-12-22 when TON links stopped using it, back on
          2026-12-23 for these (the user). Desktop's lng_open_link_unsupported. -->
     <string name="LoogriGramLinkUnsupported">LoogriGram can\'t open this link.</string>
+    <!-- LoogriGram: what a mini app's "share to story" button says
+         (AlertsCreator.showStoriesUnsupported, from BotWebViewContainer's
+         web_app_share_to_story), in a toast as desktop's. It replaces
+         "Sharing to Stories is not supported in LoogriGram." (the deleted
+         LoogriGramNoShareToStory), which was an alert (the user, 2026-12-23). -->
+    <string name="LoogriGramStoriesUnsupported">LoogriGram doesn\'t support stories.</string>
     <!-- LoogriGram: the bad-proxy notice (LaunchActivity), desktop's wording
          since upstream 3b8baf09ba; it replaces "UseProxyTelegramError". -->
     <string name="LoogriGramProxyMisconfigured">The proxy you are using is not configured correctly. Do you want to disable it and use your system connection settings?</string>

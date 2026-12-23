@@ -2476,13 +2476,12 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
                 lastPostStoryMs = System.currentTimeMillis();
                 // LoogriGram: this downloaded the media and opened the story
                 // editor on it, with the text as caption and a link sticker.
-                // Stories are not posted here, so the user is told, as on
-                // desktop; the event has no reply for the mini app to wait on.
-                showDialog(5, new AlertDialog.Builder(getContext(), resourcesProvider)
-                    .setMessage(getString(R.string.LoogriGramNoShareToStory))
-                    .setPositiveButton(getString(R.string.OK), (di, w) -> di.dismiss())
-                    .create(), null);
-
+                // Stories are not posted here. The page's button is the bot's
+                // and stays, so the tap is answered with a toast, as desktop
+                // does - where this showed an alert of ours, "Sharing to Stories
+                // is not supported in LoogriGram." (the user, 2026-12-23). The
+                // event has no reply for the mini app to wait on.
+                AlertsCreator.showStoriesUnsupported();
                 break;
             }
             case "web_app_request_fullscreen": {

@@ -680,6 +680,15 @@ public class AlertsCreator {
         Toast.makeText(ApplicationLoader.applicationContext, LocaleController.getString(R.string.LoogriGramLinkUnsupported), Toast.LENGTH_SHORT).show();
     }
 
+    // LoogriGram: what a Mini App's "share to story" says (BotWebViewContainer's
+    // web_app_share_to_story). The page's button is the bot's own and cannot be
+    // taken away, so the tap is answered here; it was an alert of ours, "Sharing
+    // to Stories is not supported in LoogriGram." (the user, 2026-12-23).
+    // Desktop says the same in a toast, from its core/loogrigram_lang.
+    public static void showStoriesUnsupported() {
+        Toast.makeText(ApplicationLoader.applicationContext, LocaleController.getString(R.string.LoogriGramStoriesUnsupported), Toast.LENGTH_SHORT).show();
+    }
+
     // LoogriGram: what every "Update" in the app does - Settings' "Check for
     // updates", the update alert below, and a message or part of one this
     // version can't show. All but the first opened a store page: Telegram's
