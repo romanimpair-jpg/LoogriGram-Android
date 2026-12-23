@@ -60,6 +60,7 @@ import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.EdgeToEdgeSupportMode;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeDescription;
+import org.telegram.ui.Components.AlertsCreator;
 import org.telegram.ui.Components.AnimatedEmojiDrawable;
 import org.telegram.ui.Components.AvatarDrawable;
 import org.telegram.ui.Components.BackupImageView;
@@ -81,7 +82,6 @@ import org.telegram.ui.Components.blur3.source.BlurredBackgroundSourceColor;
 import org.telegram.ui.Components.blur3.source.BlurredBackgroundSourceRenderNode;
 import org.telegram.ui.Components.chat.ViewPositionWatcher;
 import org.telegram.ui.Components.glass.GlassTabView;
-import org.telegram.ui.ActionBar.AlertDialog;
 
 import java.util.Locale;
 import org.telegram.ui.Stories.recorder.HintView2;
@@ -304,11 +304,13 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         // so put the tab back and offer the install once per run - that is the
         // "it installs itself next time you open the app" half of the flow.
         // Nothing installs until this prompt is answered; Android adds its own
-        // dialog only until the app is allowed to install unknown apps.
+        // dialog only until the app is allowed to install unknown apps. The
+        // prompts are AlertsCreator's, shared with the update check where
+        // there is no tab (2026-12-23).
         updateUpdateTab(false);
         if (!askedToInstallThisRun && LoogriGramUpdate.getInstance().getState() == LoogriGramUpdate.STATE_READY) {
             askedToInstallThisRun = true;
-            askToInstallUpdate();
+            AlertsCreator.askToInstallUpdate(getParentActivity());
         }
 
         showAccountChangeHint();
@@ -909,35 +911,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
         if (visible && state == LoogriGramUpdate.STATE_AVAILABLE && updater.shouldAskAboutDownload()) {
             updater.markAsked();
-            askToDownloadUpdate();
-        }
-    }
-
-    private void askToDownloadUpdate() {
-        if (getContext() == null || getParentActivity() == null) {
-            return;
-        }
-        final LoogriGramUpdate updater = LoogriGramUpdate.getInstance();
-        new AlertDialog.Builder(getContext())
-            .setTitle(getString(R.string.LoogriGramUpdateTitle))
-            .setMessage(LocaleController.formatString(R.string.LoogriGramUpdateFound, updater.getAvailableTag()))
-            .setPositiveButton(getString(R.string.LoogriGramUpdateDownload), (dialog, which) -> updater.startDownload())
             // saying no leaves the tab in place: tapping it starts the download
-            .setNegativeButton(getString(R.string.Cancel), null)
-            .show();
-    }
-
-    private void askToInstallUpdate() {
-        if (getContext() == null || getParentActivity() == null) {
-            return;
+            AlertsCreator.askToDownloadUpdate(getParentActivity(), LocaleController.formatString(R.string.LoogriGramUpdateFound, updater.getAvailableTag()), updater::startDownload);
         }
-        new AlertDialog.Builder(getContext())
-            .setTitle(getString(R.string.LoogriGramUpdateTitle))
-            .setMessage(getString(R.string.LoogriGramUpdateReady))
-            .setPositiveButton(getString(R.string.LoogriGramUpdateInstall),
-                (dialog, which) -> LoogriGramUpdate.getInstance().install(getParentActivity()))
-            .setNegativeButton(getString(R.string.Cancel), null)
-            .show();
     }
 
     private void onUpdateTabClick() {
@@ -947,7 +923,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
                 updater.startDownload();
                 break;
             case LoogriGramUpdate.STATE_READY:
-                askToInstallUpdate();
+                AlertsCreator.askToInstallUpdate(getParentActivity());
                 break;
             default:
                 // checking, downloading or installing: nothing useful to do but wait

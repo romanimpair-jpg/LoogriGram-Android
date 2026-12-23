@@ -127,7 +127,7 @@ public class LoogriGramUpdate {
     /** A check is in flight. Not a state: a waiting download keeps its own. */
     private boolean checking;
 
-    /** Waiting on the check in flight: the Settings row that asked for it. */
+    /** Waiting on the check in flight: the "Update" that asked for it (AlertsCreator.checkForUpdates). */
     private Utilities.Callback<Integer> pendingResult;
 
     private LoogriGramUpdate() {
@@ -213,9 +213,10 @@ public class LoogriGramUpdate {
     }
 
     /**
-     * The manual check behind the Settings row: always asks, and reports what
-     * it found. A newer build found this way offers itself again even if its
-     * prompt was refused before - asking by hand is asking to be asked.
+     * The manual check behind every "Update" (AlertsCreator.checkForUpdates,
+     * Settings' row among them): always asks, and reports what it found. A
+     * newer build found this way offers itself again even if its prompt was
+     * refused before - asking by hand is asking to be asked.
      */
     public void checkForUpdate(boolean force, Utilities.Callback<Integer> onResult) {
         if (!updatesEnabled()) {

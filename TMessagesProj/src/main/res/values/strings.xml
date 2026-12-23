@@ -9502,8 +9502,10 @@
          offered beside the switch. See PostSuggestionsEditActivity. -->
     <string name="LoogriGramDirectMessagesHint">Allow users to send messages to your channel.</string>
     <string name="LoogriGramDirectMessagesOn">On</string>
-    <!-- LoogriGram: the updater. See LoogriGramUpdate and the update tab in
-         MainTabsActivity. The tag is this build's short commit sha. -->
+    <!-- LoogriGram: the updater. See LoogriGramUpdate, the update tab in
+         MainTabsActivity, and AlertsCreator's checkForUpdates and
+         offerUpdate for where there is no tab. The tag is this build's short
+         commit sha. -->
     <string name="LoogriGramUpdateTab">Update?</string>
     <string name="LoogriGramUpdateInstall">Install</string>
     <string name="LoogriGramUpdateDownload">Download</string>
@@ -9513,6 +9515,8 @@
     <string name="LoogriGramUpdateCurrent">LoogriGram is up to date (%1$s).</string>
     <string name="LoogriGramUpdateFailed">Couldn\'t reach GitHub to check for updates.</string>
     <string name="LoogriGramUpdateReady">The update is downloaded. Install it now? The app will close while Android installs it.</string>
+    <string name="LoogriGramUpdateDownloadFailed">The download didn\'t finish. Try again?</string>
+    <string name="LoogriGramUpdateFoundOpenApp">A newer build is available (%1$s). Open LoogriGram to update.</string>
     <!-- LoogriGram: the pinned messages pill over a chat (ChatActivityPinnedPill),
          its long-press menu, and the chat menu's way to the pinned messages
          list, which stays there after the pill is hidden. Desktop carries the

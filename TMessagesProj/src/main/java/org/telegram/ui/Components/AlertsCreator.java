@@ -131,6 +131,7 @@ import org.telegram.ui.Components.voip.VoIPHelper;
 import org.telegram.ui.LanguageSelectActivity;
 import org.telegram.ui.LaunchActivity;
 import org.telegram.ui.LoginActivity;
+import org.telegram.ui.MainTabsActivity;
 import org.telegram.ui.NotificationsCustomSettingsActivity;
 import org.telegram.ui.NotificationsSettingsActivity;
 import org.telegram.ui.PhotoViewer;
@@ -695,34 +696,155 @@ public class AlertsCreator {
     // Google Play listing upstream, this repository's page here
     // (BuildVars.PLAYSTORE_APP_URL, deleted with its last reader). Now they
     // all ask this repository's releases (LoogriGramUpdate), as the Settings
-    // row did on its own: a newer build re-opens the download prompt from the
-    // update tab, and the other two answers are said where fragment shows
-    // them - or, with none, wherever the user is when the answer comes (the
-    // user, 2026-12-23). The update tab lives in the main screen, so with no
-    // account logged in a newer build found here waits until there is one.
-    // With no screen of LaunchActivity's to say it on (another app's Passport
-    // request, ExternalActionActivity, with the app not open), nothing is
-    // said: BulletinFactory.global() would put up a window made from the
-    // application context, which Android refuses.
+    // row did on its own (the user, 2026-12-23).
+    //
+    // A newer build is offered on the screen the check ran on: by the update
+    // tab, which re-opens its download prompt, when that is LaunchActivity
+    // with the main screen open; anywhere else - no account logged in yet,
+    // another app's Passport request (ExternalActionActivity), a chat bubble -
+    // by offerUpdate below, the tab's steps in dialogs; it waited for a login
+    // before (the user, 2026-12-23). The other two answers are said where
+    // fragment shows them, or without one on LaunchActivity's current screen.
+    // Where there is no screen to use - those two with no fragment outside
+    // LaunchActivity, a newer build once the screen has closed (that Passport
+    // request's closes with the alert) - a toast says it, which needs none;
+    // ee6afee8f said nothing there, as BulletinFactory.global() would put up
+    // a window made from the application context, which Android refuses.
     public static void checkForUpdates(BaseFragment fragment) {
-        LoogriGramUpdate.getInstance().checkForUpdate(true, result -> {
-            if (result != LoogriGramUpdate.RESULT_CURRENT && result != LoogriGramUpdate.RESULT_FAILED) {
+        checkForUpdates(fragment, fragment != null ? fragment.getParentActivity() : null);
+    }
+
+    private static void checkForUpdates(BaseFragment fragment, Activity activity) {
+        final LoogriGramUpdate updater = LoogriGramUpdate.getInstance();
+        updater.checkForUpdate(true, result -> {
+            final boolean open = activity != null && !activity.isFinishing() && !activity.isDestroyed();
+            if (result == LoogriGramUpdate.RESULT_FOUND) {
+                if (!open) {
+                    // with an account, the main screen asks when the app opens
+                    Toast.makeText(ApplicationLoader.applicationContext, LocaleController.formatString(R.string.LoogriGramUpdateFoundOpenApp, updater.getAvailableTag()), Toast.LENGTH_LONG).show();
+                } else if (!hasUpdateTab(activity)) {
+                    offerUpdate(activity);
+                }
                 return;
             }
+            final boolean current = result == LoogriGramUpdate.RESULT_CURRENT;
+            final String text = current
+                ? LocaleController.formatString(R.string.LoogriGramUpdateCurrent, LoogriGramUpdate.currentTag())
+                : LocaleController.getString(R.string.LoogriGramUpdateFailed);
             final BulletinFactory factory;
             if (fragment != null) {
                 factory = BulletinFactory.of(fragment);
-            } else if (LaunchActivity.getSafeLastFragment() != null) {
+            } else if (open && activity instanceof LaunchActivity && LaunchActivity.getSafeLastFragment() != null) {
                 factory = BulletinFactory.global();
             } else {
+                Toast.makeText(ApplicationLoader.applicationContext, text, Toast.LENGTH_SHORT).show();
                 return;
             }
-            if (result == LoogriGramUpdate.RESULT_CURRENT) {
-                factory.createSimpleBulletin(R.raw.contact_check, LocaleController.formatString(R.string.LoogriGramUpdateCurrent, LoogriGramUpdate.currentTag())).show();
-            } else {
-                factory.createSimpleBulletin(R.raw.error, LocaleController.getString(R.string.LoogriGramUpdateFailed)).show();
-            }
+            factory.createSimpleBulletin(current ? R.raw.contact_check : R.raw.error, text).show();
         });
+    }
+
+    // LoogriGram: the update tab lives in the main screen (MainTabsActivity),
+    // which LaunchActivity's stack holds once an account is logged in.
+    private static boolean hasUpdateTab(Activity activity) {
+        return activity instanceof LaunchActivity && ((LaunchActivity) activity).actionBarLayout != null
+            && ((LaunchActivity) activity).actionBarLayout.findFragment(MainTabsActivity.class) != null;
+    }
+
+    // LoogriGram: a newer build found where no update tab can offer it
+    // (checkForUpdates, above) goes through the tab's steps in dialogs, so
+    // updating works with no account logged in: the tab's download question,
+    // our updater's own download with its progress, then the tab's install
+    // question (the user, 2026-12-23). Asked here, it is not asked again by a
+    // tab that opens later, which keeps it on offer as for any refused prompt.
+    private static void offerUpdate(Activity activity) {
+        final LoogriGramUpdate updater = LoogriGramUpdate.getInstance();
+        switch (updater.getState()) {
+            case LoogriGramUpdate.STATE_AVAILABLE:
+                updater.markAsked();
+                askToDownloadUpdate(activity, LocaleController.formatString(R.string.LoogriGramUpdateFound, updater.getAvailableTag()), () -> downloadUpdate(activity));
+                break;
+            case LoogriGramUpdate.STATE_DOWNLOADING:
+                showUpdateProgress(activity);
+                break;
+            case LoogriGramUpdate.STATE_READY:
+                askToInstallUpdate(activity);
+                break;
+            default:
+                // installing: Android's installer has the screen
+                break;
+        }
+    }
+
+    private static void downloadUpdate(Activity activity) {
+        final LoogriGramUpdate updater = LoogriGramUpdate.getInstance();
+        updater.startDownload();
+        if (updater.getState() == LoogriGramUpdate.STATE_DOWNLOADING) {
+            showUpdateProgress(activity);
+        }
+    }
+
+    // LoogriGram: the download's progress, the update tab's "45%", for where
+    // there is no tab (offerUpdate). Back hides it and leaves the download
+    // running; the install question still comes when it is done. A download
+    // that fails says so and offers itself again, as the tab goes back to
+    // "Update?".
+    private static void showUpdateProgress(Activity activity) {
+        if (activity.isFinishing() || activity.isDestroyed()) {
+            return;
+        }
+        final LoogriGramUpdate updater = LoogriGramUpdate.getInstance();
+        final AlertDialog dialog = new AlertDialog(activity, AlertDialog.ALERT_TYPE_LOADING);
+        dialog.setTitle(LocaleController.getString(R.string.LoogriGramUpdateTitle));
+        dialog.setMessage(LocaleController.getString(R.string.Downloading));
+        dialog.setCanceledOnTouchOutside(false);
+        dialog.setProgress(Math.round(updater.getProgress() * 100));
+        NotificationCenter.getGlobalInstance().addObserver(new NotificationCenter.NotificationCenterDelegate() {
+            @Override
+            public void didReceivedNotification(int id, int account, Object... args) {
+                final int state = updater.getState();
+                if (state == LoogriGramUpdate.STATE_DOWNLOADING) {
+                    dialog.setProgress(Math.round(updater.getProgress() * 100));
+                    return;
+                }
+                NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.loogriGramUpdateChanged);
+                dialog.dismiss();
+                if (state == LoogriGramUpdate.STATE_READY) {
+                    askToInstallUpdate(activity);
+                } else if (state == LoogriGramUpdate.STATE_AVAILABLE) {
+                    askToDownloadUpdate(activity, LocaleController.getString(R.string.LoogriGramUpdateDownloadFailed), () -> downloadUpdate(activity));
+                }
+            }
+        }, NotificationCenter.loogriGramUpdateChanged);
+        dialog.show();
+    }
+
+    // LoogriGram: the updater's two questions - download the build found,
+    // install the one downloaded - asked by the update tab (MainTabsActivity)
+    // and, where there is no tab, by offerUpdate. Installing hands the file
+    // to Android's installer, and the app closes if it succeeds.
+    public static void askToDownloadUpdate(Activity activity, CharSequence message, Runnable onDownload) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) {
+            return;
+        }
+        new AlertDialog.Builder(activity)
+            .setTitle(LocaleController.getString(R.string.LoogriGramUpdateTitle))
+            .setMessage(message)
+            .setPositiveButton(LocaleController.getString(R.string.LoogriGramUpdateDownload), (dialog, which) -> onDownload.run())
+            .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
+            .show();
+    }
+
+    public static void askToInstallUpdate(Activity activity) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) {
+            return;
+        }
+        new AlertDialog.Builder(activity)
+            .setTitle(LocaleController.getString(R.string.LoogriGramUpdateTitle))
+            .setMessage(LocaleController.getString(R.string.LoogriGramUpdateReady))
+            .setPositiveButton(LocaleController.getString(R.string.LoogriGramUpdateInstall), (dialog, which) -> LoogriGramUpdate.getInstance().install(activity))
+            .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
+            .show();
     }
 
     // LoogriGram: the "Update app" button runs our update check (checkForUpdates,
@@ -732,7 +854,8 @@ public class AlertsCreator {
     // (after the number, a code, an email code, a phrase or a passkey), in
     // Privacy and Security, the two-step settings and a
     // tg://settings/privacy/2sv link; and a link the server says needs a newer
-    // app (help.getDeepLinkInfo with update_app).
+    // app (help.getDeepLinkInfo with update_app). The check's answer goes to
+    // the screen the alert is on, context's.
     public static AlertDialog showUpdateAppAlert(final Context context, final String text, boolean updateApp) {
         if (context == null || text == null) {
             return null;
@@ -742,7 +865,7 @@ public class AlertsCreator {
         builder.setMessage(text);
         builder.setPositiveButton(LocaleController.getString(R.string.OK), null);
         if (updateApp) {
-            builder.setNegativeButton(LocaleController.getString(R.string.UpdateApp), (dialog, which) -> checkForUpdates(null));
+            builder.setNegativeButton(LocaleController.getString(R.string.UpdateApp), (dialog, which) -> checkForUpdates(null, AndroidUtilities.findActivity(context)));
         }
         return builder.show();
     }
