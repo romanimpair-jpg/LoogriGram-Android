@@ -1322,6 +1322,10 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         }
     }
 
+    // LoogriGram: showUpdateActivity, which put Telegram's blocking update
+    // screen over everything, is deleted with that screen (2026-12-23); see
+    // onResume.
+
     private void showTosActivity(int account, TLRPC.TL_help_termsOfService tos) {
         if (termsOfServiceView == null) {
             termsOfServiceView = new TermsOfServiceView(this);
