@@ -617,6 +617,9 @@ public class LinkManager {
                 scrollTo("badgeNumberMutedRow");
             if ("count-unread-messages".equalsIgnoreCase(second))
                 scrollTo("badgeNumberMessagesRow");
+            // LoogriGram: new-contacts scrolled to the "Contact joined Telegram"
+            // switch, which went with contacts (a55130b2e); the link opens the
+            // notification settings, as on desktop.
             if ("pinned-messages".equalsIgnoreCase(second))
                 scrollTo("pinnedMessageRow");
             if ("reset".equalsIgnoreCase(second))
@@ -784,11 +787,11 @@ public class LinkManager {
                 return true;
             }
 
-            if (!MessagesController.getInstance(currentAccount).autoarchiveAvailable && "archive-and-mute".equalsIgnoreCase(second)) {
-                // TODO ???
-                return true;
-            }
-
+            // LoogriGram: archive-and-mute did nothing at all when the server does
+            // not offer the setting (upstream's "TODO ???"; a Premium account
+            // always had it, and none does here). It opens Privacy and Security
+            // now, as on desktop, and points at "New chats" only when that
+            // section is there (newChatsRow is -1 otherwise).
 
             presentFragment(new PrivacySettingsActivity());
 
@@ -831,6 +834,9 @@ public class LinkManager {
             if ("archive-and-mute".equalsIgnoreCase(second))
                 scrollTo("newChatsRow");
             if ("data-settings".equalsIgnoreCase(second)) {
+                // LoogriGram: sync-contacts scrolled to the "Sync Contacts" switch,
+                // which went with the phonebook (72753118b); the link opens
+                // Privacy and Security.
                 if ("delete-synced".equalsIgnoreCase(third))
                     scrollTo("contactsDeleteRow");
                 if ("suggest-contacts".equalsIgnoreCase(third))
@@ -1029,8 +1035,10 @@ public class LinkManager {
 
                 presentFragment(new StickersActivity(MediaDataController.TYPE_IMAGE, null));
 
-                if ("trending".equalsIgnoreCase(third))
-                    scrollTo("featuredRow");
+                // LoogriGram: .../trending scrolled to the Trending row, which went
+                // with Telegram's trending packs (3c8b32c75), so it pointed at a row
+                // that no longer exists; the link opens Stickers and Emoji, the
+                // page that row was on (the user, 2026-12-23).
                 if ("archived".equalsIgnoreCase(third))
                     scrollTo("archivedRow");
                 // LoogriGram: emoji/large scrolled to the Large Emoji row, which is
