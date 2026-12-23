@@ -90,7 +90,7 @@ Security fixes from newer Telegram releases, and from the desktop app's, are car
 1. Download `LoogriGram.apk` from the [latest release](https://github.com/romanimpair-jpg/LoogriGram-Android/releases/latest).
 2. Open it on the phone. The first time, Android asks you to allow installs from the app you opened it with.
 
-It runs on 64-bit ARM phones only. The package name is `com.loogrimedia.loogrigram`, so it installs beside an official Telegram app rather than over it.
+It runs on 64-bit ARM phones only. The package name is `com.loogrimedia.loogrigram`, so it installs beside an official Telegram app rather than over it. Every "Update" button in the app, such as one on a message this version can't show, checks LoogriGram's own releases instead of sending you to Telegram's download page.
 
 Releases are signed with this fork's own key. Its certificate's SHA-256 fingerprint is:
 
