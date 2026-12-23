@@ -700,12 +700,27 @@ public class AlertsCreator {
     // them - or, with none, wherever the user is when the answer comes (the
     // user, 2026-12-23). The update tab lives in the main screen, so with no
     // account logged in a newer build found here waits until there is one.
+    // With no screen of LaunchActivity's to say it on (another app's Passport
+    // request, ExternalActionActivity, with the app not open), nothing is
+    // said: BulletinFactory.global() would put up a window made from the
+    // application context, which Android refuses.
     public static void checkForUpdates(BaseFragment fragment) {
         LoogriGramUpdate.getInstance().checkForUpdate(true, result -> {
+            if (result != LoogriGramUpdate.RESULT_CURRENT && result != LoogriGramUpdate.RESULT_FAILED) {
+                return;
+            }
+            final BulletinFactory factory;
+            if (fragment != null) {
+                factory = BulletinFactory.of(fragment);
+            } else if (LaunchActivity.getSafeLastFragment() != null) {
+                factory = BulletinFactory.global();
+            } else {
+                return;
+            }
             if (result == LoogriGramUpdate.RESULT_CURRENT) {
-                BulletinFactory.of(fragment).createSimpleBulletin(R.raw.contact_check, LocaleController.formatString(R.string.LoogriGramUpdateCurrent, LoogriGramUpdate.currentTag())).show();
-            } else if (result == LoogriGramUpdate.RESULT_FAILED) {
-                BulletinFactory.of(fragment).createSimpleBulletin(R.raw.error, LocaleController.getString(R.string.LoogriGramUpdateFailed)).show();
+                factory.createSimpleBulletin(R.raw.contact_check, LocaleController.formatString(R.string.LoogriGramUpdateCurrent, LoogriGramUpdate.currentTag())).show();
+            } else {
+                factory.createSimpleBulletin(R.raw.error, LocaleController.getString(R.string.LoogriGramUpdateFailed)).show();
             }
         });
     }
