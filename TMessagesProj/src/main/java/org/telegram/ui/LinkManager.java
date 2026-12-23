@@ -372,7 +372,11 @@ public class LinkManager {
             return true;
         }
 
-        if ("chats".equalsIgnoreCase(first)) {
+        // LoogriGram: chats/search is the only chats link. Any other chats path
+        // closed the screens above the main tabs as well and then opened
+        // Settings; now it closes nothing and says LoogriGram can't open it
+        // (the end of this method; the user, 2026-12-23).
+        if ("chats".equalsIgnoreCase(first) && "search".equalsIgnoreCase(second)) {
             final INavigationLayout layout = getParentLayout();
             MainTabsActivity mainFragment = null;
             // LoogriGram: this loop counted up (++i) from the top of the stack, so
@@ -390,13 +394,11 @@ public class LinkManager {
             }
 
             if (mainFragment != null) {
-                if ("search".equalsIgnoreCase(second)) {
-                    // LoogriGram: upstream's page 2 here is the Settings (or Calls)
-                    // page. With the Contacts tab gone, page 2 is the profile, so
-                    // the page is named.
-                    mainFragment.viewPager.scrollToPosition(MainTabsActivity.POSITION_CALLS_OR_SETTINGS);
-                    return true;
-                }
+                // LoogriGram: upstream's page 2 here is the Settings (or Calls)
+                // page. With the Contacts tab gone, page 2 is the profile, so
+                // the page is named.
+                mainFragment.viewPager.scrollToPosition(MainTabsActivity.POSITION_CALLS_OR_SETTINGS);
+                return true;
             }
         }
 
@@ -1173,7 +1175,14 @@ public class LinkManager {
             return true;
         }
 
-        presentFragment(new SettingsActivity());
+        // LoogriGram: any other tg://settings/... path opened the Settings
+        // screen, as if the link had pointed there. It says LoogriGram can't
+        // open it, as desktop's router does for a path it doesn't know (the
+        // user, 2026-12-23); tg://settings alone still opens Settings, and a
+        // known section with a path below it that isn't known still opens that
+        // section, on both. This method decides every settings link: LinkManager
+        // takes them before LaunchActivity's own parser sees them.
+        AlertsCreator.showLinkUnsupported();
         return true;
     }
 
