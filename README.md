@@ -100,7 +100,7 @@ Releases are signed with this fork's own key. Its certificate's SHA-256 fingerpr
 
 Android refuses an update signed with any other key, so every later release must carry the same one.
 
-The app checks this repository's releases each time it starts, and at most once an hour when you come back to it. A new build shows up as an extra tab at the end of the tab bar. You can also check by hand with **Check for updates** in Settings, below Language; its subtitle shows the build you're on. Android always asks before installing. The check is an anonymous request to GitHub and carries nothing about your account. Like pictures that bots point to, it doesn't go through a proxy you set in the app: that proxy carries only Telegram's own connection.
+The app checks this repository's releases each time it starts, and at most once an hour when you come back to it. A new build shows up as an extra tab at the end of the tab bar. Before you log in there's no tab bar, so a new build found by an Update button there is offered on the spot: it downloads, showing its progress, and then asks to install. You can also check by hand with **Check for updates** in Settings, below Language; its subtitle shows the build you're on. Android always asks before installing. The check is an anonymous request to GitHub and carries nothing about your account. Like pictures that bots point to, it doesn't go through a proxy you set in the app: that proxy carries only Telegram's own connection.
 
 **Notifications** come over the app's own connection to Telegram, because a renamed app can't receive Telegram's push messages through Google. Android requires a permanent notification for an app that stays connected like this. It's silent and sits at the bottom of the shade.
 
