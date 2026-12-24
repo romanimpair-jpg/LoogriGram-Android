@@ -66,6 +66,7 @@ import org.telegram.messenger.FileLog;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
+import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.messenger.camera.CameraView;
@@ -1554,9 +1555,26 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
         }
     }
 
+    // LoogriGram: a show refused by the passcode lock is answered as a dismissal
+    // without animation, as AlertDialog's is, so a caller waiting for one is not
+    // left waiting and the sheet's own cleanup (dismissInternal) runs. Dialog
+    // keeps its dismiss listener to itself and calls it only for a window that
+    // was shown, hence the copy.
+    private boolean refusedByLock;
+    private OnDismissListener dismissListenerCopy;
+
     @Override
     public void show() {
-        if (!AndroidUtilities.isSafeToShow(getContext())) return;
+        if (!AndroidUtilities.isSafeToShow(getContext())) {
+            if (SharedConfig.isWaitingForPasscodeEnter) {
+                refusedByLock = true;
+                skipDismissAnimation = true;
+                dismissed = false;
+                AndroidUtilities.runOnUIThread(this::dismiss);
+            }
+            return;
+        }
+        refusedByLock = false;
         if (attachedFragment != null) {
             onCreateInternal();
         } else {
@@ -2139,6 +2157,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
     @Override
     public void setOnDismissListener(@Nullable OnDismissListener listener) {
         super.setOnDismissListener(listener);
+        dismissListenerCopy = listener;
     }
 
     public int getSheetAnimationType() {
@@ -2155,6 +2174,14 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
             } catch (Exception e) {
                 //ignore: not attached to window manager
                 FileLog.e(e, false);
+            }
+        }
+        if (refusedByLock) {
+            // LoogriGram: never shown, so Dialog calls no listener; posted, as it posts.
+            refusedByLock = false;
+            final OnDismissListener listener = dismissListenerCopy;
+            if (listener != null) {
+                AndroidUtilities.runOnUIThread(() -> listener.onDismiss(this));
             }
         }
     }

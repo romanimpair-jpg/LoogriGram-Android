@@ -6167,6 +6167,14 @@ public class AndroidUtilities {
     }
 
     public static boolean isSafeToShow(Context context) {
+        // LoogriGram: and no window while the passcode lock is on. The lock is a
+        // dialog window itself (PasscodeViewDialog), so a dialog, sheet or bulletin
+        // window a late callback shows would stack above it and be usable there.
+        // Every such window asks here first; AlertDialog and BottomSheet answer
+        // the refusal as a dismissal. Desktop refuses boxes and layers while locked.
+        if (SharedConfig.isWaitingForPasscodeEnter) {
+            return false;
+        }
         Activity activity = findActivity(context);
         if (activity == null) return true;
         return isActivityRunning(activity);

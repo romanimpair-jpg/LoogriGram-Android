@@ -317,9 +317,30 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
 
     private long shownAt;
 
+    // LoogriGram: a show refused by the passcode lock is answered as a dismissal,
+    // so a caller waiting for one (a Mini App's popup, BaseFragment.showDialog)
+    // is not left waiting. Dialog keeps its dismiss listener to itself and calls
+    // it only for a window that was shown, hence the copy.
+    private boolean refusedByLock;
+    private OnDismissListener dismissListenerCopy;
+
+    @Override
+    public void setOnDismissListener(@Nullable OnDismissListener listener) {
+        super.setOnDismissListener(listener);
+        dismissListenerCopy = listener;
+    }
+
     @Override
     public void show() {
-        if (!AndroidUtilities.isSafeToShow(getContext())) return;
+        if (!AndroidUtilities.isSafeToShow(getContext())) {
+            if (SharedConfig.isWaitingForPasscodeEnter) {
+                refusedByLock = true;
+                dismissed = false;
+                AndroidUtilities.runOnUIThread(this::dismiss);
+            }
+            return;
+        }
+        refusedByLock = false;
         dismissed = false;
         super.show();
         if (progressViewContainer != null && progressViewStyle == ALERT_TYPE_SPINNER) {
@@ -1480,7 +1501,7 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
 
     @Override
     public void dismiss() {
-        if (overridenDissmissListener != null) {
+        if (overridenDissmissListener != null && !refusedByLock) {
             Utilities.Callback<Runnable> listener = overridenDissmissListener;
             overridenDissmissListener = null;
             listener.run(this::dismiss);
@@ -1499,6 +1520,14 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
             super.dismiss();
         } catch (Throwable ignore) {
 
+        }
+        if (refusedByLock) {
+            // LoogriGram: never shown, so Dialog calls no listener; posted, as it posts.
+            refusedByLock = false;
+            final OnDismissListener listener = dismissListenerCopy;
+            if (listener != null) {
+                AndroidUtilities.runOnUIThread(() -> listener.onDismiss(this));
+            }
         }
         AndroidUtilities.cancelRunOnUIThread(showRunnable);
 
