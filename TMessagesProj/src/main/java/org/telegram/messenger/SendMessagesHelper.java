@@ -10179,10 +10179,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                                     thumb = BitmapFactory.decodeFile(info.thumbPath);
                                 }
                                 if (thumb == null) {
-                                    thumb = createVideoThumbnailAtTime(info.path, startTime);
-                                    if (thumb == null) {
-                                        thumb = createVideoThumbnail(info.path, MediaStore.Video.Thumbnails.MINI_KIND);
-                                    }
+                                    // LoogriGram: a trimmed video's from kept frames only.
+                                    thumb = createSendingVideoThumbnail(info.path, videoEditedInfo, startTime);
                                 }
 
                                 TLRPC.PhotoSize size = null;
@@ -10260,10 +10258,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                                     thumb = BitmapFactory.decodeFile(info.thumbPath);
                                 }
                                 if (thumb == null) {
-                                    thumb = createVideoThumbnailAtTime(info.path, startTime);
-                                    if (thumb == null) {
-                                        thumb = createVideoThumbnail(info.path, MediaStore.Video.Thumbnails.MINI_KIND);
-                                    }
+                                    // LoogriGram: a trimmed video's from kept frames only.
+                                    thumb = createSendingVideoThumbnail(info.path, videoEditedInfo, startTime);
                                 }
 
                                 TLRPC.PhotoSize size = null;
@@ -10789,6 +10785,46 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         return bitmap;
     }
 
+    // LoogriGram: a sent video's thumbnail when the editor gave none. Untrimmed,
+    // upstream's: the key frame at or after the start, else the file's first frame.
+    // A trimmed video's comes from kept frames only - upstream's key frame can lie
+    // past the trim end, and the file's first frame is cut away by a trimmed start
+    // (desktop's f0c4b7d868 case). Kept to the file's end, any frame from the start
+    // on is kept, so the key frame stays; otherwise the frame closest to the middle
+    // of the kept part. Same retriever, so frames come rotated as before. When that
+    // fails too, no thumbnail rather than one from cut footage.
+    private static Bitmap createSendingVideoThumbnail(String path, VideoEditedInfo info, long startTime) {
+        if (info == null || info.isPhoto || info.startTime <= 0 && info.endTime < 0) {
+            Bitmap thumb = createVideoThumbnailAtTime(path, startTime);
+            if (thumb == null) {
+                thumb = createVideoThumbnail(path, MediaStore.Video.Thumbnails.MINI_KIND);
+            }
+            return thumb;
+        }
+        final long startUs = Math.max(0, info.startTime);
+        Bitmap bitmap = null;
+        MediaMetadataRetriever retriever = new MediaMetadataRetriever();
+        try {
+            retriever.setDataSource(path);
+            long endUs = info.endTime;
+            if (endUs < 0) {
+                bitmap = retriever.getFrameAtTime(startUs, MediaMetadataRetriever.OPTION_NEXT_SYNC);
+                endUs = Utilities.parseLong(retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)) * 1000;
+            }
+            if (bitmap == null && endUs > startUs) {
+                bitmap = retriever.getFrameAtTime(startUs + (endUs - startUs) / 2, MediaMetadataRetriever.OPTION_CLOSEST);
+            }
+        } catch (Exception e) {
+            FileLog.e(e);
+        } finally {
+            try {
+                retriever.release();
+            } catch (Throwable ignore) {
+            }
+        }
+        return bitmap;
+    }
+
     public static Bitmap createVideoThumbnailAtTime(String filePath, long time) {
         return createVideoThumbnailAtTime(filePath, time, null, false);
     }
@@ -10979,10 +11015,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                         thumb = videoEditedInfo.thumb;
                     }
                     if (thumb == null) {
-                        thumb = createVideoThumbnailAtTime(videoPath, startTime);
-                    }
-                    if (thumb == null) {
-                        thumb = createVideoThumbnail(videoPath, MediaStore.Video.Thumbnails.MINI_KIND);
+                        // LoogriGram: a trimmed video's from kept frames only.
+                        thumb = createSendingVideoThumbnail(videoPath, videoEditedInfo, startTime);
                     }
                     int side = isEncrypted || ttl != 0 ? 90 : 320;
                     TLRPC.PhotoSize size = ImageLoader.scaleAndSaveImage(thumb, side, side, side > 90 ? 80 : 55, isEncrypted);
@@ -11068,10 +11102,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                         thumb = videoEditedInfo.thumb;
                     }
                     if (thumb == null) {
-                        thumb = createVideoThumbnailAtTime(videoPath, startTime);
-                    }
-                    if (thumb == null) {
-                        thumb = createVideoThumbnail(videoPath, MediaStore.Video.Thumbnails.MINI_KIND);
+                        // LoogriGram: a trimmed video's from kept frames only.
+                        thumb = createSendingVideoThumbnail(videoPath, videoEditedInfo, startTime);
                     }
                     int side = isEncrypted || ttl != 0 ? 90 : 320;
                     TLRPC.PhotoSize size = ImageLoader.scaleAndSaveImage(thumb, side, side, side > 90 ? 80 : 55, isEncrypted);
