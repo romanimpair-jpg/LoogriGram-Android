@@ -485,20 +485,18 @@ public final class BulletinFactory {
     }
 
     public Bulletin createUsersBulletin(List<? extends TLObject> users, CharSequence text) {
-       return createUsersBulletin(users, text, null, null);
+       return createUsersBulletin(users, text, null);
     }
-
-    // LoogriGram: the 3-argument createUsersBulletin() deleted - uncalled since the Stars and TON
-    // wallet went.
 
     public Bulletin createUsersBulletin(TLObject user, CharSequence text) {
-        return createUsersBulletin(Arrays.asList(user), text, null, null);
+        return createUsersBulletin(Arrays.asList(user), text, null);
     }
 
-    // LoogriGram: the 3-argument createUsersBulletin() deleted - uncalled since the Stars and TON
-    // wallet went.
-
-    public Bulletin createUsersBulletin(List<? extends TLObject> users, CharSequence text, CharSequence subtitle, UndoObject undoObject) {
+    // LoogriGram: upstream's 3-argument wrapper that passed a null UndoObject went - uncalled since
+    // the Stars and TON wallet went. The UndoObject parameter, its Undo button and the UndoObject
+    // class went too - only the removed story archiving and Mini App sheets built one; every
+    // remaining caller passed null, so this is now the 3-argument form.
+    public Bulletin createUsersBulletin(List<? extends TLObject> users, CharSequence text, CharSequence subtitle) {
         final Bulletin.UsersLayout layout = new Bulletin.UsersLayout(getContext(), subtitle != null, resourcesProvider);
         int count = 0;
         if (users != null) {
@@ -557,10 +555,6 @@ public final class BulletinFactory {
                     ((ViewGroup.MarginLayoutParams) layout.textView.getLayoutParams()).leftMargin = margin;
                 }
             }
-        }
-
-        if (undoObject != null) {
-            layout.setButton(new Bulletin.UndoButton(getContext(), true, resourcesProvider).setText(LocaleController.getString(R.string.UndoNoCaps)).setUndoAction(undoObject.onUndo).setDelayedAction(undoObject.onAction));
         }
 
         return create(layout, Bulletin.DURATION_PROLONG);
@@ -1335,10 +1329,4 @@ public final class BulletinFactory {
     }
 
     //endregion
-
-    public static class UndoObject {
-        // LoogriGram: undoText deleted - unused since Mini Apps' stored location permission went.
-        public Runnable onUndo;
-        public Runnable onAction;
-    }
 }

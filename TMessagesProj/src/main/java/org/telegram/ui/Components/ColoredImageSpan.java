@@ -23,7 +23,8 @@ public class ColoredImageSpan extends ReplacementSpan {
     public boolean draw = true;
     int drawableColor;
     public Drawable drawable;
-    public boolean recolorDrawable = true;
+    // LoogriGram: recolorDrawable went - only the removed Stars screens and dice sheet cleared it;
+    // the drawable is always recoloured.
 
     boolean usePaintColor = true;
     public boolean useLinkPaintColor = false;
@@ -64,9 +65,8 @@ public class ColoredImageSpan extends ReplacementSpan {
         this.verticalAlignment = verticalAlignment;
     }
 
-    private boolean isRelativeSize;
-    private Paint.FontMetricsInt fontMetrics;
-    // LoogriGram: setRelativeSize() deleted - unused since channel earnings went.
+    // LoogriGram: setRelativeSize() deleted - unused since channel earnings went; its
+    // isRelativeSize and fontMetrics fields and the getSize() branch went with it.
 
     public void setSize(int size) {
         this.size = size;
@@ -96,19 +96,6 @@ public class ColoredImageSpan extends ReplacementSpan {
 
     @Override
     public int getSize(@NonNull Paint paint, CharSequence charSequence, int i, int i1, @Nullable Paint.FontMetricsInt fm) {
-        if (isRelativeSize && fontMetrics != null) {
-            if (fm == null) {
-                fm = new Paint.FontMetricsInt();
-            }
-            if (fm != null) {
-                fm.ascent = fontMetrics.ascent;
-                fm.descent = fontMetrics.descent;
-
-                fm.top = fontMetrics.top;
-                fm.bottom = fontMetrics.bottom;
-            }
-            return (int) (Math.abs(scaleX) * Math.abs(spaceScaleX) * size);
-        }
         if (sizeWidth != 0)
             return (int) (Math.abs(scaleX) * sizeWidth);
         return (int) (Math.abs(scaleX) * Math.abs(spaceScaleX) * (size != 0 ? size : drawable.getIntrinsicWidth()));
@@ -122,7 +109,7 @@ public class ColoredImageSpan extends ReplacementSpan {
         int color;
         if (checkColorDelegate != null) {
             checkColorDelegate.run();
-        } else if (recolorDrawable) {
+        } else {
             if (overrideColor != 0) {
                 color = overrideColor;
             } else if (useLinkPaintColor && paint instanceof TextPaint) {

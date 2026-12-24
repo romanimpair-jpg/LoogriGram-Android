@@ -218,20 +218,15 @@ public class ChatActivityEnterView extends FrameLayout implements
     private ActionBarMenuSubItem sendWhenOnlineButton;
     private LinearLayout recordTimeContainer;
     private CharSequence overrideHint;
-    private CharSequence overrideHint2;
     float emojiButtonScale = 1f;
     float emojiButtonAlpha = 1f;
-    float emojiButtonPaddingScale = 1f;
-    float emojiButtonPaddingAlpha = 1f;
-    private boolean overrideKeyboardAnimation;
-    private Runnable animationEndRunnable;
+    // LoogriGram: the emoji/attach/text padding fields and horizontalPadding went with
+    // setHorizontalPadding(), and overrideKeyboardAnimation with its animationEndRunnable
+    // hand-off went with setOverrideKeyboardAnimation() - both only served the removed
+    // stories reply field.
     private float attachLayoutTranslationX;
-    protected float attachLayoutPaddingTranslationX;
     private float attachLayoutAlpha = 1f;
-    private float attachLayoutPaddingAlpha = 1f;
     private float messageTextTranslationX;
-    private float messageTextPaddingTranslationX;
-    private float horizontalPadding = 0;
     private boolean sendButtonEnabled = true;
     private TLRPC.UserFull userInfo;
     private HintView2 sendSuggestHintView;
@@ -2221,8 +2216,9 @@ public class ChatActivityEnterView extends FrameLayout implements
 
                             float seekbarT = transformToView.getY() + topOffset - getY();
                             float seekbarB = transformToView.getY() + transformToView.getMeasuredHeight() + topOffset - getY();
-                            float seekbarR = transformToView.getX() + transformToView.getMeasuredWidth() + leftOffset - getX() - horizontalPadding;
-                            float seekbarL = transformToView.getX() + leftOffset - getX() + horizontalPadding;
+                            // LoogriGram: no horizontalPadding inset - only setHorizontalPadding() set it.
+                            float seekbarR = transformToView.getX() + transformToView.getMeasuredWidth() + leftOffset - getX();
+                            float seekbarL = transformToView.getX() + leftOffset - getX();
                             float toRadius = isInVideoMode() ? 0 : transformToView.getMeasuredHeight() / 2f;
 
                             float top = lerp(circleT, seekbarT, progressToSeekbarStep3); // seekbarT + (circleT - seekbarT) * (1f - progressToSeekbarStep3);
@@ -2533,9 +2529,8 @@ public class ChatActivityEnterView extends FrameLayout implements
                 if (child != null && child == messageEditText) {
                     return drawMessageEditText(canvas, () -> super.drawChild(canvas, child, drawingTime));
                 }
-                if (shouldDrawRecordedAudioPanelInParent && child == recordedAudioPanel) {
-                    return true;
-                }
+                // LoogriGram: shouldDrawRecordedAudioPanelInParent went - only the removed stories
+                // reply field set it; the recorded-audio panel always draws here.
                 return super.drawChild(canvas, child, drawingTime);
             }
         };
@@ -2662,7 +2657,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             // onMeasure places it and starts the text after it.
             messageEditTextContainer.addView(attachButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.LEFT));
             attachButton.setOnClickListener(v -> {
-                if (adjustPanLayoutHelper != null && adjustPanLayoutHelper.animationInProgress() || attachLayoutPaddingAlpha == 0f) {
+                if (adjustPanLayoutHelper != null && adjustPanLayoutHelper.animationInProgress()) {
                     return;
                 }
                 delegate.didPressAttachButton();
@@ -3315,7 +3310,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             public void setTranslationX(float translationX) {
                 innerTranslationX = translationX;
                 super.setTranslationX(
-                    innerTranslationX + attachLayoutPaddingTranslationX + attachLayoutTranslationX +
+                    innerTranslationX + attachLayoutTranslationX +
                     dp(botButton != null && botButton.getVisibility() == VISIBLE ? -DEFAULT_HEIGHT : 0) * (botButton == null ? 0 : botButton.getAlpha())
                 );
             }
@@ -3354,7 +3349,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         suggestButton.setBackground(Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector)));
         attachLayout.addView(suggestButton, 0, LayoutHelper.createLinear(DEFAULT_HEIGHT, DEFAULT_HEIGHT));
         suggestButton.setOnClickListener(v -> {
-            if (adjustPanLayoutHelper != null && adjustPanLayoutHelper.animationInProgress() || attachLayoutPaddingAlpha == 0f) {
+            if (adjustPanLayoutHelper != null && adjustPanLayoutHelper.animationInProgress()) {
                 return;
             }
             delegate.didPressSuggestionButton();
@@ -4214,7 +4209,6 @@ public class ChatActivityEnterView extends FrameLayout implements
 
     public boolean allowBlur = true;
     public boolean shouldDrawBackground = true;
-    public boolean shouldDrawRecordedAudioPanelInParent;
 
     Paint backgroundPaint = new Paint();
     private float composeShadowAlpha = 1f;
@@ -5115,9 +5109,8 @@ public class ChatActivityEnterView extends FrameLayout implements
         return keyboardName == null || !keyboardName.startsWith("com.samsung");
     }
 
-    private View mCustomWindowView;
-
-    // LoogriGram: setCustomWindowView() deleted - unused since gift sales went.
+    // LoogriGram: setCustomWindowView() deleted - unused since gift sales went; its
+    // mCustomWindowView field and the onAttachedToWindow() branch that read it went with it.
 
     private void createMessageEditText() {
         if (messageEditText != null) {
@@ -5199,9 +5192,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             @Override
             protected void onAttachedToWindow() {
                 super.onAttachedToWindow();
-                if (mCustomWindowView != null) {
-                    setWindowView(mCustomWindowView);
-                } else if (parentFragment != null && parentFragment.getParentLayout() != null && parentFragment.getParentLayout().isSheet()) {
+                if (parentFragment != null && parentFragment.getParentLayout() != null && parentFragment.getParentLayout().isSheet()) {
                     setWindowView(parentFragment.getParentLayout().getWindow().getDecorView());
                 } else {
                     setWindowView(parentActivity.getWindow().getDecorView());
@@ -6110,7 +6101,8 @@ public class ChatActivityEnterView extends FrameLayout implements
         }
         if (overrideHint != null) {
             messageEditText.setHintText(overrideHint, animated);
-            messageEditText.setHintText2(overrideHint2, animated);
+            // LoogriGram: no second hint part - EditTextBoldCursor.setHintText2() went with the
+            // story viewer's animated hint, and overrideHint2 (always null) went with it.
             return;
         }
         if (!sendPlainEnabled && !isEditingMessage()) {
@@ -6343,16 +6335,11 @@ public class ChatActivityEnterView extends FrameLayout implements
                     controlsView.hideHintView();
                 }
                 exitAnimation.playTogether(animators);
-                if (emojiButtonPaddingAlpha == 1f) {
-                    exitAnimation.playTogether(ObjectAnimator.ofFloat(messageEditText, View.ALPHA, 1f));
-                } else {
-                    ObjectAnimator messageEditTextAniamtor = ObjectAnimator.ofFloat(messageEditText, View.ALPHA, 1);
-                    messageEditTextAniamtor.setStartDelay(750);
-                    messageEditTextAniamtor.setDuration(200);
-                    exitAnimation.playTogether(messageEditTextAniamtor);
-                }
+                // LoogriGram: the delayed fade-in for a field hidden by the emoji button padding
+                // went - only the removed stories reply field (setHorizontalPadding) dimmed it.
+                exitAnimation.playTogether(ObjectAnimator.ofFloat(messageEditText, View.ALPHA, 1f));
             } else {
-                if (messageEditText != null && emojiButtonPaddingAlpha == 1f) {
+                if (messageEditText != null) {
                     messageEditText.setAlpha(1f);
                     messageTextTranslationX = 0;
                     updateMessageTextParams();
@@ -8218,7 +8205,7 @@ public class ChatActivityEnterView extends FrameLayout implements
 
                 ViewGroup.LayoutParams oldLayoutParams = null;
                 ViewGroup parent = null;
-                if (!isInVideoMode() && !shouldDrawRecordedAudioPanelInParent) {
+                if (!isInVideoMode()) {
                     parent = (ViewGroup) recordedAudioPanel.getParent();
                     oldLayoutParams = recordedAudioPanel.getLayoutParams();
                     parent.removeView(recordedAudioPanel);
@@ -8558,7 +8545,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                 updateMessageTextParams();
 
                 ObjectAnimator messageEditTextAniamtor = ObjectAnimator.ofFloat(messageEditText, View.ALPHA, 1);
-                messageEditTextAniamtor.setStartDelay(emojiButtonPaddingAlpha == 1f ? 300 : 700);
+                messageEditTextAniamtor.setStartDelay(300);
                 messageEditTextAniamtor.setDuration(200);
 
                 runningAnimationAudio.playTogether(
@@ -8652,7 +8639,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                 updateMessageTextParams();
 
                 ObjectAnimator messageEditTextAniamtor = ObjectAnimator.ofFloat(messageEditText, View.ALPHA, 1);
-                messageEditTextAniamtor.setStartDelay(emojiButtonPaddingAlpha == 1f ? 150 : 450);
+                messageEditTextAniamtor.setStartDelay(150);
                 messageEditTextAniamtor.setDuration(200);
 
                 runningAnimationAudio.playTogether(
@@ -11150,29 +11137,27 @@ public class ChatActivityEnterView extends FrameLayout implements
                         }
                         requestLayout();
                     };
-                    if (overrideKeyboardAnimation) {
-                        this.animationEndRunnable = onAnimationEndRunnuble;
+                    // LoogriGram: the overrideKeyboardAnimation hand-off went here and below - only
+                    // the removed stories reply field (setOverrideKeyboardAnimation) set it.
+                    panelAnimation = new AnimatorSet();
+                    if (windowInsetsInAppController != null) {
+                        panelAnimation.playTogether(ObjectAnimator.ofFloat(currentHeight - previousHeight, 0));
                     } else {
-                        panelAnimation = new AnimatorSet();
-                        if (windowInsetsInAppController != null) {
-                            panelAnimation.playTogether(ObjectAnimator.ofFloat(currentHeight - previousHeight, 0));
-                        } else {
-                            currentView.setTranslationY(currentHeight - previousHeight);
-                            panelAnimation.playTogether(ObjectAnimator.ofFloat(currentView, View.TRANSLATION_Y, currentHeight - previousHeight, 0));
-                        }
-                        panelAnimation.setInterpolator(AdjustPanLayoutHelper.keyboardInterpolator);
-                        panelAnimation.setDuration(AdjustPanLayoutHelper.keyboardDuration);
-                        panelAnimation.addListener(new AnimatorListenerAdapter() {
-                            @Override
-                            public void onAnimationEnd(Animator animation) {
-                                panelAnimation = null;
-                                notificationsLocker.unlock();
-                                onAnimationEndRunnuble.run();
-                            }
-                        });
-                        AndroidUtilities.runOnUIThread(runEmojiPanelAnimation, 50);
-                        notificationsLocker.lock();
+                        currentView.setTranslationY(currentHeight - previousHeight);
+                        panelAnimation.playTogether(ObjectAnimator.ofFloat(currentView, View.TRANSLATION_Y, currentHeight - previousHeight, 0));
                     }
+                    panelAnimation.setInterpolator(AdjustPanLayoutHelper.keyboardInterpolator);
+                    panelAnimation.setDuration(AdjustPanLayoutHelper.keyboardDuration);
+                    panelAnimation.addListener(new AnimatorListenerAdapter() {
+                        @Override
+                        public void onAnimationEnd(Animator animation) {
+                            panelAnimation = null;
+                            notificationsLocker.unlock();
+                            onAnimationEndRunnuble.run();
+                        }
+                    });
+                    AndroidUtilities.runOnUIThread(runEmojiPanelAnimation, 50);
+                    notificationsLocker.lock();
                     requestLayout();
                 }
             }
@@ -11212,28 +11197,24 @@ public class ChatActivityEnterView extends FrameLayout implements
                             }
                             requestLayout();
                         };
-                        if (!overrideKeyboardAnimation) {
-                            panelAnimation = new AnimatorSet();
-                            if (windowInsetsInAppController != null) {
-                                panelAnimation.playTogether(
-                                    ObjectAnimator.ofFloat(emojiView.getMeasuredHeight()),
-                                    ObjectAnimator.ofFloat(0, 1));
-                            } else {
-                                panelAnimation.playTogether(ObjectAnimator.ofFloat(emojiView, View.TRANSLATION_Y, emojiView.getMeasuredHeight()));
-                            }
-                            panelAnimation.setInterpolator(AdjustPanLayoutHelper.keyboardInterpolator);
-                            panelAnimation.setDuration(AdjustPanLayoutHelper.keyboardDuration);
-                            notificationsLocker.lock();
-                            panelAnimation.addListener(new AnimatorListenerAdapter() {
-                                @Override
-                                public void onAnimationEnd(Animator animation) {
-                                    animationEndRunnable.run();
-                                    notificationsLocker.unlock();
-                                }
-                            });
+                        panelAnimation = new AnimatorSet();
+                        if (windowInsetsInAppController != null) {
+                            panelAnimation.playTogether(
+                                ObjectAnimator.ofFloat(emojiView.getMeasuredHeight()),
+                                ObjectAnimator.ofFloat(0, 1));
                         } else {
-                            this.animationEndRunnable = animationEndRunnable;
+                            panelAnimation.playTogether(ObjectAnimator.ofFloat(emojiView, View.TRANSLATION_Y, emojiView.getMeasuredHeight()));
                         }
+                        panelAnimation.setInterpolator(AdjustPanLayoutHelper.keyboardInterpolator);
+                        panelAnimation.setDuration(AdjustPanLayoutHelper.keyboardDuration);
+                        notificationsLocker.lock();
+                        panelAnimation.addListener(new AnimatorListenerAdapter() {
+                            @Override
+                            public void onAnimationEnd(Animator animation) {
+                                animationEndRunnable.run();
+                                notificationsLocker.unlock();
+                            }
+                        });
                         AndroidUtilities.runOnUIThread(runEmojiPanelAnimation, 50);
                         requestLayout();
                     } else {
@@ -12023,35 +12004,33 @@ public class ChatActivityEnterView extends FrameLayout implements
                 }
             };
             emojiView.setLayerType(LAYER_TYPE_HARDWARE, null);
-            if (overrideKeyboardAnimation) {
-                this.animationEndRunnable = animationEndRunnable;
+            // LoogriGram: no overrideKeyboardAnimation hand-off - only the removed stories reply
+            // field set it.
+            AnimatorSet anims = new AnimatorSet();
+            if (windowInsetsInAppController != null) {
+                anims.playTogether(
+                        ObjectAnimator.ofInt(-(stickersExpandedHeight - origHeight)),
+                        ObjectAnimator.ofInt(-(stickersExpandedHeight - origHeight))
+                );
             } else {
-                AnimatorSet anims = new AnimatorSet();
-                if (windowInsetsInAppController != null) {
-                    anims.playTogether(
-                            ObjectAnimator.ofInt(-(stickersExpandedHeight - origHeight)),
-                            ObjectAnimator.ofInt(-(stickersExpandedHeight - origHeight))
-                    );
-                } else {
-                    anims.playTogether(
-                            ObjectAnimator.ofInt(this, roundedTranslationYProperty, -(stickersExpandedHeight - origHeight)),
-                            ObjectAnimator.ofInt(emojiView, roundedTranslationYProperty, -(stickersExpandedHeight - origHeight))
-                    );
-                    ((ObjectAnimator) anims.getChildAnimations().get(0)).addUpdateListener(animation -> sizeNotifierLayout.invalidate());
+                anims.playTogether(
+                        ObjectAnimator.ofInt(this, roundedTranslationYProperty, -(stickersExpandedHeight - origHeight)),
+                        ObjectAnimator.ofInt(emojiView, roundedTranslationYProperty, -(stickersExpandedHeight - origHeight))
+                );
+                ((ObjectAnimator) anims.getChildAnimations().get(0)).addUpdateListener(animation -> sizeNotifierLayout.invalidate());
 
-                }
-                anims.setDuration(300);
-                anims.setInterpolator(CubicBezierInterpolator.DEFAULT);
-                anims.addListener(new AnimatorListenerAdapter() {
-                    @Override
-                    public void onAnimationEnd(Animator animation) {
-                        stickersExpansionAnim = null;
-                        animationEndRunnable.run();
-                    }
-                });
-                stickersExpansionAnim = anims;
-                anims.start();
             }
+            anims.setDuration(300);
+            anims.setInterpolator(CubicBezierInterpolator.DEFAULT);
+            anims.addListener(new AnimatorListenerAdapter() {
+                @Override
+                public void onAnimationEnd(Animator animation) {
+                    stickersExpansionAnim = null;
+                    animationEndRunnable.run();
+                }
+            });
+            stickersExpansionAnim = anims;
+            anims.start();
         } else {
             if (windowInsetsInAppController == null) {
                 emojiView.getLayoutParams().height = stickersExpandedHeight;
@@ -13029,11 +13008,12 @@ public class ChatActivityEnterView extends FrameLayout implements
         return paint != null ? paint : Theme.getThemePaint(paintKey);
     }
 
-    // LoogriGram: setHorizontalPadding() deleted - uncalled since the story viewer went.
+    // LoogriGram: setHorizontalPadding() deleted - uncalled since the story viewer went; the
+    // padding offsets, alphas and scale it set (the *Padding* fields) went with it.
 
     private void updateMessageTextParams() {
         if (messageEditText != null) {
-            messageEditText.setTranslationX(messageTextPaddingTranslationX + messageTextTranslationX);
+            messageEditText.setTranslationX(messageTextTranslationX);
         }
     }
 
@@ -13041,8 +13021,8 @@ public class ChatActivityEnterView extends FrameLayout implements
     // the emoji button (updateAttachButtonTranslationX is gone).
     private void updateAttachLayoutParams() {
         if (attachLayout != null) {
-            attachLayout.setTranslationX(attachLayoutPaddingTranslationX + attachLayoutTranslationX);
-            attachLayout.setAlpha(attachLayoutAlpha * attachLayoutPaddingAlpha);
+            attachLayout.setTranslationX(attachLayoutTranslationX);
+            attachLayout.setAlpha(attachLayoutAlpha);
             attachLayout.setVisibility(attachLayout.getAlpha() > 0 ? View.VISIBLE : View.GONE);
         }
         if (scheduledButton != null) {
@@ -13055,9 +13035,9 @@ public class ChatActivityEnterView extends FrameLayout implements
     }
 
     private void updateEmojiButtonParams() {
-        emojiButton.setScaleX(emojiButtonPaddingScale * emojiButtonScale);
-        emojiButton.setScaleY(emojiButtonPaddingScale * emojiButtonScale);
-        emojiButton.setAlpha(emojiButtonPaddingAlpha * emojiButtonAlpha);
+        emojiButton.setScaleX(emojiButtonScale);
+        emojiButton.setScaleY(emojiButtonScale);
+        emojiButton.setAlpha(emojiButtonAlpha);
     }
 
     public void setOverrideHint(CharSequence overrideHint) {
@@ -13066,7 +13046,6 @@ public class ChatActivityEnterView extends FrameLayout implements
 
     public void setOverrideHint(CharSequence overrideHint, boolean animated) {
         this.overrideHint = overrideHint;
-        this.overrideHint2 = null;
         updateFieldHint(animated);
     }
 

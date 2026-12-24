@@ -15,8 +15,8 @@ import org.telegram.messenger.Utilities;
 
 public class GradientTools {
 
-    public boolean isDiagonal;
-    public boolean isRotate;
+    // LoogriGram: isDiagonal, isRotate and isLinear went - only the removed story rings and
+    // Premium feature pages set them; gradients are always vertical or bitmap-generated.
     public Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     int color1;
     int color2;
@@ -33,7 +33,6 @@ public class GradientTools {
     Bitmap gradientBitmap = null;
 
     int[] colors = new int[4];
-    public boolean isLinear;
 
     public void setColors(int color1, int color2) {
         setColors(color1, color2, 0, 0);
@@ -55,25 +54,13 @@ public class GradientTools {
             paint.setShader(shader = null);
             paint.setColor(color1);
         } else if (color3 == 0) {
-            if (isDiagonal && isRotate) {
-                paint.setShader(shader = new LinearGradient(0, 0, INTERNAL_HEIGHT, INTERNAL_HEIGHT, new int[]{color1, color2}, null, Shader.TileMode.CLAMP));
-            } else {
-                paint.setShader(shader = new LinearGradient(isDiagonal ? INTERNAL_HEIGHT : 0, 0, 0, INTERNAL_HEIGHT, new int[]{color1, color2}, null, Shader.TileMode.CLAMP));
-            }
+            paint.setShader(shader = new LinearGradient(0, 0, 0, INTERNAL_HEIGHT, new int[]{color1, color2}, null, Shader.TileMode.CLAMP));
         } else {
-            if (isLinear) {
-                if (isDiagonal && isRotate) {
-                    paint.setShader(shader = new LinearGradient(0, 0, INTERNAL_HEIGHT, INTERNAL_HEIGHT, new int[]{color1, color2, color3}, null, Shader.TileMode.CLAMP));
-                } else {
-                    paint.setShader(shader = new LinearGradient(isDiagonal ? INTERNAL_HEIGHT : 0, 0, 0, INTERNAL_HEIGHT, new int[]{color1, color2, color3}, null, Shader.TileMode.CLAMP));
-                }
-            } else {
-                if (gradientBitmap == null) {
-                    gradientBitmap = Bitmap.createBitmap(INTERNAL_WIDTH, INTERNAL_HEIGHT, Bitmap.Config.ARGB_8888);
-                }
-                Utilities.generateGradient(gradientBitmap, 0, 0, colors);
-                paint.setShader(shader = new BitmapShader(gradientBitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
+            if (gradientBitmap == null) {
+                gradientBitmap = Bitmap.createBitmap(INTERNAL_WIDTH, INTERNAL_HEIGHT, Bitmap.Config.ARGB_8888);
             }
+            Utilities.generateGradient(gradientBitmap, 0, 0, colors);
+            paint.setShader(shader = new BitmapShader(gradientBitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
         }
         updateBounds();
     }

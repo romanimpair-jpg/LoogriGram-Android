@@ -14079,13 +14079,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
 //                    captionEditText.onCreate();
 //                }
 //            }
-//            if (parentAlert != null && parentAlert.allowEnterCaption) {
-//                needCaptionLayout = allowCaption && (placeProvider == null || placeProvider.allowCaption());
-//                captionEditText.setVisibility(needCaptionLayout ? View.VISIBLE : View.GONE);
-//                if (needCaptionLayout) {
-//                    captionEditText.onCreate();
-//                }
-//            }
+            // LoogriGram: upstream's commented-out allowEnterCaption block went with that field.
             if (sendPhotoType != SELECT_TYPE_NO_SELECT) {
                 if (!sendPhotoTypeIsPollMediaEdit) {
                     pickerView.setVisibility(View.VISIBLE);

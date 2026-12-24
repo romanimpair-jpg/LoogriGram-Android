@@ -236,12 +236,11 @@ public class Bulletin {
         return show(false);
     }
 
-    private boolean skipShowAnimation;
     // LoogriGram: skipShowAnimation() deleted - uncalled since the setup hints over the chat list
-    // went.
+    // went; its flag went with it, so show() always animates when transitions are on.
 
-    private boolean ignoreDetach;
-    // LoogriGram: ignoreDetach() deleted - uncalled since the gift sheet and gift data went.
+    // LoogriGram: ignoreDetach() deleted - uncalled since the gift sheet and gift data went;
+    // its flag went with it, so a bulletin always hides when its layout detaches.
 
     public Bulletin wrapContent() {
         if (layout.getLayoutParams() instanceof FrameLayout.LayoutParams) {
@@ -251,7 +250,8 @@ public class Bulletin {
         return this;
     }
 
-    public boolean setCanHideOnShow = true;
+    // LoogriGram: setCanHideOnShow went - only the removed video ads cleared it; show() always
+    // arms the hide timer.
     public Bulletin show(boolean top) {
         if (!showing && containerLayout != null) {
             showing = true;
@@ -328,7 +328,7 @@ public class Bulletin {
                         if (currentDelegate != null) {
                             currentDelegate.onShow(Bulletin.this);
                         }
-                        if (isTransitionsEnabled() && !skipShowAnimation) {
+                        if (isTransitionsEnabled()) {
                             ensureLayoutTransitionCreated();
                             layout.transitionRunningEnter = true;
                             layout.delegate = currentDelegate;
@@ -336,7 +336,7 @@ public class Bulletin {
                             layoutTransition.animateEnter(layout, layout::onEnterTransitionStart, () -> {
                                 layout.transitionRunningEnter = false;
                                 layout.onEnterTransitionEnd();
-                                if (setCanHideOnShow) setCanHide(true);
+                                setCanHide(true);
                             }, offset -> {
                                 if (currentDelegate != null && !top) {
                                     currentDelegate.onBottomOffsetChange(layout.getHeight() - offset);
@@ -350,23 +350,21 @@ public class Bulletin {
                             updatePosition();
                             layout.onEnterTransitionStart();
                             layout.onEnterTransitionEnd();
-                            if (setCanHideOnShow) setCanHide(true);
+                            setCanHide(true);
                         }
                     }
                 }
             });
 
-            if (!ignoreDetach) {
-                layout.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
-                    @Override
-                    public void onViewAttachedToWindow(View v) {}
-                    @Override
-                    public void onViewDetachedFromWindow(View v) {
-                        layout.removeOnAttachStateChangeListener(this);
-                        hide(false, 0);
-                    }
-                });
-            }
+            layout.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+                @Override
+                public void onViewAttachedToWindow(View v) {}
+                @Override
+                public void onViewDetachedFromWindow(View v) {
+                    layout.removeOnAttachStateChangeListener(this);
+                    hide(false, 0);
+                }
+            });
 
             containerLayout.addView(parentLayout);
         }
@@ -421,7 +419,7 @@ public class Bulletin {
             int bottomOffset = currentBottomOffset;
             currentBottomOffset = 0;
 
-            if (ViewCompat.isLaidOut(layout) || ignoreDetach) {
+            if (ViewCompat.isLaidOut(layout)) {
                 layout.removeCallbacks(hideRunnable);
                 if (animated) {
                     layout.transitionRunningExit = true;

@@ -1126,7 +1126,7 @@ public class AnimatedTextView extends View {
         }
     }
 
-    private boolean hideBackgroundIfEmpty;
+    // LoogriGram: hideBackgroundIfEmpty went - only the removed gift auction sheet set it.
     private Drawable backgroundDrawable;
     private final AnimatedTextDrawable drawable;
     private int lastMaxWidth, maxWidth;
@@ -1177,7 +1177,7 @@ public class AnimatedTextView extends View {
 
     @Override
     protected void onDraw(Canvas canvas) {
-        if (backgroundDrawable != null && (!hideBackgroundIfEmpty || drawable.isNotEmpty() > 0)) {
+        if (backgroundDrawable != null) {
             final int width = (int) (getPaddingLeft() + drawable.getCurrentWidth() + getPaddingRight());
             if ((drawable.gravity & Gravity.HORIZONTAL_GRAVITY_MASK) == Gravity.RIGHT) {
                 backgroundDrawable.setBounds(getWidth() - width, 0, getWidth(), getHeight());

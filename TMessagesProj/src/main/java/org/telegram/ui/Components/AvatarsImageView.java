@@ -1,18 +1,12 @@
 package org.telegram.ui.Components;
 
-import static org.telegram.messenger.AndroidUtilities.dp;
-
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.Color;
-import android.graphics.Paint;
 import android.view.View;
 
 import androidx.annotation.NonNull;
 
-import org.telegram.messenger.AndroidUtilities;
 import org.telegram.tgnet.TLObject;
-import org.telegram.ui.Components.Premium.PremiumGradient;
 
 public class AvatarsImageView extends View {
 
@@ -36,23 +30,13 @@ public class AvatarsImageView extends View {
         avatarsDrawable.onAttachedToWindow();
     }
 
-    private PremiumGradient.PremiumGradientTools premiumGradient;
-    private Text plusText;
-    private Paint plusBgPaint;
-
-    // LoogriGram: setPlus() deleted - unused since the limit sheet's Premium offer went.
+    // LoogriGram: setPlus() deleted - unused since the limit sheet's Premium offer went;
+    // the "+N" Premium badge it fed (plusText, plusBgPaint, premiumGradient) went with it.
 
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
         avatarsDrawable.onDraw(canvas);
-        if (plusText != null) {
-            AndroidUtilities.rectTmp.set(getWidth() - dp(22), getHeight() - dp(22), getWidth() - dp(0), getHeight() - dp(0));
-            premiumGradient.gradientMatrix(AndroidUtilities.rectTmp);
-            canvas.drawCircle(AndroidUtilities.rectTmp.centerX(), AndroidUtilities.rectTmp.centerY(), AndroidUtilities.rectTmp.width() / 2f + dp(1.33f), plusBgPaint);
-            canvas.drawCircle(AndroidUtilities.rectTmp.centerX(), AndroidUtilities.rectTmp.centerY(), AndroidUtilities.rectTmp.width() / 2f, premiumGradient.paint);
-            plusText.draw(canvas, AndroidUtilities.rectTmp.centerX() - plusText.getCurrentWidth() / 2f, AndroidUtilities.rectTmp.centerY(), Color.WHITE, 1f);
-        }
     }
 
     @Override

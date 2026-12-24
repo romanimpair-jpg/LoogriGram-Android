@@ -91,7 +91,6 @@ public class EditTextBoldCursor extends EditTextEffects {
 
     private GradientDrawable gradientDrawable;
     private SubstringLayoutAnimator hintAnimator;
-    float rightHintOffset;
 
     private final Choreographer60FpsContent.FrameCallback invalidateCallback = d -> invalidate();
 
@@ -110,8 +109,6 @@ public class EditTextBoldCursor extends EditTextEffects {
     public boolean hintLayoutYFix;
     public boolean lineYFix;
     public Utilities.Callback2<Canvas, Runnable> drawHint;
-    private AnimatedTextView.AnimatedTextDrawable hintAnimatedDrawable;
-    private AnimatedTextView.AnimatedTextDrawable hintAnimatedDrawable2;
     private CharSequence hint;
     private StaticLayout errorLayout;
     private CharSequence errorText;
@@ -163,11 +160,8 @@ public class EditTextBoldCursor extends EditTextEffects {
     private List<TextWatcher> registeredTextWatchers = new ArrayList<>();
     private boolean isTextWatchersSuppressed = false;
 
-    public void setHintText2(CharSequence text, boolean animated) {
-        if (hintAnimatedDrawable2 != null) {
-            hintAnimatedDrawable2.setText(text, !LocaleController.isRTL && animated);
-        }
-    }
+    // LoogriGram: setHintText2() deleted - it only fed hintAnimatedDrawable2, which the removed
+    // story viewer's useAnimatedTextDrawable() made.
 
     // LoogriGram: setHintRightOffset() deleted - only ChatActivityEnterView.setHorizontalPadding()
     // called it.
@@ -492,12 +486,6 @@ public class EditTextBoldCursor extends EditTextEffects {
 
     public void setHintColor(int value) {
         hintColor = value;
-        if (hintAnimatedDrawable != null) {
-            hintAnimatedDrawable.setTextColor(hintColor);
-        }
-        if (hintAnimatedDrawable2 != null) {
-            hintAnimatedDrawable2.setTextColor(hintColor);
-        }
         invalidate();
     }
 
@@ -506,16 +494,8 @@ public class EditTextBoldCursor extends EditTextEffects {
         invalidate();
     }
 
-    @Override
-    public void setTextSize(int unit, float size) {
-        if (hintAnimatedDrawable != null) {
-            hintAnimatedDrawable.setTextSize(dp(size));
-        }
-        if (hintAnimatedDrawable2 != null) {
-            hintAnimatedDrawable2.setTextSize(dp(size));
-        }
-        super.setTextSize(unit, size);
-    }
+    // LoogriGram: the setTextSize() override only resized the animated hint drawables; it went
+    // with them.
 
     public void setNextSetTextAnimated(boolean value) {
         nextSetTextAnimated = value;
@@ -568,13 +548,7 @@ public class EditTextBoldCursor extends EditTextEffects {
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
         int currentSize = getMeasuredHeight() + (getMeasuredWidth() << 16);
-        if (hintAnimatedDrawable != null) {
-            hintAnimatedDrawable.setBounds(getPaddingLeft(), getPaddingTop(), getMeasuredWidth() - getPaddingRight(), getMeasuredHeight() - getPaddingBottom());
-        }
-        if (hintAnimatedDrawable2 != null) {
-            hintAnimatedDrawable2.setBounds(getPaddingLeft(), getPaddingTop(), getMeasuredWidth() - getPaddingRight(), getMeasuredHeight() - getPaddingBottom());
-        }
-        if (hintLayout != null && hintAnimatedDrawable == null) {
+        if (hintLayout != null) {
             if (lastSize != currentSize) {
                 setHintText(hint, false, hintLayout.getPaint());
             }
@@ -598,35 +572,31 @@ public class EditTextBoldCursor extends EditTextEffects {
     }
 
     public void setHintText(CharSequence text, boolean animated, TextPaint paint) {
-        if (hintAnimatedDrawable != null) {
-            hintAnimatedDrawable.setText(text, !LocaleController.isRTL);
-        } else {
-            if (text == null) {
-                text = "";
-            }
-            if (getMeasuredWidth() == 0) {
-                animated = false;
-            }
-            if (animated) {
-                if (hintAnimator == null) {
-                    hintAnimator = new SubstringLayoutAnimator(this);
-                }
-                hintAnimator.create(hintLayout, hint, text, paint);
-            } else {
-                if (hintAnimator != null) {
-                    hintAnimator.cancel();
-                }
-            }
-            hint = text;
-            if (getMeasuredWidth() != 0) {
-                text = TextUtils.ellipsize(text, paint, getMeasuredWidth(), TextUtils.TruncateAt.END);
-                if (hintLayout != null && TextUtils.equals(hintLayout.getText(), text)) {
-                    return;
-                }
-            }
-            hintLayout = new StaticLayout(text, paint, dp(1000), Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
-            invalidate();
+        if (text == null) {
+            text = "";
         }
+        if (getMeasuredWidth() == 0) {
+            animated = false;
+        }
+        if (animated) {
+            if (hintAnimator == null) {
+                hintAnimator = new SubstringLayoutAnimator(this);
+            }
+            hintAnimator.create(hintLayout, hint, text, paint);
+        } else {
+            if (hintAnimator != null) {
+                hintAnimator.cancel();
+            }
+        }
+        hint = text;
+        if (getMeasuredWidth() != 0) {
+            text = TextUtils.ellipsize(text, paint, getMeasuredWidth(), TextUtils.TruncateAt.END);
+            if (hintLayout != null && TextUtils.equals(hintLayout.getText(), text)) {
+                return;
+            }
+        }
+        hintLayout = new StaticLayout(text, paint, dp(1000), Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
+        invalidate();
     }
 
     public Layout getHintLayoutEx() {
@@ -757,29 +727,9 @@ public class EditTextBoldCursor extends EditTextEffects {
             }
             invalidate();
         }
-        if (hintAnimatedDrawable != null && !TextUtils.isEmpty(hintAnimatedDrawable.getText()) && (hintVisible || hintAlpha != 0)) {
-            if (hintAnimatedDrawable2 != null) {
-                if (hintAnimatedDrawable.getCurrentWidth() + hintAnimatedDrawable2.getCurrentWidth() < getMeasuredWidth()) {
-                    canvas.save();
-                    canvas.translate(hintAnimatedDrawable2.getCurrentWidth() - getMeasuredWidth() + hintAnimatedDrawable.getCurrentWidth(), 0);
-                    hintAnimatedDrawable2.setAlpha((int) (Color.alpha(hintColor) * hintAlpha));
-                    hintAnimatedDrawable2.draw(canvas);
-                    canvas.restore();
-                    hintAnimatedDrawable.setRightPadding(0);
-                } else {
-                    canvas.save();
-                    canvas.translate(rightHintOffset, 0);
-                    hintAnimatedDrawable2.setAlpha((int) (Color.alpha(hintColor) * hintAlpha));
-                    hintAnimatedDrawable2.draw(canvas);
-                    canvas.restore();
-                    hintAnimatedDrawable.setRightPadding(hintAnimatedDrawable2.getCurrentWidth() + dp(2) - rightHintOffset);
-                }
-            } else {
-                hintAnimatedDrawable.setRightPadding(0);
-            }
-            hintAnimatedDrawable.setAlpha((int) (Color.alpha(hintColor) * hintAlpha));
-            hintAnimatedDrawable.draw(canvas);
-        } else if (hintLayout != null && (hintVisible || hintAlpha != 0)) {
+        // LoogriGram: the animated two-part hint (hintAnimatedDrawable/2, rightHintOffset) went
+        // here and below - only the removed story viewer's useAnimatedTextDrawable() made them.
+        if (hintLayout != null && (hintVisible || hintAlpha != 0)) {
             int oldColor = getPaint().getColor();
 
             canvas.save();

@@ -932,9 +932,8 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
                 } else if (parentAlert.baseFragment instanceof ChatActivity) {
                     chatActivity = (ChatActivity) parentAlert.baseFragment;
                     type = 0;
-                } else if (parentAlert.allowEnterCaption) {
-                    chatActivity = null;
-                    type = 0;
+                // LoogriGram: the allowEnterCaption case (type 0 outside a chat) went - only the
+                // removed stories reply field set it.
                 } else {
                     chatActivity = null;
                     type = 4;

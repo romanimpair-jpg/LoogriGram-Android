@@ -70,7 +70,6 @@ public class CropAreaView extends ViewGroup {
     private float overrideDimAlpha = -1.0f;
 
     private float frameAlpha = 1.0f;
-    private float overrideFrameAlpha = -1.0f;
     private long lastUpdateTime;
 
     private Paint dimPaint;
@@ -320,17 +319,12 @@ public class CropAreaView extends ViewGroup {
                 type = previousGridType;
             }
 
-            if (overrideFrameAlpha >= 0) {
-                shadowPaint.setAlpha((int) (gridProgress * 26 * overrideFrameAlpha));
-                linePaint.setAlpha((int) (gridProgress * 178 * overrideFrameAlpha));
-                framePaint.setAlpha((int) (178 * overrideFrameAlpha));
-                handlePaint.setAlpha((int) (255 * overrideFrameAlpha));
-            } else {
-                shadowPaint.setAlpha((int) (gridProgress * 26 * frameAlpha));
-                linePaint.setAlpha((int) (gridProgress * 178 * frameAlpha));
-                framePaint.setAlpha((int) (178 * frameAlpha));
-                handlePaint.setAlpha((int) (255 * frameAlpha));
-            }
+            // LoogriGram: the overrideFrameAlpha case went - only the removed story editor's crop
+            // (setFrameAlpha) set it.
+            shadowPaint.setAlpha((int) (gridProgress * 26 * frameAlpha));
+            linePaint.setAlpha((int) (gridProgress * 178 * frameAlpha));
+            framePaint.setAlpha((int) (178 * frameAlpha));
+            handlePaint.setAlpha((int) (255 * frameAlpha));
 
             canvas.drawRect(originX + inset, originY + inset, originX + width - inset, originY + inset + lineThickness, framePaint);
             canvas.drawRect(originX + inset, originY + inset, originX + inset + lineThickness, originY + height - inset, framePaint);

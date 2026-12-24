@@ -71,7 +71,6 @@ public class AvatarConstructorFragment extends BaseFragment {
 
     int collapsedHeight;
     int expandedHeight;
-    boolean drawForBlur;
     boolean wasChanged;
     LinearLayout linearLayout;
 
@@ -257,21 +256,21 @@ public class AvatarConstructorFragment extends BaseFragment {
                 int count = canvas.save();
                 super.dispatchDraw(canvas);
                 if (!isLandscapeMode) {
-                    if (!drawForBlur) {
-                        canvas.save();
-                        float x = linearLayout.getX() + previewView.getX();
-                        float y = linearLayout.getY() + previewView.getY();
-                        int additionalH = expandedHeight - collapsedHeight;
-                        int yKeyboardVisible = AndroidUtilities.statusBarHeight + ((ActionBar.getCurrentActionBarHeight() - collapsedHeight) >> 1);
-                        y = lerp(y, yKeyboardVisible, keyboardVisibleProgress);
-                        canvas.translate(x, y);
-                        previewView.draw(canvas);
-                        AndroidUtilities.rectTmp.set(x, y - additionalH / 2f * progressToExpand, x + previewView.getMeasuredWidth(), y + previewView.getMeasuredHeight() + additionalH / 2f * progressToExpand);
-                        float cx = x + previewView.cx;
-                        float cy = y + previewView.cy;
-                        avatarClickableArea.setRect((int) (cx - previewView.size), (int) (cy - previewView.size), (int) (cx + previewView.size), (int) (cy + previewView.size));
-                        canvas.restore();
-                    }
+                    // LoogriGram: the drawForBlur skip went - only the removed custom colour picker
+                    // (showColorPicker) raised it while blurring; the preview is always drawn.
+                    canvas.save();
+                    float x = linearLayout.getX() + previewView.getX();
+                    float y = linearLayout.getY() + previewView.getY();
+                    int additionalH = expandedHeight - collapsedHeight;
+                    int yKeyboardVisible = AndroidUtilities.statusBarHeight + ((ActionBar.getCurrentActionBarHeight() - collapsedHeight) >> 1);
+                    y = lerp(y, yKeyboardVisible, keyboardVisibleProgress);
+                    canvas.translate(x, y);
+                    previewView.draw(canvas);
+                    AndroidUtilities.rectTmp.set(x, y - additionalH / 2f * progressToExpand, x + previewView.getMeasuredWidth(), y + previewView.getMeasuredHeight() + additionalH / 2f * progressToExpand);
+                    float cx = x + previewView.cx;
+                    float cy = y + previewView.cy;
+                    avatarClickableArea.setRect((int) (cx - previewView.size), (int) (cy - previewView.size), (int) (cx + previewView.size), (int) (cy + previewView.size));
+                    canvas.restore();
                     canvas.restoreToCount(count);
 
 

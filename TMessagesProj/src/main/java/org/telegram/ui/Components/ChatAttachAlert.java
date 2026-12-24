@@ -241,7 +241,9 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
     private ChatAttachRestrictedLayout restrictedLayout;
     public ImageUpdater parentImageUpdater;
     public boolean destroyed;
-    public boolean allowEnterCaption;
+    // LoogriGram: allowEnterCaption went - only the removed stories reply field set it; outside a
+    // chat the caption stays hidden, the music button absent and files images-only (sound picker
+    // aside), as they already were.
     private ChatAttachAlertDocumentLayout.DocumentSelectActivityDelegate documentsDelegate;
     private ChatAttachAlertAudioLayout.AudioSelectDelegate audioSelectDelegate;
     public long dialogId;
@@ -4527,7 +4529,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
             documentLayout.setMaxSelectedFiles(currentChat != null && !ChatObject.hasAdminRights(currentChat) && currentChat.slowmode_enabled || editingMessageObject != null ? 1 : -1);
         } else {
             documentLayout.setMaxSelectedFiles(maxSelectedPhotos);
-            documentLayout.setCanSelectOnlyImageFiles(!isSoundPicker && !allowEnterCaption);
+            documentLayout.setCanSelectOnlyImageFiles(!isSoundPicker);
         }
         documentLayout.isSoundPicker = isSoundPicker;
         if (show) {
@@ -5463,7 +5465,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
         }
 
         if (!(baseFragment instanceof ChatActivity && avatarPicker != 2)) {
-            commentTextView.setVisibility(allowEnterCaption ? View.VISIBLE : View.INVISIBLE);
+            commentTextView.setVisibility(View.INVISIBLE);
         }
         photoLayout.onInit(videosEnabled, photosEnabled, documentsEnabled);
         commentTextView.hidePopup(true);
@@ -5884,9 +5886,6 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
             } else if (!(baseFragment instanceof ChatActivity)) {
                 galleryButton = buttonsCount++;
                 documentButton = buttonsCount++;
-                if (allowEnterCaption) {
-                    musicButton = buttonsCount++;
-                }
             } else if (editingMessageObject != null) {
                 if (editType == EDITMEDIA_TYPE_ANY) {
                     galleryButton = buttonsCount++;

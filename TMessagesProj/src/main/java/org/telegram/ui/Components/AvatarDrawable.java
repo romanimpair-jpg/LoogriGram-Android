@@ -530,9 +530,9 @@ public class AvatarDrawable extends Drawable {
         }
     }
 
-    private Drawable customIconDrawable;
     private int iconTx, iconTy;
-    // LoogriGram: setCustomIcon() deleted - unused since the setup hints over the chat list went.
+    // LoogriGram: setCustomIcon() deleted - unused since the setup hints over the chat list went;
+    // its customIconDrawable field and draw() branch went with it.
 
     public void setIconTranslation(int tx, int ty) {
         this.iconTx = tx;
@@ -612,12 +612,10 @@ public class AvatarDrawable extends Drawable {
             Theme.dialogs_archiveAvatarDrawable.setBounds(x, y, x + w, y + h);
             Theme.dialogs_archiveAvatarDrawable.draw(canvas);
             canvas.restore();
-        } else if (avatarType != 0 || customIconDrawable != null) {
+        } else if (avatarType != 0) {
             Drawable drawable;
 
-            if (customIconDrawable != null) {
-                drawable = customIconDrawable;
-            } else if (avatarType == AVATAR_TYPE_SAVED) {
+            if (avatarType == AVATAR_TYPE_SAVED) {
                 drawable = Theme.avatarDrawables[0];
             } else if (avatarType == AVATAR_TYPE_FILTER_CONTACTS) {
                 drawable = Theme.avatarDrawables[2];
