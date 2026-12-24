@@ -317,7 +317,7 @@ public class EntityView extends FrameLayout {
     }
 
     private boolean lastIsMultitouch;
-    private boolean hadMultitouch;
+    // LoogriGram: hadMultitouch deleted - only hadMultitouch() read it (see there).
     private final float[] xy = new float[2];
     private final float[] xy2 = new float[2];
     private final float[] cxy = new float[2];
@@ -365,7 +365,6 @@ public class EntityView extends FrameLayout {
         switch (action) {
 //            case MotionEvent.ACTION_POINTER_DOWN:
             case MotionEvent.ACTION_DOWN: {
-                hadMultitouch = false;
                 previousLocationX = xy[0];
                 previousLocationY = xy[1];
                 previousLocationCX = x;
@@ -403,7 +402,6 @@ public class EntityView extends FrameLayout {
             break;
         }
 
-        hadMultitouch = isMultitouch;
 
         return super.onTouchEvent(event) || handled;
     }
@@ -888,7 +886,6 @@ public class EntityView extends FrameLayout {
             switch (action) {
 //                case MotionEvent.ACTION_POINTER_DOWN:
                 case MotionEvent.ACTION_DOWN: {
-                    hadMultitouch = false;
                     int handle = pointInsideHandle(event.getX(), event.getY());
                     if (handle != 0) {
                         currentHandle = handle;
@@ -960,7 +957,6 @@ public class EntityView extends FrameLayout {
                 break;
             }
 
-            hadMultitouch = isMultitouch;
 
             return super.onTouchEvent(event) || handled;
         }

@@ -213,9 +213,8 @@ public class TableView extends TableLayout {
         private final Theme.ResourcesProvider resourcesProvider;
         private boolean filled;
 
-        public TableRowFullContent(TableView table, View content) {
-            this(table, content, false);
-        }
+        // LoogriGram: the 2-argument TableRowFullContent constructor deleted - only addFullRow()'s
+        // deleted overload called it.
 
         public TableRowFullContent(TableView table, View content, boolean unpadded) {
             super(table.getContext());

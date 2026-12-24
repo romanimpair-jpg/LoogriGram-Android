@@ -6741,55 +6741,8 @@ public class AndroidUtilities {
         }
     }
 
-    // LoogriGram: the 3-argument drawStroke() deleted - uncalled since the gift sheet and gift data
-    // went.
-    public static void drawStroke(Canvas canvas, RectF rect, float radius, float alpha) {
-        if (alpha <= 0) return;
-
-        radius = Math.min(radius, Math.min(rect.width(), rect.height()) / 2f);
-
-        {
-            final float stroke = dpf2(1);
-            final float strokeHalf = stroke / 2;
-            final float r = Math.max(0, radius - stroke);
-            strokeTop.setStyle(Paint.Style.STROKE);
-            strokeTop.setStrokeWidth(stroke);
-            strokeTop.setColor(Theme.multAlpha(0x21FFFFFF, alpha));
-            canvas.save();
-            if (canvas.clipRect(rect.left - strokeHalf, rect.top, rect.right + strokeHalf, MathUtils.clamp(rect.top + r, rect.top, rect.bottom))) {
-                canvas.drawRoundRect(
-                    rect.left,
-                    rect.top + strokeHalf,
-                    rect.right,
-                    rect.bottom + strokeHalf,
-                    r, r,
-                    strokeTop
-                );
-            }
-            canvas.restore();
-        }
-
-        {
-            final float stroke = dpf2(2 / 3f);
-            final float strokeHalf = stroke / 2;
-            final float r = Math.max(0, radius - stroke);
-            strokeBottom.setStyle(Paint.Style.STROKE);
-            strokeBottom.setStrokeWidth(stroke);
-            strokeBottom.setColor(Theme.multAlpha(0x16FFFFFF, alpha));
-            canvas.save();
-            if (canvas.clipRect(rect.left - strokeHalf, MathUtils.clamp(rect.bottom - r, rect.top, rect.bottom), rect.right + strokeHalf, rect.bottom)) {
-                canvas.drawRoundRect(
-                    rect.left,
-                    rect.top - strokeHalf,
-                    rect.right,
-                    rect.bottom - strokeHalf,
-                    r, r,
-                    strokeBottom
-                );
-            }
-            canvas.restore();
-        }
-    }
+    // LoogriGram: both drawStroke() overloads deleted - the 3-argument one uncalled since the gift
+    // sheet and gift data went, the 4-argument one called only by it.
 
     public static long pack(int a, int b) { return ((long) a << 32) | (b & 0xFFFFFFFFL); }
     public static int unpackA(long packed) { return (int) (packed >> 32); }

@@ -169,13 +169,8 @@ public class EditTextBoldCursor extends EditTextEffects {
         }
     }
 
-    public void setHintRightOffset(int rightHintOffset) {
-        if (this.rightHintOffset == rightHintOffset) {
-            return;
-        }
-        this.rightHintOffset = rightHintOffset;
-        invalidate();
-    }
+    // LoogriGram: setHintRightOffset() deleted - only ChatActivityEnterView.setHorizontalPadding()
+    // called it.
 
     @TargetApi(23)
     private class ActionModeCallback2Wrapper extends ActionMode.Callback2 {
