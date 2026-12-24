@@ -262,10 +262,8 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
             init();
         }
 
-        public SelectAnimatedEmojiDialogWindow(View anchor, int width, int height) {
-            super(anchor, width, height);
-            init();
-        }
+        // LoogriGram: the 3-argument SelectAnimatedEmojiDialogWindow constructor deleted - uncalled
+        // since the Premium screens went.
 
         private void init() {
             setFocusable(true);
@@ -4291,15 +4289,7 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
     // LoogriGram: clearSelectedDocuments() deleted - unused since the channel's own reactions
     // editor went.
 
-    public void setScrimDrawable(AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable scrimDrawable, View drawableParent) {
-        this.scrimColor = scrimDrawable == null || scrimDrawable.getColor() == null ? 0 : scrimDrawable.getColor();
-        this.scrimDrawable = scrimDrawable;
-        this.scrimDrawableParent = drawableParent;
-        if (isAttached && scrimDrawable != null) {
-            scrimDrawable.setSecondParent(this);
-        }
-        invalidate();
-    }
+    // LoogriGram: setScrimDrawable() deleted - uncalled since the Premium screens went.
 
     Paint paint = new Paint();
 

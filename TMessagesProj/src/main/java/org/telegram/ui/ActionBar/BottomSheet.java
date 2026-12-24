@@ -256,9 +256,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
     protected int openedLayerNum;
     private boolean skipDismissAnimation;
 
-    public void skipDismissAnimation() {
-        skipDismissAnimation = true;
-    }
+    // LoogriGram: skipDismissAnimation() deleted - uncalled since the buy-a-collectible tab went.
 
     public void setDisableScroll(boolean b) {
         disableScroll = b;

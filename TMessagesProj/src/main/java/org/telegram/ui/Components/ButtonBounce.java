@@ -30,12 +30,8 @@ public class ButtonBounce {
         return view;
     }
 
-    public ButtonBounce(View viewToInvalidate, float durationPressMultiplier, float durationReleaseMultiplier, float overshoot) {
-        view = viewToInvalidate;
-        this.durationPressMultiplier = durationPressMultiplier;
-        this.durationReleaseMultiplier = durationReleaseMultiplier;
-        this.overshoot = overshoot;
-    }
+    // LoogriGram: the 4-argument ButtonBounce constructor deleted - uncalled since the story camera
+    // and editor went.
 
     private Runnable additionalInvalidate;
     public void setAdditionalInvalidate(Runnable additionalInvalidate) {

@@ -2,8 +2,6 @@ package org.telegram.ui.Components.blur3.utils;
 
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
-import android.graphics.Paint;
-import android.graphics.Path;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.drawable.NinePatchDrawable;
@@ -26,38 +24,7 @@ public class NinePatchBuilder {
 
     private NinePatchBuilder() {}
 
-    public static NinePatchDrawable createNinePatch(
-        Bitmap[] bitmapRef,
-        int fillColor,
-        float[] radii,              // 8 values: TLx,TLy, TRx,TRy, BRx,BRy, BLx,BLy
-        float shadowRadiusPx,
-        int shadowColor,
-        float shadowDxPx,
-        float shadowDyPx,
-        int centralColorHint
-    ) {
-        return createNinePatch(bitmapRef, radii, shadowRadiusPx, shadowDxPx, shadowDyPx, centralColorHint, (canvas, rect, radii1) -> {
-            final Path path = new Path();
-            // radii are already per-corner (x,y), supports elliptical corners
-            path.addRoundRect(rect, radii1, Path.Direction.CW);
-
-            final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-            paint.setStyle(Paint.Style.FILL);
-            paint.setColor(fillColor);
-
-            if (shadowRadiusPx > 0f) {
-                paint.setShadowLayer(shadowRadiusPx, shadowDxPx, shadowDyPx, shadowColor);
-            }
-
-            canvas.drawPath(path, paint);
-
-            // Optional second pass without shadow to keep fill perfectly crisp
-            if (shadowRadiusPx > 0f) {
-                paint.clearShadowLayer();
-                canvas.drawPath(path, paint);
-            }
-        });
-    }
+    // LoogriGram: the 8-argument createNinePatch() deleted - uncalled since gift sending went.
 
     public static NinePatchDrawable createNinePatch(
         Bitmap[] bitmapRef,
@@ -162,40 +129,8 @@ public class NinePatchBuilder {
             bitmap, chunk, padding, null);
     }
 
-    /**
-     * Creates a NinePatchDrawable from an existing bitmap with a 1x1 stretch
-     * section at the specified pixel. The central color hint is read directly
-     * from the bitmap; all other sections use NO_COLOR.
-     */
-    public static NinePatchDrawable createNinePatch(Bitmap bitmap, Rect padding, int centerX, int centerY) {
-        if (bitmap == null) {
-            throw new IllegalArgumentException("bitmap == null");
-        }
-        if (bitmap.isRecycled()) {
-            throw new IllegalArgumentException("bitmap is recycled");
-        }
-        if (centerX < 0 || centerX >= bitmap.getWidth() || centerY < 0 || centerY >= bitmap.getHeight()) {
-            throw new IllegalArgumentException(
-                    "center pixel is outside bitmap: (" + centerX + ", " + centerY + ") for "
-                            + bitmap.getWidth() + "x" + bitmap.getHeight());
-        }
-
-        final int centralColor = bitmap.getPixel(centerX, centerY);
-        final byte[] chunk = createNinePatchChunk(
-                centerX, centerX + 1,
-                centerY, centerY + 1,
-                padding.left, padding.top, padding.right, padding.bottom,
-                centralColor
-        ).array();
-
-        return new NinePatchDrawable(
-                ApplicationLoader.applicationContext.getResources(),
-                bitmap,
-                chunk,
-                padding,
-                null
-        );
-    }
+    // LoogriGram: the 4-argument createNinePatch() deleted - uncalled since the gift sheet and gift
+    // data went.
 
     /**
      * One stretch segment on X (x1..x2) and on Y (y1..y2).

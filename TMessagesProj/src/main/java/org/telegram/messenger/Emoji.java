@@ -815,10 +815,8 @@ public class Emoji {
             }
         }
 
-        public void replaceFontMetrics(Paint.FontMetricsInt newMetrics, int newSize) {
-            fontMetrics = newMetrics;
-            size = newSize;
-        }
+        // LoogriGram: the 2-argument replaceFontMetrics() deleted - uncalled since large emoji
+        // went.
 
         public void replaceFontMetrics(Paint.FontMetricsInt newMetrics) {
             fontMetrics = newMetrics;

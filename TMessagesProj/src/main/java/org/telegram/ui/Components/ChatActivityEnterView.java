@@ -13029,69 +13029,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         return paint != null ? paint : Theme.getThemePaint(paintKey);
     }
 
-    public void setHorizontalPadding(float leftPadding, float rightPadding, float progress, boolean allowShare) {
-        leftPadding *= (1f - progress);
-        rightPadding *= (1f - progress);
-        float s = 0.5f + 0.5f * progress;
-        emojiButtonPaddingScale = s;
-        emojiButtonPaddingAlpha = progress;
-        updateEmojiButtonParams();
-        emojiButton.setTranslationX(-leftPadding);
-        messageTextPaddingTranslationX = -leftPadding - (messageEditText == null ? 0 : dp(40) + (senderSelectView != null && senderSelectView.getVisibility() == View.VISIBLE ? dp(18) : 0)) * (1f - progress);
-        if (recordDeleteImageView != null) {
-            recordDeleteImageView.setTranslationX(-leftPadding);
-        }
-        if (recordCircle != null) {
-            recordCircle.setTranslationX(rightPadding);
-        }
-        if (controlsView != null) {
-            controlsView.setTranslationX(rightPadding);
-        }
-        if (recordTimeContainer != null) {
-            recordTimeContainer.setTranslationX(-leftPadding);
-        }
-//        if (recordedAudioPlayButton != null) {
-//            recordedAudioPlayButton.setTranslationX(-leftPadding);
-//        }
-//        if (recordedAudioTimeTextView != null) {
-//            recordedAudioTimeTextView.setTranslationX(leftPadding);
-//        }
-        sendButtonContainer.setTranslationX(rightPadding);
-        sendButtonContainer.setAlpha(progress);
-        if (suggestButton != null) {
-            suggestButton.setAlpha(suggestButton.getScaleX() > 0.7f ? progress : 0);
-        }
-        sendButtonEnabled = allowShare ? progress == 1f : true;
-        attachLayoutPaddingTranslationX = rightPadding;
-        attachLayoutPaddingAlpha = progress;
-        updateAttachLayoutParams();
-        updateMessageTextParams();
-        float newPadding = leftPadding * (1f - progress);
-
-        if (horizontalPadding != newPadding) {
-            horizontalPadding = newPadding;
-//            if (seekBarWaveform != null && recordedAudioSeekBar != null) {
-//                recordedAudioSeekBar.setTranslationX(horizontalPadding);
-//                recordedAudioSeekBar.invalidate();
-//                seekBarWaveform.setSize((int) (recordedAudioSeekBar.getMeasuredWidth() - horizontalPadding * 2), recordedAudioSeekBar.getMeasuredHeight());
-//            }
-//            if (recordedAudioBackground != null) {
-//                recordedAudioBackground.invalidate();
-//            }
-            if (audioTimelineView != null) {
-                audioTimelineView.setTranslationX(horizontalPadding);
-                audioTimelineView.invalidate();
-            }
-        }
-        if (messageEditText != null) {
-            float scale = lerp(0.88f, 1f, progress);
-            messageEditText.setPivotX(0);
-            messageEditText.setPivotY(messageEditText.getMeasuredHeight() / 2f);
-            messageEditText.setScaleX(scale);
-            messageEditText.setScaleY(scale);
-            messageEditText.setHintRightOffset(lerp(dp(60), 0, progress));
-        }
-    }
+    // LoogriGram: setHorizontalPadding() deleted - uncalled since the story viewer went.
 
     private void updateMessageTextParams() {
         if (messageEditText != null) {
@@ -13132,11 +13070,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         updateFieldHint(animated);
     }
 
-    public void setOverrideHint(CharSequence overrideHint, CharSequence overrideHint2, boolean animated) {
-        this.overrideHint = overrideHint;
-        this.overrideHint2 = overrideHint2;
-        updateFieldHint(animated);
-    }
+    // LoogriGram: the 3-argument setOverrideHint() deleted - uncalled since the story viewer went.
 
     // LoogriGram: setOverrideKeyboardAnimation(), onOverrideAnimationEnd() and
     // getStickersExpandedHeight() deleted - unused since the story viewer went.

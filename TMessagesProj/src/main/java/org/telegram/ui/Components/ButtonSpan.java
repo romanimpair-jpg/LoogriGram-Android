@@ -94,9 +94,8 @@ public class ButtonSpan extends ReplacementSpan {
             super(context);
         }
 
-        public TextViewButtons(Context context, Theme.ResourcesProvider resourcesProvider) {
-            super(context, resourcesProvider);
-        }
+        // LoogriGram: the 2-argument TextViewButtons constructor deleted - only TableView's deleted
+        // link rows called it.
 
         public ButtonSpan findSpan(float x, int y) {
             if (!(getText() instanceof Spanned)) return null;

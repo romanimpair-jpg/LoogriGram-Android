@@ -19,10 +19,8 @@ import android.widget.TextView;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.Emoji;
-import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.browser.Browser;
-import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.SimpleTextView;
 import org.telegram.ui.ActionBar.TextViewWithLoading;
@@ -32,7 +30,6 @@ import org.telegram.ui.Components.spoilers.SpoilersTextView;
 import org.telegram.ui.LaunchActivity;
 import org.telegram.ui.Stories.recorder.HintView2;
 
-import java.util.ArrayList;
 
 public class TableView extends TableLayout {
 
@@ -159,24 +156,8 @@ public class TableView extends TableLayout {
         return cell;
     }
 
-    public void addFullRow(CharSequence text, ArrayList<TLRPC.MessageEntity> entities) {
-        AnimatedEmojiSpan.TextViewEmojis textView = new AnimatedEmojiSpan.TextViewEmojis(getContext());
-        textView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, resourcesProvider));
-        textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
-        text = new SpannableStringBuilder(text);
-        MessageObject.addEntitiesToText(text, entities, false, false, false, false);
-        text = Emoji.replaceEmoji(text, textView.getPaint().getFontMetricsInt(), false);
-        text = MessageObject.replaceAnimatedEmoji(text, entities, textView.getPaint().getFontMetricsInt());
-        textView.setText(text);
-        NotificationCenter.listenEmojiLoading(textView);
-
-        TableRow row = new TableRow(getContext());
-        TableRow.LayoutParams lp;
-        lp = new TableRow.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT);
-        lp.span = 2;
-        row.addView(new TableRowFullContent(this, textView), lp);
-        addView(row);
-    }
+    // LoogriGram: the 2-argument addFullRow() deleted - uncalled since the gift sheet and gift data
+    // went.
 
     public static class TableRowTitle extends TextView {
 

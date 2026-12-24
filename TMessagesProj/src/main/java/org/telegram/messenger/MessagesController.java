@@ -3793,18 +3793,15 @@ public class MessagesController extends BaseController implements NotificationCe
         public int getColor4() {
             return (Theme.isCurrentThemeDark() ? darkColors : colors)[3];
         }
-        public int getColor5() {
-            return (Theme.isCurrentThemeDark() ? darkColors : colors)[4];
-        }
-        public boolean hasColor2() {
-            return getColor2() != getColor1();
-        }
+        // LoogriGram: the no-argument getColor5() deleted - uncalled since decorated profile
+        // backgrounds went.
+        // LoogriGram: the no-argument hasColor2() deleted - uncalled since our own name and profile
+        // colour screen went.
         public boolean hasColor3() {
             return getColor3() != getColor1();
         }
-        public boolean hasColor2(boolean isDark) {
-            return getColor2(isDark) != getColor1(isDark);
-        }
+        // LoogriGram: the 1-argument hasColor2() deleted - uncalled since our own name and profile
+        // colour screen went.
         public boolean hasColor3(boolean isDark) {
             return getColor3(isDark) != getColor1(isDark);
         }

@@ -8,11 +8,9 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapShader;
 import android.graphics.Canvas;
 import android.graphics.Color;
-import android.graphics.ColorFilter;
 import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Path;
-import android.graphics.PixelFormat;
 import android.graphics.RectF;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
@@ -26,8 +24,6 @@ import android.view.MotionEvent;
 import android.view.VelocityTracker;
 import android.view.ViewConfiguration;
 
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.core.graphics.ColorUtils;
 
 import org.telegram.messenger.AndroidUtilities;
@@ -427,69 +423,8 @@ public class ChannelRecommendationsCell {
         public final ButtonBounce bounce;
         public final TLObject chat;
 
-        public ChannelBlock(int currentAccount, ChatMessageCell cell, TLObject[] chats, int moreCount) {
-            this.cell = cell;
-            this.chat = chats[0];
-            this.bounce = new ButtonBounce(cell) {
-                @Override
-                public void invalidate() {
-                    cell.invalidateOutbounds();
-                }
-            };
-            final int count = 3;
-            avatarImageReceiver = new ImageReceiver[count];
-            avatarDrawable = new AvatarDrawable[count];
-            for (int i = 0; i < count; ++i) {
-                avatarImageReceiver[i] = new ImageReceiver(cell);
-                avatarImageReceiver[i].setParentView(cell);
-                avatarImageReceiver[i].setRoundRadius(avatarSize());
-                avatarDrawable[i] = new AvatarDrawable();
-                if (i < chats.length && chats[i] != null) {
-                    avatarDrawable[i].setInfo(currentAccount, chats[i]);
-                    avatarImageReceiver[i].setForUserOrChat(chats[i], avatarDrawable[i]);
-                } else {
-//                    int resId = i == 1 ? R.drawable.widget_avatar_5 : R.drawable.widget_avatar_4;
-//                    Drawable avatar = cell.getContext().getResources().getDrawable(resId).mutate();
-//                    avatarImageReceiver[i].setImageBitmap(avatar);
-                    final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-                    final int color = Theme.blendOver(cell.getThemedColor(Theme.key_chat_inBubble), Theme.multAlpha(cell.getThemedColor(Theme.key_windowBackgroundWhiteGrayText), .50f));
-                    paint.setColor(color);
-                    avatarImageReceiver[i].setImageBitmap(new Drawable() {
-                        @Override
-                        public void draw(@NonNull Canvas canvas) {
-                            canvas.drawCircle(getBounds().centerX(), getBounds().centerY(), getBounds().width() / 2f, paint);
-                        }
-                        @Override
-                        public void setAlpha(int alpha) {
-                            paint.setAlpha(Theme.multAlpha(color, alpha / 255f));
-                        }
-                        @Override
-                        public void setColorFilter(@Nullable ColorFilter colorFilter) {
-                            paint.setColorFilter(colorFilter);
-                        }
-                        @Override
-                        public int getOpacity() {
-                            return PixelFormat.TRANSPARENT;
-                        }
-                    });
-                }
-            }
-            if (cell.isCellAttachedToWindow()) {
-                attach();
-            }
-
-            nameTextPaint.setTextSize(dp(11));
-            name = LocaleController.getString(R.string.MoreSimilar);
-
-            subscribersStrokePaint.setStyle(Paint.Style.STROKE);
-            isLock = true;
-            subscribersDrawable = null;
-            if (getSubscribersCount(chat) == null) {
-                subscribersText = null;
-            } else {
-                subscribersText = new Text("+" + moreCount, 9.33f, AndroidUtilities.bold());
-            }
-        }
+        // LoogriGram: the 4-argument ChannelBlock constructor deleted - uncalled since Premium's
+        // limits went.
 
         private String getSubscribersCount(TLObject obj) {
             if (obj instanceof TLRPC.Chat) {

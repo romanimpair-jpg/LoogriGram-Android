@@ -488,17 +488,15 @@ public final class BulletinFactory {
        return createUsersBulletin(users, text, null, null);
     }
 
-    public Bulletin createUsersBulletin(TLObject user, CharSequence text, CharSequence subtitle) {
-        return createUsersBulletin(Arrays.asList(user), text, subtitle, null);
-    }
+    // LoogriGram: the 3-argument createUsersBulletin() deleted - uncalled since the Stars and TON
+    // wallet went.
 
     public Bulletin createUsersBulletin(TLObject user, CharSequence text) {
         return createUsersBulletin(Arrays.asList(user), text, null, null);
     }
 
-    public Bulletin createUsersBulletin(List<? extends TLObject> users, CharSequence text, CharSequence subtitle) {
-        return createUsersBulletin(users, text, subtitle, null);
-    }
+    // LoogriGram: the 3-argument createUsersBulletin() deleted - uncalled since the Stars and TON
+    // wallet went.
 
     public Bulletin createUsersBulletin(List<? extends TLObject> users, CharSequence text, CharSequence subtitle, UndoObject undoObject) {
         final Bulletin.UsersLayout layout = new Bulletin.UsersLayout(getContext(), subtitle != null, resourcesProvider);
@@ -647,14 +645,8 @@ public final class BulletinFactory {
         return createUsersBulletin(users, text);
     }
 
-    public Bulletin createEmojiBulletin(long emoji_id, String text, String subtext) {
-        final Bulletin.TwoLineBackupLayout layout = new Bulletin.TwoLineBackupLayout(getContext(), resourcesProvider);
-        layout.imageView.setAnimatedEmojiDrawable(new AnimatedEmojiDrawable(AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES_LARGE, UserConfig.selectedAccount, emoji_id));
-        layout.imageView.setEmojiColorFilter(new PorterDuffColorFilter(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, resourcesProvider), PorterDuff.Mode.SRC_IN));
-        layout.titleTextView.setText(text);
-        layout.subtitleTextView.setText(subtext);
-        return create(layout, Bulletin.DURATION_LONG);
-    }
+    // LoogriGram: the 3-argument createEmojiBulletin() deleted - uncalled since the gift sheet and
+    // gift data went.
 
     public Bulletin createEmojiBulletin(String emoji, String text) {
         final Bulletin.LottieLayout layout = new Bulletin.LottieLayout(getContext(), resourcesProvider);
@@ -682,16 +674,8 @@ public final class BulletinFactory {
         return create(layout, Bulletin.DURATION_LONG);
     }
 
-    public Bulletin createEmojiBulletin(TLRPC.Document document, CharSequence text, CharSequence subtext) {
-        final Bulletin.TwoLineLottieLayout layout = new Bulletin.TwoLineLottieLayout(getContext(), resourcesProvider);
-        if (MessageObject.isTextColorEmoji(document)) {
-            layout.imageView.setColorFilter(new PorterDuffColorFilter(Theme.getColor(Theme.key_undo_infoColor), PorterDuff.Mode.SRC_IN));
-        }
-        layout.setAnimation(document, 36, 36);
-        layout.titleTextView.setText(text);
-        layout.subtitleTextView.setText(subtext);
-        return create(layout, (text.length() + subtext.length()) < 20 ? Bulletin.DURATION_SHORT : Bulletin.DURATION_LONG);
-    }
+    // LoogriGram: the 3-argument createEmojiBulletin() deleted - uncalled since the gift sheet and
+    // gift data went.
 
     public Bulletin createEmojiBulletin(TLRPC.Document document, CharSequence text, CharSequence subtext, CharSequence buttonText, Runnable onButtonClick) {
         final Bulletin.TwoLineLottieLayout layout = new Bulletin.TwoLineLottieLayout(getContext(), resourcesProvider);
@@ -1286,20 +1270,8 @@ public final class BulletinFactory {
         return Bulletin.make(fragment, layout, Bulletin.DURATION_PROLONG);
     }
 
-    @CheckResult
-    public Bulletin createBanBulletin(boolean banned) {
-        final Bulletin.LottieLayout layout = new Bulletin.LottieLayout(getContext(), resourcesProvider);
-        final String text;
-        if (banned) {
-            layout.setAnimation(R.raw.ic_ban, "Hand");
-            text = LocaleController.getString(R.string.UserBlocked);
-        } else {
-            layout.setAnimation(R.raw.ic_unban, "Main", "Finger 1", "Finger 2", "Finger 3", "Finger 4");
-            text = LocaleController.getString(R.string.UserUnblocked);
-        }
-        layout.textView.setText(AndroidUtilities.replaceTags(text));
-        return create(layout, Bulletin.DURATION_SHORT);
-    }
+    // LoogriGram: the 1-argument createBanBulletin() deleted - uncalled since the story viewer
+    // went.
 
     @CheckResult
     public static Bulletin createCopyLinkBulletin(BaseFragment fragment) {

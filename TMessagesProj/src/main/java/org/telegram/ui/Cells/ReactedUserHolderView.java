@@ -1,8 +1,5 @@
 package org.telegram.ui.Cells;
 
-import android.animation.Animator;
-import android.animation.AnimatorListenerAdapter;
-import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.drawable.Drawable;
@@ -34,7 +31,6 @@ import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.AnimatedEmojiDrawable;
 import org.telegram.ui.Components.AvatarDrawable;
 import org.telegram.ui.Components.BackupImageView;
-import org.telegram.ui.Components.CubicBezierInterpolator;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.MessageSeenCheckDrawable;
 import org.telegram.ui.Components.Reactions.ReactionsLayoutInBubble;
@@ -256,33 +252,8 @@ public class ReactedUserHolderView extends FrameLayout {
     }
 
     private float alphaInternal = 1f;
-    private ValueAnimator alphaAnimator;
-    public void animateAlpha(float alpha, boolean animated) {
-        if (alphaAnimator != null) {
-            alphaAnimator.cancel();
-            alphaAnimator = null;
-        }
-        if (animated) {
-            alphaAnimator = ValueAnimator.ofFloat(alphaInternal, alpha);
-            alphaAnimator.addUpdateListener(anm -> {
-                alphaInternal = (float) anm.getAnimatedValue();
-                invalidate();
-            });
-            alphaAnimator.addListener(new AnimatorListenerAdapter() {
-                @Override
-                public void onAnimationEnd(Animator animation) {
-                    alphaInternal = alpha;
-                    invalidate();
-                }
-            });
-            alphaAnimator.setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT);
-            alphaAnimator.setDuration(420);
-            alphaAnimator.start();
-        } else {
-            alphaInternal = alpha;
-            invalidate();
-        }
-    }
+    // LoogriGram: alphaAnimator deleted - only animateAlpha() used it.
+    // LoogriGram: animateAlpha() deleted - uncalled since the story viewer went.
 
     // LoogriGram: getAlphaInternal() deleted - unused since the story viewer went.
 

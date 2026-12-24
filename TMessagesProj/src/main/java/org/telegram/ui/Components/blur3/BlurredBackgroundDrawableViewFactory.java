@@ -22,10 +22,8 @@ public class BlurredBackgroundDrawableViewFactory {
         this.source = source;
     }
 
-    public BlurredBackgroundDrawableViewFactory(ViewPositionWatcher watcher, ViewGroup parent, BlurredBackgroundSource source) {
-        this(source);
-        setSourceRootView(watcher, parent);
-    }
+    // LoogriGram: the 3-argument BlurredBackgroundDrawableViewFactory constructor deleted -
+    // uncalled since the story viewer went.
 
     public void setSourceRootView(ViewPositionWatcher watcher, ViewGroup parent) {
         this.viewPositionWatcher = watcher;

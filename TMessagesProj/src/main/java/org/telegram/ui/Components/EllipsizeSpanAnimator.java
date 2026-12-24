@@ -117,9 +117,8 @@ public class EllipsizeSpanAnimator {
             this.alpha = 0;
         }
 
-        public TextAlphaSpan(int alpha) {
-            this.alpha = alpha;
-        }
+        // LoogriGram: the 1-argument TextAlphaSpan constructor deleted - uncalled since the gift
+        // sheet and gift data went.
 
         public void setAlpha(int alpha) {
             this.alpha = alpha;

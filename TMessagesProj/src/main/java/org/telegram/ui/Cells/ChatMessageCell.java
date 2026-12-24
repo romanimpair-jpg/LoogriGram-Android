@@ -26482,38 +26482,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         return photoImage.draw(canvas);
     }
 
-    public String getFilename() {
-        if (currentMessageObject == null)
-            return null;
-        if (currentMessageObject.type == MessageObject.TYPE_PHOTO) {
-            if (currentPhotoObject == null) {
-                return null;
-            }
-            return FileLoader.getAttachFileName(currentPhotoObject);
-        } else if (
-                currentMessageObject.type == MessageObject.TYPE_GIF ||
-                        documentAttachType == DOCUMENT_ATTACH_TYPE_ROUND ||
-                        documentAttachType == DOCUMENT_ATTACH_TYPE_VIDEO ||
-                        documentAttachType == DOCUMENT_ATTACH_TYPE_WALLPAPER ||
-                        currentMessageObject.type == MessageObject.TYPE_FILE ||
-                        documentAttachType == DOCUMENT_ATTACH_TYPE_AUDIO ||
-                        documentAttachType == DOCUMENT_ATTACH_TYPE_MUSIC
-        ) {
-            if (currentMessageObject.useCustomPhoto) {
-                return null;
-            }
-            if (currentMessageObject.attachPathExists && !TextUtils.isEmpty(currentMessageObject.messageOwner.attachPath)) {
-                return currentMessageObject.messageOwner.attachPath;
-            } else if (!currentMessageObject.isSendError() || documentAttachType == DOCUMENT_ATTACH_TYPE_AUDIO || documentAttachType == DOCUMENT_ATTACH_TYPE_MUSIC) {
-                return currentMessageObject.getFileName();
-            }
-        } else if (documentAttachType != DOCUMENT_ATTACH_TYPE_NONE) {
-            return FileLoader.getAttachFileName(documentAttach);
-        } else if (currentPhotoObject != null) {
-            return FileLoader.getAttachFileName(currentPhotoObject);
-        }
-        return null;
-    }
+    // LoogriGram: getFilename() deleted - uncalled since the download-speed promo went.
 
     private int layoutFactCheck(final int maxTextWidth) {
         MessageObject msg = getPrimaryMessageObject();

@@ -681,12 +681,8 @@ public class MessageObject {
         }
     }
 
-    public boolean isPremiumSticker() {
-        if (getMedia(messageOwner) != null && getMedia(messageOwner).nopremium) {
-            return false;
-        }
-        return isPremiumSticker(getDocument());
-    }
+    // LoogriGram: the no-argument isPremiumSticker() deleted - uncalled since message effects and
+    // the emoji animations went.
 
     public void copyStableParams(MessageObject old) {
         stableId = old.stableId;

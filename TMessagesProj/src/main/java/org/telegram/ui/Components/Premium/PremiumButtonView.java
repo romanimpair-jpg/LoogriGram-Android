@@ -353,9 +353,7 @@ public class PremiumButtonView extends FrameLayout implements Loadable {
         return buttonLayout.isEnabled();
     }
 
-    public void setButton(String text, View.OnClickListener clickListener) {
-        setButton(text, clickListener, false);
-    }
+    // LoogriGram: the 2-argument setButton() deleted - uncalled since setting an emoji status went.
 
     public void setButton(String text, View.OnClickListener clickListener, boolean animated) {
         if (!isButtonTextSet && animated) {

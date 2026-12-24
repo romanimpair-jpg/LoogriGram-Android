@@ -9,8 +9,6 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
-import android.graphics.PorterDuff;
-import android.graphics.PorterDuffColorFilter;
 import android.graphics.drawable.Drawable;
 import android.text.TextPaint;
 import android.text.TextUtils;
@@ -22,11 +20,9 @@ import android.view.animation.OvershootInterpolator;
 import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.LocaleController;
-import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.AnimatedFloat;
 import org.telegram.ui.Components.AnimatedTextView;
@@ -383,11 +379,7 @@ public class ButtonWithCounterView extends FrameLayout implements Loadable {
     private boolean withCounterIcon;
     private Drawable counterDrawable;
 
-    public void withCounterIcon() {
-        withCounterIcon = true;
-        counterDrawable = ContextCompat.getDrawable(getContext(), R.drawable.mini_boost_button).mutate();
-        counterDrawable.setColorFilter(new PorterDuffColorFilter(backgroundColor, PorterDuff.Mode.SRC_IN));
-    }
+    // LoogriGram: withCounterIcon() deleted - uncalled since boosts and giveaways went.
 
     public void setShowZero(boolean showZero) {
         this.showZero = showZero;

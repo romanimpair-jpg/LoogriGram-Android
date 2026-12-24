@@ -31,9 +31,8 @@ public class SearchField extends FrameLayout {
     private EditTextBoldCursor searchEditText;
     private final Theme.ResourcesProvider resourcesProvider;
 
-    public SearchField(Context context, boolean supportRtl, Theme.ResourcesProvider resourcesProvider) {
-        this(context, supportRtl, 14, resourcesProvider);
-    }
+    // LoogriGram: the 3-argument SearchField constructor deleted - uncalled since trending packs
+    // went.
     public SearchField(Context context, boolean supportRtl, float horizontalMargin, Theme.ResourcesProvider resourcesProvider) {
         super(context);
         this.resourcesProvider = resourcesProvider;

@@ -4670,12 +4670,7 @@ public class SharedMediaLayout extends FrameLayout implements NotificationCenter
         }
     }
 
-    public void disableScroll(boolean disable) {
-        if (disable) {
-            stopScroll(null);
-        }
-        disableScrolling = disable;
-    }
+    // LoogriGram: disableScroll() deleted - uncalled since profile stories went.
 
     public boolean closeActionMode() {
         return closeActionMode(true);
@@ -9138,9 +9133,7 @@ public class SharedMediaLayout extends FrameLayout implements NotificationCenter
         return Utilities.clamp(newColumnsCount, 9, 2);
     }
 
-    public Boolean zoomIn() {
-        return zoomIn(null, null);
-    }
+    // LoogriGram: the no-argument zoomIn() deleted - uncalled since profile stories went.
 
     public Boolean zoomIn(View mediaZoomInItem, View mediaZoomOutItem) {
         if (photoVideoChangeColumnsAnimation || mediaPages[0] == null) {

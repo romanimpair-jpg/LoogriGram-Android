@@ -21,9 +21,8 @@ public class HashtagActivity extends BaseFragment {
 
     private final String query;
 
-    public HashtagActivity(String query) {
-        this(query, null);
-    }
+    // LoogriGram: the 1-argument HashtagActivity constructor deleted - uncalled since the story
+    // viewer went.
     public HashtagActivity(String query, Theme.ResourcesProvider resourcesProvider) {
         super();
         setResourceProvider(resourcesProvider);

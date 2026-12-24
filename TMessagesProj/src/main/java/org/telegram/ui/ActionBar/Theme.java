@@ -28,7 +28,6 @@ import android.graphics.Color;
 import android.graphics.ColorFilter;
 import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
-import android.graphics.LinearGradient;
 import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -4549,20 +4548,8 @@ public class Theme {
         };
     }
 
-    public static ShapeDrawable createCircleDrawable(int size, int colorTop, int colorBottom) {
-        OvalShape ovalShape = new OvalShape();
-        ovalShape.resize(size, size);
-        ShapeDrawable defaultDrawable = new ShapeDrawable(ovalShape);
-        defaultDrawable.setIntrinsicWidth(size);
-        defaultDrawable.setIntrinsicHeight(size);
-        LinearGradient gradient = new LinearGradient(
-            0, 0, 0, size,
-            colorTop, colorBottom,
-            Shader.TileMode.CLAMP
-        );
-        defaultDrawable.getPaint().setShader(gradient);
-        return defaultDrawable;
-    }
+    // LoogriGram: the 3-argument createCircleDrawable() deleted - uncalled since Stars
+    // subscriptions went.
 
     public static CombinedDrawable createCircleDrawableWithIcon(int size, int iconRes) {
         return createCircleDrawableWithIcon(size, iconRes, 0);

@@ -3288,9 +3288,8 @@ public class AndroidUtilities {
     }
 
     private static Pattern linksPattern;
-    public static SpannableStringBuilder replaceLinks(String str, Theme.ResourcesProvider resourcesProvider) {
-        return replaceLinks(str, resourcesProvider, null);
-    }
+    // LoogriGram: the 2-argument replaceLinks() deleted - uncalled since the report sheet's
+    // sponsored mode went.
     public static SpannableStringBuilder replaceLinks(String str, Theme.ResourcesProvider resourcesProvider, Runnable onLinkClick) {
         if (linksPattern == null) {
             linksPattern = Pattern.compile("\\[(.+?)\\]\\((.+?)\\)");
@@ -4225,11 +4224,8 @@ public class AndroidUtilities {
         return openForView(f, message.getFileName(), mimeType, activity, resourcesProvider, restrict);
     }
 
-    public static boolean openForView(TLRPC.Document document, boolean forceCache, Activity activity) {
-        String fileName = FileLoader.getAttachFileName(document);
-        File f = FileLoader.getInstance(UserConfig.selectedAccount).getPathToAttach(document, true);
-        return openForView(f, fileName, document.mime_type, activity, null, false);
-    }
+    // LoogriGram: the 3-argument openForView() deleted - uncalled since the store-specific app
+    // modules went.
 
     public static SpannableStringBuilder formatSpannableSimple(CharSequence format, CharSequence... cs) {
         return formatSpannable(format, i -> "%s", cs);
@@ -6745,9 +6741,8 @@ public class AndroidUtilities {
         }
     }
 
-    public static void drawStroke(Canvas canvas, RectF rect, float radius) {
-        drawStroke(canvas, rect, radius, 1.0F);
-    }
+    // LoogriGram: the 3-argument drawStroke() deleted - uncalled since the gift sheet and gift data
+    // went.
     public static void drawStroke(Canvas canvas, RectF rect, float radius, float alpha) {
         if (alpha <= 0) return;
 

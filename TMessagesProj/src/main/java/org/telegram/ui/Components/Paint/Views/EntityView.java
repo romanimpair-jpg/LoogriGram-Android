@@ -1039,7 +1039,5 @@ public class EntityView extends FrameLayout {
         canvas.restore();
     }
 
-    public boolean hadMultitouch() {
-        return hadMultitouch;
-    }
+    // LoogriGram: hadMultitouch() deleted - uncalled since the story camera and editor went.
 }

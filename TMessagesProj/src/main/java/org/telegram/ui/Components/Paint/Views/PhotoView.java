@@ -122,33 +122,8 @@ public class PhotoView extends EntityView {
         updatePosition();
     }
 
-    public PhotoView(Context context, PointF position, float angle, float scale, Size baseSize, TLObject obj) {
-        super(context, position);
-        setRotation(angle);
-        setScale(scale);
-
-        this.object = obj;
-        this.baseSize = baseSize;
-
-        containerView = new FrameLayoutDrawer(context);
-        addView(containerView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
-
-        mirrorT = new AnimatedFloat(containerView, 0, 500, CubicBezierInterpolator.EASE_OUT_QUINT);
-        segmentedT = new AnimatedFloat(containerView, 0, 350, CubicBezierInterpolator.EASE_OUT_QUINT);
-
-//        centerImage.setAspectFit(true);
-//        centerImage.setInvalidateAll(true);
-//        centerImage.setParentView(containerView);
-//        centerImage.setRoundRadius(dp(12));
-//
-//        if (object instanceof TLRPC.Photo) {
-//            TLRPC.Photo photo = (TLRPC.Photo) object;
-//            TLRPC.PhotoSize photoSize = FileLoader.getClosestPhotoSizeWithSize(photo.sizes, 1000);
-//            TLRPC.PhotoSize thumbPhotoSize = FileLoader.getClosestPhotoSizeWithSize(photo.sizes, 90);
-//            centerImage.setImage(ImageLocation.getForPhoto(photoSize, photo), getImageFilter(), ImageLocation.getForPhoto(thumbPhotoSize, photo), getImageFilter(), (String) null, null, 1);
-//        }
-        updatePosition();
-    }
+    // LoogriGram: the 6-argument PhotoView constructor deleted - uncalled since the story camera
+    // and editor went.
 
     private String getImageFilter() {
         final int side = Math.round(Math.min(AndroidUtilities.displaySize.x, AndroidUtilities.displaySize.y) * .8f / AndroidUtilities.density);
@@ -629,9 +604,5 @@ public class PhotoView extends EntityView {
         return bitmap.getHeight();
     }
 
-    public void drawContent(Canvas canvas) {
-        if (bitmap == null) return;
-        bitmapPaint.setAlpha((int) (0xFF));
-        canvas.drawBitmap(bitmap, 0, 0, bitmapPaint);
-    }
+    // LoogriGram: drawContent() deleted - uncalled since the story camera and editor went.
 }

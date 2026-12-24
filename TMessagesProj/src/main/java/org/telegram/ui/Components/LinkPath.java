@@ -45,10 +45,8 @@ public class LinkPath extends CornerPath {
         return roundedEffect;
     }
 
-    public LinkPath() {
-        super();
-        useCornerPathImplementation = false;
-    }
+    // LoogriGram: the no-argument LinkPath constructor deleted - uncalled since paid messages'
+    // Stars went.
 
     public LinkPath(boolean roundRect) {
         super();

@@ -29,9 +29,8 @@ public class TextCheckBoxCell extends FrameLayout {
     private CheckBoxSquare checkBox;
     private boolean needDivider;
 
-    public TextCheckBoxCell(Context context) {
-        this(context, false, false);
-    }
+    // LoogriGram: the 1-argument TextCheckBoxCell constructor deleted - uncalled since contacts
+    // went.
 
     public TextCheckBoxCell(Context context, boolean dialog, boolean revereLayout) {
         super(context);

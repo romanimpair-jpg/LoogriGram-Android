@@ -137,19 +137,7 @@ public class PhotoUtilities {
         }
     }
 
-    public static void applyPhotoToUser(TLRPC.PhotoSize smallSize, TLRPC.PhotoSize bigSize, boolean hasVideo, TLRPC.User user, boolean personal) {
-        user.flags |= 32;
-        user.photo = new TLRPC.TL_userProfilePhoto();
-        user.photo.personal = personal;
-        user.photo.photo_id = 0;
-        user.photo.has_video = hasVideo;
-        if (smallSize != null) {
-            user.photo.photo_small = smallSize.location;
-        }
-        if (bigSize != null) {
-            user.photo.photo_big = bigSize.location;
-        }
-    }
+    // LoogriGram: the 5-argument applyPhotoToUser() deleted - uncalled since contacts went.
 
     public static void showAvatartConstructorForUpdateUserPhoto(ChatActivity chatActivity, TLRPC.VideoSize emojiMarkup) {
         ImageUpdater imageUpdater = new ImageUpdater(true, ImageUpdater.FOR_TYPE_USER, true);

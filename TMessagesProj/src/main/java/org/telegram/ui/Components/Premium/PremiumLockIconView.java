@@ -29,9 +29,8 @@ public class PremiumLockIconView extends ImageView {
     private Theme.ResourcesProvider resourcesProvider;
     boolean attachedToWindow;
 
-    public PremiumLockIconView(Context context, int type) {
-        this(context, type, null);
-    }
+    // LoogriGram: the 2-argument PremiumLockIconView constructor deleted - uncalled since the
+    // message effects' padlock went.
 
     public PremiumLockIconView(Context context, int type, Theme.ResourcesProvider resourcesProvider) {
         super(context);

@@ -116,11 +116,8 @@ public class PinchToZoomHelper {
         this.isSimple = false;
     }
 
-    public PinchToZoomHelper() {
-        this.parentView = null;
-        this.fragmentView = null;
-        this.isSimple = true;
-    }
+    // LoogriGram: the no-argument PinchToZoomHelper constructor deleted - uncalled since the story
+    // viewer went.
 
     public void startZoom(View child, ImageReceiver image, View textureViewContainer, View textureView, MessageObject messageObject, int spoilerEffect2AttachIndex) {
         this.child = child;

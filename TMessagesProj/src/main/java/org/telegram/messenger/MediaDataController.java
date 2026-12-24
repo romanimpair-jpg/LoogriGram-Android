@@ -646,14 +646,7 @@ public class MediaDataController extends BaseController {
         getFileLoader().loadFile(location, null, null, priority, FileLoader.PRELOAD_CACHE_TYPE);
     }
 
-    public void preloadImage(ImageReceiver imageReceiver, ImageLocation location, String filter) {
-        if (!LiteMode.isEnabled(LiteMode.FLAG_ANIMATED_EMOJI_REACTIONS)) {
-            return;
-        }
-        imageReceiver.setUniqKeyPrefix("preload");
-        imageReceiver.setFileLoadingPriority(FileLoader.PRIORITY_LOW);
-        imageReceiver.setImage(location, filter, null, null, 0, FileLoader.PRELOAD_CACHE_TYPE);
-    }
+    // LoogriGram: the 3-argument preloadImage() deleted - uncalled since the reaction burst went.
 
     private void putReactionsToCache(List<TLRPC.TL_availableReaction> reactions, int hash, int date) {
         ArrayList<TLRPC.TL_availableReaction> reactionsFinal = reactions != null ? new ArrayList<>(reactions) : null;
@@ -7852,10 +7845,8 @@ public class MediaDataController extends BaseController {
         public KeywordResult() {
         }
 
-        public KeywordResult(String emoji, String keyword) {
-            this.emoji = emoji;
-            this.keyword = keyword;
-        }
+        // LoogriGram: the 2-argument KeywordResult constructor deleted - uncalled since emoji
+        // suggestions went.
 
         public String emoji;
         public String keyword;

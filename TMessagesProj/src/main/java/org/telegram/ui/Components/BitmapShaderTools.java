@@ -16,19 +16,15 @@ public class BitmapShaderTools {
     final Canvas canvas;
     final Bitmap bitmap;
 
-    private final static int INTERNAL_WIDTH = 30;
-    private final static int INTERNAL_HEIGHT = 40;
+    // LoogriGram: INTERNAL_WIDTH and INTERNAL_HEIGHT deleted - only the no-argument constructor
+    // used them.
 
     final RectF bounds = new RectF();
     final Shader shader;
     final Matrix matrix = new Matrix();
 
-    public BitmapShaderTools() {
-        bitmap = Bitmap.createBitmap(INTERNAL_WIDTH, INTERNAL_HEIGHT, Bitmap.Config.ARGB_8888);
-        canvas = new Canvas(bitmap);
-        paint.setShader(shader = new BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
-        updateBounds();
-    }
+    // LoogriGram: the no-argument BitmapShaderTools constructor deleted - uncalled since the story
+    // viewer went.
 
     public BitmapShaderTools(int width, int height) {
         bitmap = Bitmap.createBitmap(Math.max(1, width), Math.max(1, height), Bitmap.Config.ARGB_8888);

@@ -292,19 +292,7 @@ public final class RLottieNative {
     // Static helpers — file inspection without creating an instance
     // -------------------------------------------------------------------------
 
-    /**
-     * Returns the total frame count of a file without keeping it open.
-     * Safe to call on any thread; does not produce an instance.
-     */
-    public static long getFramesCount(String src, String json) {
-        final RLottieNative rLottieNative = createFromFile(src, json, 0, 0, false, null, false, 0);
-        if (rLottieNative != null) {
-            final int framesCount = rLottieNative.getFrameCount();
-            rLottieNative.recycle();
-            return framesCount;
-        }
-        return 0;
-    }
+    // LoogriGram: getFramesCount() deleted - uncalled since story posting went.
 
     /**
      * Returns the animation duration in seconds without keeping the file open.

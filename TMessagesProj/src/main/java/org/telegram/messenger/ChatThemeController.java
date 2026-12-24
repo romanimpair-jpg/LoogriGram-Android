@@ -231,9 +231,8 @@ public class ChatThemeController extends BaseController {
         setDialogTheme(dialogId, themeKey, theme, sendRequest);
     }
 
-    public void setDialogTheme(final long dialogId, final @Nullable ThemeKey themeKey) {
-        setDialogTheme(dialogId, themeKey, null, true);
-    }
+    // LoogriGram: the 2-argument setDialogTheme() deleted - uncalled since collectible chat themes
+    // went.
 
     private void setDialogTheme(final long dialogId, final @Nullable ThemeKey themeKey, final @Nullable TLRPC.ChatTheme theme, final boolean sendRequest) {
         ThemeKey oldKey = dialogEmoticonsMap.get(dialogId);

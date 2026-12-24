@@ -150,40 +150,10 @@ public class UItem extends AdapterWithDiffUtils.Item {
 
     // LoogriGram: asBlackHeader() deleted - unused since channel earnings went.
 
-    public static UItem asTopView(CharSequence title, CharSequence subtitle, String setName, String emoji) {
-        UItem i = new UItem(UniversalAdapter.VIEW_TYPE_TOPVIEW, false);
-        i.text = title;
-        i.animatedText = subtitle;
-        i.subtext = setName;
-        i.textValue = emoji;
-        return i;
-    }
-
-    public static UItem asTopView(CharSequence title, CharSequence subtitle, int emojiSize, String setName, String emoji) {
-        UItem i = new UItem(UniversalAdapter.VIEW_TYPE_TOPVIEW, false);
-        i.text = title;
-        i.animatedText = subtitle;
-        i.subtext = setName;
-        i.textValue = emoji;
-        i.intValue = emojiSize;
-        return i;
-    }
-
-    public static UItem asTopView(CharSequence text, String setName, String emoji) {
-        UItem i = new UItem(UniversalAdapter.VIEW_TYPE_TOPVIEW, false);
-        i.text = text;
-        i.subtext = setName;
-        i.textValue = emoji;
-        return i;
-    }
-
-    public static UItem asTopView(CharSequence title, CharSequence text, int lottieResId) {
-        UItem i = new UItem(UniversalAdapter.VIEW_TYPE_TOPVIEW, false);
-        i.text = title;
-        i.animatedText = text;
-        i.iconResId = lottieResId;
-        return i;
-    }
+    // LoogriGram: the 4-argument asTopView() deleted - uncalled since Business quick replies went.
+    // LoogriGram: the 5-argument asTopView() deleted - uncalled since Business chatbots went.
+    // LoogriGram: the 3-argument asTopView() deleted - uncalled since the Business hours, location
+    // and intro editors went.
 
     public static UItem asTopView(CharSequence text, int lottieResId) {
         UItem i = new UItem(UniversalAdapter.VIEW_TYPE_TOPVIEW, false);
@@ -728,12 +698,7 @@ public class UItem extends AdapterWithDiffUtils.Item {
             }
         }
 
-        protected V getCached() {
-            if (cache != null && !cache.isEmpty()) {
-                return cache.remove(0);
-            }
-            return null;
-        }
+        // LoogriGram: getCached() deleted - uncalled since the Stars and TON wallet went.
 
         public V createView(Context context, RecyclerListView listView, int currentAccount, int classGuid, Theme.ResourcesProvider resourcesProvider) {
             return null;

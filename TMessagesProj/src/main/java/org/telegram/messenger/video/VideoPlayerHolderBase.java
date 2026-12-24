@@ -183,9 +183,8 @@ public class VideoPlayerHolderBase {
     }
 
     private boolean allowMultipleInstances;
-    public void allowMultipleInstances(boolean allow) {
-        this.allowMultipleInstances = allow;
-    }
+    // LoogriGram: allowMultipleInstances() deleted - uncalled since the story camera and editor
+    // went.
 
     private volatile int triesCount = 3;
 

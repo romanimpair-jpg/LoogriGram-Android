@@ -19,8 +19,6 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 
 import org.telegram.messenger.AndroidUtilities;
-import org.telegram.messenger.LocaleController;
-import org.telegram.messenger.R;
 import org.telegram.ui.Components.AnimatedFloat;
 import org.telegram.ui.Components.ButtonBounce;
 import org.telegram.ui.Components.CubicBezierInterpolator;
@@ -50,9 +48,8 @@ public class DownloadButton {
         private StaticLayout doneLayout;
         private float doneLayoutWidth, doneLayoutLeft;
 
-        public PreparingVideoToast(Context context) {
-            this(context, LocaleController.getString(R.string.PreparingVideo));
-        }
+        // LoogriGram: the 1-argument PreparingVideoToast constructor deleted - uncalled since the
+        // story camera and editor went.
 
         public PreparingVideoToast(Context context, String text) {
             super(context);

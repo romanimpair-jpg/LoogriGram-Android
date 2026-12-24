@@ -4858,20 +4858,8 @@ public class EmojiView extends FrameLayout implements
         }
     }
 
-    public void addRecentSticker(TLRPC.Document document) {
-        if (document == null) {
-            return;
-        }
-        MediaDataController.getInstance(currentAccount).addRecentSticker(MediaDataController.TYPE_IMAGE, null, document, (int) (System.currentTimeMillis() / 1000), false);
-        boolean wasEmpty = recentStickers.isEmpty();
-        recentStickers = MediaDataController.getInstance(currentAccount).getRecentStickers(MediaDataController.TYPE_IMAGE, true);
-        if (stickersGridAdapter != null) {
-            stickersGridAdapter.notifyDataSetChanged();
-        }
-        if (wasEmpty) {
-            updateStickerTabs(false);
-        }
-    }
+    // LoogriGram: addRecentSticker() deleted - only ChatActivityEnterView.addStickerToRecent()
+    // called it.
 
     public void addRecentGif(TLRPC.Document document) {
         if (document == null) {

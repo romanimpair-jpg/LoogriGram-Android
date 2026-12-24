@@ -116,9 +116,8 @@ public class SelectAudioAlert extends BottomSheetWithRecyclerListView implements
 
     private final IBlur3Capture iBlur3Capture;
 
-    public SelectAudioAlert(Context context, Utilities.Callback<MessageObject> onAudioSelected, Theme.ResourcesProvider resourcesProvider) {
-        this(context, false, null, onAudioSelected, resourcesProvider);
-    }
+    // LoogriGram: the 3-argument SelectAudioAlert constructor deleted - uncalled since the story
+    // camera and editor went.
 
     public SelectAudioAlert(Context context, boolean local, SelectAudioAlert parentAlert, Utilities.Callback<MessageObject> onAudioSelected, Theme.ResourcesProvider resourcesProvider) {
         super(context, null, true, false, false, ActionBarType.SLIDING, resourcesProvider);

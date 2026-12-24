@@ -90,9 +90,8 @@ public class ItemOptions {
     public static ItemOptions makeOptions(@NonNull BaseFragment fragment, @NonNull View scrimView, boolean swipeback, boolean withoutScrollView) {
         return new ItemOptions(fragment, scrimView, swipeback, !withoutScrollView, false);
     }
-    public static ItemOptions makeOptions(@NonNull BaseFragment fragment, @NonNull View scrimView, boolean swipeback, boolean withoutScrollView, boolean shownFromBottom) {
-        return new ItemOptions(fragment, scrimView, swipeback, !withoutScrollView, shownFromBottom);
-    }
+    // LoogriGram: the 5-argument makeOptions() deleted - uncalled since the buy-a-collectible tab
+    // went.
 
     public static ItemOptions makeOptions(@NonNull ViewGroup container, @NonNull View scrimView) {
         return makeOptions(container, null, scrimView);
@@ -104,9 +103,8 @@ public class ItemOptions {
     public static ItemOptions makeOptions(@NonNull ViewGroup container, @Nullable Theme.ResourcesProvider resourcesProvider, @NonNull View scrimView, boolean swipeback) {
         return new ItemOptions(container, resourcesProvider, scrimView, swipeback, false);
     }
-    public static ItemOptions makeOptions(@NonNull ViewGroup container, @Nullable Theme.ResourcesProvider resourcesProvider, @NonNull View scrimView, boolean swipeback, boolean shownFromBottom) {
-        return new ItemOptions(container, resourcesProvider, scrimView, swipeback, shownFromBottom);
-    }
+    // LoogriGram: the 5-argument makeOptions() deleted - uncalled since the buy-a-collectible tab
+    // went.
     public static ItemOptions makeOptions(@NonNull ViewGroup container, @Nullable Theme.ResourcesProvider resourcesProvider, @NonNull View scrimView, boolean swipeback, boolean shownFromBottom, boolean useScrollView) {
         return new ItemOptions(container, resourcesProvider, scrimView, swipeback, shownFromBottom, useScrollView);
     }
@@ -304,10 +302,7 @@ public class ItemOptions {
         return this;
     }
 
-    public ItemOptions ignoreX() {
-        ignoreX = true;
-        return this;
-    }
+    // LoogriGram: ignoreX() deleted - uncalled since the story viewer went.
 
     public ItemOptions addIf(boolean condition, int iconResId, CharSequence text, boolean isRed, Runnable onClickListener) {
         if (!condition) {
@@ -484,26 +479,8 @@ public class ItemOptions {
         return this;
     }
 
-    public ActionBarMenuSubItem addChecked() {
-
-        final int textColorKey = Theme.key_actionBarDefaultSubmenuItem;
-        final int iconColorKey = Theme.key_actionBarDefaultSubmenuItemIcon;
-
-        ActionBarMenuSubItem subItem = new ActionBarMenuSubItem(context, true, false, false, resourcesProvider);
-        subItem.setPadding(dp(18), 0, dp(18), 0);
-
-        subItem.setColors(textColor != null ? textColor : Theme.getColor(textColorKey, resourcesProvider), iconColor != null ? iconColor : Theme.getColor(iconColorKey, resourcesProvider));
-        subItem.setSelectorColor(selectorColor != null ? selectorColor : Theme.multAlpha(Theme.getColor(textColorKey, resourcesProvider), .12f));
-
-        if (minWidthDp > 0) {
-            subItem.setMinimumWidth(dp(minWidthDp));
-            addView(subItem, LayoutHelper.createLinear(minWidthDp, LayoutHelper.WRAP_CONTENT));
-        } else {
-            addView(subItem, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
-        }
-
-        return subItem;
-    }
+    // LoogriGram: the no-argument addChecked() deleted - uncalled since the profile's Gifts tab
+    // went.
 
     public boolean dismissWithButtons = true;
     public ItemOptions setDismissWithButtons(boolean enable) {
@@ -862,26 +839,17 @@ public class ItemOptions {
     }
 
     private boolean allowMoveScrim;
-    public ItemOptions allowMoveScrim() {
-        this.allowMoveScrim = true;
-        return this;
-    }
+    // LoogriGram: allowMoveScrim() deleted - uncalled since the profile's Gifts tab went.
 
     private int allowMoveScrimGravity;
-    public ItemOptions allowMoveScrimGravity(int gravity) {
-        this.allowMoveScrimGravity = gravity;
-        return this;
-    }
+    // LoogriGram: allowMoveScrimGravity() deleted - uncalled since profile stories went.
 
     private int animateToWidth;
     private int animateToHeight;
     // LoogriGram: animateToSize() deleted - unused since the profile's Gifts tab went.
 
     private boolean hideScrimUnder;
-    public ItemOptions hideScrimUnder() {
-        hideScrimUnder = true;
-        return this;
-    }
+    // LoogriGram: hideScrimUnder() deleted - uncalled since the profile's Gifts tab went.
 
     public ItemOptions setGravity(int gravity) {
         this.gravity = gravity;
@@ -902,10 +870,7 @@ public class ItemOptions {
     // editor, which is deleted, as on desktop.
 
     public boolean needsFocus;
-    public ItemOptions needsFocus() {
-        this.needsFocus = true;
-        return this;
-    }
+    // LoogriGram: needsFocus() deleted - uncalled since the buy-a-collectible tab went.
 
     private int minWidthDp;
     private int fixedWidthDp;
@@ -935,10 +900,7 @@ public class ItemOptions {
     }
 
     private boolean allowCenter;
-    public ItemOptions allowCenter(boolean allow) {
-        allowCenter = allow;
-        return this;
-    }
+    // LoogriGram: allowCenter() deleted - uncalled since the story camera and editor went.
 
     private boolean forceBottom;
     public ItemOptions forceBottom(boolean force) {

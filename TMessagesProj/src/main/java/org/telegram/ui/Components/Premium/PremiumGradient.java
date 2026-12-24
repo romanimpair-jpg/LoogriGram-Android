@@ -73,9 +73,8 @@ public class PremiumGradient {
 
         public float x1 = 0f, y1 = 1f, x2 = 1.5f, y2 = 0f;
 
-        public PremiumGradientTools(int colorKey1, int colorKey2, int colorKey3) {
-            this(colorKey1, colorKey2, colorKey3, -1, -1);
-        }
+        // LoogriGram: the 3-argument PremiumGradientTools constructor deleted - uncalled since
+        // emoji statuses stopped being drawn.
 
         public PremiumGradientTools(int colorKey1, int colorKey2, int colorKey3, int colorKey4) {
             this(colorKey1, colorKey2, colorKey3, colorKey4, -1);

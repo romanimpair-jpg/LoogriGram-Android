@@ -210,11 +210,7 @@ public class Bulletin {
         }
     }
 
-    public static void hideVisible(ViewGroup container) {
-        if (visibleBulletin != null && visibleBulletin.containerLayout == container) {
-            visibleBulletin.hide();
-        }
-    }
+    // LoogriGram: the 1-argument hideVisible() deleted - uncalled since the story viewer went.
 
     public Bulletin setDuration(int duration) {
         this.duration = duration;
@@ -241,16 +237,11 @@ public class Bulletin {
     }
 
     private boolean skipShowAnimation;
-    public Bulletin skipShowAnimation() {
-        skipShowAnimation = true;
-        return this;
-    }
+    // LoogriGram: skipShowAnimation() deleted - uncalled since the setup hints over the chat list
+    // went.
 
     private boolean ignoreDetach;
-    public Bulletin ignoreDetach() {
-        ignoreDetach = true;
-        return this;
-    }
+    // LoogriGram: ignoreDetach() deleted - uncalled since the gift sheet and gift data went.
 
     public Bulletin wrapContent() {
         if (layout.getLayoutParams() instanceof FrameLayout.LayoutParams) {

@@ -446,11 +446,8 @@ public class ImageLoader {
             imageSize = size;
         }
 
-        public HttpImageTask(CacheImage cacheImage, int size, String url) {
-            this.cacheImage = cacheImage;
-            imageSize = size;
-            overrideUrl = url;
-        }
+        // LoogriGram: the 3-argument HttpImageTask constructor deleted - uncalled since the iTunes
+        // cover lookup went.
 
         private void reportProgress(long uploadedSize, long totalSize) {
             long currentTime = SystemClock.elapsedRealtime();

@@ -107,9 +107,8 @@ public class PreviewView {
         return bg.themedWallpaper != null ? bg.themedWallpaper : bg.wallpaper;
     }
 
-    public static Drawable getBackgroundDrawableFromTheme(int currentAccount, String emoticon, boolean isDark) {
-        return getBackgroundDrawableFromTheme(currentAccount, emoticon, isDark, false);
-    }
+    // LoogriGram: the 3-argument getBackgroundDrawableFromTheme() deleted - uncalled since story
+    // posting went.
 
     public static Drawable getBackgroundDrawableFromTheme(int currentAccount, String emoticon, boolean isDark, boolean preview) {
         EmojiThemes theme = ChatThemeController.getInstance(currentAccount).getTheme(ThemeKey.ofEmoticon(emoticon));

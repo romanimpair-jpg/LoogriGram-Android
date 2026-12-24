@@ -1203,16 +1203,7 @@ public class CameraScanActivity extends BaseFragment {
         PointF[] cornerPoints;
     }
 
-    private static PointF[] toPointF(Point[] points, int w, int h) {
-        PointF[] out = new PointF[points.length];
-        for (int i = 0; i < points.length; ++i) {
-            out[i] = new PointF(
-                points[i].x / (float) w,
-                points[i].y / (float) h
-            );
-        }
-        return out;
-    }
+    // LoogriGram: toPointF() deleted - uncalled since Mobile Vision went.
 
     private QrResult tryReadQr(byte[] data, Size size, int x, int y, int side, Bitmap bitmap) {
         try {

@@ -1738,10 +1738,7 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
             return this;
         }
 
-        public Builder aboveMessageView(View view) {
-            alertDialog.aboveMessageView = view;
-            return this;
-        }
+        // LoogriGram: aboveMessageView() deleted - uncalled since boosts and giveaways went.
 
         // LoogriGram: addBottomView() deleted - unused since boosts and giveaways went.
 

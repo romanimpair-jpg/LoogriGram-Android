@@ -964,12 +964,5 @@ public class SharedPhotoVideoCell2 extends FrameLayout {
 
     private boolean reordering;
     private final AnimatedFloat animatedReordering = new AnimatedFloat(this, 0, 320, CubicBezierInterpolator.EASE_OUT_QUINT);
-    public void setReordering(boolean reordering, boolean animated) {
-        if (this.reordering == reordering) return;
-        this.reordering = reordering;
-        if (!animated) {
-            animatedReordering.force(reordering);
-        }
-        invalidate();
-    }
+    // LoogriGram: setReordering() deleted - uncalled since the profile's Gifts tab went.
 }

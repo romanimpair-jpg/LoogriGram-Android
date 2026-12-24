@@ -125,9 +125,8 @@ public class TextStyleSpan extends MetricAffectingSpan {
         this(run, 0, 0);
     }
 
-    public TextStyleSpan(TextStyleRun run, int size) {
-        this(run, size, 0);
-    }
+    // LoogriGram: the 2-argument TextStyleSpan constructor deleted - uncalled since the article
+    // editor went.
 
     public TextStyleSpan(TextStyleRun run, int size, int textColor) {
         style = run;
