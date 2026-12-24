@@ -2655,46 +2655,17 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
                         showLayout(restrictedLayout = new ChatAttachRestrictedLayout(1, this, getContext(), resourcesProvider));
                     }
                     showLayout(photoLayout);
-                } else if (num == 3) {
-                    if (Build.VERSION.SDK_INT >= 33) {
-                        if (activity.checkSelfPermission(Manifest.permission.READ_MEDIA_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-                            activity.requestPermissions(new String[]{Manifest.permission.READ_MEDIA_AUDIO}, BasePermissionsActivity.REQUEST_CODE_EXTERNAL_STORAGE);
-                            return;
-                        }
-                    } else if (Build.VERSION.SDK_INT >= 23 && activity.checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
-                        AndroidUtilities.findActivity(getContext()).requestPermissions(new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, BasePermissionsActivity.REQUEST_CODE_EXTERNAL_STORAGE);
+                } else if (num == 3 || num == 4 || num == 6 || num == LAYOUT_TYPE_STICKERS || num == LAYOUT_TYPE_EMOJI) {
+                    // LoogriGram: moved into openTypeLayout, which a poll answer's
+                    // attachment also opens at (openPollStartLayout).
+                    if (!openTypeLayout(activity, num)) {
                         return;
                     }
-                    openAudioLayout(true);
-                } else if (num == 4) {
-                    if (Build.VERSION.SDK_INT >= 33) {
-                        if (activity.checkSelfPermission(Manifest.permission.READ_MEDIA_IMAGES) != PackageManager.PERMISSION_GRANTED ||
-                                activity.checkSelfPermission(Manifest.permission.READ_MEDIA_VIDEO) != PackageManager.PERMISSION_GRANTED) {
-                            activity.requestPermissions(new String[]{Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO}, BasePermissionsActivity.REQUEST_CODE_EXTERNAL_STORAGE);
-                            return;
-                        }
-                    } else if (Build.VERSION.SDK_INT >= 23 && activity.checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
-                        AndroidUtilities.findActivity(getContext()).requestPermissions(new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, BasePermissionsActivity.REQUEST_CODE_EXTERNAL_STORAGE);
-                        return;
-                    }
-                    openDocumentsLayout(true);
                 // LoogriGram: attach item 5 was Contact - a browser for the
                 // phone's address book, asking for READ_CONTACTS the first time
                 // it was opened. It had no other source of people, so it is gone
                 // with the address book. A contact card received in a chat can
                 // still be viewed and forwarded.
-                } else if (num == 6) {
-                    // LoogriGram: in a chat Location opens the chooser - current location,
-                    // live location, the maps apps in time and LoogriGram's own map (the
-                    // user, 2026-12-13); for a poll answer it picks the point on the map
-                    // right here, as upstream did.
-                    if (isPollAttach) {
-                        openLocationLayout();
-                    } else if (baseFragment instanceof ChatActivity) {
-                        final ChatActivity chatActivity = (ChatActivity) baseFragment;
-                        dismiss(true);
-                        LoogriGramLocationChooser.show(chatActivity);
-                    }
                 } else if (num == LAYOUT_TYPE_POLL) {
                     if (!pollsEnabled) {
                         restrictedLayout = new ChatAttachRestrictedLayout(9, this, getContext(), resourcesProvider);
@@ -2702,18 +2673,6 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
                     } else {
                         showPollLayout(true, null);
                     }
-                } else if (num == LAYOUT_TYPE_STICKERS) {
-                    if (stickersLayout == null) {
-                        layouts[8] = stickersLayout = new ChatAttachAlertEmojiLayout(this, getContext(), resourcesProvider, true);
-                        stickersLayout.setDelegate(emojiViewDelegate);
-                    }
-                    showLayout(stickersLayout);
-                } else if (num == LAYOUT_TYPE_EMOJI) {
-                    if (emojiLayout == null) {
-                        layouts[9] = emojiLayout = new ChatAttachAlertEmojiLayout(this, getContext(), resourcesProvider, false);
-                        emojiLayout.setDelegate(emojiViewDelegate);
-                    }
-                    showLayout(emojiLayout);
                 } else if (view.getTag() instanceof Integer) {
                     delegate.didPressedButton((Integer) view.getTag(), true, true, 0, 0, isCaptionAbove(), false);
                 }
@@ -6194,6 +6153,81 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
 
     public void setLocationActivityDelegate(ChatAttachAlertLocationLayout.LocationActivityDelegate locationActivityDelegate) {
         this.locationActivityDelegate = locationActivityDelegate;
+    }
+
+    // LoogriGram: the type buttons' layouts, out of the buttons' click listener
+    // (upstream's code, unchanged) so that openPollStartLayout can open them too;
+    // false when it asked for a permission instead.
+    private boolean openTypeLayout(Activity activity, int num) {
+        if (num == 3) {
+            if (Build.VERSION.SDK_INT >= 33) {
+                if (activity.checkSelfPermission(Manifest.permission.READ_MEDIA_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                    activity.requestPermissions(new String[]{Manifest.permission.READ_MEDIA_AUDIO}, BasePermissionsActivity.REQUEST_CODE_EXTERNAL_STORAGE);
+                    return false;
+                }
+            } else if (Build.VERSION.SDK_INT >= 23 && activity.checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+                AndroidUtilities.findActivity(getContext()).requestPermissions(new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, BasePermissionsActivity.REQUEST_CODE_EXTERNAL_STORAGE);
+                return false;
+            }
+            openAudioLayout(true);
+        } else if (num == 4) {
+            if (Build.VERSION.SDK_INT >= 33) {
+                if (activity.checkSelfPermission(Manifest.permission.READ_MEDIA_IMAGES) != PackageManager.PERMISSION_GRANTED ||
+                        activity.checkSelfPermission(Manifest.permission.READ_MEDIA_VIDEO) != PackageManager.PERMISSION_GRANTED) {
+                    activity.requestPermissions(new String[]{Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO}, BasePermissionsActivity.REQUEST_CODE_EXTERNAL_STORAGE);
+                    return false;
+                }
+            } else if (Build.VERSION.SDK_INT >= 23 && activity.checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+                AndroidUtilities.findActivity(getContext()).requestPermissions(new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, BasePermissionsActivity.REQUEST_CODE_EXTERNAL_STORAGE);
+                return false;
+            }
+            openDocumentsLayout(true);
+        } else if (num == 6) {
+            // LoogriGram: in a chat Location opens the chooser - current location,
+            // live location, the maps apps in time and LoogriGram's own map (the
+            // user, 2026-12-13); for a poll answer it picks the point on the map
+            // right here, as upstream did.
+            if (isPollAttach) {
+                openLocationLayout();
+            } else if (baseFragment instanceof ChatActivity) {
+                final ChatActivity chatActivity = (ChatActivity) baseFragment;
+                dismiss(true);
+                LoogriGramLocationChooser.show(chatActivity);
+            }
+        } else if (num == LAYOUT_TYPE_STICKERS) {
+            if (stickersLayout == null) {
+                layouts[8] = stickersLayout = new ChatAttachAlertEmojiLayout(this, getContext(), resourcesProvider, true);
+                stickersLayout.setDelegate(emojiViewDelegate);
+            }
+            showLayout(stickersLayout);
+        } else if (num == LAYOUT_TYPE_EMOJI) {
+            if (emojiLayout == null) {
+                layouts[9] = emojiLayout = new ChatAttachAlertEmojiLayout(this, getContext(), resourcesProvider, false);
+                emojiLayout.setDelegate(emojiViewDelegate);
+            }
+            showLayout(emojiLayout);
+        }
+        return true;
+    }
+
+    // LoogriGram: a poll attachment edited again opens at the tab it came from.
+    // openPollAttachMenu has always been given that tab and upstream never used
+    // it; called between init() and show(), as upstream's article editor called
+    // openAttachLayoutForType (deleted with that editor). Photos is init()'s
+    // own start; a link has no tab of its own (its button asks for the address),
+    // and a type the menu does not offer starts at Photos too.
+    public void openPollStartLayout(int layoutType) {
+        if (!isPollAttach || layoutType == LAYOUT_TYPE_PHOTO || layoutType == LAYOUT_TYPE_LINK) {
+            return;
+        }
+        if (pollAllowedLayouts != 0 && !BitwiseUtils.hasFlag(pollAllowedLayouts, 1 << layoutType)) {
+            return;
+        }
+        final Activity activity = baseFragment != null ? baseFragment.getParentActivity() : null;
+        if (activity == null) {
+            return;
+        }
+        openTypeLayout(activity, layoutType);
     }
 
     private void openLocationLayout() {

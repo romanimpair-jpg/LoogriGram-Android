@@ -2247,6 +2247,8 @@ public class ChatAttachAlertPollLayout extends ChatAttachAlert.AttachAlertLayout
             chatAttachAlert.dismiss(true);
         });
         chatAttachAlert.init();
+        // LoogriGram: open at the tab the attachment came from; upstream ignored layoutToShow.
+        chatAttachAlert.openPollStartLayout(layoutToShow);
         chatAttachAlert.setFocusable(true);
         // chatAttachAlert.parentThemeDelegate = resourcesProvider;
 
