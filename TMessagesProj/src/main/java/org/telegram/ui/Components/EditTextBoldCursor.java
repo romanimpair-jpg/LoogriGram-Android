@@ -221,27 +221,7 @@ public class EditTextBoldCursor extends EditTextEffects {
         init();
     }
 
-    public void useAnimatedTextDrawable() {
-        hintAnimatedDrawable = new AnimatedTextView.AnimatedTextDrawable() {
-            @Override
-            public void invalidateSelf() {
-                invalidate();
-            }
-        };
-        hintAnimatedDrawable.setEllipsizeByGradient(true);
-        hintAnimatedDrawable.setTextColor(hintColor);
-        hintAnimatedDrawable.setTextSize(getPaint().getTextSize());
-
-        hintAnimatedDrawable2 = new AnimatedTextView.AnimatedTextDrawable() {
-            @Override
-            public void invalidateSelf() {
-                invalidate();
-            }
-        };
-        hintAnimatedDrawable2.setGravity(Gravity.RIGHT);
-        hintAnimatedDrawable2.setTextColor(hintColor);
-        hintAnimatedDrawable2.setTextSize(getPaint().getTextSize());
-    }
+    // LoogriGram: useAnimatedTextDrawable() deleted - unused since the story viewer went.
 
     @Override
     public void addTextChangedListener(TextWatcher watcher) {

@@ -532,18 +532,14 @@ public class AvatarDrawable extends Drawable {
 
     private Drawable customIconDrawable;
     private int iconTx, iconTy;
-    public void setCustomIcon(Drawable drawable) {
-        customIconDrawable = drawable;
-    }
+    // LoogriGram: setCustomIcon() deleted - unused since the setup hints over the chat list went.
 
     public void setIconTranslation(int tx, int ty) {
         this.iconTx = tx;
         this.iconTy = ty;
     }
 
-    public Drawable getCustomIcon() {
-        return customIconDrawable;
-    }
+    // LoogriGram: getCustomIcon() deleted - unused since the setup hints over the chat list went.
 
     @Override
     public void draw(Canvas canvas) {

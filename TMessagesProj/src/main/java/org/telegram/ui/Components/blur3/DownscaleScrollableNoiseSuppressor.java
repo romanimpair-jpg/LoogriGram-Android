@@ -457,9 +457,7 @@ public class DownscaleScrollableNoiseSuppressor {
     private final ArrayList<SourcePart> rectRenderNodes = new ArrayList<>();
     private int rectRenderNodesCount;
 
-    public int getRenderNodesCount() {
-        return rectRenderNodesCount;
-    }
+    // LoogriGram: getRenderNodesCount() deleted - unused since gift crafting went.
 
     public void setupRenderNodes(List<RectF> positions, int count) {
         rectRenderNodesCount = count;

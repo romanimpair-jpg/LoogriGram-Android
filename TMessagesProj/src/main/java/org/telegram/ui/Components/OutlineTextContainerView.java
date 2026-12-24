@@ -87,9 +87,7 @@ public class OutlineTextContainerView extends FrameLayout {
         setPadding(0, AndroidUtilities.dp(6), 0, 0);
     }
 
-    public void setForceUseCenter2(boolean forceUseCenter2) {
-        this.forceUseCenter2 = forceUseCenter2;
-    }
+    // LoogriGram: setForceUseCenter2() deleted - unused since priced suggested posts went.
 
     public void setForceUseCenter(boolean forceUseCenter) {
         this.forceUseCenter = forceUseCenter;

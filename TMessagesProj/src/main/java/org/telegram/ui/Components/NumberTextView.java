@@ -68,9 +68,7 @@ public class NumberTextView extends View {
         return progress;
     }
 
-    public void setAddNumber() {
-        addNumber = true;
-    }
+    // LoogriGram: setAddNumber() deleted - unused since the pinned bar went.
 
     public void setNumber(int number, boolean animated) {
         if (currentNumber == number && animated) {

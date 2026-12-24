@@ -280,16 +280,8 @@ public class UniversalRecyclerView extends RecyclerListView {
         return findViewByPosition(position);
     }
 
-    public int findPositionByItemId(int itemId) {
-        int position = -1;
-        for (int i = 0; i < adapter.getItemCount(); ++i) {
-            UItem item = adapter.getItem(i);
-            if (item != null && item.id == itemId) {
-                return i;
-            }
-        }
-        return -1;
-    }
+    // LoogriGram: findPositionByItemId() deleted - unused since Business away and greeting messages
+    // went.
 
     private class TouchHelperCallback extends ItemTouchHelper.Callback {
         @Override

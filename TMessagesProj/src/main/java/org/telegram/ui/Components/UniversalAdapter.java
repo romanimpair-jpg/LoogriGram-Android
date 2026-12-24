@@ -313,17 +313,7 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
         }
     }
 
-    public void updateWithoutNotify() {
-        oldItems.clear();
-        oldItems.addAll(items);
-        items.clear();
-        whiteSections.clear();
-        reorderSections.clear();
-        if (fillItems != null) {
-            fillItems.run(items, this);
-        }
-        updateReorderSections();
-    }
+    // LoogriGram: updateWithoutNotify() deleted - unused since the profile's Gifts tab went.
 
     public boolean shouldApplyBackground(int viewType) {
         if (!applyBackground) return false;

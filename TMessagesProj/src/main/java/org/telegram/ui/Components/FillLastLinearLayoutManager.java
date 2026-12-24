@@ -158,7 +158,5 @@ public class FillLastLinearLayoutManager extends LinearLayoutManager {
         this.setMeassuredHeightToLastItem = setMeassuredHeightToLastItem;
     }
 
-    public int getLastItemHeight() {
-        return lastItemHeight;
-    }
+    // LoogriGram: getLastItemHeight() deleted - unused since the story viewer went.
 }

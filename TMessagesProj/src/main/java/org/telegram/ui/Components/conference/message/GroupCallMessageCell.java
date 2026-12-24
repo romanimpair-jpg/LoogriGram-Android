@@ -382,9 +382,7 @@ public class GroupCallMessageCell extends ViewGroup
         }
     }
 
-    public float getReactionCenterX() {
-        return layout != null ? layout.reaction.centerX() : 0;
-    }
+    // LoogriGram: getReactionCenterX() deleted - unused since the reaction burst went.
 
     @Override
     public void didReceivedNotification(int id, int account, Object... args) {

@@ -912,9 +912,8 @@ public class ImageUpdater implements NotificationCenter.NotificationCenterDelega
         }
     }
 
-    public Bitmap getPreviewBitmap() {
-        return smallPhotoBitmap;
-    }
+    // LoogriGram: getPreviewBitmap() deleted - unused since the setup hints over the chat list
+    // went.
 
     @Override
     public void didFinishEdit(Bitmap bitmap) {

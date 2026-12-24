@@ -196,9 +196,7 @@ public class CropAreaView extends ViewGroup {
         overrideDimAlpha = alpha;
     }
 
-    public void setFrameAlpha(float alpha) {
-        overrideFrameAlpha = alpha;
-    }
+    // LoogriGram: setFrameAlpha() deleted - unused since the story camera and editor went.
 
     public void setFrameVisibility(boolean visible, boolean animated) {
         frameVisible = visible;

@@ -4710,15 +4710,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
         return true;
     }
 
-    public int getAdditionalMessagesCount() {
-        if (baseFragment instanceof ChatActivity) {
-            ChatActivity chatActivity = (ChatActivity) baseFragment;
-            if (chatActivity.messagePreviewParams != null) {
-                return chatActivity.messagePreviewParams.getForwardedMessagesCount();
-            }
-        }
-        return 0;
-    }
+    // LoogriGram: getAdditionalMessagesCount() deleted - unused since the price per message went.
 
     private final Property<ChatAttachAlert, Float> ATTACH_ALERT_PROGRESS = new AnimationProperties.FloatProperty<ChatAttachAlert>("openProgress") {
 
@@ -6193,9 +6185,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
         return documentLayout;
     }
 
-    public void setAllowEnterCaption(boolean allowEnterCaption) {
-        this.allowEnterCaption = allowEnterCaption;
-    }
+    // LoogriGram: setAllowEnterCaption() deleted - unused since the story viewer went.
 
     public void setAudioSelectDelegate(ChatAttachAlertAudioLayout.AudioSelectDelegate audioSelectDelegate) {
         this.audioSelectDelegate = audioSelectDelegate;

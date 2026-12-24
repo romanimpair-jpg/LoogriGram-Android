@@ -559,9 +559,7 @@ public class SearchViewPager extends ViewPagerFixed implements FilteredSearchVie
 
     }
 
-    public boolean isDownloadsTab(int position) {
-        return viewPagerAdapter != null && viewPagerAdapter.getItemViewType(position) == 2;
-    }
+    // LoogriGram: isDownloadsTab() deleted - unused since the download-speed promo went.
 
     public ActionBarMenu getActionMode() {
         return actionMode;

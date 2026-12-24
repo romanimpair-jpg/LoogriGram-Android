@@ -65,9 +65,7 @@ public class AnimatedTextView extends View {
         private Part[] oldParts;
         private CharSequence oldText;
 
-        public void setSplitByWords(boolean b) {
-            splitByWords = b;
-        }
+        // LoogriGram: setSplitByWords() deleted - unused since the story viewer went.
 
         private class Part {
 
@@ -1236,18 +1234,9 @@ public class AnimatedTextView extends View {
         }
     }
 
-    public void setSizeableBackground(Drawable drawable) {
-        backgroundDrawable = drawable;
-        invalidate();
-    }
-
-    public void setHideBackgroundIfEmpty(boolean hideBackgroundIfEmpty) {
-        this.hideBackgroundIfEmpty = hideBackgroundIfEmpty;
-    }
-
-    public Drawable getSizeableBackground() {
-        return backgroundDrawable;
-    }
+    // LoogriGram: setSizeableBackground() and getSizeableBackground() deleted - unused since gift
+    // crafting went.
+    // LoogriGram: setHideBackgroundIfEmpty() deleted - unused since gift auctions went.
 
     public int width() {
         return getPaddingLeft() + (int) Math.ceil(drawable.getCurrentWidth()) + getPaddingRight();

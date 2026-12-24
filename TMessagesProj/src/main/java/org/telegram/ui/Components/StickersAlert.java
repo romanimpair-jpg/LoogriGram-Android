@@ -584,9 +584,7 @@ public class StickersAlert extends BottomSheet implements NotificationCenter.Not
         clearsInputField = value;
     }
 
-    public boolean isClearsInputField() {
-        return clearsInputField;
-    }
+    // LoogriGram: isClearsInputField() deleted - unused since sticker suggestions went.
 
     public void loadStickerSet(boolean force) {
         if (inputStickerSet != null) {
@@ -2087,9 +2085,7 @@ public class StickersAlert extends BottomSheet implements NotificationCenter.Not
         return showTooltipWhenToggle;
     }
 
-    public void setShowTooltipWhenToggle(boolean showTooltipWhenToggle) {
-        this.showTooltipWhenToggle = showTooltipWhenToggle;
-    }
+    // LoogriGram: setShowTooltipWhenToggle() deleted - unused since trending packs went.
 
     public void updateColors() {
         updateColors(false);

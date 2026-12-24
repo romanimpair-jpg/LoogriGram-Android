@@ -178,16 +178,7 @@ public class ThemeSmallPreviewView extends FrameLayout implements NotificationCe
     }
 
     public TLRPC.WallPaper fallbackWallpaper;
-    public void setFallbackWallpaper(TLRPC.WallPaper wallPaper) {
-        if (fallbackWallpaper != wallPaper) {
-            this.fallbackWallpaper = wallPaper;
-            if (chatThemeItem != null && (chatThemeItem.chatTheme == null || chatThemeItem.chatTheme.wallpaper == null)) {
-                ChatThemeBottomSheet.ChatThemeItem item = chatThemeItem;
-                chatThemeItem = null;
-                setItem(item, false);
-            }
-        }
-    }
+    // LoogriGram: setFallbackWallpaper() deleted - unused since channel and group Appearance went.
 
     public int lastThemeIndex;
     // LoogriGram: a collectible's theme set in another chat drew that chat's

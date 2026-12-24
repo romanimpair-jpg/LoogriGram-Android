@@ -72,9 +72,7 @@ public class RadialProgress {
     private boolean disableUpdate;
     private boolean roundRectProgress;
 
-    public float getAnimatedProgress() {
-        return animatedProgressValue;
-    }
+    // LoogriGram: getAnimatedProgress() deleted - unused since story posting went.
 
     public void disableUpdate(boolean disableUpdate) {
         this.disableUpdate = disableUpdate;
@@ -265,9 +263,7 @@ public class RadialProgress {
         }
     }
 
-    public void setDiff(int value) {
-        diff = value;
-    }
+    // LoogriGram: setDiff() deleted - unused since story posting went.
 
     public void setProgressColor(int color) {
         progressColor = color;
@@ -578,7 +574,5 @@ public class RadialProgress {
         overridePaint = paint;
     }
 
-    public void setRoundRectProgress(boolean roundRectProgress) {
-        this.roundRectProgress = roundRectProgress;
-    }
+    // LoogriGram: setRoundRectProgress() deleted - unused since story posting went.
 }

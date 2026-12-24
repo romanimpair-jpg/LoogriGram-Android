@@ -677,7 +677,7 @@ public class SharedMediaLayout extends FrameLayout implements NotificationCenter
         private int[] lastMediaCount = new int[]{-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
         private int[] lastLoadMediaCount = new int[]{-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
         private int[] lastLoadMergeMediaCount = new int[]{-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
-        public boolean hasPreviews;
+        // LoogriGram: hasPreviews deleted - unused since profile stories went.
         public boolean hasSavedMessages;
         private boolean checkedHasSavedMessages;
         private SharedMediaData[] sharedMediaData;
@@ -1472,9 +1472,7 @@ public class SharedMediaLayout extends FrameLayout implements NotificationCenter
 
     private Runnable applyBulletin;
 
-    public boolean hasInternet() {
-        return profileActivity.getConnectionsManager().getConnectionState() == ConnectionsManager.ConnectionStateConnected;
-    }
+    // LoogriGram: hasInternet() deleted - unused since profile stories went.
 
     public int overrideColumnsCount() {
         return -1;
@@ -4551,12 +4549,7 @@ public class SharedMediaLayout extends FrameLayout implements NotificationCenter
         return false;
     }
 
-    public void scrollToPage(int page) {
-        if (disableScrolling || scrollSlidingTextTabStrip == null) {
-            return;
-        }
-        scrollSlidingTextTabStrip.scrollTo(page);
-    }
+    // LoogriGram: scrollToPage() deleted - unused since the profile's Gifts tab went.
 
     private void stopScroll(MotionEvent ev) {
         if (velocityTracker == null) {
@@ -4719,9 +4712,7 @@ public class SharedMediaLayout extends FrameLayout implements NotificationCenter
 
     }
 
-    public SparseArray<MessageObject> getActionModeSelected() {
-        return selectedFiles[0];
-    }
+    // LoogriGram: getActionModeSelected() deleted - unused since profile stories went.
 
     private AnimatorSet actionModeAnimation;
 

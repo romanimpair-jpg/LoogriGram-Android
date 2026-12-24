@@ -174,10 +174,7 @@ public class PhotoView extends EntityView {
         return segmentedImage != null;
     }
 
-    public static boolean isWaitingMlKitError(Exception e) {
-        // LoogriGram: nothing is ever waiting on an ML Kit module now.
-        return false;
-    }
+    // LoogriGram: isWaitingMlKitError() deleted - unused since ML Kit went.
 
     public File saveSegmentedImage(int currentAccount) {
         if (segmentedImage == null) {
@@ -194,14 +191,7 @@ public class PhotoView extends EntityView {
         return segmentedFile;
     }
 
-    public void deleteSegmentedFile() {
-        if (segmentedFile != null) {
-            try {
-                segmentedFile.delete();
-            } catch (Exception e) {}
-            segmentedFile = null;
-        }
-    }
+    // LoogriGram: deleteSegmentedFile() deleted - unused since the story camera and editor went.
 
     public void onSwitchSegmentedAnimationStarted(boolean thanos) {
         overridenSegmented = true;

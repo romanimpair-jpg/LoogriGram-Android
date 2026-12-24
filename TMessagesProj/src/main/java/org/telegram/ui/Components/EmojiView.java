@@ -3973,20 +3973,7 @@ public class EmojiView extends FrameLayout implements
         }
     }
 
-    public void scrollEmojisToAnimated() {
-        if (emojiSmoothScrolling) {
-            return;
-        }
-        try {
-            int position = emojiAdapter.sectionToPosition.get(EmojiData.dataColored.length);
-            if (position > 0) {
-                emojiGridView.stopScroll();
-                updateEmojiTabsPosition(position);
-                scrollEmojisToPosition(position, AndroidUtilities.dp(-9));
-                checkEmojiTabY(null, 0);
-            }
-        } catch (Exception ignore) {}
-    }
+    // LoogriGram: scrollEmojisToAnimated() deleted - unused since Premium emoji and stickers went.
 
     private void scrollEmojisToPosition(int p, int offset) {
         View view = emojiLayoutManager.findViewByPosition(p);

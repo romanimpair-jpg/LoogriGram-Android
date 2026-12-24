@@ -1115,21 +1115,8 @@ public class ReactionsContainerLayout extends FrameLayout implements Notificatio
     }
 
 
-    public void setSelectedReaction(ReactionsLayoutInBubble.VisibleReaction visibleReaction) {
-        selectedReactions.clear();
-        if (visibleReaction != null) {
-            selectedReactions.add(visibleReaction);
-        }
-        listAdapter.notifyDataSetChanged();
-    }
-
-    public void setSelectedReactionAnimated(ReactionsLayoutInBubble.VisibleReaction visibleReaction) {
-        selectedReactions.clear();
-        if (visibleReaction != null) {
-            selectedReactions.add(visibleReaction);
-        }
-        updateSelected(true);
-    }
+    // LoogriGram: setSelectedReaction() and setSelectedReactionAnimated() deleted - unused since
+    // message effects and the emoji animations went.
 
     public void setSelectedReactions(ArrayList<MessageObject> messages) {
         selectedReactions.clear();

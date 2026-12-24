@@ -3,7 +3,6 @@ package org.telegram.ui.Components.Reactions;
 
 import android.graphics.Paint;
 import android.os.Bundle;
-import android.text.Editable;
 import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
@@ -17,10 +16,8 @@ import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.Components.AnimatedEmojiDrawable;
 import org.telegram.ui.Components.AnimatedEmojiSpan;
 import org.telegram.ui.Components.EditTextCaption;
-import org.telegram.ui.SelectAnimatedEmojiDialog;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 
 public class ReactionsUtils {
@@ -91,26 +88,8 @@ public class ReactionsUtils {
         return span;
     }
 
-    public static void addReactionToEditText(TLRPC.TL_availableReaction availableReaction, HashMap<Long, AnimatedEmojiSpan> selectedEmojis, List<Long> selectedEmojisIds, Editable editText, SelectAnimatedEmojiDialog selectAnimatedEmojiDialog, Paint.FontMetricsInt fontMetricsInt) {
-        long id = availableReaction.activate_animation.id;
-        AnimatedEmojiSpan span = createAnimatedEmojiSpan(availableReaction.activate_animation, id, fontMetricsInt);
-        selectedEmojis.put(id, span);
-        selectedEmojisIds.add(id);
-        editText.append(createSpannableText(span, availableReaction.reaction));
-        if (selectAnimatedEmojiDialog != null) {
-            selectAnimatedEmojiDialog.setMultiSelected(id, false);
-        }
-    }
-
-    public static void addReactionToEditText(TLRPC.TL_reactionCustomEmoji customEmoji, HashMap<Long, AnimatedEmojiSpan> selectedEmojis, List<Long> selectedEmojisIds, Editable editText, SelectAnimatedEmojiDialog selectAnimatedEmojiDialog, Paint.FontMetricsInt fontMetricsInt) {
-        AnimatedEmojiSpan span = createAnimatedEmojiSpan(null, customEmoji.document_id, fontMetricsInt);
-        selectedEmojis.put(customEmoji.document_id, span);
-        selectedEmojisIds.add(customEmoji.document_id);
-        editText.append(createSpannableText(span, "e"));
-        if (selectAnimatedEmojiDialog != null) {
-            selectAnimatedEmojiDialog.setMultiSelected(customEmoji.document_id, false);
-        }
-    }
+    // LoogriGram: addReactionToEditText() deleted - unused since the channel's own reactions editor
+    // went.
 
     public static List<AnimatedEmojiDrawable> startPreloadReactions(TLRPC.Chat currentChat, TLRPC.ChatFull chatFull) {
         List<AnimatedEmojiDrawable> result = new ArrayList<>();

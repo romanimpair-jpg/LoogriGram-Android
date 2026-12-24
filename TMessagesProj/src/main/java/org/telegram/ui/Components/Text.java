@@ -257,10 +257,7 @@ public class Text {
     private Paint ellipsizePaint;
     private int vertPad;
 
-    public Text setVerticalClipPadding(int pad) {
-        vertPad = pad;
-        return this;
-    }
+    // LoogriGram: setVerticalClipPadding() deleted - unused since story hashtag search went.
 
     public Text setShadow(float shadowAlpha) {
         paint.setShadowLayer(dp(1), 0, dp(.66f), Theme.multAlpha(0xFF000000, shadowAlpha));

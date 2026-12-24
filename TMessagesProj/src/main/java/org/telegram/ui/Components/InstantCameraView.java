@@ -1473,9 +1473,7 @@ public class InstantCameraView extends FrameLayout implements NotificationCenter
         this.isMessageTransition = isMessageTransition;
     }
 
-    public void resetCameraFile() {
-        cameraFile = null;
-    }
+    // LoogriGram: resetCameraFile() deleted - unused since the story viewer went.
 
     private VideoRecorder videoEncoder;
 

@@ -188,9 +188,7 @@ public class SearchField extends FrameLayout {
         return searchEditText;
     }
 
-    public CloseProgressDrawable2 getProgressDrawable() {
-        return progressDrawable;
-    }
+    // LoogriGram: getProgressDrawable() deleted - unused since trending packs went.
 
     public void getThemeDescriptions(List<ThemeDescription> descriptions) {
         descriptions.add(new ThemeDescription(searchBackground, ThemeDescription.FLAG_BACKGROUNDFILTER, null, null, null, null, Theme.key_dialogSearchBackground));

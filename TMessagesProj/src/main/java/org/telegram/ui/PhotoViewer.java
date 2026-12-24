@@ -2999,9 +2999,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
             return false;
         }
 
-        default boolean isEditingMessageResend() {
-            return false;
-        }
+        // LoogriGram: isEditingMessageResend() deleted - unused since the price per message went.
 
         default void onPollAttachReplace() {
 

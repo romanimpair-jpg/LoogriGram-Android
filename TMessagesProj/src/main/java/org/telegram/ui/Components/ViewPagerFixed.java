@@ -136,21 +136,8 @@ public class ViewPagerFixed extends FrameLayout {
         return position;
     }
 
-    public float getCurrentPositionAlpha() {
-        if (viewPages[0] != null && viewPages[0].getVisibility() == View.VISIBLE) {
-            return Utilities.clamp(1f - Math.abs(viewPages[0].getTranslationX() / getAvailableTranslationX()), 1, 0);
-        }
-        return 0;
-    }
-    public int getNextPosition() {
-        return nextPosition;
-    }
-    public float getNextPositionAlpha() {
-        if (viewPages[1] != null && viewPages[1].getVisibility() == View.VISIBLE) {
-            return Utilities.clamp(1f - Math.abs(viewPages[1].getTranslationX() / getAvailableTranslationX()), 1, 0);
-        }
-        return 0;
-    }
+    // LoogriGram: getCurrentPositionAlpha(), getNextPosition() and getNextPositionAlpha() deleted -
+    // unused since the profile's Gifts tab went.
 
     protected float getAvailableTranslationX() {
         return (float) AndroidUtilities.displaySize.x;
@@ -906,18 +893,7 @@ public class ViewPagerFixed extends FrameLayout {
         }
     }
 
-    public void updateCurrent() {
-        if (viewTypes[0] != adapter.getItemViewType(currentPosition)) {
-            updateViewForIndex(0);
-            if (viewPages[1] != null) {
-                viewsByType.put(viewTypes[1], viewPages[1]);
-                removeView(viewPages[1]);
-                viewPages[1] = null;
-            }
-            setTranslationX(viewPages[0], 0);
-            onTabAnimationUpdate(true);
-        }
-    }
+    // LoogriGram: updateCurrent() deleted - unused since channel earnings went.
 
     protected void onItemSelected(View currentPage, View oldPage, int position, int oldPosition) {
 
@@ -1263,9 +1239,7 @@ public class ViewPagerFixed extends FrameLayout {
         }
 
         private Utilities.Callback2Return<Integer, View, Boolean> onTabLongClick;
-        public void setOnTabLongClick(Utilities.Callback2Return<Integer, View, Boolean> onTabLongClick) {
-            this.onTabLongClick = onTabLongClick;
-        }
+        // LoogriGram: setOnTabLongClick() deleted - unused since the profile's Gifts tab went.
 
         private static class Tab {
             public int id;
@@ -1746,9 +1720,7 @@ public class ViewPagerFixed extends FrameLayout {
         }
 
         private Utilities.Callback2Return<Integer, Integer, Boolean> preTabClick;
-        public void setPreTabClick(Utilities.Callback2Return<Integer, Integer, Boolean> listener) {
-            preTabClick = listener;
-        }
+        // LoogriGram: setPreTabClick() deleted - unused since the profile's Gifts tab went.
 
         public boolean isAnimatingIndicator() {
             return animatingIndicator;
@@ -1762,9 +1734,7 @@ public class ViewPagerFixed extends FrameLayout {
             return previousPosition;
         }
 
-        public float getAnimatingIndicatorProgress() {
-            return animatingIndicatorProgress;
-        }
+        // LoogriGram: getAnimatingIndicatorProgress() deleted - unused since profile stories went.
 
         public void scrollToTab(int id, int position) {
             boolean scrollingForward = currentPosition < position;
@@ -1839,9 +1809,7 @@ public class ViewPagerFixed extends FrameLayout {
             return positionToId.get(currentPosition + (forward ? 1 : -1), -1);
         }
 
-        public int getPageIdByPosition(int position) {
-            return positionToId.get(position, -1);
-        }
+        // LoogriGram: getPageIdByPosition() deleted - unused since profile stories went.
 
         public void addTab(int id, CharSequence text) {
             int position = tabs.size();

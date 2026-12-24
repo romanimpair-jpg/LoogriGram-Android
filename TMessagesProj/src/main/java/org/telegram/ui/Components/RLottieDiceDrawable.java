@@ -90,20 +90,7 @@ public class RLottieDiceDrawable extends RLottieDrawable {
         return true;
     }
 
-    public boolean isDiceRevealed() {
-        if (isDice == 1) {
-            return false;
-        }
-        if (isDice == 2) {
-            if (setLastFrame) return true;
-            float p = getProgress();
-            if (secondNativePtr != null) {
-                p = currentFrame / (float) secondFramesCount;
-            }
-            return p > 0.95f;
-        }
-        return false;
-    }
+    // LoogriGram: isDiceRevealed() deleted - unused since staked dice went.
 
     public boolean setBaseDice(File path) {
         if (nativePtr != null || loadingInBackground) {

@@ -43,7 +43,6 @@ import androidx.annotation.Nullable;
 import androidx.core.graphics.ColorUtils;
 
 import org.telegram.messenger.AndroidUtilities;
-import org.telegram.messenger.BotWebViewVibrationEffect;
 import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.DocumentObject;
 import org.telegram.messenger.Emoji;
@@ -77,7 +76,6 @@ import org.telegram.ui.DialogsActivity;
 import org.telegram.ui.MainTabsActivity;
 import org.telegram.ui.ProfileActivity;
 import org.telegram.ui.SettingsActivity;
-import org.telegram.ui.Stories.recorder.HintView2;
 
 import java.lang.ref.WeakReference;
 
@@ -571,66 +569,7 @@ public class ItemOptions {
         return this;
     }
 
-    public ItemOptions addChat(TLObject obj, boolean checked, Runnable onClickListener) {
-        if (context == null) {
-            return this;
-        }
-
-        final int textColorKey = Theme.key_actionBarDefaultSubmenuItem;
-        final int iconColorKey = Theme.key_actionBarDefaultSubmenuItemIcon;
-
-        ActionBarMenuSubItem subItem = new ActionBarMenuSubItem(context, false, false, resourcesProvider);
-        subItem.setPadding(dp(18), 0, dp(18), 0);
-        if (obj instanceof TLRPC.Chat) {
-            TLRPC.Chat chat = (TLRPC.Chat) obj;
-            subItem.setText(chat == null ? "" : chat.title);
-            subItem.setSubtext(ChatObject.isChannelAndNotMegaGroup(chat) ? getString(R.string.DiscussChannel) : getString(R.string.AccDescrGroup).toLowerCase());
-        } else if (obj instanceof TLRPC.User) {
-            TLRPC.User user = (TLRPC.User) obj;
-            subItem.setText(UserObject.getUserName(user));
-            if (user.id == UserConfig.getInstance(UserConfig.selectedAccount).getClientUserId()) {
-                subItem.setSubtext(getString(R.string.VoipGroupPersonalAccount));
-            } else if (UserObject.isBot(user)) {
-                subItem.setSubtext(getString(R.string.Bot));
-            }
-        }
-
-        subItem.setClipToPadding(false);
-        subItem.textView.setPadding(subItem.checkViewLeft ? (subItem.checkView != null ? dp(43) : 0) : dp(43), 0, subItem.checkViewLeft ? dp(43) : (subItem.checkView != null ? dp(43) : 0), 0);
-        BackupImageView imageView = new BackupImageView(context);
-        AvatarDrawable avatarDrawable = new AvatarDrawable();
-        avatarDrawable.setInfo(obj);
-        imageView.setRoundRadius(dp(34));
-        imageView.setForUserOrChat(obj, avatarDrawable);
-        imageView.setScaleX(checked ? 0.84f : 1.0f);
-        imageView.setScaleY(checked ? 0.84f : 1.0f);
-        subItem.addView(imageView, LayoutHelper.createFrame(34, 34, Gravity.CENTER_VERTICAL | (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT), -5, 0, -5, 0));
-
-        if (checked) {
-            final float strokeWidth = 2;
-            View checkView = new View(context);
-            checkView.setBackground(Theme.createOutlineCircleDrawable(dp(34), Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider), dp(strokeWidth)));
-            subItem.addView(checkView, LayoutHelper.createFrame(34 + strokeWidth, 34 + strokeWidth, Gravity.CENTER_VERTICAL | (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT), -5 - strokeWidth / 2.0f, 0, -5, 0));
-        }
-
-        subItem.setColors(textColor != null ? textColor : Theme.getColor(textColorKey, resourcesProvider), iconColor != null ? iconColor : Theme.getColor(iconColorKey, resourcesProvider));
-        subItem.setSelectorColor(selectorColor != null ? selectorColor : Theme.multAlpha(Theme.getColor(textColorKey, resourcesProvider), .12f));
-
-        subItem.setOnClickListener(view1 -> {
-            if (onClickListener != null) {
-                onClickListener.run();
-            }
-            if (dismissWithButtons) dismiss();
-        });
-        if (minWidthDp > 0) {
-            subItem.setMinimumWidth(dp(minWidthDp));
-            addView(subItem, LayoutHelper.createLinear(minWidthDp, LayoutHelper.WRAP_CONTENT));
-        } else {
-            addView(subItem, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
-        }
-
-        return this;
-    }
+    // LoogriGram: addChat() deleted - unused since affiliate programs went.
 
     public ItemOptions addAccount(int account, boolean checked, Runnable onClickListener) {
         if (context == null) {
@@ -713,55 +652,11 @@ public class ItemOptions {
         return this;
     }
 
-    public ItemOptions makeMultiline(boolean changeSize) {
-        if (context == null || lastLayout.getItemsCount() <= 0) {
-            return this;
-        }
+    // LoogriGram: makeMultiline() and cutTextInFancyHalf() deleted - unused since the profile's
+    // Gifts tab went.
 
-        View lastChild = lastLayout.getItemAt(lastLayout.getItemsCount() - 1);
-        if (lastChild instanceof ActionBarMenuSubItem) {
-            ((ActionBarMenuSubItem) lastChild).setMultiline(changeSize);
-        }
-        return this;
-    }
-
-    public ItemOptions cutTextInFancyHalf() {
-        if (context == null || lastLayout.getItemsCount() <= 0) {
-            return this;
-        }
-
-        View lastChild = lastLayout.getItemAt(lastLayout.getItemsCount() - 1);
-        if (lastChild instanceof ActionBarMenuSubItem) {
-            TextView textView = ((ActionBarMenuSubItem) lastChild).getTextView();
-            textView.setMaxWidth(
-                HintView2.cutInFancyHalf(textView.getText(), textView.getPaint()) + textView.getPaddingLeft() + textView.getPaddingRight()
-            );
-        }
-
-        return this;
-    }
-
-    private int shiftDp = -4;
-    public ItemOptions putPremiumLock(Runnable onLockClick) {
-        if (onLockClick == null || context == null || lastLayout.getItemsCount() <= 0) {
-            return this;
-        }
-        View lastChild = lastLayout.getItemAt(lastLayout.getItemsCount() - 1);
-        if (!(lastChild instanceof ActionBarMenuSubItem)) {
-            return this;
-        }
-        ActionBarMenuSubItem lastSubItem = (ActionBarMenuSubItem) lastChild;
-        lastSubItem.setRightIcon(R.drawable.msg_mini_lock3);
-        lastSubItem.getRightIcon().setAlpha(.4f);
-        lastSubItem.setOnClickListener(view1 -> {
-            if (onLockClick != null) {
-                AndroidUtilities.shakeViewSpring(view1, shiftDp = -shiftDp);
-                BotWebViewVibrationEffect.APP_ERROR.vibrate();
-                onLockClick.run();
-            }
-        });
-        return this;
-    }
+    // LoogriGram: shiftDp deleted - only putPremiumLock() used it.
+    // LoogriGram: putPremiumLock() deleted - unused since the story camera and editor went.
 
     public ItemOptions putCheck() {
         if (context == null || lastLayout.getItemsCount() <= 0) {
@@ -980,11 +875,7 @@ public class ItemOptions {
 
     private int animateToWidth;
     private int animateToHeight;
-    public ItemOptions animateToSize(int w, int h) {
-        this.animateToWidth = w;
-        this.animateToHeight = h;
-        return this;
-    }
+    // LoogriGram: animateToSize() deleted - unused since the profile's Gifts tab went.
 
     private boolean hideScrimUnder;
     public ItemOptions hideScrimUnder() {
@@ -1024,10 +915,7 @@ public class ItemOptions {
         return this;
     }
 
-    public ItemOptions setFixedWidth(int fixedWidthDp) {
-        this.fixedWidthDp = fixedWidthDp;
-        return this;
-    }
+    // LoogriGram: setFixedWidth() deleted - unused since the story camera and editor went.
 
 
     public ItemOptions setDimAlpha(int dimAlpha) {
@@ -1085,16 +973,7 @@ public class ItemOptions {
         return null;
     }
 
-    public View getLastView() {
-        if (linearLayout != null) {
-            if (linearLayout.getChildCount() <= 0) return null;
-            return linearLayout.getChildAt(linearLayout.getChildCount() - 1);
-        } else if (lastLayout != null) {
-            if (lastLayout.getItemsCount() <= 0) return null;
-            return lastLayout.getItemAt(lastLayout.getItemsCount() - 1);
-        }
-        return null;
-    }
+    // LoogriGram: getLastView() deleted - unused since Fragment collectibles went.
 
     public ViewGroup getLayout() {
         return layout;

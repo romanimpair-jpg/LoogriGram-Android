@@ -88,33 +88,8 @@ public class LimitReachedBottomSheet extends BottomSheetWithRecyclerListView {
 
     private boolean canSendLink;
 
-    public static String limitTypeToServerString(int type) {
-        switch (type) {
-            case TYPE_PIN_DIALOGS:
-                return "double_limits__dialog_pinned";
-            case TYPE_TO0_MANY_COMMUNITIES:
-                return "double_limits__channels";
-            case TYPE_PUBLIC_LINKS:
-                return "double_limits__channels_public";
-            case TYPE_FOLDERS:
-                return "double_limits__dialog_filters";
-            case TYPE_CHATS_IN_FOLDER:
-                return "double_limits__dialog_filters_chats";
-            case TYPE_LARGE_FILE:
-                return "double_limits__upload_max_fileparts";
-            case TYPE_CAPTION:
-                return "double_limits__caption_length";
-            case TYPE_GIFS:
-                return "double_limits__saved_gifs";
-            case TYPE_STICKERS:
-                return "double_limits__stickers_faved";
-            case TYPE_FOLDER_INVITES:
-                return "double_limits__chatlist_invites";
-            case TYPE_SHARED_FOLDERS:
-                return "double_limits__chatlists_joined";
-        }
-        return null;
-    }
+    // LoogriGram: limitTypeToServerString() deleted - unused since the limit sheet's Premium offer
+    // went.
 
     final int type;
     ArrayList<TLRPC.Chat> chats = new ArrayList<>();

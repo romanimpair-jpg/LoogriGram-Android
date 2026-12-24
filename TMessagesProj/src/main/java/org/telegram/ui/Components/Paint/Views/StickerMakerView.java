@@ -1181,10 +1181,7 @@ public class StickerMakerView extends FrameLayout implements NotificationCenter.
         isThanosInProgress = false;
     }
 
-    public static boolean isWaitingMlKitError(Exception e) {
-        // LoogriGram: nothing is ever waiting on an ML Kit module now.
-        return false;
-    }
+    // LoogriGram: isWaitingMlKitError() deleted - unused since ML Kit went.
 
     public void setCurrentAccount(int account) {
         if (currentAccount != account) {

@@ -9,7 +9,6 @@ import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.drawable.Drawable;
 import android.text.SpannableStringBuilder;
-import android.text.Spanned;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.HapticFeedbackConstants;
@@ -19,7 +18,6 @@ import android.widget.FrameLayout;
 
 import androidx.annotation.CheckResult;
 import androidx.annotation.StringRes;
-import androidx.core.graphics.ColorUtils;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
@@ -36,7 +34,6 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.SavedMessagesController;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
-import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.BaseFragment;
@@ -79,14 +76,7 @@ public final class BulletinFactory {
         return BulletinFactory.of(baseFragment);
     }
 
-    public Bulletin makeForError(TLRPC.TL_error error) {
-        if (!LaunchActivity.isActive) return new Bulletin.EmptyBulletin();
-        if (error == null) {
-            return createErrorBulletin(LocaleController.formatString(R.string.UnknownError));
-        } else {
-            return createErrorBulletin(LocaleController.formatString(R.string.UnknownErrorCode, error.text));
-        }
-    }
+    // LoogriGram: makeForError() deleted - unused since bots stopped setting our emoji status.
 
     public void showForError(TLRPC.TL_error error) {
         showForError(error, false);
@@ -250,25 +240,7 @@ public final class BulletinFactory {
         return create(layout, text.length() < 20 ? Bulletin.DURATION_SHORT : Bulletin.DURATION_LONG);
     }
 
-    public Bulletin createSimpleMultiBulletin(TLRPC.Document document, CharSequence text) {
-        if (document == null) return new Bulletin.EmptyBulletin();
-        final Bulletin.TwoLineLayout layout = new Bulletin.TwoLineLayout(getContext(), resourcesProvider);
-        TLRPC.PhotoSize thumbSize = FileLoader.getClosestPhotoSizeWithSize(document.thumbs, dp(28), true, null, false);
-        TLRPC.PhotoSize photoSize = FileLoader.getClosestPhotoSizeWithSize(document.thumbs, dp(28), true, thumbSize, true);
-        layout.imageView.setImage(
-            ImageLocation.getForDocument(photoSize, document), "28_28",
-            ImageLocation.getForDocument(thumbSize, document), "28_28",
-            null, 0, 0, null
-        );
-        layout.imageView.getImageReceiver().setRoundRadius(dp(5));
-        layout.titleTextView.setSingleLine(false);
-        layout.titleTextView.setText(text);
-        layout.titleTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
-        layout.titleTextView.setMaxLines(3);
-        layout.titleTextView.setTypeface(null);
-        layout.subtitleTextView.setVisibility(View.GONE);
-        return create(layout, text.length() < 20 ? Bulletin.DURATION_SHORT : Bulletin.DURATION_LONG);
-    }
+    // LoogriGram: createSimpleMultiBulletin() deleted - unused since the profile's Gifts tab went.
 
     public Bulletin createSimpleBulletin(TLRPC.Document document, CharSequence title, CharSequence text) {
         if (document == null) return new Bulletin.EmptyBulletin();
@@ -345,16 +317,7 @@ public final class BulletinFactory {
         return create(layout, Bulletin.DURATION_PROLONG);
     }
 
-    public Bulletin createSimpleLargeBulletin(int iconRawId, CharSequence title, CharSequence subtitle) {
-        final Bulletin.TwoLineLayout layout = new Bulletin.TwoLineLayout(getContext(), resourcesProvider);
-        layout.imageView.setImageResource(iconRawId);
-        layout.titleTextView.setText(title);
-
-        layout.subtitleTextView.setText(subtitle);
-        layout.subtitleTextView.setSingleLine(false);
-        layout.subtitleTextView.setMaxLines(5);
-        return create(layout, Bulletin.DURATION_PROLONG);
-    }
+    // LoogriGram: createSimpleLargeBulletin() deleted - unused since the story viewer went.
 
     public Bulletin createSimpleBulletin(int iconRawId, CharSequence text, int maxLines) {
         final Bulletin.LottieLayout layout = new Bulletin.LottieLayout(getContext(), resourcesProvider);
@@ -742,19 +705,8 @@ public final class BulletinFactory {
         return create(layout, (text.length() + subtext.length()) < 20 ? Bulletin.DURATION_SHORT : Bulletin.DURATION_LONG);
     }
 
-    public Bulletin createStaticEmojiBulletin(TLRPC.Document document, CharSequence text) {
-        final Bulletin.LottieLayout layout = new Bulletin.LottieLayout(getContext(), resourcesProvider);
-        if (MessageObject.isTextColorEmoji(document)) {
-            layout.imageView.setColorFilter(new PorterDuffColorFilter(Theme.getColor(Theme.key_undo_infoColor), PorterDuff.Mode.SRC_IN));
-        }
-        layout.setAnimation(document, 36, 36);
-        layout.imageView.stopAnimation();
-        layout.textView.setText(text);
-        layout.textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
-        layout.textView.setSingleLine(false);
-        layout.textView.setMaxLines(3);
-        return create(layout, Bulletin.DURATION_LONG);
-    }
+    // LoogriGram: createStaticEmojiBulletin() deleted - unused since our own name and profile
+    // colour screen went.
 
     public Bulletin createEmojiBulletin(TLRPC.Document document, CharSequence text, CharSequence button, Runnable onButtonClick) {
         final Bulletin.LottieLayout layout = new Bulletin.LottieLayout(getContext(), resourcesProvider);
@@ -794,67 +746,7 @@ public final class BulletinFactory {
     public static final int CONTAINS_EMOJI_IN_TOPIC = 1;
     public static final int CONTAINS_EMOJI_IN_STORY = 2;
 
-    public Bulletin createContainsEmojiBulletin(TLRPC.Document document, int type, Utilities.Callback<TLRPC.InputStickerSet> openSet) {
-        TLRPC.InputStickerSet inputStickerSet = MessageObject.getInputStickerSet(document);
-        if (inputStickerSet == null) {
-            return null;
-        }
-        TLRPC.TL_messages_stickerSet cachedSet = MediaDataController.getInstance(UserConfig.selectedAccount).getStickerSet(inputStickerSet, true);
-        if (cachedSet == null || cachedSet.set == null) {
-            final String loadingPlaceholder = "<{LOADING}>";
-            SpannableStringBuilder stringBuilder;
-            if (type == CONTAINS_EMOJI_IN_TOPIC) {
-                stringBuilder = new SpannableStringBuilder(AndroidUtilities.replaceTags(LocaleController.formatString("TopicContainsEmojiPackSingle", R.string.TopicContainsEmojiPackSingle, loadingPlaceholder)));
-            } else if (type == CONTAINS_EMOJI_IN_STORY) {
-                stringBuilder = new SpannableStringBuilder(AndroidUtilities.replaceTags(LocaleController.formatString("StoryContainsEmojiPackSingle", R.string.StoryContainsEmojiPackSingle, loadingPlaceholder)));
-            } else {
-                stringBuilder = new SpannableStringBuilder(AndroidUtilities.replaceTags(LocaleController.formatString("MessageContainsEmojiPackSingle", R.string.MessageContainsEmojiPackSingle, loadingPlaceholder)));
-            }
-            LoadingSpan loadingSpan = null;
-            int index;
-            if ((index = stringBuilder.toString().indexOf(loadingPlaceholder)) >= 0) {
-                stringBuilder.setSpan(loadingSpan = new LoadingSpan(null, dp(100), dp(2), resourcesProvider), index, index + loadingPlaceholder.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                loadingSpan.setColors(
-                    ColorUtils.setAlphaComponent(Theme.getColor(Theme.key_undo_infoColor, resourcesProvider), 0x20),
-                    ColorUtils.setAlphaComponent(Theme.getColor(Theme.key_undo_infoColor, resourcesProvider), 0x48)
-                );
-            }
-            final long startTime = System.currentTimeMillis();
-            final long minDuration = 750;
-            Bulletin bulletin = createEmojiLoadingBulletin(document, stringBuilder, LocaleController.getString(R.string.ViewAction), () -> openSet.run(inputStickerSet));
-            if (loadingSpan != null && bulletin.getLayout() instanceof Bulletin.LoadingLottieLayout) {
-                loadingSpan.setView(((Bulletin.LoadingLottieLayout) bulletin.getLayout()).textLoadingView);
-            }
-            MediaDataController.getInstance(UserConfig.selectedAccount).getStickerSet(inputStickerSet, null, false, set -> {
-                CharSequence message;
-                if (set != null && set.set != null) {
-                    if (type == CONTAINS_EMOJI_IN_TOPIC) {
-                        message = AndroidUtilities.replaceTags(LocaleController.formatString("TopicContainsEmojiPackSingle", R.string.TopicContainsEmojiPackSingle, set.set.title));
-                    } else if (type == CONTAINS_EMOJI_IN_STORY) {
-                        message = AndroidUtilities.replaceTags(LocaleController.formatString("StoryContainsEmojiPackSingle", R.string.StoryContainsEmojiPackSingle, set.set.title));
-                    } else {
-                        message = AndroidUtilities.replaceTags(LocaleController.formatString("MessageContainsEmojiPackSingle", R.string.MessageContainsEmojiPackSingle, set.set.title));
-                    }
-                } else {
-                    message = LocaleController.getString(R.string.AddEmojiNotFound);
-                }
-                AndroidUtilities.runOnUIThread(() -> {
-                    bulletin.onLoaded(message);
-                }, Math.max(1, minDuration - (System.currentTimeMillis() - startTime)));
-            });
-            return bulletin;
-        } else {
-            CharSequence message;
-            if (type == CONTAINS_EMOJI_IN_TOPIC) {
-                message = AndroidUtilities.replaceTags(LocaleController.formatString("TopicContainsEmojiPackSingle", R.string.TopicContainsEmojiPackSingle, cachedSet.set.title));
-            } else if (type == CONTAINS_EMOJI_IN_STORY) {
-                message = AndroidUtilities.replaceTags(LocaleController.formatString("StoryContainsEmojiPackSingle", R.string.StoryContainsEmojiPackSingle, cachedSet.set.title));
-            } else {
-                message = AndroidUtilities.replaceTags(LocaleController.formatString("MessageContainsEmojiPackSingle", R.string.MessageContainsEmojiPackSingle, cachedSet.set.title));
-            }
-            return createEmojiBulletin(document, message, LocaleController.getString(R.string.ViewAction), () -> openSet.run(inputStickerSet));
-        }
-    }
+    // LoogriGram: createContainsEmojiBulletin() deleted - unused since the story viewer went.
 
     @CheckResult
     public Bulletin createDownloadBulletin(FileType fileType) {
@@ -1238,15 +1130,7 @@ public final class BulletinFactory {
         return Bulletin.make(containerLayout, layout, Bulletin.DURATION_SHORT);
     }
 
-    public Bulletin createAdReportedBulletin(CharSequence text) {
-        if (getContext() == null) return new Bulletin.EmptyBulletin();
-        final Bulletin.LottieLayout layout = new Bulletin.LottieLayout(getContext(), resourcesProvider);
-        layout.setAnimation(R.raw.ic_admin, "Shield");
-        layout.textView.setSingleLine(false);
-        layout.textView.setMaxLines(3);
-        layout.textView.setText(text);
-        return create(layout, Bulletin.DURATION_LONG);
-    }
+    // LoogriGram: createAdReportedBulletin() deleted - unused since sponsored messages went.
 
     @CheckResult
     public static Bulletin createForwardedBulletin(Context context, FrameLayout containerLayout, int dialogsCount, long did, int messagesCount, int backgroundColor, int textColor) {
@@ -1495,7 +1379,7 @@ public final class BulletinFactory {
     //endregion
 
     public static class UndoObject {
-        public CharSequence undoText;
+        // LoogriGram: undoText deleted - unused since Mini Apps' stored location permission went.
         public Runnable onUndo;
         public Runnable onAction;
     }

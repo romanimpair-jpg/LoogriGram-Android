@@ -97,9 +97,7 @@ public abstract class BottomSheetWithRecyclerListView extends BottomSheet {
     }
 
     EditTextEmoji editTextEmoji;
-    public void setEditTextEmoji(EditTextEmoji editTextEmoji) {
-        this.editTextEmoji = editTextEmoji;
-    }
+    // LoogriGram: setEditTextEmoji() deleted - unused since gift auctions went.
 
     @SuppressLint("AppCompatCustomView")
     public BottomSheetWithRecyclerListView(Context context, BaseFragment fragment, boolean needFocus, boolean hasFixedSize, boolean useNested, boolean stackFromEnd, ActionBarType actionBarType, Theme.ResourcesProvider resourcesProvider) {

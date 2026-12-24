@@ -1,46 +1,32 @@
 package org.telegram.ui.Components;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
-import static org.telegram.messenger.LocaleController.getString;
 
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
-import android.graphics.PorterDuff;
-import android.graphics.PorterDuffColorFilter;
 import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
-import android.text.Spanned;
-import android.text.TextPaint;
-import android.text.TextUtils;
-import android.text.style.ClickableSpan;
 import android.util.TypedValue;
-import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
-import android.widget.ImageView;
 import android.widget.TableLayout;
 import android.widget.TableRow;
 import android.widget.TextView;
 
-import androidx.annotation.NonNull;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.Emoji;
 import org.telegram.messenger.MessageObject;
-import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
-import org.telegram.messenger.R;
-import org.telegram.messenger.UserObject;
 import org.telegram.messenger.browser.Browser;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.SimpleTextView;
 import org.telegram.ui.ActionBar.TextViewWithLoading;
 import org.telegram.ui.ActionBar.Theme;
-import org.telegram.ui.AvatarSpan;
 import org.telegram.ui.Cells.SessionCell;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.Components.spoilers.SpoilersTextView;
@@ -115,130 +101,9 @@ public class TableView extends TableLayout {
         return row;
     }
 
-    public TableRow addRowMonospaced(CharSequence title, CharSequence text, int textFontSizeDp, Runnable copyButton) {
-        FrameLayout idLayout = new FrameLayout(getContext());
-        idLayout.setPadding(dp(12.66f), dp(9.33f), dp(10.66f), dp(9.33f));
-        TextView textView = new TextView(getContext());
-        textView.setTypeface(AndroidUtilities.getTypeface(AndroidUtilities.TYPEFACE_ROBOTO_MONO));
-        textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, textFontSizeDp);
-        textView.setTextColor(Theme.getColor(Theme.key_dialogTextBlack, resourcesProvider));
-        textView.setMaxLines(4);
-        textView.setSingleLine(false);
-        textView.setText(text);
-        idLayout.addView(textView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.FILL, 0, 0, 34, 0));
-        if (copyButton != null) {
-            ImageView copyView = new ImageView(getContext());
-            copyView.setImageResource(R.drawable.msg_copy);
-            copyView.setScaleType(ImageView.ScaleType.CENTER);
-            copyView.setColorFilter(new PorterDuffColorFilter(Theme.getColor(Theme.key_windowBackgroundWhiteBlueIcon, resourcesProvider), PorterDuff.Mode.SRC_IN));
-            copyView.setOnClickListener(v -> {
-                AndroidUtilities.addToClipboard(text);
-                copyButton.run();
-            });
-            ScaleStateListAnimator.apply(copyView);
-            copyView.setBackground(Theme.createSelectorDrawable(Theme.multAlpha(Theme.getColor(Theme.key_windowBackgroundWhiteBlueIcon, resourcesProvider), .10f), Theme.RIPPLE_MASK_ROUNDRECT_6DP));
-            idLayout.addView(copyView, LayoutHelper.createFrame(30, 30, Gravity.RIGHT | Gravity.CENTER_VERTICAL));
-        }
-        return addRowUnpadded(title, idLayout);
-    }
-
-    public TableRow addRowUser(CharSequence title, final int currentAccount, final long did, Runnable onClick) {
-        return addRowUser(title, currentAccount, did, onClick, null, null);
-    }
-
-    public TableRow addRowUser(CharSequence title, final int currentAccount, final long did, Runnable onClick, CharSequence buttonText, Runnable buttonOnClick) {
-        final ButtonSpan.TextViewButtons textView = new ButtonSpan.TextViewButtons(getContext(), resourcesProvider);
-        textView.setPadding(dp(12.66f), dp(9.33f), dp(12.66f), dp(9.33f));
-        textView.setEllipsize(TextUtils.TruncateAt.END);
-        textView.setTextColor(Theme.getColor(Theme.key_chat_messageLinkIn, resourcesProvider));
-        textView.setLinkTextColor(Theme.getColor(Theme.key_chat_messageLinkIn, resourcesProvider));
-        textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
-        textView.setSingleLine(true);
-        textView.setDisablePaddingsOffsetY(true);
-        AvatarSpan avatarSpan = new AvatarSpan(textView, currentAccount, 24);
-        CharSequence username;
-        boolean deleted = false;
-        boolean clickable = true;
-        final boolean unknown;
-        if (did == UserObject.ANONYMOUS) {
-            deleted = false;
-            clickable = false;
-            unknown = true;
-            username = getString(R.string.StarsTransactionHidden);
-            CombinedDrawable iconDrawable = getPlatformDrawable("anonymous");
-            iconDrawable.setIconSize(dp(16), dp(16));
-            avatarSpan.setImageDrawable(iconDrawable);
-        } else if (UserObject.isService(did)) {
-            deleted = false;
-            unknown = true;
-            username = getString(R.string.StarsTransactionUnknown);
-            CombinedDrawable iconDrawable = getPlatformDrawable("fragment");
-            iconDrawable.setIconSize(dp(16), dp(16));
-            avatarSpan.setImageDrawable(iconDrawable);
-        } else if (did >= 0) {
-            unknown = false;
-            TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(did);
-            deleted = user == null;
-            username = UserObject.getUserName(user);
-            avatarSpan.setUser(user);
-        } else {
-            unknown = false;
-            TLRPC.Chat chat = MessagesController.getInstance(currentAccount).getChat(-did);
-            deleted = chat == null;
-            username = chat == null ? "" : chat.title;
-            avatarSpan.setChat(chat);
-        }
-        SpannableStringBuilder ssb = new SpannableStringBuilder("x  " + username);
-        ssb.setSpan(avatarSpan, 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        if (clickable) {
-            ssb.setSpan(new ClickableSpan() {
-                @Override
-                public void onClick(@NonNull View widget) {
-                    if (onClick != null) {
-                        onClick.run();
-                    }
-                }
-                @Override
-                public void updateDrawState(@NonNull TextPaint ds) {
-                    ds.setUnderlineText(false);
-                }
-            }, 3, ssb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        }
-        if (buttonText != null) {
-            textView.addButton(new ButtonSpan(buttonText, buttonOnClick, resourcesProvider));
-        }
-        textView.setText(ssb);
-        if (!deleted) {
-            return addRowUnpadded(title, textView);
-        }
-        return null;
-    }
-
-    public TableRow addRowLink(CharSequence title, CharSequence value, Runnable onClick) {
-        final LinkSpanDrawable.LinksTextView textView = new LinkSpanDrawable.LinksTextView(getContext(), resourcesProvider);
-        textView.setPadding(dp(12.66f), dp(9.33f), dp(12.66f), dp(9.33f));
-        textView.setEllipsize(TextUtils.TruncateAt.END);
-        textView.setTextColor(Theme.getColor(Theme.key_chat_messageLinkIn, resourcesProvider));
-        textView.setLinkTextColor(Theme.getColor(Theme.key_chat_messageLinkIn, resourcesProvider));
-        textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
-        textView.setSingleLine(true);
-        ((LinkSpanDrawable.LinksTextView) textView).setDisablePaddingsOffsetY(true);
-        SpannableStringBuilder ssb = new SpannableStringBuilder(value);
-        ssb.setSpan(new ClickableSpan() {
-            @Override
-            public void onClick(@NonNull View widget) {
-                if (onClick != null) {
-                    onClick.run();
-                }
-            }
-            @Override
-            public void updateDrawState(@NonNull TextPaint ds) {
-                ds.setUnderlineText(false);
-            }
-        }, 0, ssb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        textView.setText(ssb);
-        return addRowUnpadded(title, textView);
-    }
+    // LoogriGram: addRowMonospaced() and addRowLink() deleted - unused since the Stars and TON
+    // wallet went.
+    // LoogriGram: addRowUser() deleted - unused since the gift sheet and gift data went.
 
     public TableRow addRow(CharSequence title, CharSequence text) {
         return addRow(title, text, null);

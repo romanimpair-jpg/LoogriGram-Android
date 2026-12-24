@@ -114,9 +114,7 @@ public class FragmentFloatingButton extends FrameLayout implements FactorAnimato
         return animatorButtonVisible.getValue();
     }
 
-    public boolean getProgressVisible() {
-        return animatorProgressVisible.getValue();
-    }
+    // LoogriGram: getProgressVisible() deleted - unused since contacts went.
 
     @Override
     public void onFactorChanged(int id, float factor, float fraction, FactorAnimator callee) {
@@ -172,11 +170,7 @@ public class FragmentFloatingButton extends FrameLayout implements FactorAnimato
 
     public static final int SIZE = 48;
 
-    public static FrameLayout.LayoutParams createSubButtonLayoutParams() {
-        return LayoutHelper.createFrame(48, 48,
-                (LocaleController.isRTL ? Gravity.LEFT : Gravity.RIGHT) | Gravity.BOTTOM,
-                20, 0, 20, 14);
-    }
+    // LoogriGram: createSubButtonLayoutParams() deleted - unused since the story recorder went.
 
     public static FrameLayout.LayoutParams createDefaultLayoutParams() {
         return LayoutHelper.createFrame(48, 48,

@@ -261,9 +261,7 @@ public class LayoutHelper {
         return View.MeasureSpec.makeMeasureSpec(px, View.MeasureSpec.EXACTLY);
     }
 
-    public static int measureSpecExactlyDp(int dp) {
-        return View.MeasureSpec.makeMeasureSpec(AndroidUtilities.dp(dp), View.MeasureSpec.EXACTLY);
-    }
+    // LoogriGram: measureSpecExactlyDp() deleted - unused since gift auctions went.
 
 
 

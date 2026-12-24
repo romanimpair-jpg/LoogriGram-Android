@@ -23,16 +23,11 @@ import android.graphics.Shader;
 import android.graphics.SurfaceTexture;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
-import android.text.Layout;
-import android.text.StaticLayout;
-import android.text.TextPaint;
 import android.util.TypedValue;
 import android.view.Gravity;
-import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.TextureView;
 import android.view.View;
-import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -47,8 +42,6 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MediaController;
 import org.telegram.messenger.R;
-import org.telegram.messenger.SharedConfig;
-import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.InputSerializedData;
 import org.telegram.tgnet.OutputSerializedData;
 import org.telegram.ui.ActionBar.Theme;
@@ -936,12 +929,7 @@ public class PhotoFilterView extends FrameLayout implements FilterShaders.Filter
         }
     }
 
-    public TextureView getMyTextureView() {
-        if (ownsTextureView && !ownLayout) {
-            return textureView;
-        }
-        return null;
-    }
+    // LoogriGram: getMyTextureView() deleted - unused since the story camera and editor went.
 
     public void init() {
         textureView.setVisibility(VISIBLE);
@@ -1351,171 +1339,7 @@ public class PhotoFilterView extends FrameLayout implements FilterShaders.Filter
         }
     }
 
-    public static class EnhanceView extends View {
-
-        private TextPaint topTextPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-        private TextPaint bottomTextPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-
-        private StaticLayout topText;
-        private float topTextWidth, topTextLeft;
-
-        private StaticLayout bottomText;
-        private float bottomTextWidth, bottomTextLeft;
-
-        private boolean shown;
-        private AnimatedFloat showT = new AnimatedFloat(this, 0, 350, CubicBezierInterpolator.EASE_OUT_QUINT);
-
-        private boolean allowTouch;
-        private PhotoFilterView filterView;
-        private Runnable requestFilterView;
-
-        public EnhanceView(Context context, Runnable requestFilterView) {
-            super(context);
-            this.requestFilterView = requestFilterView;
-        }
-
-        public void setFilterView(PhotoFilterView filterView) {
-            this.filterView = filterView;
-        }
-
-        public void setAllowTouch(boolean allow) {
-            this.allowTouch = allow;
-        }
-
-        @Override
-        protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-            setMeasuredDimension(
-                MeasureSpec.getSize(widthMeasureSpec),
-                MeasureSpec.getSize(heightMeasureSpec)
-            );
-
-            topTextPaint.setColor(0xffffffff);
-            topTextPaint.setShadowLayer(AndroidUtilities.dp(8), 0, 0, 0x30000000);
-            topTextPaint.setTextSize(AndroidUtilities.dp(34));
-            bottomTextPaint.setColor(0xffffffff);
-            bottomTextPaint.setShadowLayer(AndroidUtilities.dp(12), 0, 0, 0x30000000);
-            bottomTextPaint.setTextSize(AndroidUtilities.dp(58));
-
-            if (topText == null) {
-                topText = new StaticLayout(LocaleController.getString(R.string.Enhance), topTextPaint, getMeasuredWidth(), Layout.Alignment.ALIGN_NORMAL, 1f, 0f, false);
-                topTextWidth = topText.getLineCount() > 0 ? topText.getLineWidth(0) : 0;
-                topTextLeft = topText.getLineCount() > 0 ? topText.getLineLeft(0) : 0;
-            }
-        }
-
-        private void updateBottomText() {
-            float value = filterView == null ? 0 : filterView.getEnhanceValue();
-            bottomText = new StaticLayout("" + Math.round(value * 100), bottomTextPaint, getMeasuredWidth(), Layout.Alignment.ALIGN_NORMAL, 1f, 0f, false);
-            bottomTextWidth = bottomText.getLineCount() > 0 ? bottomText.getLineWidth(0) : 0;
-            bottomTextLeft = bottomText.getLineCount() > 0 ? bottomText.getLineLeft(0) : 0;
-            invalidate();
-        }
-
-        private boolean tracking;
-        private long downTime;
-        private float lastTouchX;
-        private float lastTouchY;
-        private float lastVibrateValue;
-
-        private Runnable hide = () -> {
-            shown = false;
-            invalidate();
-        };
-
-        public boolean onTouch(MotionEvent event) {
-            if (allowTouch && event.getPointerCount() == 1) {
-                final int action = event.getAction();
-                if (action == MotionEvent.ACTION_DOWN) {
-                    tracking = false;
-                    downTime = System.currentTimeMillis();
-                    lastTouchX = event.getX();
-                    lastTouchY = event.getY();
-                    if (filterView != null) {
-                        lastVibrateValue = filterView.getEnhanceValue();
-                    }
-                    return true;
-                } else if (action == MotionEvent.ACTION_MOVE) {
-                    final float x = event.getX(), y = event.getY();
-                    if (!tracking) {
-                        if (System.currentTimeMillis() - downTime <= ViewConfiguration.getLongPressTimeout() &&
-                            Math.abs(lastTouchY - y) < Math.abs(lastTouchX - x) &&
-                            Math.abs(lastTouchX - x) > AndroidUtilities.touchSlop
-                        ) {
-                            tracking = true;
-
-                            AndroidUtilities.cancelRunOnUIThread(hide);
-                            shown = true;
-                            invalidate();
-                        }
-                    }
-
-                    if (tracking) {
-                        float dx = x - lastTouchX;
-                        if (filterView == null) {
-                            requestFilterView.run();
-                        }
-                        if (filterView == null) {
-                            tracking = false;
-                            return false;
-                        }
-                        final float fullDistance = AndroidUtilities.displaySize.x * .8f;
-                        final float value = filterView.getEnhanceValue();
-                        final float newValue = Utilities.clamp(value + dx / fullDistance, 1, 0);
-                        int newValueInt = Math.round(newValue * 100), lastValueInt = Math.round(value * 100), lastVibrateValueInt = Math.round(lastVibrateValue * 100);
-                        if (newValueInt != lastValueInt && (newValueInt == 100 || newValueInt == 0)) {
-                            try {
-                                performHapticFeedback(HapticFeedbackConstants.KEYBOARD_PRESS, HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
-                            } catch (Exception ignore) {}
-                            lastVibrateValue = newValue;
-                        } else if (Math.abs(newValueInt - lastVibrateValueInt) > (SharedConfig.getDevicePerformanceClass() == SharedConfig.PERFORMANCE_CLASS_HIGH ? 5 : 10)) {
-                            AndroidUtilities.vibrateCursor(this);
-                            lastVibrateValue = newValue;
-                        }
-                        filterView.setEnhanceValue(newValue);
-                        updateBottomText();
-                    }
-
-                    lastTouchX = x;
-                    lastTouchY = y;
-                } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
-                    tracking = false;
-                    downTime = -1;
-                    if (filterView != null) {
-                        lastVibrateValue = filterView.getEnhanceValue();
-                    }
-                    AndroidUtilities.runOnUIThread(hide, 600);
-                    return false;
-                }
-            } else {
-                if (shown) {
-                    shown = false;
-                    invalidate();
-                }
-            }
-            return false;
-        }
-
-        @Override
-        protected void onDraw(Canvas canvas) {
-            float alpha = showT.set(shown);
-
-            if (alpha > 0 && topText != null && bottomText != null) {
-                canvas.saveLayerAlpha(0, 0, getWidth(), getHeight(), (int) (0xFF * alpha), Canvas.ALL_SAVE_FLAG);
-
-                canvas.save();
-                canvas.translate((getWidth() - topTextWidth) / 2f - topTextLeft, getHeight() * .22f);
-                topText.draw(canvas);
-                canvas.restore();
-
-                canvas.save();
-                canvas.translate((getWidth() - bottomTextWidth) / 2f - bottomTextLeft, getHeight() * .22f + AndroidUtilities.dp(60));
-                bottomText.draw(canvas);
-                canvas.restore();
-
-                canvas.restore();
-            }
-        }
-    }
+    // LoogriGram: EnhanceView deleted - unused since the story camera and editor went.
 
     public Bitmap getUiBlurBitmap() {
         if (eglThread == null) {

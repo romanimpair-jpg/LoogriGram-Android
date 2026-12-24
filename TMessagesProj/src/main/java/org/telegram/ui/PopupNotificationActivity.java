@@ -396,10 +396,7 @@ public class PopupNotificationActivity extends Activity implements NotificationC
 
             }
 
-            @Override
-            public boolean isVideoRecordingPaused() {
-                return false;
-            }
+            // LoogriGram: isVideoRecordingPaused() deleted - unused since paying for messages went.
 
             @Override
             public void needStartRecordAudio(int state) {

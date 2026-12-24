@@ -167,31 +167,7 @@ public class Particles {
         return false;
     }
 
-    public void generateGrid() {
-        ArrayList<PointF> points = poissonDiskSampling(dp(30), (int) bounds.width(), (int) bounds.height(), 15);
-
-        for (int a = 0, N = points.size() - particles.size(); a < N; a++) {
-            particles.add(new Particle());
-        }
-        visibleCount = points.size();
-
-        if (batchParticlesBuffer != null) {
-            batchParticlesBuffer = new BatchParticlesDrawHelper.BatchParticlesBuffer(visibleCount);
-            batchParticlesBuffer.fillParticleTextureCords(0, 0, b.getWidth(), b.getHeight());
-        }
-
-        final long now = System.currentTimeMillis();
-        for (int a = 0; a < visibleCount; a++) {
-            final Particle p = particles.get(a);
-            final PointF pF = points.get(a);
-
-            gen(p, now, true);
-            p.x = pF.x + bounds.left;
-            p.y = pF.y + bounds.top;
-            p.la = lerp(.4f, 1f, Utilities.fastRandom.nextFloat());
-            p.s *= 1.25f;
-        }
-    }
+    // LoogriGram: generateGrid() deleted - unused since the gift sheet and gift data went.
 
     static boolean isValidPoint(PointF[][] grid, int width, int height, float cellsize,
                                 int gwidth, int gheight,
@@ -226,65 +202,7 @@ public class Particles {
     }
 
 
-    private static ArrayList<PointF> poissonDiskSampling(float radius, int width, int height, int k) {
-        int N = 2;
-        /* The final set of points to return */
-        ArrayList<PointF> points = new ArrayList<PointF>();
-        /* The currently "active" set of points */
-        ArrayList<PointF> active = new ArrayList<PointF>();
-        /* Initial point p0 */
-        PointF p0 = new PointF(
-            lerp(0, width, Utilities.fastRandom.nextFloat()),
-            lerp(0, height, Utilities.fastRandom.nextFloat())
-        );
-        PointF[][] grid;
-        float cellsize = (float) Math.floor(radius/Math.sqrt(N));
-
-        /* Figure out no. of cells in the grid for our canvas */
-        int ncells_width = (int)Math.ceil(width/cellsize) + 1;
-        int ncells_height = (int)Math.ceil(height/cellsize) + 1;
-
-        /* Allocate the grid an initialize all elements to null */
-        grid = new PointF[ncells_width][ncells_height];
-        for (int i = 0; i < ncells_width; i++)
-            for (int j = 0; j < ncells_height; j++)
-                grid[i][j] = null;
-
-        insertPoint(grid, cellsize, p0);
-        points.add(p0);
-        active.add(p0);
-
-        while (!active.isEmpty()) {
-            int random_index = active.size() > 1 ? Utilities.fastRandom.nextInt(active.size() - 1) : 0;
-            PointF p = active.get(random_index);
-
-            boolean found = false;
-            for (int tries = 0; tries < k; tries++) {
-                float theta = lerp(0, 360, Utilities.fastRandom.nextFloat());
-                float new_radius = radius * lerp(1, 2, Utilities.fastRandom.nextFloat());
-                float pnewx = (float) (p.x + new_radius * Math.cos(Math.toRadians(theta)));
-                float pnewy = (float) (p.y + new_radius * Math.sin(Math.toRadians(theta)));
-                PointF pnew = new PointF(pnewx, pnewy);
-
-                if (!isValidPoint(grid, width, height, cellsize,
-                        ncells_width, ncells_height,
-                        pnew, radius))
-                    continue;
-
-                points.add(pnew);
-                insertPoint(grid, cellsize, pnew);
-                active.add(pnew);
-                found = true;
-                break;
-            }
-
-            /* If no point was found after k tries, remove p */
-            if (!found)
-                active.remove(random_index);
-        }
-
-        return points;
-    }
+    // LoogriGram: poissonDiskSampling() deleted - only generateGrid() used it.
 
     public void draw(Canvas canvas, int color) {
         draw(canvas, color, 1f);

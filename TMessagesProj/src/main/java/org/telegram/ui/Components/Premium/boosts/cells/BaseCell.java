@@ -27,7 +27,6 @@ import org.telegram.ui.Components.BackupImageView;
 import org.telegram.ui.Components.ColoredImageSpan;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.RadioButton;
-import org.telegram.ui.Components.RecyclerListView;
 
 @SuppressLint("ViewConstructor")
 public abstract class BaseCell extends FrameLayout {
@@ -108,18 +107,7 @@ public abstract class BaseCell extends FrameLayout {
         }
     }
 
-    public void markChecked(RecyclerListView recyclerListView) {
-        if (!needCheck()) {
-            return;
-        }
-        for (int i = 0; i < recyclerListView.getChildCount(); i++) {
-            View child = recyclerListView.getChildAt(i);
-            if (child.getClass().isInstance(this)) {
-                BaseCell cell = (BaseCell) child;
-                cell.setChecked(child == this, true);
-            }
-        }
-    }
+    // LoogriGram: markChecked() deleted - unused since boosts and giveaways went.
 
     protected CharSequence withArrow(CharSequence text) {
         SpannableString arrow = new SpannableString(">");

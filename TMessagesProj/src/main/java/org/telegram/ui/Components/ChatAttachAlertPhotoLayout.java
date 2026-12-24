@@ -599,10 +599,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
             return parentAlert != null && parentAlert.editingMessageObject != null;
         }
 
-        @Override
-        public boolean isEditingMessageResend() {
-            return parentAlert != null && parentAlert.editingMessageObject != null && parentAlert.editingMessageObject.needResendWhenEdit();
-        }
+        // LoogriGram: isEditingMessageResend() deleted - unused since the price per message went.
     };
 
     protected void updateCheckedPhotoIndices() {
@@ -633,55 +630,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
         }
     }
 
-    protected void updateCheckedPhotos() {
-        if (!(parentAlert.baseFragment instanceof ChatActivity)) {
-            return;
-        }
-        int count = gridView.getChildCount();
-        for (int a = 0; a < count; a++) {
-            View view = gridView.getChildAt(a);
-            if (view instanceof PhotoAttachPhotoCell) {
-                PhotoAttachPhotoCell cell = (PhotoAttachPhotoCell) view;
-                int position = gridView.getChildAdapterPosition(view);
-                if (adapter.hasCameraSpaceRow && position > itemsPerRow) {
-                    position--;
-                }
-                if (adapter.needCamera && selectedAlbumEntry == galleryAlbumEntry) {
-                    position--;
-                }
-                MediaController.PhotoEntry photoEntry = getPhotoEntryAtPosition(position);
-                cell.setHasSpoiler(photoEntry != null && photoEntry.hasSpoiler);
-                cell.setHighQuality(photoEntry != null && photoEntry.isHighQuality());
-                if (parentAlert.baseFragment instanceof ChatActivity && parentAlert.allowOrder) {
-                    cell.setChecked(photoEntry != null ? selectedPhotosOrder.indexOf(photoEntry.imageId) : -1, photoEntry != null && selectedPhotos.containsKey(photoEntry.imageId), true);
-                } else {
-                    cell.setChecked(-1, photoEntry != null && selectedPhotos.containsKey(photoEntry.imageId), true);
-                }
-            }
-        }
-        count = cameraPhotoRecyclerView.getChildCount();
-        for (int a = 0; a < count; a++) {
-            View view = cameraPhotoRecyclerView.getChildAt(a);
-            if (view instanceof PhotoAttachPhotoCell) {
-                PhotoAttachPhotoCell cell = (PhotoAttachPhotoCell) view;
-                int position = cameraPhotoRecyclerView.getChildAdapterPosition(view);
-                if (adapter.hasCameraSpaceRow && position > itemsPerRow) {
-                    position--;
-                }
-                if (adapter.needCamera && selectedAlbumEntry == galleryAlbumEntry) {
-                    position--;
-                }
-                MediaController.PhotoEntry photoEntry = getPhotoEntryAtPosition(position);
-                cell.setHasSpoiler(photoEntry != null && photoEntry.hasSpoiler);
-                cell.setHighQuality(photoEntry != null && photoEntry.isHighQuality());
-                if (parentAlert.baseFragment instanceof ChatActivity && parentAlert.allowOrder) {
-                    cell.setChecked(photoEntry != null ? selectedPhotosOrder.indexOf(photoEntry.imageId) : -1, photoEntry != null && selectedPhotos.containsKey(photoEntry.imageId), true);
-                } else {
-                    cell.setChecked(-1, photoEntry != null && selectedPhotos.containsKey(photoEntry.imageId), true);
-                }
-            }
-        }
-    }
+    // LoogriGram: updateCheckedPhotos() deleted - unused since paid media went.
 
     private MediaController.PhotoEntry getPhotoEntryAtPosition(int position) {
         if (position < 0) {

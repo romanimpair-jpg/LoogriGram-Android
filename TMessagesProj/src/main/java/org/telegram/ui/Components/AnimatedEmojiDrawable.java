@@ -833,19 +833,7 @@ public class AnimatedEmojiDrawable extends Drawable {
         imageReceiver.draw(canvas, backgroundThreadDrawHolder);
     }
 
-    public void addViewListening(View view) {
-        view.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
-            @Override
-            public void onViewAttachedToWindow(@NonNull View v) {
-                AnimatedEmojiDrawable.this.addView(v);
-            }
-
-            @Override
-            public void onViewDetachedFromWindow(@NonNull View v) {
-                AnimatedEmojiDrawable.this.removeView(v);
-            }
-        });
-    }
+    // LoogriGram: addViewListening() deleted - unused since the profile's Gifts tab went.
 
     public void addView(View callback) {
         if (callback instanceof SelectAnimatedEmojiDialog.EmojiListView) {
@@ -1055,65 +1043,7 @@ public class AnimatedEmojiDrawable extends Drawable {
     }
 
 
-    public static class WrapSizeDrawable extends Drawable {
-
-        private Drawable drawable;
-        int width, height;
-
-        public WrapSizeDrawable(Drawable drawable, int width, int height) {
-            this.drawable = drawable;
-            this.width = width;
-            this.height = height;
-        }
-
-        public Drawable getDrawable() {
-            return drawable;
-        }
-
-        @Override
-        public void draw(@NonNull Canvas canvas) {
-            if (this.drawable != null) {
-                this.drawable.setBounds(getBounds());
-                this.drawable.setAlpha(this.alpha);
-                this.drawable.draw(canvas);
-            }
-        }
-
-        @Override
-        public int getIntrinsicWidth() {
-            return this.width;
-        }
-
-        @Override
-        public int getIntrinsicHeight() {
-            return this.height;
-        }
-
-        private int alpha = 255;
-
-        @Override
-        public void setAlpha(int alpha) {
-            this.alpha = alpha;
-            if (this.drawable != null) {
-                this.drawable.setAlpha(alpha);
-            }
-        }
-
-        @Override
-        public void setColorFilter(@Nullable ColorFilter colorFilter) {
-            if (this.drawable != null) {
-                this.drawable.setColorFilter(colorFilter);
-            }
-        }
-
-        @Override
-        public int getOpacity() {
-            if (this.drawable != null) {
-                return this.drawable.getOpacity();
-            }
-            return PixelFormat.TRANSPARENT;
-        }
-    }
+    // LoogriGram: WrapSizeDrawable deleted - unused since the chat list title's emoji status went.
 
     public static class SwapAnimatedEmojiDrawable extends Drawable implements AnimatedEmojiSpan.InvalidateHolder {
 
@@ -1327,9 +1257,7 @@ public class AnimatedEmojiDrawable extends Drawable {
             return drawables[0] == null;
         }
 
-        public boolean isStable() {
-            return drawables[0] != null && changeProgress.get() == 1;
-        }
+        // LoogriGram: isStable() deleted - unused since gift sending went.
 
         public boolean set(long documentId, int cacheType, boolean animated) {
             if (drawables[0] instanceof AnimatedEmojiDrawable && ((AnimatedEmojiDrawable) drawables[0]).getDocumentId() == documentId) {

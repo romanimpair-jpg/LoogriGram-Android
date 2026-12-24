@@ -190,9 +190,7 @@ public class SpoilersTextView extends TextView implements TextSelectionHelper.Si
         super.setText(text, type);
     }
 
-    public void setUseAlphaForEmoji(boolean useAlphaForEmoji) {
-        this.useAlphaForEmoji = useAlphaForEmoji;
-    }
+    // LoogriGram: setUseAlphaForEmoji() deleted - unused since Business chat links went.
 
     @Override
     protected void onTextChanged(CharSequence text, int start, int lengthBefore, int lengthAfter) {

@@ -246,9 +246,7 @@ public class LocationMarker extends View {
         return false;
     }
 
-    public TLRPC.Document getCodeEmojiDocument() {
-        return isVideo && flagAnimatedDocument != null ? flagAnimatedDocument : flagDocument;
-    }
+    // LoogriGram: getCodeEmojiDocument() deleted - unused since the story camera and editor went.
 
     @Override
     protected void onAttachedToWindow() {
@@ -325,9 +323,7 @@ public class LocationMarker extends View {
         invalidate();
     }
 
-    public int getTypesCount() {
-        return 4;
-    }
+    // LoogriGram: getTypesCount() deleted - unused since the story camera and editor went.
 
     private float w, h;
 

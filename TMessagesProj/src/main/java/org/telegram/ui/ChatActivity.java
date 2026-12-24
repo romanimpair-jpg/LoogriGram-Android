@@ -2182,10 +2182,7 @@ public class ChatActivity extends BaseFragment implements
             }
         }
 
-        @Override
-        public boolean isVideoRecordingPaused() {
-            return instantCameraView != null && instantCameraView.isPaused();
-        }
+        // LoogriGram: isVideoRecordingPaused() deleted - unused since paying for messages went.
 
         @Override
         public void needStartRecordVideo(int state, boolean notify, int scheduleDate, int scheduleRepeatPeriod, int ttl) {

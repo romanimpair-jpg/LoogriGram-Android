@@ -94,68 +94,7 @@ public class PermissionRequest {
         }
     }
 
-    public static void ensureAllPermissions(int iconResId, int stringResId, String[] permissions, Utilities.Callback<Boolean> whenDone) {
-        ensureAllPermissions(iconResId, stringResId, permissions, permissions, whenDone);
-    }
-
-    public static void ensureAllPermissions(int iconResId, int stringResId, String[] checkPermissions, String[] requestPermissions, Utilities.Callback<Boolean> whenDone) {
-        Activity _activity = LaunchActivity.instance;
-        if (_activity == null) _activity = AndroidUtilities.findActivity(ApplicationLoader.applicationContext);
-        if (_activity == null) return;
-        final Activity activity = _activity;
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            boolean granted = true;
-            for (String permission : checkPermissions) {
-                if (activity.checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
-                    granted = false;
-                    break;
-                }
-            }
-            if (granted) {
-                if (whenDone != null) whenDone.run(true);
-                return;
-            }
-            boolean needsPermissionRationale = false;
-            for (String permission : checkPermissions) {
-                if (activity.shouldShowRequestPermissionRationale(permission)) {
-                    needsPermissionRationale = true;
-                    break;
-                }
-            }
-            if (needsPermissionRationale) {
-                new AlertDialog.Builder(activity, null)
-                        .setTopAnimation(iconResId, AlertsCreator.PERMISSIONS_REQUEST_TOP_ICON_SIZE, false, Theme.getColor(Theme.key_dialogTopBackground))
-                        .setMessage(AndroidUtilities.replaceTags(LocaleController.getString(stringResId)))
-                        .setPositiveButton(LocaleController.getString(R.string.PermissionOpenSettings), (dialogInterface, i) -> {
-                            try {
-                                Intent intent = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-                                intent.setData(Uri.parse("package:" + ApplicationLoader.applicationContext.getPackageName()));
-                                activity.startActivity(intent);
-                            } catch (Exception e) {
-                                FileLog.e(e);
-                            }
-                        })
-                        .setNegativeButton(LocaleController.getString(R.string.ContactsPermissionAlertNotNow), null)
-                        .create()
-                        .show();
-                if (whenDone != null) whenDone.run(false);
-                return;
-            }
-            requestPermissions(requestPermissions, ids -> {
-                boolean now_granted = true;
-                for (String permission : requestPermissions) {
-                    if (activity.checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
-                        now_granted = false;
-                        break;
-                    }
-                }
-                if (whenDone != null) whenDone.run(now_granted);
-            });
-        } else {
-            if (whenDone != null) whenDone.run(true);
-        }
-    }
+    // LoogriGram: ensureAllPermissions() deleted - unused since the story viewer went.
 
     public static void requestPermission(String permission, Utilities.Callback<Boolean> whenDone) {
         requestPermissions(new String[] { permission }, whenDone != null ? res -> {

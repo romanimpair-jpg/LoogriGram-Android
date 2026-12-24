@@ -388,11 +388,7 @@ public class SelectorAdapter extends AdapterWithDiffUtils {
             return this;
         }
 
-        public static Item asLetter(String letter) {
-            Item item = new Item(VIEW_TYPE_LETTER, false);
-            item.text = letter;
-            return item;
-        }
+        // LoogriGram: asLetter() deleted - unused since contacts went.
 
         public static Item asTopSection(CharSequence text) {
             Item item = new Item(VIEW_TYPE_TOP_SECTION, false);
@@ -413,14 +409,7 @@ public class SelectorAdapter extends AdapterWithDiffUtils {
             return item;
         }
 
-        public static Item asPeer(TLRPC.InputPeer peer, boolean checked) {
-            Item item = new Item(VIEW_TYPE_USER, true);
-            item.peer = peer;
-            item.user = null;
-            item.chat = null;
-            item.checked = checked;
-            return item;
-        }
+        // LoogriGram: asPeer() deleted - unused since boosts and giveaways went.
 
         // LoogriGram: asChat stood here, and only the transfer picker built one - it was
         // the only mode that let a channel be chosen. Item.chat and the cell branch that

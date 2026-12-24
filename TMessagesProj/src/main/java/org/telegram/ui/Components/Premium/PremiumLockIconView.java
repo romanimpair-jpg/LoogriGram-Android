@@ -169,16 +169,10 @@ public class PremiumLockIconView extends ImageView {
         wasDrawn = false;
     }
 
-    public void setWaitingImage() {
-        waitingImage = true;
-        wasDrawn = false;
-        invalidate();
-    }
+    // LoogriGram: setWaitingImage() deleted - unused since Premium emoji and stickers went.
 
     private Integer blendColor;
-    public void setBlendWithColor(Integer color) {
-        blendColor = color;
-    }
+    // LoogriGram: setBlendWithColor() deleted - unused since gift sending went.
 
     public boolean done() {
         return colorRetrieved;

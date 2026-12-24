@@ -1,7 +1,6 @@
 package org.telegram.ui.Components;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
-import static org.telegram.messenger.AndroidUtilities.dpf2;
 import static org.telegram.messenger.Utilities.dist;
 import static java.lang.annotation.RetentionPolicy.SOURCE;
 
@@ -1656,167 +1655,8 @@ public class Bulletin {
         }
     }
 
-    public static class TwoLineAnimatedLottieLayout extends ButtonLayout {
-
-        public final RLottieImageView imageView;
-        public final AnimatedTextView titleTextView;
-        public final AnimatedTextView subtitleTextView;
-        private final LinearLayout linearLayout;
-
-        private final int textColor;
-
-        public TwoLineAnimatedLottieLayout(@NonNull Context context, Theme.ResourcesProvider resourcesProvider) {
-            super(context, resourcesProvider);
-            this.textColor = getThemedColor(Theme.key_undo_infoColor);
-            setBackground(getThemedColor(Theme.key_undo_background));
-
-            imageView = new RLottieImageView(context);
-            imageView.setScaleType(ImageView.ScaleType.CENTER);
-            addView(imageView, LayoutHelper.createFrameRelatively(56, 48, Gravity.START | Gravity.CENTER_VERTICAL));
-
-            final int undoInfoColor = getThemedColor(Theme.key_undo_infoColor);
-            final int undoLinkColor = getThemedColor(Theme.key_undo_cancelColor);
-
-            linearLayout = new LinearLayout(context);
-            linearLayout.setOrientation(LinearLayout.VERTICAL);
-            addView(linearLayout, LayoutHelper.createFrameRelatively(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.START | Gravity.CENTER_VERTICAL, 52, 8, 8, 8));
-
-            titleTextView = new AnimatedTextView(context, true, true, true);// new LinkSpanDrawable.LinksTextView(context);
-            titleTextView.setPadding(dp(4), 0, dp(4), 0);
-            titleTextView.setTextColor(undoInfoColor);
-            titleTextView.setTextSize(dp(14));
-            titleTextView.setTypeface(AndroidUtilities.bold());
-            titleTextView.setEllipsizeByGradient(true);
-            linearLayout.addView(titleTextView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 20));
-
-            subtitleTextView = new AnimatedTextView(context, true, true, true);
-            subtitleTextView.setPadding(dp(4), 0, dp(4), 0);
-            subtitleTextView.setTextColor(undoInfoColor);
-            subtitleTextView.setTypeface(Typeface.SANS_SERIF);
-            subtitleTextView.setTextSize(dp(13));
-            subtitleTextView.setEllipsizeByGradient(true);
-            linearLayout.addView(subtitleTextView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 18));
-        }
-
-        public void setSubtitle(CharSequence text, boolean animated) {
-            subtitleTextView.setText(text, animated);
-        }
-
-        @Override
-        protected void onShow() {
-            super.onShow();
-            imageView.playAnimation();
-        }
-
-        public void setAnimation(int resId, String... layers) {
-            setAnimation(resId, 32, 32, layers);
-        }
-
-        public void setAnimation(int resId, int w, int h, String... layers) {
-            imageView.setAnimation(resId, w, h);
-            for (String layer : layers) {
-                imageView.setLayerColor(layer, textColor);
-            }
-        }
-
-        public CharSequence getAccessibilityText() {
-            return titleTextView.getText() + ".\n" + subtitleTextView.getText();
-        }
-
-        public void hideImage() {
-            imageView.setVisibility(GONE);
-            ((MarginLayoutParams) linearLayout.getLayoutParams()).setMarginStart(dp(10));
-        }
-    }
-
-    public static class ProgressLayout extends ButtonLayout {
-
-        public float progress;
-        public FrameLayout progressView;
-        public BackupImageView imageView;
-        public AnimatedTextView textView;
-
-        public ProgressLayout(@NonNull Context context, Theme.ResourcesProvider resourcesProvider) {
-            super(context, resourcesProvider);
-
-            progressView = new FrameLayout(context) {
-                private final AnimatedFloat animatedProgress = new AnimatedFloat(this, 320, CubicBezierInterpolator.EASE_OUT_QUINT);
-                private final AnimatedFloat animatedDone = new AnimatedFloat(this, 320, CubicBezierInterpolator.EASE_OUT_QUINT);
-                private final Paint strokePaint = new Paint(Paint.ANTI_ALIAS_FLAG); {
-                    strokePaint.setStyle(Paint.Style.STROKE);
-                    strokePaint.setColor(0xFFFFFFF);
-                    strokePaint.setStrokeWidth(dp(1.66f));
-                    strokePaint.setStrokeCap(Paint.Cap.ROUND);
-                    strokePaint.setStrokeJoin(Paint.Join.ROUND);
-                }
-                private final RectF rect = new RectF();
-                private final long start = System.currentTimeMillis();
-                @Override
-                protected void onDraw(@NonNull Canvas canvas) {
-                    final float progress = animatedProgress.set(ProgressLayout.this.progress);
-                    final float done = animatedDone.set(ProgressLayout.this.progress >= 1);
-
-                    final float cx = getWidth() / 2.0f, cy = getHeight() / 2.0f;
-                    rect.set(cx - dpf2(13), cy - dpf2(13), cx + dpf2(13), cy + dpf2(13));
-
-                    float t = ((System.currentTimeMillis() - start) * .45f) % 5400;
-                    float segment0 = Math.max(0, 1520 * t / 5400f - 20);
-                    float segment1 = 1520 * t / 5400f;
-                    for (int i = 0; i < 4; ++i) {
-                        segment1 += CircularProgressDrawable.interpolator.getInterpolation((t - i * 1350) / 667f) * 250;
-                        segment0 += CircularProgressDrawable.interpolator.getInterpolation((t - (667 + i * 1350)) / 667f) * 250;
-                    }
-                    strokePaint.setColor(Theme.multAlpha(0xFFFFFFFF, 1.0f * (1.0f - done)));
-                    canvas.drawArc(rect, -90 - segment0, -360 * Math.max(.02f, progress), false, strokePaint);
-
-                    if (progress < 1 && done < 1) {
-                        invalidate();
-                    }
-
-                    super.onDraw(canvas);
-                }
-            };
-            progressView.setWillNotDraw(false);
-            addView(progressView, LayoutHelper.createFrameRelatively(32, 32, Gravity.START | Gravity.CENTER_VERTICAL, 12, 8, 12, 8));
-
-            imageView = new BackupImageView(context);
-            imageView.setRoundRadius(dp(14));
-            progressView.addView(imageView, LayoutHelper.createFrame(28, 28, Gravity.CENTER));
-
-            textView = new AnimatedTextView(context);
-            textView.setTypeface(Typeface.SANS_SERIF);
-            textView.setTextSize(dp(15));
-            textView.setPadding(0, dp(8), 0, dp(8));
-            addView(textView, LayoutHelper.createFrameRelatively(LayoutHelper.WRAP_CONTENT, 18, Gravity.START | Gravity.CENTER_VERTICAL, 56, 0, 8, 0));
-
-            setTextColor(getThemedColor(Theme.key_undo_infoColor));
-            setBackground(getThemedColor(Theme.key_undo_background));
-        }
-
-        public ProgressLayout(@NonNull Context context, Theme.ResourcesProvider resourcesProvider, int backgroundColor, int textColor) {
-            this(context, resourcesProvider);
-            setBackground(backgroundColor);
-            setTextColor(textColor);
-        }
-
-        public void setTextColor(int textColor) {
-            textView.setTextColor(textColor);
-        }
-
-        public CharSequence getAccessibilityText() {
-            return textView.getText();
-        }
-
-        private boolean inprogress;
-        public void setProgress(float progress) {
-            if (inprogress != progress < 1) {
-                inprogress = progress < 1;
-                imageView.animate().scaleX(inprogress ? 0.78f : 1.0f).scaleY(inprogress ? 0.78f : 1.0f).setDuration(320).setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT).start();
-            }
-            this.progress = progress;
-            progressView.invalidate();
-        }
-    }
+    // LoogriGram: TwoLineAnimatedLottieLayout deleted - unused since paid reactions went.
+    // LoogriGram: ProgressLayout deleted - unused since the setup hints over the chat list went.
 
     public static class LottieLayout extends ButtonLayout {
 
@@ -2416,17 +2256,7 @@ public class Bulletin {
                 removeDelegate(container);
             }
 
-            public void setTouchable(boolean touchable) {
-                if (params == null) {
-                    return;
-                }
-                if (!touchable) {
-                    params.flags |= WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
-                } else {
-                    params.flags &= ~WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
-                }
-                BulletinWindow.this.getWindow().setAttributes(params);
-            }
+            // LoogriGram: setTouchable() deleted - unused since the story camera and editor went.
 
             @Nullable
             public WindowManager.LayoutParams getLayout() {

@@ -66,16 +66,7 @@ public class ColoredImageSpan extends ReplacementSpan {
 
     private boolean isRelativeSize;
     private Paint.FontMetricsInt fontMetrics;
-    public void setRelativeSize(Paint.FontMetricsInt fontMetricsInt) {
-        this.isRelativeSize = true;
-        this.fontMetrics = fontMetricsInt;
-        if (fontMetrics != null) {
-            setSize(Math.abs(fontMetrics.descent) + Math.abs(fontMetrics.ascent));
-            if (size == 0) {
-                setSize(AndroidUtilities.dp(20));
-            }
-        }
-    }
+    // LoogriGram: setRelativeSize() deleted - unused since channel earnings went.
 
     public void setSize(int size) {
         this.size = size;

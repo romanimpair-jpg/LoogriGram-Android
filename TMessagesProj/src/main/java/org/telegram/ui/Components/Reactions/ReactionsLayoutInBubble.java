@@ -102,7 +102,7 @@ public class ReactionsLayoutInBubble {
     int availableWidth;
     private int lastDrawnWidth;
     boolean attached;
-    private static int animationUniq;
+    // LoogriGram: animationUniq deleted - only animateReaction() used it.
 
     private final static ButtonsComparator comparator = new ButtonsComparator();
     final HashMap<VisibleReaction, ImageReceiver> animatedReactions = new HashMap<>();
@@ -1154,20 +1154,7 @@ public class ReactionsLayoutInBubble {
         animatedReactions.clear();
     }
 
-    public void animateReaction(VisibleReaction reaction) {
-        if (reaction.documentId == 0 && animatedReactions.get(reaction) == null) {
-            ImageReceiver imageReceiver = new ImageReceiver();
-            imageReceiver.setParentView(parentView);
-            imageReceiver.setUniqKeyPrefix(Integer.toString(animationUniq++));
-            TLRPC.TL_availableReaction r = MediaDataController.getInstance(currentAccount).getReactionsMap().get(reaction.emojicon);
-            if (r != null) {
-                imageReceiver.setImage(ImageLocation.getForDocument(r.center_icon), "40_40_nolimit", null, "tgs", r, 1);
-            }
-            imageReceiver.setAutoRepeat(0);
-            imageReceiver.onAttachedToWindow();
-            animatedReactions.put(reaction, imageReceiver);
-        }
-    }
+    // LoogriGram: animateReaction() deleted - unused since the reaction burst went.
 
     public static class VisibleReaction {
 

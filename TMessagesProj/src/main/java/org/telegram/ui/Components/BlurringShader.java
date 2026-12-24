@@ -588,12 +588,7 @@ public class BlurringShader {
         private Bitmap fallbackBitmap;
 
         private int i = 0;
-        public void setFallbackBlur(Bitmap bitmap, int orientation) {
-            setFallbackBlur(bitmap, orientation, false);
-        }
-        public void setFallbackBlur(Bitmap bitmap, int orientation, boolean recycleAfter) {
-            fallbackBitmap = thumbBlurer.getBitmap(bitmap, "" + i++, orientation, 0, recycleAfter);
-        }
+        // LoogriGram: setFallbackBlur() deleted - unused since the story camera and editor went.
 
         public void resetBitmap() {
             if (currentShader != null) {

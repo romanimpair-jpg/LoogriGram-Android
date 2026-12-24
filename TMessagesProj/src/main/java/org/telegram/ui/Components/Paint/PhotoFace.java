@@ -1,10 +1,8 @@
 package org.telegram.ui.Components.Paint;
 
-import android.graphics.Bitmap;
 import android.graphics.PointF;
 
 
-import org.telegram.ui.Components.Size;
 
 
 public class PhotoFace {
@@ -32,17 +30,7 @@ public class PhotoFace {
     private PhotoFace() {
     }
 
-    public boolean isSufficient() {
-        return eyesCenterPoint != null;
-    }
-
-    private PointF transposePoint(PointF point, Bitmap sourceBitmap, Size targetSize, boolean sideward) {
-        float bitmapW = sideward ? sourceBitmap.getHeight() : sourceBitmap.getWidth();
-        float bitmapH = sideward ? sourceBitmap.getWidth() : sourceBitmap.getHeight();
-        float x = targetSize.width * point.x / bitmapW;
-        float y = targetSize.height * point.y / bitmapH;
-        return new PointF(x, y);
-    }
+    // LoogriGram: isSufficient() and transposePoint() deleted - unused since Mobile Vision went.
 
     public PointF getPointForAnchor(int anchor) {
         switch (anchor) {

@@ -13,7 +13,6 @@ import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
-import org.telegram.ui.Cells.SlideIntChooseView;
 import org.telegram.ui.Components.ListView.AdapterWithDiffUtils;
 import org.telegram.ui.StatisticActivity;
 
@@ -40,7 +39,7 @@ public class UItem extends AdapterWithDiffUtils.Item {
     public String[] texts;
     public boolean accent, red, transparent, locked;
     public int spanCount = MAX_SPAN_COUNT;
-    public int parentSpanCount;
+    // LoogriGram: parentSpanCount deleted - unused since profile stories went.
 
     public boolean include;
     public long dialogId;
@@ -120,23 +119,8 @@ public class UItem extends AdapterWithDiffUtils.Item {
         return i;
     }
 
-    public static UItem asFullyCustom(View view) {
-        UItem i = new UItem(UniversalAdapter.VIEW_TYPE_FULLY_CUSTOM, false);
-        i.view = view;
-        return i;
-    }
-
-    public static UItem asFullscreenCustom(View view, int minusHeight) {
-        return asFullscreenCustom(view, minusHeight, false);
-    }
-
-    public static UItem asFullscreenCustom(View view, int minusHeight, boolean minusPadding) {
-        UItem i = new UItem(UniversalAdapter.VIEW_TYPE_FULLSCREEN_CUSTOM, false);
-        i.view = view;
-        i.intValue = minusHeight;
-        i.flags = minusPadding ? 1 : 0;
-        return i;
-    }
+    // LoogriGram: asFullyCustom() and asFullscreenCustom() deleted - unused since the Stars and TON
+    // wallet went.
 
     public static UItem asHeader(CharSequence text) {
         UItem i = new UItem(UniversalAdapter.VIEW_TYPE_HEADER, false);
@@ -164,11 +148,7 @@ public class UItem extends AdapterWithDiffUtils.Item {
         return i;
     }
 
-    public static UItem asBlackHeader(CharSequence text) {
-        UItem i = new UItem(UniversalAdapter.VIEW_TYPE_BLACK_HEADER, false);
-        i.text = text;
-        return i;
-    }
+    // LoogriGram: asBlackHeader() deleted - unused since channel earnings went.
 
     public static UItem asTopView(CharSequence title, CharSequence subtitle, String setName, String emoji) {
         UItem i = new UItem(UniversalAdapter.VIEW_TYPE_TOPVIEW, false);
@@ -260,20 +240,8 @@ public class UItem extends AdapterWithDiffUtils.Item {
         return i;
     }
 
-    public static UItem asStickerButton(int id, CharSequence text, TLRPC.Document sticker) {
-        UItem i = new UItem(UniversalAdapter.VIEW_TYPE_TEXT, false);
-        i.id = id;
-        i.text = text;
-        i.object = sticker;
-        return i;
-    }
-    public static UItem asStickerButton(int id, CharSequence text, String stickerPath) {
-        UItem i = new UItem(UniversalAdapter.VIEW_TYPE_TEXT, false);
-        i.id = id;
-        i.text = text;
-        i.object = stickerPath;
-        return i;
-    }
+    // LoogriGram: asStickerButton() deleted - unused since the Business hours, location and intro
+    // editors went.
 
     public static UItem asRippleCheck(int id, CharSequence text) {
         UItem i = new UItem(UniversalAdapter.VIEW_TYPE_CHECKRIPPLE, false);
@@ -295,20 +263,8 @@ public class UItem extends AdapterWithDiffUtils.Item {
         return i;
     }
 
-    public static UItem asRadio(int id, CharSequence text) {
-        UItem i = new UItem(UniversalAdapter.VIEW_TYPE_RADIO, false);
-        i.id = id;
-        i.text = text;
-        return i;
-    }
-
-    public static UItem asRadio(int id, CharSequence text, CharSequence value) {
-        UItem i = new UItem(UniversalAdapter.VIEW_TYPE_RADIO, false);
-        i.id = id;
-        i.text = text;
-        i.textValue = value;
-        return i;
-    }
+    // LoogriGram: asRadio() deleted - unused since the Business hours, location and intro editors
+    // went.
 
     public static UItem asRadio2(int id, CharSequence text, CharSequence value) {
         UItem i = new UItem(UniversalAdapter.VIEW_TYPE_RADIO_2, false);
@@ -318,13 +274,8 @@ public class UItem extends AdapterWithDiffUtils.Item {
         return i;
     }
 
-    public static UItem asButtonCheck(int id, CharSequence text, CharSequence subtext) {
-        UItem i = new UItem(UniversalAdapter.VIEW_TYPE_TEXT_CHECK, false);
-        i.id = id;
-        i.text = text;
-        i.subtext = subtext;
-        return i;
-    }
+    // LoogriGram: asButtonCheck() deleted - unused since the Business hours, location and intro
+    // editors went.
 
     public static UItem asShadow(CharSequence text) {
         UItem i = new UItem(UniversalAdapter.VIEW_TYPE_SHADOW, false);
@@ -332,18 +283,9 @@ public class UItem extends AdapterWithDiffUtils.Item {
         return i;
     }
 
-    public static UItem asLargeShadow(CharSequence text) {
-        UItem i = new UItem(UniversalAdapter.VIEW_TYPE_LARGE_SHADOW, false);
-        i.text = text;
-        return i;
-    }
-
-    public static UItem asCenterShadow(CharSequence text) {
-        UItem i = new UItem(UniversalAdapter.VIEW_TYPE_SHADOW, false);
-        i.text = text;
-        i.accent = true;
-        return i;
-    }
+    // LoogriGram: asLargeShadow() deleted - unused since the Business hours, location and intro
+    // editors went.
+    // LoogriGram: asCenterShadow() deleted - unused since channel earnings went.
 
     public static UItem asShadow(int id, CharSequence text) {
         UItem i = new UItem(UniversalAdapter.VIEW_TYPE_SHADOW, false);
@@ -368,45 +310,10 @@ public class UItem extends AdapterWithDiffUtils.Item {
         return item;
     }
 
-    public static UItem asAddChat(Long dialogId) {
-        UItem item = new UItem(UniversalAdapter.VIEW_TYPE_USER_ADD, false);
-        item.dialogId = dialogId;
-        return item;
-    }
-    public static UItem asAddChat(Long dialogId, String query) {
-        UItem item = new UItem(UniversalAdapter.VIEW_TYPE_USER_ADD, false);
-        item.dialogId = dialogId;
-        item.textValue = query;
-        return item;
-    }
-
-    public static UItem asSlideView(String[] choices, int chosen, Utilities.Callback<Integer> whenChose) {
-        UItem item = new UItem(UniversalAdapter.VIEW_TYPE_SLIDE, false);
-        item.texts = choices;
-        item.intValue = chosen;
-        item.intCallback = whenChose;
-        item.longValue = -1;
-        return item;
-    }
-
-    public static UItem asIntSlideView(
-        int style,
-        int min, int value, int max,
-        Utilities.CallbackReturn<Integer, CharSequence> toString,
-        Utilities.Callback<Integer> whenChose
-    ) {
-        UItem item = new UItem(UniversalAdapter.VIEW_TYPE_INTSLIDE, false);
-        item.intValue = value;
-        item.intCallback = whenChose;
-        item.object = SlideIntChooseView.Options.make(style, min, max, toString);
-        item.longValue = -1;
-        return item;
-    }
-
-    public UItem setMinSliderValue(int value) {
-        this.longValue = value;
-        return this;
-    }
+    // LoogriGram: asAddChat() deleted - unused since Business chatbots went.
+    // LoogriGram: asSlideView() deleted - unused since Business away and greeting messages went.
+    // LoogriGram: asIntSlideView() and setMinSliderValue() deleted - unused since affiliate
+    // programs went.
 
     public static UItem asChart(int type, int stats_dc, StatisticActivity.ChartViewData data) {
         UItem item = new UItem(UniversalAdapter.VIEW_TYPE_CHART_LINEAR + type, false);

@@ -70,10 +70,7 @@ public class SpoilersClickDetector {
         return gestureDetector.onTouchEvent(ev);
     }
 
-    public void setAdditionalOffsets(int horizontalPadding, int verticalPadding) {
-        this.horizontalPadding = horizontalPadding;
-        this.verticalPadding = verticalPadding;
-    }
+    // LoogriGram: setAdditionalOffsets() deleted - unused since the story viewer went.
 
     public interface OnSpoilerClickedListener {
         void onSpoilerClicked(SpoilerEffect spoiler, float x, float y);

@@ -104,9 +104,7 @@ public class BlurredBackgroundSourceRenderNode implements BlurredBackgroundSourc
         recordingCanvas = null;
     }
 
-    public boolean isRecordingCanvas(Canvas canvas) {
-        return canvas != null && canvas == recordingCanvas;
-    }
+    // LoogriGram: isRecordingCanvas() deleted - unused since the story viewer went.
 
     public boolean inRecording() {
         return inRecording;

@@ -242,18 +242,7 @@ public class ChatActivityEnterView extends FrameLayout implements
     public boolean voiceOnce;
     public boolean onceVisible;
 
-    public void drawRecordedPannel(Canvas canvas) {
-        if (getAlpha() == 0 || recordedAudioPanel == null || recordedAudioPanel.getParent() == null || recordedAudioPanel.getVisibility() != View.VISIBLE) {
-            return;
-        }
-        int restoreCount = canvas.save();
-        canvas.translate(getX() + textFieldContainer.getX() + messageEditTextContainer.getX() + recordedAudioPanel.getX(), getY() + textFieldContainer.getY() + messageEditTextContainer.getY() + recordedAudioPanel.getY());
-        if (getAlpha() != 1f) {
-            canvas.saveLayerAlpha(0, 0, getMeasuredWidth(), getMeasuredHeight(), (int) (255 * getAlpha()), Canvas.ALL_SAVE_FLAG);
-        }
-        recordedAudioPanel.draw(canvas);
-        canvas.restoreToCount(restoreCount);
-    }
+    // LoogriGram: drawRecordedPannel() deleted - unused since the story viewer went.
 
     public void setAnimatedTop(int animatedTop) {
         this.animatedTop = animatedTop;
@@ -302,7 +291,7 @@ public class ChatActivityEnterView extends FrameLayout implements
 
         void toggleVideoRecordingPause();
 
-        boolean isVideoRecordingPaused();
+        // LoogriGram: isVideoRecordingPaused() deleted - unused since paying for messages went.
 
         void needChangeVideoPreviewState(int state, float seekProgress);
 
@@ -552,8 +541,7 @@ public class ChatActivityEnterView extends FrameLayout implements
     private ImageView suggestButton;
     @Nullable
     private ImageView botButton;
-    @Nullable
-    private ImageView reactionsButton;
+    // LoogriGram: reactionsButton deleted - only checkReactionsButton() used it.
     public FrameLayout messageEditTextContainer;
     public FrameLayout textFieldContainer;
     public FrameLayout sendButtonContainer;
@@ -1842,9 +1830,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         invalidate();
     }
 
-    public boolean seekbarVisible() {
-        return !recordIsCanceled && transformToSeekbar > 0;
-    }
+    // LoogriGram: seekbarVisible() deleted - unused since the story viewer went.
 
     public class RecordCircle extends View {
 
@@ -5133,10 +5119,7 @@ public class ChatActivityEnterView extends FrameLayout implements
 
     private View mCustomWindowView;
 
-    public void setCustomWindowView(View v) {
-        mCustomWindowView = v;
-        messageEditText.setWindowView(mCustomWindowView);
-    }
+    // LoogriGram: setCustomWindowView() deleted - unused since gift sales went.
 
     private void createMessageEditText() {
         if (messageEditText != null) {
@@ -9483,9 +9466,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         return messageEditText;
     }
 
-    public SenderSelectView getSenderSelectView() {
-        return senderSelectView;
-    }
+    // LoogriGram: getSenderSelectView() deleted - unused since the story viewer went.
 
     public Editable getEditText() {
         if (messageEditText == null) {
@@ -11060,10 +11041,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         return parentFragment != null && parentFragment.isInScheduleMode();
     }
 
-    public void addStickerToRecent(TLRPC.Document sticker) {
-        createEmojiView();
-        emojiView.addRecentSticker(sticker);
-    }
+    // LoogriGram: addStickerToRecent() deleted - unused since sticker suggestions went.
 
     public void hideEmojiView() {
         if (!emojiViewVisible && emojiView != null && emojiView.getVisibility() != GONE) {
@@ -11572,9 +11550,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         return keyboardVisible;
     }
 
-    public boolean isWaitingForKeyboard() {
-        return waitingForKeyboardOpen;
-    }
+    // LoogriGram: isWaitingForKeyboard() deleted - unused since the story viewer went.
 
     public void addRecentGif(TLRPC.Document searchImage) {
         MediaDataController.getInstance(currentAccount).addRecentGif(searchImage, (int) (System.currentTimeMillis() / 1000), true);
@@ -11730,17 +11706,13 @@ public class ChatActivityEnterView extends FrameLayout implements
         onWindowSizeChanged();
     }
 
-    public void checkReactionsButton(boolean visible) {
-        AndroidUtilities.updateViewVisibilityAnimated(reactionsButton, visible, 0.1f, true);
-    }
+    // LoogriGram: checkReactionsButton() deleted - unused since the story viewer went.
 
     public int getEmojiPadding() {
         return emojiPadding;
     }
 
-    public int getVisibleEmojiPadding() {
-        return emojiViewVisible ? emojiPadding : 0;
-    }
+    // LoogriGram: getVisibleEmojiPadding() deleted - unused since the story viewer went.
 
     private MessageObject getThreadMessage() {
         return parentFragment != null ? parentFragment.getThreadMessage() : null;
@@ -12355,9 +12327,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         return topView.getTranslationY();
     }
 
-    public int getAnimatedTop() {
-        return animatedTop;
-    }
+    // LoogriGram: getAnimatedTop() deleted - unused since the story viewer went.
 
     public void checkAnimation() {
 
@@ -13171,20 +13141,8 @@ public class ChatActivityEnterView extends FrameLayout implements
         updateFieldHint(animated);
     }
 
-    public void setOverrideKeyboardAnimation(boolean overrideKeyboardAnimation) {
-        this.overrideKeyboardAnimation = overrideKeyboardAnimation;
-    }
-
-    public void onOverrideAnimationEnd() {
-        if (animationEndRunnable != null) {
-            animationEndRunnable.run();
-            animationEndRunnable = null;
-        }
-    }
-
-    public int getStickersExpandedHeight() {
-        return stickersExpandedHeight;
-    }
+    // LoogriGram: setOverrideKeyboardAnimation(), onOverrideAnimationEnd() and
+    // getStickersExpandedHeight() deleted - unused since the story viewer went.
 
     public void reset() {
         setStickersExpanded(false, true, false);

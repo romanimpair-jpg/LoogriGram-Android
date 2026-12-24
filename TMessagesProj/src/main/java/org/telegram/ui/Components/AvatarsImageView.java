@@ -12,7 +12,6 @@ import androidx.annotation.NonNull;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.tgnet.TLObject;
-import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.Premium.PremiumGradient;
 
 public class AvatarsImageView extends View {
@@ -41,12 +40,7 @@ public class AvatarsImageView extends View {
     private Text plusText;
     private Paint plusBgPaint;
 
-    public void setPlus(int n, int bgColor) {
-        premiumGradient = new PremiumGradient.PremiumGradientTools(Theme.key_premiumGradient1, Theme.key_premiumGradient2, -1, -1, -1, null);
-        plusText = new Text("+" + n, 12, AndroidUtilities.getTypeface("fonts/num.otf"));
-        plusBgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        plusBgPaint.setColor(bgColor);
-    }
+    // LoogriGram: setPlus() deleted - unused since the limit sheet's Premium offer went.
 
     @Override
     protected void onDraw(Canvas canvas) {

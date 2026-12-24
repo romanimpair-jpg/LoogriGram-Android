@@ -1628,9 +1628,7 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
     }
 
 
-    private boolean isSidewardOrientation() {
-        return originalBitmapRotation % 360 == 90 || originalBitmapRotation % 360 == 270;
-    }
+    // LoogriGram: isSidewardOrientation() deleted - unused since the story camera and editor went.
 
     private void detectFaces() {
         // LoogriGram: no face detection. This ran Google's Mobile Vision face

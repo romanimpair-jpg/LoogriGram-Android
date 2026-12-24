@@ -87,9 +87,8 @@ public class AnimatedEmojiSpan extends ReplacementSpan {
         extraScale = 0f;
     }
 
-    public void setAnimateChanges() {
-        this.animateChanges = true;
-    }
+    // LoogriGram: setAnimateChanges() deleted - unused since the channel's own reactions editor
+    // went.
 
     public void setRemoved(Runnable action) {
         removedAction = action;

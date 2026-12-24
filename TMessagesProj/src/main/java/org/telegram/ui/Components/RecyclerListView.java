@@ -2609,9 +2609,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
         }
     }
 
-    public void setTranslateSelector(boolean value) {
-        translateSelector = value ? -2 : -1;
-    }
+    // LoogriGram: setTranslateSelector() deleted - unused since the story camera and editor went.
 
     public void setTranslateSelectorPosition(int position) {
         translateSelector = position <= 0 ? -1 : position;

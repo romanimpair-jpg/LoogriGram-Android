@@ -8,7 +8,6 @@ import android.graphics.Path;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.RectF;
-import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.text.Layout;
 import android.text.StaticLayout;
@@ -20,7 +19,6 @@ import androidx.core.graphics.ColorUtils;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.FileLoader;
-import org.telegram.messenger.ImageLoader;
 import org.telegram.messenger.ImageLocation;
 import org.telegram.messenger.ImageReceiver;
 import org.telegram.messenger.MessageObject;
@@ -248,15 +246,8 @@ public class LinkPreview extends View {
         relayout = false;
     }
 
-    public void pushPhotoToCache() {
-        if (!hasPhoto) return;
-        if (!photoImage.hasImageLoaded() || photoImage.getBitmap() == null) return;
-        ImageLoader.getInstance().putImageToCache(new BitmapDrawable(photoImage.getBitmap()), photoImage.getImageKey(), false);
-    }
-
-    public int getPhotoSide() {
-        return (int) (smallPhoto ? 48 : (maxWidth - padx - padx) / density - 40) * 2;
-    }
+    // LoogriGram: pushPhotoToCache() and getPhotoSide() deleted - unused since the story camera and
+    // editor went.
 
     public boolean withPreview() {
         return webpage != null && webpage.webpage != null;
@@ -292,9 +283,7 @@ public class LinkPreview extends View {
         invalidate();
     }
 
-    public int getPreviewType() {
-        return previewType;
-    }
+    // LoogriGram: getPreviewType() deleted - unused since the story camera and editor went.
 
     public void set(int currentAccount, WebPagePreview webpage) {
         set(currentAccount, webpage, false);

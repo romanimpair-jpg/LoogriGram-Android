@@ -462,12 +462,7 @@ public class LinkActionView extends LinearLayout {
         }
     }
 
-    public void hideOptions() {
-        optionsView.setVisibility(View.GONE);
-        linkView.setGravity(Gravity.CENTER);
-        removeView.setVisibility(View.GONE);
-        avatarsContainer.setVisibility(View.GONE);
-    }
+    // LoogriGram: hideOptions() deleted - unused since boosts and giveaways went.
 
     private class AvatarsContainer extends FrameLayout {
 

@@ -767,11 +767,8 @@ public class LinkSpanDrawable<S extends CharacterStyle> {
         private ColorFilter emojiColorFilter;
         private int emojiColorFilterColor;
 
-        public void resetEmojiColor() {
-            emojiColorIsLink = false;
-            emojiColorFilter = null;
-            invalidate();
-        }
+        // LoogriGram: resetEmojiColor() deleted - unused since emoji statuses and Premium stars
+        // stopped being drawn.
 
         public void setEmojiColor(int color) {
             emojiColorIsLink = false;
@@ -806,105 +803,14 @@ public class LinkSpanDrawable<S extends CharacterStyle> {
             AnimatedEmojiSpan.release(this, stack);
         }
 
-        public boolean hasLinks() {
-            Layout textLayout = getLayout();
-            if (textLayout == null) return false;
-            CharSequence text = textLayout.getText();
-            if (!(text instanceof Spanned)) return false;
-            Spanned spanned = (Spanned) text;
-            ClickableSpan[] spans = spanned.getSpans(0, spanned.length(), ClickableSpan.class);
-            return spans != null && spans.length > 0;
-        }
+        // LoogriGram: hasLinks() deleted - unused since the Stars and TON wallet went.
 
         public void clear() {
             links.clear(false);
         }
     }
 
-    public static class LinksSimpleTextView extends SimpleTextView {
-        private Theme.ResourcesProvider resourcesProvider;
-        public LinksSimpleTextView(Context context) {
-            this(context, null);
-        }
-
-        public LinksSimpleTextView(Context context, Theme.ResourcesProvider resourcesProvider) {
-            super(context);
-            this.resourcesProvider = resourcesProvider;
-        }
-
-        private final LinkCollector links = new LinkCollector(this);
-
-        @Override
-        protected void onDraw(Canvas canvas) {
-            super.onDraw(canvas);
-            canvas.save();
-            canvas.translate(getLayoutX(), getLayoutY());
-            if (links.draw(canvas)) {
-                invalidate();
-            }
-            canvas.restore();
-        }
-
-        private LinkSpanDrawable pressedLink;
-
-        public ClickableSpan hit(int x, int y) {
-            Layout textLayout = getLayout();
-            if (textLayout == null) {
-                return null;
-            }
-            x -= getLayoutX();
-            y -= getLayoutY();
-            final int line = textLayout.getLineForVertical(y);
-            final int off = textLayout.getOffsetForHorizontal(line, x);
-            final float left = textLayout.getLineLeft(line);
-            if (left <= x && left + textLayout.getLineWidth(line) >= x && y >= 0 && y <= textLayout.getHeight()) {
-                Spannable buffer = new SpannableString(textLayout.getText());
-                ClickableSpan[] spans = buffer.getSpans(off, off, ClickableSpan.class);
-                if (spans.length != 0 && !AndroidUtilities.isAccessibilityScreenReaderEnabled()) {
-                    return spans[0];
-                }
-            }
-            return null;
-        }
-
-        @Override
-        public boolean onTouchEvent(MotionEvent event) {
-            if (links != null) {
-                Layout textLayout = getLayout();
-                ClickableSpan span;
-                if ((span = hit((int) event.getX(), (int) event.getY())) != null) {
-                    if (event.getAction() == MotionEvent.ACTION_DOWN) {
-                        final LinkSpanDrawable link = new LinkSpanDrawable<ClickableSpan>(span, resourcesProvider, event.getX(), event.getY());
-                        pressedLink = link;
-                        links.addLink(pressedLink);
-                        Spannable buffer = new SpannableString(textLayout.getText());
-                        int start = buffer.getSpanStart(pressedLink.getSpan());
-                        int end = buffer.getSpanEnd(pressedLink.getSpan());
-                        LinkPath path = pressedLink.obtainNewPath();
-                        path.setCurrentLayout(textLayout, start, 0);
-                        textLayout.getSelectionPath(start, end, path);
-                        return true;
-                    }
-                }
-                if (event.getAction() == MotionEvent.ACTION_UP) {
-                    links.clear();
-                    if (pressedLink != null && pressedLink.getSpan() == span) {
-                        if (pressedLink.getSpan() instanceof ClickableSpan) {
-                            ((ClickableSpan) pressedLink.getSpan()).onClick(this);
-                        }
-                        pressedLink = null;
-                        return true;
-                    }
-                    pressedLink = null;
-                }
-                if (event.getAction() == MotionEvent.ACTION_CANCEL) {
-                    links.clear();
-                    pressedLink = null;
-                }
-            }
-            return pressedLink != null || super.onTouchEvent(event);
-        }
-    }
+    // LoogriGram: LinksSimpleTextView deleted - unused since the gift sheet and gift data went.
 
     public static class ClickableSmallTextView extends SimpleTextView {
         private Theme.ResourcesProvider resourcesProvider;

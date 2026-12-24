@@ -175,9 +175,7 @@ public class PremiumButtonView extends FrameLayout implements Loadable {
         }
     }
 
-    public boolean isShowOverlay() {
-        return showOverlay;
-    }
+    // LoogriGram: isShowOverlay() deleted - unused since boosts and giveaways went.
 
     public RLottieImageView getIconView() {
         return iconView;

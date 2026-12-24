@@ -4570,10 +4570,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
                 }
 
-                @Override
-                public boolean isVideoRecordingPaused() {
-                    return false;
-                }
+                // LoogriGram: isVideoRecordingPaused() deleted - unused since paying for messages
+                // went.
 
                 @Override
                 public void onWindowSizeChanged(int size) {

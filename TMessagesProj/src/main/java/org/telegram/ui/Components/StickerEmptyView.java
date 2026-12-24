@@ -8,14 +8,11 @@ import android.animation.ValueAnimator;
 import android.content.Context;
 import android.util.TypedValue;
 import android.view.Gravity;
-import android.view.MotionEvent;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.core.graphics.ColorUtils;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.DocumentObject;
@@ -36,7 +33,7 @@ public class StickerEmptyView extends FrameLayout implements NotificationCenter.
     public final static int STICKER_TYPE_NO_CONTACTS = 0;
     public final static int STICKER_TYPE_SEARCH = 1;
     public final static int STICKER_TYPE_ALBUM = 11;
-    public final static int STICKER_TYPE_PRIVACY = 12;
+    // LoogriGram: STICKER_TYPE_PRIVACY deleted - unused since the story viewer went.
     public final static int STICKER_TYPE_DONE = 16;
 
     public LinearLayout linearLayout;
@@ -136,36 +133,7 @@ public class StickerEmptyView extends FrameLayout implements NotificationCenter.
         }
     }
 
-    public void createButtonLayout(CharSequence sting, Runnable action) {
-        ((LinearLayout.LayoutParams) subtitle.getLayoutParams()).topMargin = AndroidUtilities.dp(12);
-        TextView buttonTextView = new TextView(getContext());
-        buttonTextView.setText(sting);
-        buttonTextView.setTextColor(Theme.getColor(Theme.key_featuredStickers_buttonText, resourcesProvider));
-        buttonTextView.setPadding(AndroidUtilities.dp(45), AndroidUtilities.dp(12), AndroidUtilities.dp(45), AndroidUtilities.dp(12));
-        buttonTextView.setGravity(Gravity.CENTER);
-        buttonTextView.setTypeface(AndroidUtilities.bold());
-        buttonTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
-
-        FrameLayout buttonLayout = new FrameLayout(getContext()) {
-            @Override
-            public boolean onInterceptTouchEvent(MotionEvent ev) {
-                getParent().requestDisallowInterceptTouchEvent(true);
-                return true;
-            }
-        };
-        buttonLayout.setOnClickListener(v -> {
-            AndroidUtilities.runOnUIThread(action, 100);
-        });
-        buttonLayout.setBackground(
-                Theme.createSimpleSelectorRoundRectDrawable(dp(8),
-                        Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider),
-                        ColorUtils.setAlphaComponent(Theme.getColor(Theme.key_featuredStickers_buttonText, resourcesProvider), 30))
-        );
-        ScaleStateListAnimator.apply(buttonLayout, 0.05f, 1.5f);
-        buttonLayout.addView(buttonTextView);
-        linearLayout.setClipChildren(false);
-        linearLayout.addView(buttonLayout, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 0, 28, 0, 4));
-    }
+    // LoogriGram: createButtonLayout() deleted - unused since the story viewer went.
 
     private int lastH;
 
@@ -474,9 +442,7 @@ public class StickerEmptyView extends FrameLayout implements NotificationCenter.
     private float visibilityFactor;
     private boolean visibilityValue;
 
-    public float getVisibilityFactor() {
-        return visibilityFactor;
-    }
+    // LoogriGram: getVisibilityFactor() deleted - unused since the Star rating badge went.
 
     private void setVisibility(boolean visibility, boolean animated, boolean force) {
         if (visibilityValue == visibility && !force) {
