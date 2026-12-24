@@ -3985,6 +3985,23 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
             caption = "";
         }
 
+        // LoogriGram: a reply to a bot's private (ephemeral) message goes privately,
+        // by ephemeral.sendMessage, which carries one media and which only a single
+        // send is turned into (EphemeralMessagesHelper.beforeSendingFinalRequest).
+        // An album got no private route (isGroup below) and went to the whole group
+        // by sendMultiMedia. Its items go as separate private messages instead: the
+        // group is dropped here, before the message and these params, which a retry
+        // reuses, are stored. A file or music pick can still be several items; the
+        // photo picker already takes one. Polls keep their group, which is how
+        // their attachments upload. Upstream 13.4.6 still sends such an album to
+        // the group.
+        if (params != null && params.containsKey("groupId") && pollSendParams == null
+                && sendMessageChatArguments.welcomeMessageChatId == 0
+                && replyToMsg != null && replyToMsg.isEphemeral()) {
+            params.remove("groupId");
+            params.remove("final");
+        }
+
         final boolean isGroup = params != null && params.containsKey("groupId") && !"0".equalsIgnoreCase(params.get("groupId"));
 
         final boolean isWelcomeMessageTemplate = sendMessageChatArguments.welcomeMessageChatId != 0;
