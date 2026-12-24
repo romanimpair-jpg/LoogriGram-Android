@@ -1176,7 +1176,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 				otherItem.setVisibility(View.GONE);
 				listView.adapter.update(true);
 			} else {
-				getMessagesController().deleteMessages(new ArrayList<>(selectedIds), null, null, 0, 0, checks[0], 0);
+				getMessagesController().deleteMessages(new ArrayList<>(selectedIds), null, null, 0, checks[0], 0);
 			}
 			hideActionMode(false);
 		});

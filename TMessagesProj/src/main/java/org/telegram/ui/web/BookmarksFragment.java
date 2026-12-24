@@ -121,7 +121,7 @@ public class BookmarksFragment extends UniversalFragment {
             .setMessage(getString(ids.size() == 1 ? "AreYouSureUnsaveSingleMessage" : "AreYouSureUnsaveFewMessages"))
             .setPositiveButton(getString(R.string.Delete), (di, w) -> {
                 final long selfId = UserConfig.getInstance(currentAccount).getClientUserId();
-                MessagesController.getInstance(currentAccount).deleteMessages(new ArrayList<>(ids), null, null, selfId, 0, true, 0);
+                MessagesController.getInstance(currentAccount).deleteMessages(new ArrayList<>(ids), null, null, selfId, true, 0);
                 list.delete(new ArrayList<>(ids));
                 if (searchList != null) {
                     searchList.delete(new ArrayList<>(ids));

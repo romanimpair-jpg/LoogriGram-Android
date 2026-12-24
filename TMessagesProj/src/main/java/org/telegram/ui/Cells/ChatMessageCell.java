@@ -610,7 +610,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
 
         }
 
-        default void didPressReaction(ChatMessageCell cell, TLRPC.ReactionCount reaction, boolean longpress, float x, float y) {
+        // LoogriGram: no touch point - see ReactionsLayoutInBubble.didPressReaction().
+        default void didPressReaction(ChatMessageCell cell, TLRPC.ReactionCount reaction, boolean longpress) {
         }
 
         default void didPressVoteButtons(ChatMessageCell cell, ArrayList<TLRPC.PollAnswer> buttons, int showCount, int x, int y) {
@@ -19074,30 +19075,17 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         // behind it and the detach that cancelled it are all gone.
 
         if ((topicButton != null && (drawTopic || transitionParams.animateDrawTopic)) && drawNameLayout && nameLayout != null && (currentPosition == null || currentPosition.minX == 0 && currentPosition.minY == 0) && !(currentMessageObject.deleted && !drawingToBitmap && currentMessagesGroup != null && currentMessagesGroup.messages.size() >= 1)) {
-            // LoogriGram: no color local - it tinted the emoji status beside the name, and emoji
-            // statuses are drawn for nobody.
-            float nameX, nameY;
+            // LoogriGram: no color local and no nameX - they tinted and placed the emoji status beside
+            // the name, and emoji statuses are drawn for nobody.
+            float nameY;
             if (currentMessageObject.shouldDrawWithoutBackground()) {
-                if (currentMessageObject.isOutOwner()) {
-                    nameX = dp(28);
-                } else {
-                    nameX = backgroundDrawableLeft + transitionParams.deltaLeft + backgroundDrawableRight + dp(22);
-                }
                 nameY = layoutHeight - dp(38);
-                nameX -= nameOffsetX;
             } else {
-                if (mediaBackground || currentMessageObject.isOutOwner()) {
-                    nameX = backgroundDrawableLeft + transitionParams.deltaLeft + dp(isSideMenuEnabled && currentPosition != null && !currentMessageObject.isOutOwner() && currentMessagesGroup != null && !currentMessagesGroup.isDocuments ? -4 : 11) + getExtraTextX();
-                } else {
-                    nameX = backgroundDrawableLeft + transitionParams.deltaLeft + dp(!mediaBackground && drawPinnedBottom ? 11 : 17) + getExtraTextX();
-                }
                 nameY = dp(drawPinnedTop ? 9 : 10);
             }
             if (currentMessagesGroup != null && currentMessagesGroup.transitionParams.backgroundChangeBounds) {
-                nameX += currentMessagesGroup.transitionParams.offsetLeft;
                 nameY += currentMessagesGroup.transitionParams.offsetTop - getTranslationY();
             }
-            nameX += animationOffsetX;
             nameY += transitionParams.deltaTop;
             // LoogriGram: no nx - the name's x placed the emoji status beside it, and emoji statuses
             // are drawn for nobody.
@@ -23841,9 +23829,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     }
 
     @Override
-    public void didPressReactionFromLayout(TLRPC.ReactionCount reaction, boolean longpress, float x, float y) {
+    public void didPressReactionFromLayout(TLRPC.ReactionCount reaction, boolean longpress) {
         if (delegate != null) {
-            delegate.didPressReaction(this, reaction, longpress, x, y);
+            delegate.didPressReaction(this, reaction, longpress);
         }
     }
 

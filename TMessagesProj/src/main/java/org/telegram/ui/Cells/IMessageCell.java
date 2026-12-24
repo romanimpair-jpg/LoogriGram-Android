@@ -16,7 +16,8 @@ public interface IMessageCell {
         return null;
     }
 
-    default void didPressReactionFromLayout(TLRPC.ReactionCount reaction, boolean longpress, float x, float y) {}
+    // LoogriGram: no touch point - see ReactionsLayoutInBubble.didPressReaction().
+    default void didPressReactionFromLayout(TLRPC.ReactionCount reaction, boolean longpress) {}
 
     default float getSlidingOffsetX() { return 0; }
     default float getCheckBoxTranslation() { return 0; }

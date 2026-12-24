@@ -32071,8 +32071,8 @@ public class ChatActivity extends BaseFragment implements
                 ((ChatActionCell) view).setInvalidateColors(true);
                 ((ChatActionCell) view).setDelegate(new ChatActionCell.ChatActionCellDelegate() {
                     @Override
-                    public void didPressReaction(ChatActionCell cell, TLRPC.ReactionCount reaction, boolean longpress, float x, float y) {
-                        ChatActivity.this.didPressReaction(cell, reaction, longpress, x, y);
+                    public void didPressReaction(ChatActionCell cell, TLRPC.ReactionCount reaction, boolean longpress) {
+                        ChatActivity.this.didPressReaction(cell, reaction, longpress);
                     }
 
                     @Override
@@ -34814,8 +34814,8 @@ public class ChatActivity extends BaseFragment implements
         }
 
         @Override
-        public void didPressReaction(ChatMessageCell cell, TLRPC.ReactionCount reaction, boolean longpress, float x, float y) {
-            ChatActivity.this.didPressReaction(cell, reaction, longpress, x, y);
+        public void didPressReaction(ChatMessageCell cell, TLRPC.ReactionCount reaction, boolean longpress) {
+            ChatActivity.this.didPressReaction(cell, reaction, longpress);
         }
 
         @Override
@@ -39041,7 +39041,8 @@ public class ChatActivity extends BaseFragment implements
         return chatActivity.hashtagSearchTabs.shownT;
     }
 
-    public void didPressReaction(View cell, TLRPC.ReactionCount reaction, boolean longpress, float x, float y) {
+    // LoogriGram: no touch point - see ReactionsLayoutInBubble.didPressReaction().
+    public void didPressReaction(View cell, TLRPC.ReactionCount reaction, boolean longpress) {
         if (getParentActivity() == null || getContext() == null) {
             return;
         }

@@ -438,9 +438,11 @@ public class ReactionsLayoutInBubble {
     // LoogriGram: hasOverlay and drawOverlay stood here. They drew the glowing
     // particle halo behind a paid reaction, the only button that ever had one.
 
-    private void didPressReaction(TLRPC.ReactionCount reaction, boolean longpress, float x, float y) {
+    // LoogriGram: no touch point on the reaction-press chain (this, IMessageCell, the cells'
+    // delegates, ChatActivity) - it only placed the reaction burst, which went.
+    private void didPressReaction(TLRPC.ReactionCount reaction, boolean longpress) {
         if (parentView instanceof IMessageCell) {
-            ((IMessageCell) parentView).didPressReactionFromLayout(reaction, longpress, x, y);
+            ((IMessageCell) parentView).didPressReactionFromLayout(reaction, longpress);
         }
     }
 
@@ -1040,7 +1042,7 @@ public class ReactionsLayoutInBubble {
 
                     final ReactionButton selectedButtonFinal = lastSelectedButton;
                     AndroidUtilities.runOnUIThread(longPressRunnable = () -> {
-                        didPressReaction(selectedButtonFinal.reactionCount, true, 0, 0);
+                        didPressReaction(selectedButtonFinal.reactionCount, true);
                         selectedButtonFinal.bounce.setPressed(false);
                         lastSelectedButton = null;
                         pressed = false;
@@ -1069,7 +1071,7 @@ public class ReactionsLayoutInBubble {
                 longPressRunnable = null;
             }
             if (pressed && lastSelectedButton != null && event.getAction() == MotionEvent.ACTION_UP) {
-                didPressReaction(lastSelectedButton.reactionCount, false, event.getX(), eventY);
+                didPressReaction(lastSelectedButton.reactionCount, false);
             }
             pressed = false;
             if (lastSelectedButton != null) {

@@ -183,7 +183,8 @@ public class ChatActionCell extends BaseCell implements DownloadController.FileD
         default void didPressTaskLink(ChatActionCell cell, int id, int taskId) {
         }
 
-        default void didPressReaction(ChatActionCell cell, TLRPC.ReactionCount reaction, boolean longpress, float x, float y) {
+        // LoogriGram: no touch point - see ReactionsLayoutInBubble.didPressReaction().
+        default void didPressReaction(ChatActionCell cell, TLRPC.ReactionCount reaction, boolean longpress) {
         }
 
         default void needOpenInviteLink(TLRPC.TL_chatInviteExported invite) {
@@ -745,9 +746,9 @@ public class ChatActionCell extends BaseCell implements DownloadController.FileD
     }
 
     @Override
-    public void didPressReactionFromLayout(TLRPC.ReactionCount reaction, boolean longpress, float x, float y) {
+    public void didPressReactionFromLayout(TLRPC.ReactionCount reaction, boolean longpress) {
         if (delegate != null) {
-            delegate.didPressReaction(this, reaction, longpress, x, y);
+            delegate.didPressReaction(this, reaction, longpress);
         }
     }
 
