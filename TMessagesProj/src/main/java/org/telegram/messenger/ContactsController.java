@@ -15,15 +15,12 @@ import android.content.SharedPreferences;
 
 import androidx.annotation.NonNull;
 
-import org.telegram.PhoneFormat.PhoneFormat;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_account;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 public class ContactsController extends BaseController {
 

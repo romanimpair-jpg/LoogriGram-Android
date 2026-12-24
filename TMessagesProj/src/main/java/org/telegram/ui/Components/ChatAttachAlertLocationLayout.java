@@ -48,7 +48,6 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
-import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.IMapsProvider;
 import org.telegram.messenger.LocaleController;
@@ -79,7 +78,6 @@ import org.telegram.ui.Components.blur3.ViewGroupPartRenderer;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 
 public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLayout {
 

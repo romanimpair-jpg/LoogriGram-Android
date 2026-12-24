@@ -8,8 +8,6 @@ import android.graphics.Paint;
 import android.graphics.Point;
 import android.graphics.Rect;
 import android.text.TextUtils;
-import android.util.Base64;
-import android.util.SparseArray;
 
 
 import java.util.Calendar;
