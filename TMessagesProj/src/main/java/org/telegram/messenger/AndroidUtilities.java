@@ -324,8 +324,7 @@ public class AndroidUtilities {
     public static Pattern REMOVE_RTL = null;
     private static Pattern singleTagPatter = null;
 
-    public static final Paint strokeTop = new Paint(Paint.ANTI_ALIAS_FLAG);
-    public static final Paint strokeBottom = new Paint(Paint.ANTI_ALIAS_FLAG);
+    // LoogriGram: strokeTop and strokeBottom deleted - only the 4-argument drawStroke() used them.
 
     public static String removeDiacritics(String str) {
         if (str == null) return null;

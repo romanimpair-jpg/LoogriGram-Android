@@ -19,7 +19,8 @@ public class HintsController {
         // ("channelgifthint") stays where it is, read by nothing.
         GroupEmojiPackHintShown("groupEmojiPackShownHint", 1, 1),
         AccountSwitchHint("accountswitchhint", 3, 1f),
-        GiftMessageHint("giftMessaheHint", 3, 1f),
+        // LoogriGram: GiftMessageHint deleted - unused since gift sending went (its stored count,
+        // "giftMessaheHint", stays where it is, read by nothing).
 
         GuestBotPrivacy(3, 1f);
 
