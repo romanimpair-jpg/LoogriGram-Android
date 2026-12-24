@@ -761,7 +761,6 @@
     <string name="CheckPasswordWrong">Esta contraseña es incorrecta.</string>
     <string name="CheckPasswordBackToSettings">Volver a Ajustes</string>
     <string name="PleaseEnterCurrentPasswordTransfer">Pon tu contraseña para hacer la transferencia.</string>
-    <string name="PleaseEnterCurrentPasswordWithdraw">Pon tu contraseña de la verificación en dos pasos para recaudar.</string>
     <string name="PleaseEnterNewFirstPassword">Pon una nueva contraseña</string>
     <string name="PleaseReEnterPassword">Repite tu contraseña</string>
     <string name="NewPassword">Nueva contraseña</string>

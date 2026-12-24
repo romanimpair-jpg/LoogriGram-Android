@@ -1055,7 +1055,6 @@ public class AnimatedEmojiDrawable extends Drawable {
         private final AnimatedFloat particlesAlpha = new AnimatedFloat((View) null, 300, CubicBezierInterpolator.EASE_OUT);
         private final Drawable[] drawables = new Drawable[2];
         private View parentView;
-        private View secondParent;
         private boolean invalidateParent;
         private int size;
         private int alpha = 255;
@@ -1433,15 +1432,11 @@ public class AnimatedEmojiDrawable extends Drawable {
                     parentView.invalidate();
                 }
             }
-            if (secondParent != null) {
-                secondParent.invalidate();
-            }
             invalidateSelf();
         }
 
-        public void setSecondParent(View secondParent) {
-            this.secondParent = secondParent;
-        }
+        // LoogriGram: setSecondParent() deleted - only SelectAnimatedEmojiDialog's scrim drawable,
+        // never set any more, called it - and secondParent, which only it set.
 
         public void setResourcesProvider(Theme.ResourcesProvider resourcesProvider) {
             this.resourcesProvider = resourcesProvider;

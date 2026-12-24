@@ -872,7 +872,6 @@
     <string name="CheckPasswordWrong">Hai inserito la password errata.</string>
     <string name="CheckPasswordBackToSettings">Torna alle Impostazioni</string>
     <string name="PleaseEnterCurrentPasswordTransfer">Inserisci la tua password per completare il trasferimento.</string>
-    <string name="PleaseEnterCurrentPasswordWithdraw">Inserisci la tua password per ritirare.</string>
     <string name="PleaseEnterNewFirstPassword">Inserisci una nuova password</string>
     <string name="PleaseReEnterPassword">Ripeti la tua password</string>
     <string name="NewPassword">Nuova password</string>

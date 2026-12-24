@@ -20,7 +20,6 @@ import android.graphics.PorterDuffXfermode;
 import android.graphics.Rect;
 import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
-import android.os.Parcelable;
 import android.text.Editable;
 import android.text.SpannableString;
 import android.text.Spanned;
@@ -418,7 +417,8 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
     ImageReceiver bigReactionImageReceiver = new ImageReceiver();
     AnimatedEmojiDrawable bigReactionAnimatedEmoji;
 
-    private Integer emojiX;
+    // LoogriGram: the emojiX field went - only the removed scrim drawing read it; the
+    // constructor still places the bubbles from its parameter.
     private Theme.ResourcesProvider resourcesProvider;
 
     private float scaleX, scaleY;
@@ -453,7 +453,6 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
         selectorAccentPaint.setColor(ColorUtils.setAlphaComponent(accentColor, 30));
         premiumStarColorFilter = new PorterDuffColorFilter(accentColor, PorterDuff.Mode.SRC_IN);
 
-        this.emojiX = emojiX;
         final Integer bubbleX = emojiX == null ? null : MathUtils.clamp(emojiX, AndroidUtilities.dp(26), AndroidUtilities.dp(340 - 48));
         boolean bubbleRight = bubbleX != null && bubbleX > AndroidUtilities.dp(170);
 
@@ -1139,65 +1138,14 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
         return premiumStar;
     }
 
-    private float scrimAlpha = 1f;
-    private int scrimColor;
-    private AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable scrimDrawable;
-    private Rect drawableToBounds;
-    private View scrimDrawableParent;
-
-    private float emojiSelectAlpha = 1f;
-    private ImageViewEmoji emojiSelectView;
-    private Rect emojiSelectRect;
     // LoogriGram: overshootInterpolator deleted - only animateEmojiSelect() used it.
 
-    protected float getScrimDrawableTranslationY() {
-        return 0;
-    }
-
-    @Override
-    protected void dispatchDraw(Canvas canvas) {
-        if (scrimDrawable != null && emojiX != null) {
-            Rect bounds = scrimDrawable.getBounds();
-            float scale = scrimDrawableParent == null ? 1f : scrimDrawableParent.getScaleY();
-            int wasAlpha = 255;
-            wasAlpha = scrimDrawable.getAlpha();
-            int h = (scrimDrawableParent == null ? bounds.height() : scrimDrawableParent.getHeight());
-            canvas.save();
-            canvas.translate(0, -getTranslationY());
-            scrimDrawable.setAlpha((int) (wasAlpha * Math.pow(contentView.getAlpha(), .25f) * scrimAlpha));
-            if (drawableToBounds == null) {
-                drawableToBounds = new Rect();
-            }
-            final float xmagic = (scale > 1f && scale < 1.5f ? 2 : 0);
-            final float ymagic = -(scale > 1.5f ? (bounds.height() * .81f + 1) : 0);
-            final float cx = emojiX + xmagic;
-            final float cy = bounds.centerY() * (scale - 1) + ymagic + (!isBottom() ? dp(topMarginDp) : getMeasuredHeight() - dp(topMarginDp) / 2f) + getScrimDrawableTranslationY();
-            final float sw = bounds.width() * scale / 2f;
-            final float sh = bounds.height() * scale / 2f;
-            drawableToBounds.set((int) (cx - sw), (int) (cy - sh), (int) (cx + sw), (int) (cy + sh));
-            scrimDrawable.setBounds(
-                drawableToBounds.left,
-                drawableToBounds.top,
-                (int) (drawableToBounds.left + drawableToBounds.width() / scale),
-                (int) (drawableToBounds.top + drawableToBounds.height() / scale)
-            );
-            canvas.scale(scale, scale, drawableToBounds.left, drawableToBounds.top);
-            scrimDrawable.draw(canvas);
-            scrimDrawable.setAlpha(wasAlpha);
-            scrimDrawable.setBounds(bounds);
-            canvas.restore();
-        }
-        super.dispatchDraw(canvas);
-        if (emojiSelectView != null && emojiSelectRect != null && emojiSelectView.drawable != null) {
-            canvas.save();
-            canvas.translate(0, -getTranslationY());
-            emojiSelectView.drawable.setAlpha((int) (255 * emojiSelectAlpha));
-            emojiSelectView.drawable.setBounds(emojiSelectRect);
-            emojiSelectView.drawable.setColorFilter(new PorterDuffColorFilter(ColorUtils.blendARGB(accentColor, scrimColor, 1f - scrimAlpha), PorterDuff.Mode.SRC_IN));
-            emojiSelectView.drawable.draw(canvas);
-            canvas.restore();
-        }
-    }
+    // LoogriGram: the scrim drawable (the current emoji status / colour / reaction drawn over
+    // the picker's anchor) was set only by setScrimDrawable() and the selected-emoji fly-out
+    // only by animateEmojiSelect(), both deleted; scrimDrawable, scrimAlpha, scrimColor,
+    // scrimDrawableParent, drawableToBounds, getScrimDrawableTranslationY(), emojiSelectView,
+    // emojiSelectRect and emojiSelectAlpha were never set any more and went with the
+    // dispatchDraw() override that drew them.
 
     // LoogriGram: emojiSelectAnimator deleted - only animateEmojiSelect() used it.
 
@@ -2401,7 +2349,8 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
         public boolean attached;
         ValueAnimator backAnimator;
         public boolean selected;
-        private boolean shouldSelected;
+        // LoogriGram: shouldSelected (highlight during the select bounce) was set only by
+        // setViewSelectedWithScale(), deleted with setMultiSelected(); never true.
         private float pressedProgress;
         public float skewAlpha;
         // LoogriGram: skewIndex deleted - written, never read since setting an emoji status went.
@@ -2533,12 +2482,12 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
         }
 
         public void drawSelected(Canvas canvas, View view) {
-            if ((selected || shouldSelected || selectedProgress > 0) && !notDraw) {
-                if (((selected || shouldSelected) && selectedProgressT < 1f)) {
+            if ((selected || selectedProgress > 0) && !notDraw) {
+                if ((selected && selectedProgressT < 1f)) {
                     selectedProgressT += (1000f / AndroidUtilities.screenRefreshRate) / 240f;
                     view.invalidate();
                 }
-                if ((!selected && !shouldSelected && selectedProgressT > 0)) {
+                if ((!selected && selectedProgressT > 0)) {
                     selectedProgressT -= (1000f / AndroidUtilities.screenRefreshRate) / 240f;
                     view.invalidate();
                 }
@@ -2760,16 +2709,9 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
                 totalCount++;
                 rowHashCodes.add(2L);
             }
-            TLRPC.TL_emojiList emojiList = MediaDataController.getInstance(currentAccount).replyIconsDefault;
-            if (emojiList != null && emojiList.document_id != null && !emojiList.document_id.isEmpty()) {
-                for (int i = 0; i < emojiList.document_id.size(); ++i) {
-                    recent.add(new AnimatedEmojiSpan(emojiList.document_id.get(i), null));
-                }
-                for (int i = 0; i < recent.size(); ++i) {
-                    rowHashCodes.add(43223L + 13L * recent.get(i).getDocumentId());
-                    totalCount++;
-                }
-            }
+            // LoogriGram: MediaDataController.replyIconsDefault was filled only by
+            // loadReplyIcons(), deleted with the name/profile colour screen; always null, so the
+            // default reply icons are not listed.
         } else if (type == TYPE_AVATAR_CONSTRUCTOR) {
             if (showStickers) {
                 recentStickers.addAll(MediaDataController.getInstance(currentAccount).getRecentStickersNoCopy(MediaDataController.TYPE_IMAGE));
@@ -3587,10 +3529,6 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
         NotificationCenter.getInstance(currentAccount).addObserver(this, NotificationCenter.stickersDidLoad);
         NotificationCenter.getInstance(currentAccount).addObserver(this, NotificationCenter.groupStickersDidLoad);
         NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.emojiLoaded);
-
-        if (scrimDrawable != null) {
-            scrimDrawable.setSecondParent(this);
-        }
     }
 
     @Override
@@ -3601,10 +3539,6 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
         NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.stickersDidLoad);
         NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.groupStickersDidLoad);
         NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.emojiLoaded);
-
-        if (scrimDrawable != null) {
-            scrimDrawable.setSecondParent(null);
-        }
     }
 
     private final Runnable updateRows = () -> updateRows(true, true);
@@ -3647,13 +3581,6 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
     }
 
     public void onShow(Runnable dismiss) {
-        if (listStateId != null) {
-            Parcelable state = listStates.get(listStateId);
-            if (state != null) {
-//                layoutManager.onRestoreInstanceState(state);
-//                updateTabsPosition(layoutManager.findFirstCompletelyVisibleItemPosition());
-            }
-        }
         this.dismiss = dismiss;
         if (!drawBackground) {
             checkScroll();
@@ -4125,9 +4052,6 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
             View child = emojiTabs.contentView.getChildAt(i);
             child.setAlpha(containeralphat);
         }
-        if (scrimDrawable != null) {
-            invalidate();
-        }
         contentView.setTranslationY(dp(-5) * (1f - containeralphat));
         if (bubble2View != null) {
             bubble2View.setTranslationY(dp(-5) * (1f - containeralphat));
@@ -4188,10 +4112,6 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
     }
 
     public void onDismiss(Runnable dismiss) {
-        if (listStateId != null) {
-            listStates.put(listStateId, layoutManager.onSaveInstanceState());
-        }
-
         if (hideAnimator != null) {
             hideAnimator.cancel();
             hideAnimator = null;
@@ -4329,14 +4249,9 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
         }
     }
 
-    private static HashMap<Integer, Parcelable> listStates = new HashMap<Integer, Parcelable>();
-    private Integer listStateId;
-
     // LoogriGram: setSaveState() deleted - unused since Premium emoji, stickers and reactions went.
-
-    public static void clearState(int saveId) {
-        listStates.remove(saveId);
-    }
+    // Its listStateId was never set after that, so saving and restoring the scroll state in
+    // onShow()/onDismiss(), the listStates map and the uncalled clearState() went too.
 
     public void setOnLongPressedListener(onLongPressedListener l) {
         bigReactionListener = l;

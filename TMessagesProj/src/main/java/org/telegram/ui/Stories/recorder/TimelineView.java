@@ -98,12 +98,11 @@ public class TimelineView extends View {
     }
 
     private TimelineDelegate delegate;
-    private Runnable onTimelineClick;
-    // LoogriGram: setOnTimelineClick() deleted - unused since the story camera and editor went.
+    // LoogriGram: setOnTimelineClick() deleted - unused since the story camera and editor went;
+    // its onTimelineClick (never set) went too.
 
-    private int lastHeight;
-    private Runnable onHeightChange;
-    // LoogriGram: setOnHeightChange() deleted - unused since the story camera and editor went.
+    // LoogriGram: setOnHeightChange() deleted - unused since the story camera and editor went;
+    // its onHeightChange (never set) and the lastHeight it was compared against went too.
 
     private long progress;
     private long scroll;
@@ -1301,11 +1300,8 @@ public class TimelineView extends View {
             if (event.getAction() == MotionEvent.ACTION_UP) {
                 if (System.currentTimeMillis() - pressTime <= ViewConfiguration.getTapTimeout() && !dragged || !open) {
                     if (!open) {
-                        if (pressType == 10) {
-                            if (onTimelineClick != null) {
-                                onTimelineClick.run();
-                            }
-                        }
+                        // LoogriGram: a tap on the closed timeline (pressType 10) only ran
+                        // onTimelineClick, set by the removed story editor: nothing to do.
                     } else if (isCover && videoTrack != null) {
                         final long scrollWidth = Math.min(getBaseDuration(), getMaxScrollDuration());
                         final float t = (event.getX() - px - ph) / sw;
@@ -2596,14 +2592,6 @@ public class TimelineView extends View {
             }
         } else {
             dragSpeed = 1.0f;
-        }
-
-        final int height = getContentHeight();
-        if (lastHeight != height) {
-            lastHeight = height;
-            if (onHeightChange != null) {
-                onHeightChange.run();
-            }
         }
     }
 

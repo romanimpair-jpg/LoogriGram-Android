@@ -9,7 +9,6 @@
 package org.telegram.ui;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
-import static org.telegram.messenger.LocaleController.formatString;
 import static org.telegram.messenger.LocaleController.getString;
 
 import android.animation.AnimatorSet;
@@ -134,8 +133,6 @@ public class TwoStepVerificationActivity extends BaseFragment implements Notific
 
     private RadialProgressView radialProgressView;
 
-    private int delegateType;
-    private String delegateTypeString;
     private TwoStepVerificationActivityDelegate delegate;
 
     public interface TwoStepVerificationActivityDelegate {
@@ -426,13 +423,11 @@ public class TwoStepVerificationActivity extends BaseFragment implements Notific
         }
         if (delegate != null) {
             titleTextView.setText(getString(R.string.YourPassword));
-            if (delegateType == 1) {
-                subtitleTextView.setText(getString(R.string.PleaseEnterCurrentPasswordWithdraw));
-            } else if (delegateType == 2) {
-                subtitleTextView.setText(AndroidUtilities.replaceTags(formatString(R.string.PleaseEnterCurrentPasswordGiftTransfer, delegateTypeString)));
-            } else {
-                subtitleTextView.setText(getString(R.string.PleaseEnterCurrentPasswordTransfer));
-            }
+            // LoogriGram: delegateType 2 and delegateTypeString were set only by the gift-to-Fragment
+            // (TON) transfer in StarGiftSheet, removed; its "send <gift> to Fragment" subtitle went.
+            // Type 1, a withdrawal of earnings, went with the earnings screens: every caller left
+            // asks for a transfer, and setDelegate lost its type.
+            subtitleTextView.setText(getString(R.string.PleaseEnterCurrentPasswordTransfer));
             subtitleTextView.setVisibility(View.VISIBLE);
         } else {
             titleTextView.setText(getString(R.string.YourPassword));
@@ -662,8 +657,7 @@ public class TwoStepVerificationActivity extends BaseFragment implements Notific
         currentPassword = password;
     }
 
-    public void setDelegate(int a, TwoStepVerificationActivityDelegate twoStepVerificationActivityDelegate) {
-        delegateType = a;
+    public void setDelegate(TwoStepVerificationActivityDelegate twoStepVerificationActivityDelegate) {
         delegate = twoStepVerificationActivityDelegate;
     }
 

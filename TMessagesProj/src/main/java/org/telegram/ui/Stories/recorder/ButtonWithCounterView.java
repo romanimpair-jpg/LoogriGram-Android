@@ -376,10 +376,10 @@ public class ButtonWithCounterView extends FrameLayout implements Loadable {
 
     private int lastCount;
     private boolean showZero;
-    private boolean withCounterIcon;
-    private Drawable counterDrawable;
 
-    // LoogriGram: withCounterIcon() deleted - uncalled since boosts and giveaways went.
+    // LoogriGram: withCounterIcon() deleted - uncalled since boosts and giveaways went. Its
+    // withCounterIcon flag and counterDrawable went too: no boost icon beside the count, no
+    // room reserved for it, and the count pill keeps its 10dp radius.
 
     public void setShowZero(boolean showZero) {
         this.showZero = showZero;
@@ -507,8 +507,7 @@ public class ButtonWithCounterView extends FrameLayout implements Loadable {
             float textWidth = text.getCurrentWidth();
             float countAlpha = countAlphaAnimated.set(this.countAlpha);
 
-            float lightningWidth = withCounterIcon ? AndroidUtilities.dp(12) : 0;
-            float width = textWidth + lightningWidth + calculateCounterWidth((dp(5.66f + 5 + 5) + countText.getCurrentWidth()), countAlpha);
+            float width = textWidth + calculateCounterWidth((dp(5.66f + 5 + 5) + countText.getCurrentWidth()), countAlpha);
             AndroidUtilities.rectTmp2.set(
                     (int) ((getMeasuredWidth() - width - getWidth()) / 2f),
                     (int) ((getMeasuredHeight() - text.getHeight()) / 2f - dp(1)),
@@ -542,7 +541,7 @@ public class ButtonWithCounterView extends FrameLayout implements Loadable {
             AndroidUtilities.rectTmp2.set(
                     (int) ((getMeasuredWidth() - width) / 2f + textWidth + dp(countFilled ? 5 : 2)),
                     (int) ((getMeasuredHeight() - dp(18)) / 2f),
-                    (int) ((getMeasuredWidth() - width) / 2f + textWidth + dp((countFilled ? 5 : 2) + 4 + 4) + Math.max(dp(9), countText.getCurrentWidth() + lightningWidth)),
+                    (int) ((getMeasuredWidth() - width) / 2f + textWidth + dp((countFilled ? 5 : 2) + 4 + 4) + Math.max(dp(9), countText.getCurrentWidth())),
                     (int) ((getMeasuredHeight() + dp(18)) / 2f)
             );
             AndroidUtilities.rectTmp.set(AndroidUtilities.rectTmp2);
@@ -554,27 +553,14 @@ public class ButtonWithCounterView extends FrameLayout implements Loadable {
                 }
                 if (countFilled) {
                     paint.setAlpha((int) (globalAlpha * (1f - loadingT) * countAlpha * countAlpha * AndroidUtilities.lerp(.5f, 1f, enabledT)));
-                    int radius = withCounterIcon ? dp(4) : dp(10);
-                    canvas.drawRoundRect(AndroidUtilities.rectTmp, radius, radius, paint);
+                    canvas.drawRoundRect(AndroidUtilities.rectTmp, dp(10), dp(10), paint);
                 }
 
                 int countLength = countText.getText() != null ? countText.getText().length() : 0;
                 AndroidUtilities.rectTmp2.offset(-dp(countLength > 1 ? .3f : 0), -dp(.4f));
                 countText.setAlpha((int) (globalAlpha * (1f - loadingT) * countAlpha * (countFilled ? 1 : .5f)));
                 countText.setBounds(AndroidUtilities.rectTmp2);
-                canvas.save();
-                if (countFilled && withCounterIcon) {
-                    counterDrawable.setAlpha((int) (globalAlpha * (1f - loadingT) * countAlpha * 1));
-                    counterDrawable.setBounds(
-                            dp(1) + AndroidUtilities.rectTmp2.left,
-                            dp(2) + AndroidUtilities.rectTmp2.top,
-                            dp(1) + AndroidUtilities.rectTmp2.left + counterDrawable.getIntrinsicWidth(),
-                            dp(2) + AndroidUtilities.rectTmp2.top + counterDrawable.getIntrinsicHeight());
-                    counterDrawable.draw(canvas);
-                    canvas.translate(lightningWidth / 2, 0);
-                }
                 countText.draw(canvas);
-                canvas.restore();
                 if (countScale != 1) {
                     canvas.restore();
                 }
@@ -624,9 +610,8 @@ public class ButtonWithCounterView extends FrameLayout implements Loadable {
     private int lastWrapWidth;
     private int getWrapWidth() {
         float countAlpha = countAlphaAnimated.set(this.countAlpha);
-        float lightningWidth = withCounterIcon ? AndroidUtilities.dp(12) : 0;
         float textWidth = text.getCurrentWidth();
-        float width = textWidth + lightningWidth + calculateCounterWidth((dp(5.66f + 5 + 5) + countText.getCurrentWidth()), countAlpha);
+        float width = textWidth + calculateCounterWidth((dp(5.66f + 5 + 5) + countText.getCurrentWidth()), countAlpha);
 
         return getPaddingLeft() + (int) width + getPaddingRight();
     }

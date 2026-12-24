@@ -117,7 +117,6 @@
     <string name="CheckPasswordWrong">Ви ввели неправильний пароль.</string>
     <string name="CheckPasswordBackToSettings">Назад до Налаштувань</string>
     <string name="PleaseEnterCurrentPasswordTransfer">Введіть свій пароль, щоб завершити передачу прав власності.</string>
-    <string name="PleaseEnterCurrentPasswordWithdraw">Для отримання необхідно ввести пароль.</string>
     <string name="PleaseEnterNewFirstPassword">Введіть новий пароль</string>
     <string name="PleaseReEnterPassword">Введіть свій пароль ще раз</string>
     <string name="NewPassword">Новий пароль</string>

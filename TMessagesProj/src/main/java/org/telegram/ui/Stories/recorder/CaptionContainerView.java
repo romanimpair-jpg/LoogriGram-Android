@@ -616,8 +616,8 @@ public class CaptionContainerView extends FrameLayout {
         return Math.min(dp(82), editText.getHeight());
     }
 
-    private Utilities.Callback<Boolean> onKeyboardOpen;
-    // LoogriGram: setOnKeyboardOpen() deleted - unused since the story camera and editor went.
+    // LoogriGram: setOnKeyboardOpen() deleted - unused since the story camera and editor went;
+    // its onKeyboardOpen callback (never set) and the call in updateShowKeyboard() went too.
 
     ObjectAnimator parentKeyboardAnimator;
 
@@ -689,9 +689,6 @@ public class CaptionContainerView extends FrameLayout {
         if (keyboardAnimator != null) {
             keyboardAnimator.cancel();
             keyboardAnimator = null;
-        }
-        if (onKeyboardOpen != null) {
-            onKeyboardOpen.run(show);
         }
         beforeUpdateShownKeyboard(show);
         if (animated) {

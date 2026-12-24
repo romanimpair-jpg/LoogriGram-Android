@@ -250,17 +250,15 @@ public class SliderView extends View {
     private int w, h;
     private final TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
 
-    public int fixWidth;
+    // LoogriGram: fixWidth was set only by the story collage's volume slider (CollageLayoutView2),
+    // removed with the story camera; never above 0, so its branch went.
 
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         r = dp(12);
         textPaint.setTextSize(dp(16));
         text.setTextSize(dp(15));
-        if (fixWidth > 0) {
-            w = fixWidth;
-            h = dp(48);
-        } else if (currentType == TYPE_VOLUME) {
+        if (currentType == TYPE_VOLUME) {
             // TODO: fix this nonsense
             w = (int) Math.min(textPaint.measureText(LocaleController.getString(R.string.StoryAudioRemove)) + dp(88), MeasureSpec.getSize(widthMeasureSpec));
             h = dp(48);

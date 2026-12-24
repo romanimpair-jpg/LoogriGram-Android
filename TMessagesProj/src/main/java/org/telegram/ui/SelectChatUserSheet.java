@@ -588,7 +588,7 @@ public class SelectChatUserSheet extends BottomSheetWithRecyclerListView {
                             dismiss();
 
                             final TwoStepVerificationActivity fragment = new TwoStepVerificationActivity();
-                            fragment.setDelegate(0, password -> initTransfer(user, password, fragment));
+                            fragment.setDelegate(password -> initTransfer(user, password, fragment));
                             lastFragment.presentFragment(fragment);
                         });
                         builder.setNegativeButton(LocaleController.getString(R.string.Cancel), (di, w) -> {

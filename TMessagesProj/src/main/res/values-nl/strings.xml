@@ -691,7 +691,6 @@
     <string name="CheckPasswordWrong">Verkeerd wachtwoord ingevoerd.</string>
     <string name="CheckPasswordBackToSettings">Terug naar de Instellingen</string>
     <string name="PleaseEnterCurrentPasswordTransfer">Voer je wachtwoord in om de overdracht af te ronden.</string>
-    <string name="PleaseEnterCurrentPasswordWithdraw">Voer je wachtwoord in om verder te gaan met verzilveren.</string>
     <string name="PleaseEnterNewFirstPassword">Voer een nieuw wachtwoord in</string>
     <string name="PleaseReEnterPassword">Wachtwoord opnieuw invoeren</string>
     <string name="NewPassword">Nieuw wachtwoord</string>

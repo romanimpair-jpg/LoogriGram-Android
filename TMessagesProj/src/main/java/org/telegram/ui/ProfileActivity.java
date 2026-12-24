@@ -793,7 +793,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         private final RectF rect = new RectF();
         private final Paint placeholderPaint;
         public boolean drawAvatar = true;
-        public float bounceScale = 1f;
 
         private float crossfadeProgress;
         private ImageReceiver animateFromImageReceiver;
@@ -966,7 +965,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             }
 
             canvas.save();
-            canvas.scale(bounceScale, bounceScale, thisWidth / 2f, thisHeight / 2f);
+            // LoogriGram: bounceScale was animated only by the profile stories ring
+            // (ProfileStoriesView), removed; always 1, so the scale went.
 
             if (shouldDrawBlur) {
                 if (isPulledDown) {
@@ -13501,7 +13501,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
         @Override
         public void draw(@NonNull Canvas canvas) {
-            final float alpha = this.alpha * this.alpha2;
+            final float alpha = this.alpha;
             if (alpha <= 0) return;
             AndroidUtilities.rectTmp.set(getBounds());
             canvas.save();
@@ -13518,7 +13518,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             canvas.restore();
         }
 
-        private float alpha = 1f, alpha2 = 1f;
+        private float alpha = 1f;
 
         @Override
         public int getAlpha() {
@@ -13531,7 +13531,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             invalidateSelf();
         }
 
-        // LoogriGram: setAlpha2() deleted - unused since the read-time trade offer went.
+        // LoogriGram: setAlpha2() deleted - unused since the read-time trade offer went; its
+        // alpha2 (always 1) went too and draw() uses alpha alone.
 
         @Override
         public void setColorFilter(@Nullable ColorFilter colorFilter) {

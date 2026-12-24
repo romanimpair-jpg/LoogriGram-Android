@@ -1876,11 +1876,9 @@ public class StatisticActivity extends BaseFragment implements NotificationCente
                 progressView.setVisibility(View.GONE);
             }
 
-            if (chartView.setData(viewData.chartData)) {
-                if (viewData.showAll) {
-                    chartView.pickerDelegate.set(0f, 1f);
-                }
-            }
+            // LoogriGram: ChartViewData.showAll (zoom out to the whole range) was set only by
+            // the bot Stars revenue chart, removed; never true.
+            chartView.setData(viewData.chartData);
             chartHeaderView.setUseWeekInterval(viewData.useWeekFormat);
             chartView.legendSignatureView.setUseWeek(viewData.useWeekFormat);
 
@@ -2072,7 +2070,6 @@ public class StatisticActivity extends BaseFragment implements NotificationCente
         ChartData childChartData;
         String token;
         String zoomToken;
-        public boolean showAll;
 
         final int graphType;
         final String title;

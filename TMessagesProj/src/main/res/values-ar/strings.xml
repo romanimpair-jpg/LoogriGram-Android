@@ -703,7 +703,6 @@
     <string name="CheckPasswordWrong">أدخلت كلمة مرور غير صحيحة.</string>
     <string name="CheckPasswordBackToSettings">الرجوع للإعدادات</string>
     <string name="PleaseEnterCurrentPasswordTransfer">يرجى إدخال كلمة مرور التحقق بخطوتين لإتمام النقل.</string>
-    <string name="PleaseEnterCurrentPasswordWithdraw">يرجى إدخال كلمة مرورك لسحب المال.</string>
     <string name="PleaseEnterNewFirstPassword">يرجى إدخال كلمة مرور جديدة</string>
     <string name="PleaseReEnterPassword">الرجاء إعادة إدخال كلمة مرورك</string>
     <string name="NewPassword">كلمة مرور جديدة</string>

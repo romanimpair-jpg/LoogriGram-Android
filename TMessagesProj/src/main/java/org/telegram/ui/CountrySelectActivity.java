@@ -78,8 +78,6 @@ public class CountrySelectActivity extends BaseFragment {
     private boolean searching;
     private boolean needPhoneCode;
 
-    private boolean disableAnonymousNumbers;
-
     private CountrySelectActivityDelegate delegate;
     private ArrayList<Country> existingCountries;
 
@@ -95,7 +93,8 @@ public class CountrySelectActivity extends BaseFragment {
     }
 
     // LoogriGram: setDisableAnonymousNumbers() deleted - unused since the Stars and TON wallet
-    // went.
+    // went. Its field disableAnonymousNumbers was never true after that and went too, with
+    // CountryAdapter's matching parameter and the skip of the anonymous-number "FT" entry.
 
     @Override
     public boolean onFragmentCreate() {
@@ -175,7 +174,7 @@ public class CountrySelectActivity extends BaseFragment {
         searching = false;
         searchWas = false;
 
-        listViewAdapter = new CountryAdapter(context, existingCountries, disableAnonymousNumbers);
+        listViewAdapter = new CountryAdapter(context, existingCountries);
         searchListViewAdapter = new CountrySearchAdapter(context, listViewAdapter.getCountries());
 
         fragmentView = new FrameLayout(context);
@@ -270,7 +269,7 @@ public class CountrySelectActivity extends BaseFragment {
         private HashMap<String, ArrayList<Country>> countries = new HashMap<>();
         private ArrayList<String> sortedCountries = new ArrayList<>();
 
-        public CountryAdapter(Context context, ArrayList<Country> exisitingCountries, boolean disableAnonymousNumbers) {
+        public CountryAdapter(Context context, ArrayList<Country> exisitingCountries) {
             mContext = context;
 
             if (exisitingCountries != null) {
@@ -296,9 +295,6 @@ public class CountrySelectActivity extends BaseFragment {
                         c.name = args[2];
                         c.code = args[0];
                         c.shortname = args[1];
-                        if (c.shortname.equals("FT") && disableAnonymousNumbers) {
-                            continue;
-                        }
                         String n = c.name.substring(0, 1).toUpperCase();
                         ArrayList<Country> arr = countries.get(n);
                         if (arr == null) {

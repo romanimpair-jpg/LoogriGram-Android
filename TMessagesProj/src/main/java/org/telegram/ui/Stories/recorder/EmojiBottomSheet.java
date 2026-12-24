@@ -7,18 +7,15 @@ import static org.telegram.messenger.AndroidUtilities.translitSafe;
 
 import android.content.Context;
 import android.graphics.Bitmap;
-import android.graphics.BitmapShader;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.ColorFilter;
-import android.graphics.Matrix;
 import android.graphics.Outline;
 import android.graphics.Paint;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.Rect;
 import android.graphics.RectF;
-import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.text.Editable;
@@ -81,7 +78,6 @@ import org.telegram.ui.Components.AnimatedFloat;
 import org.telegram.ui.Components.BackupImageView;
 import org.telegram.ui.Components.ButtonBounce;
 import org.telegram.ui.Components.CloseProgressDrawable2;
-import org.telegram.ui.Components.CombinedDrawable;
 import org.telegram.ui.Components.CubicBezierInterpolator;
 import org.telegram.ui.Components.DrawingInBackgroundThreadDrawable;
 import org.telegram.ui.Components.EditTextBoldCursor;
@@ -115,7 +111,8 @@ public class EmojiBottomSheet extends BottomSheet implements NotificationCenter.
     private int categoryIndex = -1;
 
     public final TLRPC.Document widgets = new TLRPC.Document() {};
-    public final TLRPC.Document plus = new TLRPC.Document() {};
+    // LoogriGram: the "plus" (add sticker) placeholder went with onPlusSelected, set only by the
+    // removed Business intro editor: never added to the recent stickers, never drawn or clicked.
 
     abstract class IPage extends FrameLayout {
         public int currentType;
@@ -632,13 +629,6 @@ public class EmojiBottomSheet extends BottomSheet implements NotificationCenter.
                     return;
                 }
                 TLRPC.Document document = position >= adapter.documents.size() ? null : adapter.documents.get(position);
-                if (document == plus) {
-                    if (onPlusSelected != null) {
-                        onPlusSelected.run();
-                    }
-                    dismiss();
-                    return;
-                }
                 long documentId = position >= adapter.documentIds.size() ? 0L : adapter.documentIds.get(position);
                 if (document == null && view instanceof EmojiListView.EmojiImageView && ((EmojiListView.EmojiImageView) view).drawable != null) {
                     document = ((EmojiListView.EmojiImageView) view).drawable.getDocument();
@@ -922,9 +912,6 @@ public class EmojiBottomSheet extends BottomSheet implements NotificationCenter.
                             recentSet = new TLRPC.TL_messages_stickerSet();
                         }
                         recentSet.documents = recent;
-                        if (onPlusSelected != null) {
-                            recentSet.documents.add(0, plus);
-                        }
                         recentSet.set = new TLRPC.TL_stickerSet();
                         recentSet.set.title = LocaleController.getString(R.string.RecentStickers);
                         stickerSets.add(recentSet);
@@ -1219,18 +1206,6 @@ public class EmojiBottomSheet extends BottomSheet implements NotificationCenter.
                 } else if (viewType == VIEW_TYPE_EMOJI) {
                     final TLRPC.Document document = position >= documents.size() ? null : documents.get(position);
                     EmojiListView.EmojiImageView imageView = (EmojiListView.EmojiImageView) holder.itemView;
-                    if (document == plus) {
-                        imageView.setSticker(null);
-                        Drawable circle = Theme.createRoundRectDrawable(dp(28), Theme.multAlpha(getThemedColor(Theme.key_chat_emojiPanelIcon), .12f));
-                        Drawable drawable = getResources().getDrawable(R.drawable.filled_add_sticker).mutate();
-                        drawable.setColorFilter(new PorterDuffColorFilter(getThemedColor(Theme.key_chat_emojiPanelIcon), PorterDuff.Mode.MULTIPLY));
-                        CombinedDrawable combinedDrawable = new CombinedDrawable(circle, drawable);
-                        combinedDrawable.setCustomSize(dp(56), dp(56));
-                        combinedDrawable.setIconSize(dp(24), dp(24));
-                        combinedDrawable.setCenter(true);
-                        imageView.setDrawable(combinedDrawable);
-                        return;
-                    }
                     final long documentId = position >= documentIds.size() ? 0L : documentIds.get(position);
                     if (document == null && documentId == 0) {
                         return;
@@ -1438,9 +1413,9 @@ public class EmojiBottomSheet extends BottomSheet implements NotificationCenter.
         FileLog.disableGson(false);
     }
 
-    private Utilities.Callback2<Bitmap, Float> drawBlurBitmap;
-
     // LoogriGram: setBlurDelegate() deleted - unused since the story camera and editor went.
+    // Its drawBlurBitmap was never set after that, so the blurred backdrop (blurBitmap, its
+    // shader, matrix and paint, setupBlurBitmap()) went too: the sheet is always opaque.
 
     private float top;
 
@@ -1449,50 +1424,13 @@ public class EmojiBottomSheet extends BottomSheet implements NotificationCenter.
         private static final float PADDING = .45f;
 
         private final Paint backgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint backgroundBlurPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         private final Paint handlePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private Bitmap blurBitmap;
-        private BitmapShader blurBitmapShader;
-        private Matrix blurBitmapMatrix;
 
         private final AnimatedFloat isActionBarT = new AnimatedFloat(this, 0, 250, CubicBezierInterpolator.EASE_OUT_QUINT);
         private final RectF handleRect = new RectF();
 
         public ContainerView(Context context) {
             super(context);
-        }
-
-        @Override
-        protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
-            super.onLayout(changed, left, top, right, bottom);
-            setupBlurBitmap();
-        }
-
-        private void setupBlurBitmap() {
-            if (blurBitmap != null || !(resourcesProvider == null ? Theme.isCurrentThemeDark() : resourcesProvider.isDark()) || drawBlurBitmap == null || SharedConfig.getDevicePerformanceClass() <= SharedConfig.PERFORMANCE_CLASS_LOW || LiteMode.isPowerSaverApplied()) {
-                return;
-            }
-            final int scale = 16;
-            Bitmap bitmap = Bitmap.createBitmap(AndroidUtilities.displaySize.x / scale, AndroidUtilities.displaySize.y / scale, Bitmap.Config.ARGB_8888);
-            drawBlurBitmap.run(bitmap, (float) scale);
-            Utilities.stackBlurBitmap(bitmap, 8);
-            blurBitmap = bitmap;
-            backgroundBlurPaint.setShader(blurBitmapShader = new BitmapShader(blurBitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
-            if (blurBitmapMatrix == null) {
-                blurBitmapMatrix = new Matrix();
-            }
-            blurBitmapMatrix.postScale(scale, scale);
-            blurBitmapShader.setLocalMatrix(blurBitmapMatrix);
-            invalidate();
-        }
-
-        @Override
-        protected void onDetachedFromWindow() {
-            super.onDetachedFromWindow();
-            if (blurBitmap != null) {
-                blurBitmap.recycle();
-            }
-            backgroundBlurPaint.setShader(null);
         }
 
         @Override
@@ -1525,7 +1463,7 @@ public class EmojiBottomSheet extends BottomSheet implements NotificationCenter.
         @Override
         protected void dispatchDraw(Canvas canvas) {
             backgroundPaint.setColor(Theme.getColor(Theme.key_dialogBackground, resourcesProvider));
-            backgroundPaint.setAlpha((int) (0xFF * (blurBitmap == null ? 1f : .85f)));
+            backgroundPaint.setAlpha(0xFF);
             View[] views = viewPager.getViewPages();
             top = 0;
             for (int i = 0; i < views.length; ++i) {
@@ -1542,13 +1480,6 @@ public class EmojiBottomSheet extends BottomSheet implements NotificationCenter.
             final float statusBar = isActionBarT.set(top <= 0 ? 1 : 0);
             final float y = top + viewPager.getPaddingTop() - lerp(dp(8), viewPager.getPaddingTop(), statusBar);
             AndroidUtilities.rectTmp.set(backgroundPaddingLeft, y, getWidth() - backgroundPaddingLeft, getHeight() + AndroidUtilities.dp(8));
-            if (blurBitmap != null) {
-                blurBitmapMatrix.reset();
-                blurBitmapMatrix.postScale(16, 16);
-                blurBitmapMatrix.postTranslate(0, -getY());
-                blurBitmapShader.setLocalMatrix(blurBitmapMatrix);
-                canvas.drawRoundRect(AndroidUtilities.rectTmp, dp(14), dp(14), backgroundBlurPaint);
-            }
 
             boolean overStatusBar = AndroidUtilities.rectTmp.top < AndroidUtilities.statusBarHeight;
             if (this.overStatusBar == null || this.overStatusBar != overStatusBar) {
@@ -1590,7 +1521,6 @@ public class EmojiBottomSheet extends BottomSheet implements NotificationCenter.
     }
 
     private Utilities.Callback3Return<Object, TLRPC.Document, Boolean, Boolean> onDocumentSelected;
-    private Runnable onPlusSelected;
     public EmojiBottomSheet whenDocumentSelected(Utilities.Callback3Return<Object, TLRPC.Document, Boolean, Boolean> listener) {
         this.onDocumentSelected = listener;
         return this;

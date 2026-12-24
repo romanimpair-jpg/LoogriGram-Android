@@ -15,7 +15,6 @@ import android.graphics.ColorFilter;
 import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
 import android.graphics.CornerPathEffect;
-import android.graphics.LinearGradient;
 import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -123,7 +122,6 @@ public class HintView2 extends View {
     private float textX, textY;
 
     private boolean hideByTouch = true;
-    private boolean repeatedBounce = true;
 
     private boolean shown;
     private AnimatedFloat show = new AnimatedFloat(this, 350, CubicBezierInterpolator.EASE_OUT_QUINT);
@@ -606,9 +604,8 @@ public class HintView2 extends View {
     private ValueAnimator bounceAnimator;
     private float bounceT = 1;
     private void bounceShow() {
-        if (!repeatedBounce) {
-            return;
-        }
+        // LoogriGram: repeatedBounce was cleared only by setBounce(false), deleted with the story
+        // viewer; always on, so the early return went.
         if (bounceAnimator != null) {
             bounceAnimator.cancel();
             bounceAnimator = null;
@@ -722,22 +719,15 @@ public class HintView2 extends View {
 
     private final Rect boundsWithArrow = new Rect();
     private final RectF bounds = new RectF();
-    private final RectF flickerBounds = new RectF();
     protected final Path path = new Path();
     private float arrowX, arrowY;
     private float pathLastWidth, pathLastHeight;
     private boolean pathSet;
     private boolean firstDraw = true;
 
-    private boolean flicker;
-    private Path flickerStrokePath;
-    private float flickerStrokePathExtrude;
-    private Paint flickerFillPaint;
-    private Paint flickerStrokePaint;
-    private LinearGradient flickerGradient;
-    private Matrix flickerGradientMatrix;
-    private LinearGradient flickerStrokeGradient;
-    private long flickerStart;
+    // LoogriGram: the flicker (shimmering outline) was switched on only by setFlicker(), deleted
+    // (its one caller was the collectible-status hint on profiles); flicker and its path,
+    // paints, gradients, bounds and fillPath()'s extrude went with it.
 
     protected void drawBgPath(Canvas canvas, float alpha) {
         if (blurBackgroundPaint != null) {
@@ -758,20 +748,6 @@ public class HintView2 extends View {
         backgroundPaint.setAlpha((int) (wasAlpha * alpha));
         canvas.drawPath(path, backgroundPaint);
         backgroundPaint.setAlpha(wasAlpha);
-        if (flicker) {
-            final int delay = 4, duration = 1000;
-            final int gradientWidth = dp(64);
-            final float left = -gradientWidth + (System.currentTimeMillis() - flickerStart) % (duration * delay) / (float) (duration * delay) * (pathLastWidth * delay + gradientWidth * 2);
-
-            flickerGradientMatrix.reset();
-            flickerGradientMatrix.postTranslate(bounds.left + left, 0);
-            flickerGradient.setLocalMatrix(flickerGradientMatrix);
-            flickerStrokeGradient.setLocalMatrix(flickerGradientMatrix);
-
-            canvas.drawPath(path, flickerFillPaint);
-            canvas.drawPath(flickerStrokePath, flickerStrokePaint);
-            invalidate();
-        }
     }
 
     @Override
@@ -810,10 +786,7 @@ public class HintView2 extends View {
         final float width = innerPadding.left + contentWidth + innerPadding.right;
         final float height = innerPadding.top + contentHeight + innerPadding.bottom;
         if (!pathSet || Math.abs(width - pathLastWidth) > 0.1f || Math.abs(height - pathLastHeight) > 0.1f) {
-            fillPath(path, pathLastWidth = width, pathLastHeight = height, 0.0f, bounds, boundsWithArrow);
-            if (flicker) {
-                fillPath(flickerStrokePath, width, height, flickerStrokePathExtrude, flickerBounds, null);
-            }
+            fillPath(path, pathLastWidth = width, pathLastHeight = height, bounds, boundsWithArrow);
         }
 
         float alpha = useAlpha ? showT : 1;
@@ -912,7 +885,7 @@ public class HintView2 extends View {
     }
 
     private final RectF oval = new RectF();
-    private void fillPath(Path path, float width, float height, float extrude, RectF bounds, Rect boundsWithArrow) {
+    private void fillPath(Path path, float width, float height, RectF bounds, Rect boundsWithArrow) {
         float arrowXY;
         final float r = Math.min(rounding, Math.min(width / 2, height / 2));
         if (direction == DIRECTION_TOP || direction == DIRECTION_BOTTOM) {
@@ -940,10 +913,7 @@ public class HintView2 extends View {
                 bounds.set(getMeasuredWidth() - getPaddingRight() - arrowHeight - width, top, getMeasuredWidth() - getPaddingRight() - arrowHeight, bottom);
             }
         }
-        bounds.inset(-extrude, -extrude);
-        if (boundsWithArrow != null) {
-            boundsWithArrow.set((int) bounds.left, (int) bounds.top, (int) bounds.right, (int) bounds.bottom);
-        }
+        boundsWithArrow.set((int) bounds.left, (int) bounds.top, (int) bounds.right, (int) bounds.bottom);
 
         path.rewind();
         if (roundWithCornerEffect) {
@@ -961,9 +931,7 @@ public class HintView2 extends View {
             path.lineTo(bounds.left - arrowHeight, arrowXY - dp(1));
             path.lineTo(bounds.left, arrowXY - arrowHalfWidth);
             path.lineTo(bounds.left, arrowXY - arrowHalfWidth - dp(2));
-            if (boundsWithArrow != null) {
-                boundsWithArrow.left -= arrowHeight;
-            }
+            boundsWithArrow.left -= arrowHeight;
         }
         if (roundWithCornerEffect) {
             path.lineTo(bounds.left, bounds.top);
@@ -980,9 +948,7 @@ public class HintView2 extends View {
             path.lineTo(arrowXY + dp(1), bounds.top - arrowHeight);
             path.lineTo(arrowXY + arrowHalfWidth, bounds.top);
             path.lineTo(arrowXY + arrowHalfWidth + dp(2), bounds.top);
-            if (boundsWithArrow != null) {
-                boundsWithArrow.top -= arrowHeight;
-            }
+            boundsWithArrow.top -= arrowHeight;
         }
         if (roundWithCornerEffect) {
             path.lineTo(bounds.right, bounds.top);
@@ -999,9 +965,7 @@ public class HintView2 extends View {
             path.lineTo(bounds.right + arrowHeight, arrowXY + dp(1));
             path.lineTo(bounds.right, arrowXY + arrowHalfWidth);
             path.lineTo(bounds.right, arrowXY + arrowHalfWidth + dp(2));
-            if (boundsWithArrow != null) {
-                boundsWithArrow.right += arrowHeight;
-            }
+            boundsWithArrow.right += arrowHeight;
         }
         if (roundWithCornerEffect) {
             path.lineTo(bounds.right, bounds.bottom);
@@ -1018,9 +982,7 @@ public class HintView2 extends View {
             path.lineTo(arrowXY - dp(1), bounds.bottom + arrowHeight);
             path.lineTo(arrowXY - arrowHalfWidth, bounds.bottom);
             path.lineTo(arrowXY - arrowHalfWidth - dp(2), bounds.bottom);
-            if (boundsWithArrow != null) {
-                boundsWithArrow.bottom += arrowHeight;
-            }
+            boundsWithArrow.bottom += arrowHeight;
         }
         path.close();
         pathSet = true;

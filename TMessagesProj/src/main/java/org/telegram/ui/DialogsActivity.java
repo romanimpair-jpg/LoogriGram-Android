@@ -465,7 +465,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private SearchViewPager searchViewPager;
     private SharedMediaLayout.SharedMediaPreloader sharedMediaPreloader;
     private DialogsActivityStatusLayout dialogsActivityStatusLayout;
-    float searchViewPagerTranslationY;
     float panTranslationY;
 
     private View blurredView;
@@ -666,8 +665,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         return t * t * t * t * t + 1.0F;
     };
 
-    private Bulletin topBulletin;
-
     private AnimationNotificationsLocker notificationsLocker = new AnimationNotificationsLocker();
     private boolean searchIsShowed;
     private boolean searchWasFullyShowed;
@@ -698,7 +695,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
     };
 
-    // LoogriGram: SEARCH_TRANSLATION_Y deleted - unused since the stories strip went.
+    // LoogriGram: SEARCH_TRANSLATION_Y deleted - unused since the stories strip went; with it
+    // searchViewPagerTranslationY (always 0) and topBulletin (set only by the removed Premium
+    // folder-reorder limit bulletin, always null) went too.
 
     private class ContentView extends SizeNotifierFrameLayout {
 
@@ -1082,7 +1081,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     child.measure(contentWidthSpec, View.MeasureSpec.makeMeasureSpec(Math.max(dp(10), h), View.MeasureSpec.EXACTLY));
                     child.setPivotX(child.getMeasuredWidth() / 2f);
                 } else if (child == searchViewPager) {
-                    searchViewPager.setTranslationY(searchViewPagerTranslationY);
+                    searchViewPager.setTranslationY(0);
                     searchViewPager.postsSearchContainer.setKeyboardHeight(keyboardSize);
                     final int contentWidthSpec = MeasureSpec.makeMeasureSpec(widthSize, View.MeasureSpec.EXACTLY);
                     final int h = MeasureSpec.getSize(heightMeasureSpec) + dp(ADDITIONAL_LIST_HEIGHT_DP);
@@ -5815,14 +5814,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             for (int a = 0; a < viewPages.length; a++) {
                 viewPages[a].setTranslationY(0);
             }
+            // LoogriGram: topBulletin (the Premium folder-reorder limit bulletin) and the search
+            // pager's own translation (stories strip animation) are gone: no bulletin, offset 0.
             if (!onlySelect) {
                 actionBar.setTranslationY(0);
-                if (topBulletin != null) {
-                    topBulletin.updatePosition();
-                }
             }
             if (searchViewPager != null) {
-                searchViewPager.setTranslationY(searchViewPagerTranslationY);
+                searchViewPager.setTranslationY(0);
             }
         } else {
             for (int a = 0; a < viewPages.length; a++) {
@@ -5830,12 +5828,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             }
             if (!onlySelect) {
                 actionBar.setTranslationY(y);
-                if (topBulletin != null) {
-                    topBulletin.updatePosition();
-                }
             }
             if (searchViewPager != null) {
-                searchViewPager.setTranslationY(panTranslationY + searchViewPagerTranslationY);
+                searchViewPager.setTranslationY(panTranslationY);
             }
         }
     }
@@ -7663,9 +7658,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             return;
         }
         scrollYOffset = value;
-        if (topBulletin != null) {
-            topBulletin.updatePosition();
-        }
         checkUi_searchFieldVisibility();
         fragmentView.invalidate();
     }

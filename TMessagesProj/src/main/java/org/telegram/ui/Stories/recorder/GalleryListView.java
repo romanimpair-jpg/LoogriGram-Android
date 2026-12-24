@@ -511,12 +511,11 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
 
             button1View = new ButtonWithCounterView(context, true, resourcesProvider).setRound();
             button1View.setText(LocaleController.formatPluralStringComma("StoriesCreate", 1), false);
+            // LoogriGram: onSelectMultipleListener was set only by the removed story camera, so
+            // selectMultiple() (and findCell()) went; these buttons and selectButton have no
+            // click action left.
             if (!onlyCollaging) {
                 buttonsLayout.addView(button1View, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48, 0, 0, 0, 8));
-                button1View.setOnClickListener(v -> {
-                    if (buttonsLayout.getAlpha() < 0.25f) return;
-                    selectMultiple(false);
-                });
             }
 
             button2View = new ButtonWithCounterView(context, onlyCollaging, resourcesProvider).setRound();
@@ -527,10 +526,6 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
             sb.append(" ").append(getString(R.string.StoriesCollage));
             button2View.setText(sb, false);
             buttonsLayout.addView(button2View, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48, 0, 0, 0, 0));
-            button2View.setOnClickListener(v -> {
-                if (buttonsLayout.getAlpha() < 0.25f) return;
-                selectMultiple(true);
-            });
 
         } else {
             buttonsLayout = null;
@@ -543,7 +538,6 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
             selectButton.setBackground(Theme.createCircleDrawable(dp(56), Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider)));
             ScaleStateListAnimator.apply(selectButton, 0.1f, 1.5f);
             addView(selectButton, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM | Gravity.RIGHT, 0, 0, 14, 14));
-            selectButton.setOnClickListener(v -> selectMultiple(false));
             selectButton.setAlpha(0.0f);
             selectButton.setScaleX(0.7f);
             selectButton.setScaleY(0.7f);
@@ -613,25 +607,6 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
             return true;
         }
         return false;
-    }
-
-    private void selectMultiple(boolean collage) {
-        if (onSelectMultipleListener == null || selectedPhotos.isEmpty()) {
-            return;
-        }
-        if (selectedPhotos.size() == 1) {
-            final MediaController.PhotoEntry entry = selectedPhotos.get(0);
-            onSelectListener.run(entry, null);
-            return;
-        }
-        final ArrayList<Bitmap> blurredBitmaps = new ArrayList<>();
-        for (MediaController.PhotoEntry entry : selectedPhotos) {
-            blurredBitmaps.add(entry.isVideo && !entry.isLivePhoto() ? prepareBlurredThumb(findCell(entry)) : null);
-        }
-        onSelectMultipleListener.run(collage, new ArrayList<>(selectedPhotos), blurredBitmaps);
-        selectedPhotos.clear();
-        AndroidUtilities.updateVisibleRows(listView);
-        updateSelectButtonVisible();
     }
 
     private final AnimatedFloat actionBarT = new AnimatedFloat(this, 0, 350, CubicBezierInterpolator.EASE_OUT_QUINT);
@@ -726,15 +701,6 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
         }
     }
 
-    private Cell findCell(MediaController.PhotoEntry entry) {
-        for (int i = 0; i < listView.getChildCount(); ++i) {
-            View child = listView.getChildAt(i);
-            if (child instanceof Cell && ((Cell) child).currentObject == entry)
-                return (Cell) child;
-        }
-        return null;
-    }
-
     private Bitmap prepareBlurredThumb(Cell cell) {
         if (cell == null) {
             return null;
@@ -761,9 +727,8 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
         this.onSelectListener = listener;
     }
 
-    private Utilities.Callback3<Boolean, ArrayList<MediaController.PhotoEntry>, ArrayList<Bitmap>> onSelectMultipleListener;
     // LoogriGram: setOnSelectMultipleListener() deleted - unused since the story camera and editor
-    // went.
+    // went; its onSelectMultipleListener (never set) and selectMultiple() went too.
 
     public MediaController.AlbumEntry selectedAlbum;
     public ArrayList<MediaController.PhotoEntry> photos;

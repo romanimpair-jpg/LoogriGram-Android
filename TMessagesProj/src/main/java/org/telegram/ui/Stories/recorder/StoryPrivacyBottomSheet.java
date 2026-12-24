@@ -58,7 +58,8 @@ public class StoryPrivacyBottomSheet {
 
         private boolean sendAs = false;
         private boolean needCheck = true;
-        private boolean drawArrow = true;
+        // LoogriGram: drawArrow was cleared only by the removed story audience sheet (when the
+        // posting peer couldn't change); always true, so onDraw() no longer tests it.
 
         public UserCell(Context context, Theme.ResourcesProvider resourcesProvider) {
             super(context);
@@ -309,7 +310,7 @@ public class StoryPrivacyBottomSheet {
                     canvas.drawRect(dp(105), getHeight() - 1, getWidth(), getHeight(), dividerPaint);
                 }
             }
-            if (arrowPath != null && arrowPaint != null && !needCheck && sendAs && drawArrow) {
+            if (arrowPath != null && arrowPaint != null && !needCheck && sendAs) {
                 canvas.drawPath(arrowPath, arrowPaint);
             }
         }

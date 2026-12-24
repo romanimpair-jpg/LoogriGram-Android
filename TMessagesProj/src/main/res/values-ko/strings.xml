@@ -726,7 +726,6 @@
     <string name="CheckPasswordWrong">이 비밀번호는 올바르지 않습니다.</string>
     <string name="CheckPasswordBackToSettings">설정으로 돌아가기</string>
     <string name="PleaseEnterCurrentPasswordTransfer">이전 작업을 완료하려면 비밀번호를 입력해 주세요.</string>
-    <string name="PleaseEnterCurrentPasswordWithdraw">출금하려면 비밀번호를 입력해주세요.</string>
     <string name="PleaseEnterNewFirstPassword">새 비밀번호를 입력하세요</string>
     <string name="PleaseReEnterPassword">비밀번호를 다시 입력하세요</string>
     <string name="NewPassword">새로운 비밀번호</string>

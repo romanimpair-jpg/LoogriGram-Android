@@ -105,7 +105,6 @@
     <string name="CheckPasswordWrong">Вы ввели неверный пароль.</string>
     <string name="CheckPasswordBackToSettings">Назад к настройкам</string>
     <string name="PleaseEnterCurrentPasswordTransfer">Введите пароль, чтобы подтвердить передачу прав.</string>
-    <string name="PleaseEnterCurrentPasswordWithdraw">Для получения вознаграждения введите пароль.</string>
     <string name="PleaseEnterNewFirstPassword">Введите новый пароль</string>
     <string name="PleaseReEnterPassword">Повторите пароль</string>
     <string name="NewPassword">Новый пароль</string>

@@ -872,7 +872,6 @@
     <string name="CheckPasswordWrong">Dieses Passwort ist falsch.</string>
     <string name="CheckPasswordBackToSettings">Zurück in die Einstellungen</string>
     <string name="PleaseEnterCurrentPasswordTransfer">Um die Übertragung abzuschliessen, bitte dein Passwort eingeben.</string>
-    <string name="PleaseEnterCurrentPasswordWithdraw">Dein Passwort eingeben, um etwas abzuheben.</string>
     <string name="PleaseEnterNewFirstPassword">Neues Passwort festlegen</string>
     <string name="PleaseReEnterPassword">Passwort erneut eingeben</string>
     <string name="NewPassword">Neues Passwort</string>

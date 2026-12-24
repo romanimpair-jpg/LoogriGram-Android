@@ -680,7 +680,6 @@
     <string name="CheckPasswordWrong">Você inseriu uma senha incorreta.</string>
     <string name="CheckPasswordBackToSettings">Voltar às Configurações</string>
     <string name="PleaseEnterCurrentPasswordTransfer">Por favor, digite sua senha para finalizar a transferência.</string>
-    <string name="PleaseEnterCurrentPasswordWithdraw">Digite sua senha para coletar.</string>
     <string name="PleaseEnterNewFirstPassword">Insira uma nova senha</string>
     <string name="PleaseReEnterPassword">Digite a sua senha novamente</string>
     <string name="NewPassword">Nova Senha</string>
