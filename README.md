@@ -61,6 +61,7 @@ One switch in the tab bar, where the Contacts tab used to be.
 
 - Videos no longer get stuck while converting. On battery with the screen locked, the phone could fall asleep partway through converting a video, which then never sent, and every video sent after it waited behind it until the app was closed. Big videos, which take longest to convert, were hit most. The app now keeps the phone from sleeping until a conversion finishes; the screen still turns off.
 - Some large GIFs no longer get stuck. A GIF bigger than 1280 pixels that Telegram also keeps in lower qualities was labelled "GIF", and its download button spun forever without fetching anything; the official app does the same. It now shows as a video and downloads.
+- Changing a poll answer's attachment opens the attach menu at the kind it is, such as a file or a location, instead of always at Photos.
 
 ### Kept on purpose
 
@@ -83,6 +84,9 @@ Security fixes from newer Telegram releases, and from the desktop app's, are car
 - The video and audio decoding library (FFmpeg 8.1.4) carries 51 security fixes that no FFmpeg release has yet, the same set as the desktop app, and leaves out IAMF, a newer immersive-audio format in MP4 files whose reader had a memory-safety flaw. Such audio isn't played.
 - A bot start link (`t.me/somebot?start=…`) that opens a chat you already have with that bot no longer sends its start command by itself: the Start button waits for you. The link's author chooses what that command carries. A link tapped inside the bot's own chat still starts at once.
 - While the app is locked with your passcode, a web page or Mini App can't show its own alert, confirmation or text prompt; it is answered "cancel". Such a dialog used to open above the lock screen.
+- Nothing else opens above the passcode lock either: a dialog, sheet, menu or notice that arrives while the app is locked, such as the result of something you started before locking, is closed at once. It used to open above the lock screen, usable.
+- An album sent as a private reply to a bot's message in a group goes to the bot privately, one item at a time. It used to be posted to the whole group.
+- A trimmed video's thumbnail, the picture others see before playing, always comes from the part you kept, or there is none.
 - A location you pick as a private reply to a bot's message in a group isn't sent at all if the bot deletes that message before you've chosen. It used to go to the whole group.
 
 ## Installing and updating
