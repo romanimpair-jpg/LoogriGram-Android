@@ -41,7 +41,6 @@ import android.view.ViewOutlineProvider;
 import android.view.ViewTreeObserver;
 import android.view.WindowManager;
 import android.view.accessibility.AccessibilityNodeInfo;
-import android.view.animation.LinearInterpolator;
 import android.view.animation.OvershootInterpolator;
 import android.view.inputmethod.EditorInfo;
 import android.widget.FrameLayout;
@@ -2519,45 +2518,11 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
             }
         }
 
-        private void cancelBackAnimator() {
-            if (backAnimator != null) {
-                backAnimator.removeAllListeners();
-                backAnimator.cancel();
-            }
-        }
+        // LoogriGram: cancelBackAnimator() deleted - only setViewSelectedWithScale() used it.
 
         // LoogriGram: unselectWithScale() deleted - only unselect() used it.
 
-        public void setViewSelectedWithScale(boolean selected, boolean animated) {
-            boolean wasSelected = this.selected;
-            if (!wasSelected && selected && animated) {
-                shouldSelected = true;
-                selectedProgress = 1f;
-                selectedProgressT = 1f;
-                cancelBackAnimator();
-                backAnimator = ValueAnimator.ofFloat(pressedProgress, 1.6f, 0.7f);
-                backAnimator.addUpdateListener(animation -> {
-                    pressedProgress = (float) animation.getAnimatedValue();
-                    emojiGridView.invalidate();
-                });
-                backAnimator.addListener(new AnimatorListenerAdapter() {
-                    @Override
-                    public void onAnimationEnd(Animator animation) {
-                        super.onAnimationEnd(animation);
-                        pressedProgress = 0;
-                        backAnimator = null;
-                        shouldSelected = false;
-                        setViewSelected(true, false);
-                    }
-                });
-                backAnimator.setInterpolator(new LinearInterpolator());
-                backAnimator.setDuration(200);
-                backAnimator.start();
-            } else {
-                shouldSelected = false;
-                setViewSelected(selected, animated);
-            }
-        }
+        // LoogriGram: setViewSelectedWithScale() deleted - only setMultiSelected() used it.
 
         public void setViewSelected(boolean selected, boolean animated) {
             if (this.selected != selected) {

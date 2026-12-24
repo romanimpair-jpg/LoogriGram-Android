@@ -13303,13 +13303,7 @@ public class MessagesStorage extends BaseController {
         });
     }
 
-    protected void deletePushMessages(long dialogId, ArrayList<Integer> messages) {
-        try {
-            database.executeFast(String.format(Locale.US, "DELETE FROM unread_push_messages WHERE uid = %d AND mid IN(%s)", dialogId, TextUtils.join(",", messages))).stepThis().dispose();
-        } catch (Exception e) {
-            checkSQLException(e);
-        }
-    }
+    // LoogriGram: deletePushMessages() deleted - only deleteMessagesByPush() used it.
 
     private void broadcastScheduledMessagesChange(Long did) {
         SQLiteCursor cursor = null;

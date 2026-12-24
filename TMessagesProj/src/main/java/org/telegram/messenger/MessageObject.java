@@ -7981,17 +7981,8 @@ public class MessageObject {
         factCheckText = null;
     }
 
-    private Integer cachedTextHeight;
-    public int textHeightCached() {
-        if (richLayout != null) return richLayout.getHeight();
-        if (cachedTextHeight != null) return cachedTextHeight;
-        if (textLayoutBlocks == null) return cachedTextHeight = 0;
-        int h = 0;
-        for (int i = 0; i < textLayoutBlocks.size(); ++i) {
-            h += textLayoutBlocks.get(i).padTop + textLayoutBlocks.get(i).heightCollapsed() + textLayoutBlocks.get(i).padBottom;
-        }
-        return cachedTextHeight = h;
-    }
+    // LoogriGram: cachedTextHeight deleted - only textHeightCached() used it.
+    // LoogriGram: textHeightCached() deleted - only getApproximateHeight() used it.
     public int textHeight() {
         if (richLayout != null) return richLayout.getHeight();
         if (textLayoutBlocks == null) return 0;

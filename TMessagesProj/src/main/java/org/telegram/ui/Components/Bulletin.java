@@ -164,7 +164,8 @@ public class Bulletin {
     private boolean allowBlurAnimation;
     private boolean showing;
     private boolean canHide;
-    private boolean loaded = true;
+    // LoogriGram: loaded deleted - only a LoadingLayout bulletin started unloaded, and none is left
+    // (see LoadingLayout).
     public int currentBottomOffset;
     public int lastBottomOffset;
     private Delegate currentDelegate;
@@ -180,7 +181,6 @@ public class Bulletin {
 
     private Bulletin(BaseFragment fragment, @NonNull FrameLayout containerLayout, @NonNull Layout layout, int duration) {
         this.layout = layout;
-        this.loaded = !(this.layout instanceof LoadingLayout);
         this.parentLayout = new ParentLayout(layout) {
             @Override
             protected void onPressedStateChanged(boolean pressed) {
@@ -383,7 +383,6 @@ public class Bulletin {
     }
 
     public void setCanHide(boolean canHide) {
-        canHide = canHide && loaded;
         if (this.canHide != canHide && layout != null) {
             this.canHide = canHide;
             if (canHide) {
@@ -1741,50 +1740,9 @@ public class Bulletin {
         }
     }
 
-    public static interface LoadingLayout {
-        void onTextLoaded(CharSequence text);
-    }
-
-    public static class LoadingLottieLayout extends LottieLayout implements LoadingLayout {
-
-        public LinkSpanDrawable.LinksTextView textLoadingView;
-
-        public LoadingLottieLayout(@NonNull Context context, Theme.ResourcesProvider resourcesProvider) {
-            super(context, resourcesProvider);
-
-            textLoadingView = new LinkSpanDrawable.LinksTextView(context);
-            textLoadingView.setDisablePaddingsOffset(true);
-            textLoadingView.setSingleLine();
-            textLoadingView.setTypeface(Typeface.SANS_SERIF);
-            textLoadingView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
-            textLoadingView.setEllipsize(TextUtils.TruncateAt.END);
-            textLoadingView.setPadding(0, dp(8), 0, dp(8));
-            textView.setVisibility(View.GONE);
-            addView(textLoadingView, LayoutHelper.createFrameRelatively(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.START | Gravity.CENTER_VERTICAL, 56, 0, 8, 0));
-
-            setTextColor(getThemedColor(Theme.key_undo_infoColor));
-        }
-
-        public LoadingLottieLayout(@NonNull Context context, Theme.ResourcesProvider resourcesProvider, int backgroundColor, int textColor) {
-            this(context, resourcesProvider);
-            setBackground(backgroundColor);
-            setTextColor(textColor);
-        }
-
-        @Override
-        public void setTextColor(int textColor) {
-            super.setTextColor(textColor);
-            if (textLoadingView != null) {
-                textLoadingView.setTextColor(textColor);
-            }
-        }
-
-        public void onTextLoaded(CharSequence text) {
-            textView.setText(text);
-            AndroidUtilities.updateViewShow(textLoadingView, false, false, true);
-            AndroidUtilities.updateViewShow(textView, true, false, true);
-        }
-    }
+    // LoogriGram: LoadingLottieLayout deleted - only createContainsEmojiBulletin() and
+    // createEmojiLoadingBulletin() used it. It was the one LoadingLayout, so that interface, the
+    // bulletin's loaded flag and onLoaded(), which only those two called, went with it.
 
     public static class UsersLayout extends ButtonLayout {
 
@@ -2017,14 +1975,7 @@ public class Bulletin {
         }
     }
 
-    // TODO: possibility of loading icon as well
-    public void onLoaded(CharSequence text) {
-        loaded = true;
-        if (layout instanceof LoadingLayout) {
-            ((LoadingLayout) layout).onTextLoaded(text);
-        }
-        setCanHide(true);
-    }
+    // LoogriGram: onLoaded() deleted (see LoadingLayout).
 
     //endregion
 

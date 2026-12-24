@@ -33,16 +33,11 @@ import org.telegram.ui.LaunchActivity;
 import org.telegram.ui.Stories.recorder.HintView2;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 
 public class TableView extends TableLayout {
 
-    // LoogriGram: moved out of StarsIntroActivity.StarsTransactionView, the
-    // Stars transaction list, which is deleted; addRowUser still draws a
-    // platform icon with it. The gift sheet's rows (a wallet address, a user
-    // with their emoji status, a date) went with that sheet.
-    public static HashMap<String, CombinedDrawable> cachedPlatformDrawables;
-    // LoogriGram: getPlatformDrawable() deleted - only addRowUser() used it.
+    // LoogriGram: getPlatformDrawable() and cachedPlatformDrawables, moved out of the deleted
+    // Stars transaction list for addRowUser(), deleted with it.
 
     private final Theme.ResourcesProvider resourcesProvider;
 
