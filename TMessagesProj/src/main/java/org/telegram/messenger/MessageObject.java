@@ -926,9 +926,7 @@ public class MessageObject {
         public Drawable copySelector;
         public Paint copySeparator;
 
-        public int heightCollapsed() {
-            return quoteCollapse ? collapsedHeight : height;
-        }
+        // LoogriGram: heightCollapsed() deleted - only textHeightCached() used it.
 
         public int height() {
             return quoteCollapse && collapsed() ? collapsedHeight : height;

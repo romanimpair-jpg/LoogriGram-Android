@@ -299,44 +299,6 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         final int animationToSet = isSelected ?
             tabAnimation.iconToFilled : tabAnimation.iconToOutline;
 
-        if (tabAnimation.endFrameMid != -1) {
-            boolean update = lastIsSelected != isSelected;
-            if (lastIconAnimationRaw != animationToSet) {
-                lastIconAnimationRaw = animationToSet;
-                imageView.setAnimation(animationToSet, 24, 24);
-                update = true;
-            }
-
-            if (update) {
-                final RLottieDrawable drawable = imageView.getAnimatedDrawable();
-                if (drawable == null) {
-                    return;
-                }
-
-                if (isSelected) {
-                    drawable.setCustomEndFrame(tabAnimation.endFrameMid);
-                    if (drawable.getCurrentFrame() >= tabAnimation.endFrameEnd - 2) {
-                        drawable.setCurrentFrame(0, false);
-                    }
-                    if (drawable.getCurrentFrame() <= tabAnimation.endFrameMid) {
-                        drawable.start();
-                    } else {
-                        drawable.setCurrentFrame(tabAnimation.endFrameMid);
-                    }
-                } else {
-                    if (drawable.getCurrentFrame() >= tabAnimation.endFrameMid - 1) {
-                        drawable.setCustomEndFrame(tabAnimation.endFrameEnd - 1);
-                        drawable.start();
-                    } else {
-                        drawable.setCustomEndFrame(0);
-                        drawable.setCurrentFrame(0);
-                    }
-                }
-            }
-            lastIsSelected = isSelected;
-            return;
-        }
-
         if (tabAnimation.iconToFilled != tabAnimation.iconToOutline) {
             if (lastIconAnimationRaw != animationToSet) {
                 lastIconAnimationRaw = animationToSet;
@@ -523,7 +485,10 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
     }
 
     public enum TabAnimation {
-        CONTACTS(R.raw.tab_contacts),
+        // LoogriGram: CONTACTS, MODELS and BOOSTS deleted - unused since contacts, gift crafting
+        // and the statistics' Boosts tab went. BOOSTS was the one tab with a mid-animation stop, so
+        // its constructor, endFrameMid and endFrameEnd, and checkPlayAnimation's branch for them
+        // went with it.
         CALLS(R.raw.tab_calls),
         CHATS(R.raw.tab_chats),
         SETTINGS(R.raw.tab_settings),
@@ -535,7 +500,6 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         LOCATION(R.raw.tab_location, R.raw.tab_location_reverse),
         STICKER(R.raw.tab_sticker, R.raw.tab_sticker_reverse),
         EMOJI(R.raw.tab_emoji, R.raw.tab_emoji_reverse),
-        MODELS(R.raw.tab_models, R.raw.tab_models_reverse),
         MUSIC(R.raw.tab_music, R.raw.tab_music_reverse),
         POLL(R.raw.tab_poll, R.raw.tab_poll_reverse),
         SYMBOLS(R.raw.tab_symbols, R.raw.tab_symbols_reverse),
@@ -550,22 +514,11 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         // LoogriGram: the update tab, which is only there when this build
         // is out of date. Static for the same reason as GHOST - there is no
         // tab animation for it - and it tints when selected.
-        UPDATE(TabAnimationType.STATIC, R.drawable.msg_download),
-
-        BOOSTS(R.raw.boosts, 25, 49);
+        UPDATE(TabAnimationType.STATIC, R.drawable.msg_download);
 
         public final @RawRes int iconToFilled;
         public final @RawRes int iconToOutline;
         public final @DrawableRes int iconStatic;
-        public final int endFrameMid, endFrameEnd;
-
-        TabAnimation(int iconRes, int endFrameMid, int endFrameEnd) {
-            this.iconToFilled = iconRes;
-            this.iconToOutline = iconRes;
-            this.endFrameMid = endFrameMid;
-            this.endFrameEnd = endFrameEnd;
-            this.iconStatic = -1;
-        }
 
         TabAnimation(TabAnimationType type, int icon) {
             if (type == TabAnimationType.LOTTIE) {
@@ -577,23 +530,17 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
                 this.iconToFilled = -1;
                 this.iconToOutline = -1;
             }
-            this.endFrameMid = -1;
-            this.endFrameEnd = -1;
         }
 
         TabAnimation(int iconRes) {
             this.iconToFilled = iconRes;
             this.iconToOutline = iconRes;
-            this.endFrameMid = -1;
-            this.endFrameEnd = -1;
             this.iconStatic = -1;
         }
 
         TabAnimation(int iconToFilled, int iconToOutline) {
             this.iconToFilled = iconToFilled;
             this.iconToOutline = iconToOutline;
-            this.endFrameMid = -1;
-            this.endFrameEnd = -1;
             this.iconStatic = -1;
         }
     }

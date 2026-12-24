@@ -15,7 +15,8 @@ public class HintsController {
         RoundHintChannel2("needShowRoundHintChannel2", 3, 0.2f),
 
         ChannelSuggestHint("channelsuggesthint", 3, 0.2f),
-        ChannelGiftHint("channelgifthint", 3, 0.2f),
+        // LoogriGram: ChannelGiftHint deleted - unused since gift sending went. Its stored count
+        // ("channelgifthint") stays where it is, read by nothing.
         GroupEmojiPackHintShown("groupEmojiPackShownHint", 1, 1),
         AccountSwitchHint("accountswitchhint", 3, 1f),
         GiftMessageHint("giftMessaheHint", 3, 1f),
