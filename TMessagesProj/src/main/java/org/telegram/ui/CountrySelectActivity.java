@@ -94,9 +94,8 @@ public class CountrySelectActivity extends BaseFragment {
         needPhoneCode = phoneCode;
     }
 
-    public void setDisableAnonymousNumbers(boolean disableAnonymousNumbers) {
-        this.disableAnonymousNumbers = disableAnonymousNumbers;
-    }
+    // LoogriGram: setDisableAnonymousNumbers() deleted - unused since the Stars and TON wallet
+    // went.
 
     @Override
     public boolean onFragmentCreate() {

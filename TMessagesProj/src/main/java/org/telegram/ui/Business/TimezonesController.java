@@ -89,42 +89,8 @@ public class TimezonesController {
         }));
     }
 
-    public String getSystemTimezoneId() {
-        String systemDefaultId = null;
-        ZoneId zone = ZoneId.systemDefault();
-        if (zone != null) {
-            systemDefaultId = zone.getId();
-        }
-
-        if (loading || !loaded) {
-            load();
-            return systemDefaultId;
-        }
-
-        for (int i = 0; i < timezones.size(); ++i) {
-            TLRPC.TL_timezone timezone = timezones.get(i);
-            if (TextUtils.equals(timezone.id, systemDefaultId)) {
-                return systemDefaultId;
-            }
-        }
-
-        int systemUtcOffset = 0;
-        if (zone != null) {
-            systemUtcOffset = zone.getRules().getOffset(Instant.now()).getTotalSeconds();
-        }
-        for (int i = 0; i < timezones.size(); ++i) {
-            TLRPC.TL_timezone timezone = timezones.get(i);
-            if (systemUtcOffset == timezone.utc_offset) {
-                return timezone.id;
-            }
-        }
-
-        if (!timezones.isEmpty()) {
-            return timezones.get(0).id;
-        }
-
-        return systemDefaultId;
-    }
+    // LoogriGram: getSystemTimezoneId() deleted - unused since the Business hours, location and
+    // intro editors went.
 
     public TLRPC.TL_timezone findTimezone(String id) {
         if (id == null) return null;

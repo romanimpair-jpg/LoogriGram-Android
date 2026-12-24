@@ -129,13 +129,8 @@ public class FlashViews {
         }
     }
 
-    public void previewStart() {
-        flashTo(.85f, 240, null);
-    }
-
-    public void previewEnd() {
-        flashTo(0, 240, null);
-    }
+    // LoogriGram: previewStart() and previewEnd() deleted - unused since the story camera and
+    // editor went.
 
     public void flashIn(Runnable done) {
         setScreenBrightness(intensityValue());

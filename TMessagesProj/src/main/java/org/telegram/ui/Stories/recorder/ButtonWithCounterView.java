@@ -145,13 +145,8 @@ public class ButtonWithCounterView extends FrameLayout implements Loadable {
         updateColors();
     }
 
-    public void setTextHacks(boolean splitByWords, boolean preserveIndex, boolean startFromEnd, boolean enforceByLetter) {
-        text.setHacks(splitByWords, preserveIndex, startFromEnd, enforceByLetter);
-    }
-
-    public void setSubTextHacks(boolean splitByWords, boolean preserveIndex, boolean startFromEnd, boolean enforceByLetter) {
-        subText.setHacks(splitByWords, preserveIndex, startFromEnd, enforceByLetter);
-    }
+    // LoogriGram: setTextHacks() deleted - unused since gift auctions went.
+    // LoogriGram: setSubTextHacks() deleted - unused since paid gift upgrades went.
 
     protected boolean subTextSplitToWords() {
         return true;
@@ -191,10 +186,7 @@ public class ButtonWithCounterView extends FrameLayout implements Loadable {
         paint.setColor(Theme.getColor(Theme.key_featuredStickers_buttonText, resourcesProvider));
     }
 
-    public void setCounterColor(int color) {
-        countText.setTextColor(color);
-        counterDrawable.setColorFilter(new PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN));
-    }
+    // LoogriGram: setCounterColor() deleted - unused since boosts and giveaways went.
 
     public void setTextColor(int color) {
         text.setTextColor(color);

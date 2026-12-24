@@ -30764,39 +30764,7 @@ public class ChatActivity extends BaseFragment implements
         }
     }
 
-    public void sendContact(TLRPC.User user, boolean notify, int scheduleDate, boolean invertMedia) {
-        if (checkSlowModeAlert()) {
-            SendMessagesHelper.SendMessageParams params = SendMessagesHelper.SendMessageParams.of(user, dialog_id, replyingMessageObject, getThreadMessage(), null, null, notify, scheduleDate, 0);
-            params.sendMessageChatArguments = getMessageChatSendParams();
-            params.invert_media = invertMedia;
-            params.monoForumPeer = getSendMonoForumPeerId();
-            params.suggestionParams = messageSuggestionParams;
-            getSendMessagesHelper().sendMessage(params);
-            afterMessageSend();
-        }
-    }
-
-    public void sendContacts(ArrayList<TLRPC.User> users, String caption, boolean notify, int scheduleDate, boolean invertMedia) {
-        if (checkSlowModeAlert()) {
-            if (!TextUtils.isEmpty(caption)) {
-                SendMessagesHelper.SendMessageParams params = SendMessagesHelper.SendMessageParams.of(caption, dialog_id, null, null, null, true, null, null, null, true, 0, 0, null, false);
-                params.sendMessageChatArguments = getMessageChatSendParams();
-                params.invert_media = invertMedia;
-                params.monoForumPeer = getSendMonoForumPeerId();
-                params.suggestionParams = messageSuggestionParams;
-                SendMessagesHelper.getInstance(currentAccount).sendMessage(params);
-            }
-            for (TLRPC.User user : users) {
-                SendMessagesHelper.SendMessageParams params = SendMessagesHelper.SendMessageParams.of(user, dialog_id, null, null, null, null, notify, scheduleDate, 0);
-                params.sendMessageChatArguments = getMessageChatSendParams();
-                params.invert_media = invertMedia;
-                params.monoForumPeer = getSendMonoForumPeerId();
-                params.suggestionParams = messageSuggestionParams;
-                getSendMessagesHelper().sendMessage(params);
-            }
-            afterMessageSend();
-        }
-    }
+    // LoogriGram: sendContact() and sendContacts() deleted - unused since the address book went.
 
 
     public void sendPoll(TLRPC.TL_messageMediaPoll poll, CharSequence caption, PollAttachedMediaPack media, ArrayList<Integer> correctAnswers, boolean notify, int scheduleDate) {
@@ -31322,16 +31290,7 @@ public class ChatActivity extends BaseFragment implements
         }
     }
 
-    public void removeMessageWithThanos(MessageObject messageObject) {
-        int index = messages.indexOf(messageObject);
-        if (index == -1) {
-            return;
-        }
-        messages.remove(index);
-        if (chatAdapter != null) {
-            chatAdapter.notifyItemRemoved(chatAdapter.messagesStartRow + index, true);
-        }
-    }
+    // LoogriGram: removeMessageWithThanos() deleted - unused since sponsored messages went.
 
     public void openVCard(TLRPC.User user, String phone, String vcard, String first_name, String last_name) {
         if (user != null) {
@@ -39160,13 +39119,7 @@ public class ChatActivity extends BaseFragment implements
 
     }
 
-    public float getClipTop() {
-        return chatListView.getY() + ((fragmentTransition == null || (fromPullingDownTransition && !toPullingDownTransition)) && !isInsideContainer ? chatListViewPaddingTop - AndroidUtilities.dp(4) : 0);
-    }
-
-    public float getClipBottom() {
-        return fragmentView.getBottom() - chatListView.getBottom() + ((fragmentTransition == null || (fromPullingDownTransition && !toPullingDownTransition)) && !isInsideContainer ? blurredViewBottomOffset : 0);
-    }
+    // LoogriGram: getClipTop() and getClipBottom() deleted - unused since paid reactions went.
 
     private void gotChatInfo() {
         if (chatInfo != null && chatInfo.bot_verification != null) {

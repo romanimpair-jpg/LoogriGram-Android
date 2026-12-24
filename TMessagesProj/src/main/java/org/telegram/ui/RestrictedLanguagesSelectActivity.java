@@ -141,31 +141,7 @@ public class RestrictedLanguagesSelectActivity extends BaseFragment implements N
         NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.suggestedLangpack);
     }
 
-    public static boolean toggleLanguage(String language, boolean doNotTranslate) {
-        if (language == null) {
-            return false;
-        }
-        language = language.toLowerCase();
-        LocaleController.LocaleInfo currentLocaleInfo = LocaleController.getInstance().getCurrentLocaleInfo();
-        HashSet<String> selectedLanguages = getRestrictedLanguages();
-//        if (language != null && language.equals(currentLocaleInfo.pluralLangCode) && doNotTranslate) {
-////            AndroidUtilities.shakeViewSpring(view);
-////            BotWebViewVibrationEffect.APP_ERROR.vibrate();
-//            return false;
-//        }
-        if (!doNotTranslate) {
-            selectedLanguages.remove(language);
-        } else {
-            selectedLanguages.add(language);
-        }
-        if (selectedLanguages.size() == 1 && selectedLanguages.contains(currentLocaleInfo.pluralLangCode)) {
-            updateRestrictedLanguages(null, false);
-        } else {
-            updateRestrictedLanguages(selectedLanguages, false);
-        }
-        TranslateController.invalidateSuggestedLanguageCodes();
-        return true;
-    }
+    // LoogriGram: toggleLanguage() deleted - unused since Premium translation went.
 
     @Override
     public View createView(Context context) {

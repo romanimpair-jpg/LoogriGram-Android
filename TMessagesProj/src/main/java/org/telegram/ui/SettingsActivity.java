@@ -1182,15 +1182,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 return item;
             }
 
-            public static UItem ofBot(TLRPC.TL_attachMenuBot attachMenuBot, int iconColorTop, int iconColorBottom, int icon) {
-                final UItem item = UItem.ofFactory(Factory.class);
-                item.id = Long.hashCode(attachMenuBot.bot_id);
-                item.object = attachMenuBot;
-                item.iconResId = icon;
-                item.text = attachMenuBot.short_name;
-                item.longValue = ((long) iconColorBottom << 32) | (iconColorTop & 0xFFFFFFFFL);
-                return item;
-            }
+            // LoogriGram: ofBot() deleted - unused since the Premium and Stars surfaces went.
         }
     }
 

@@ -5406,18 +5406,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         }
     }
 
-    public void getEmojiStatusLocation(Rect rect) {
-        if (nameTextView[1] == null) {
-            return;
-        }
-        if (nameTextView[1].getRightDrawable() == null) {
-            rect.set(nameTextView[1].getWidth() - 1, nameTextView[1].getHeight() / 2 - 1, nameTextView[1].getWidth() + 1, nameTextView[1].getHeight() / 2 + 1);
-            return;
-        }
-        rect.set(nameTextView[1].getRightDrawable().getBounds());
-        rect.offset((int) (rect.centerX() * (nameTextView[1].getScaleX() - 1f)), 0);
-        rect.offset((int) nameTextView[1].getX(), (int) nameTextView[1].getY());
-    }
+    // LoogriGram: getEmojiStatusLocation() deleted - unused since emoji statuses and Premium stars
+    // stopped being drawn.
 
     private void onNotificationsClicked(boolean fromActions, float x, float y, View view) {
         final long did;
@@ -13573,10 +13563,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             invalidateSelf();
         }
 
-        public void setAlpha2(float alpha) {
-            this.alpha2 = alpha;
-            invalidateSelf();
-        }
+        // LoogriGram: setAlpha2() deleted - unused since the read-time trade offer went.
 
         @Override
         public void setColorFilter(@Nullable ColorFilter colorFilter) {
@@ -13908,12 +13895,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
     /* * */
 
-    public static class Button2 extends FrameLayout {
-        public Button2(@NonNull Context context) {
-            super(context);
-            setPadding(dp(8 + 3), dp(8 + 3), dp(8 + 3), dp(8 + 3));
-        }
-    }
+    // LoogriGram: Button2 deleted - unused since the profile's Gifts tab went.
 
 
 

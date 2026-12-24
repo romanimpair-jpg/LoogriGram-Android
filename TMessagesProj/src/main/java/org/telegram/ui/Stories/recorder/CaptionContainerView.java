@@ -454,10 +454,8 @@ public class CaptionContainerView extends FrameLayout {
         }
     }
 
-    private Utilities.CallbackVoidReturn<Bitmap> getUiBlurBitmap;
-    public void setUiBlurBitmap(Utilities.CallbackVoidReturn<Bitmap> get) {
-        getUiBlurBitmap = get;
-    }
+    // LoogriGram: getUiBlurBitmap deleted - only setUiBlurBitmap() set it.
+    // LoogriGram: setUiBlurBitmap() deleted - unused since the story camera and editor went.
 
     public void closeKeyboard() {
         editText.closeKeyboard();
@@ -619,9 +617,7 @@ public class CaptionContainerView extends FrameLayout {
     }
 
     private Utilities.Callback<Boolean> onKeyboardOpen;
-    public void setOnKeyboardOpen(Utilities.Callback<Boolean> onKeyboardOpen) {
-        this.onKeyboardOpen = onKeyboardOpen;
-    }
+    // LoogriGram: setOnKeyboardOpen() deleted - unused since the story camera and editor went.
 
     ObjectAnimator parentKeyboardAnimator;
 
@@ -1164,9 +1160,7 @@ public class CaptionContainerView extends FrameLayout {
 
     }
 
-    public float getOver2Alpha() {
-        return collapsedT.get();
-    }
+    // LoogriGram: getOver2Alpha() deleted - unused since the story camera and editor went.
 
     public boolean drawOver2FromParent() {
         return false;

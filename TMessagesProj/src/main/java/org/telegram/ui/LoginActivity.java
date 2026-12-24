@@ -1697,19 +1697,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
         }, ConnectionsManager.RequestFlagFailOnServerErrors | ConnectionsManager.RequestFlagWithoutLogin);
     }
 
-    public static String errorString(Throwable e) {
-        if (e == null) return "NULL";
-        String str = "";
-        if (e.getClass() != null && e.getClass().getSimpleName() != null) {
-            str = e.getClass().getSimpleName();
-            if (str == null) str = "";
-        }
-        if (e.getMessage() != null) {
-            if (str.length() > 0) str += " ";
-            str += e.getMessage();
-        }
-        return str.toUpperCase().replaceAll(" ", "_");
-    }
+    // LoogriGram: errorString() deleted - unused since device attestation went.
 
     private boolean isRequestingFirebaseSms;
     private void fillNextCodeParams(Bundle params, TLRPC.auth_SentCode res, boolean animate) {

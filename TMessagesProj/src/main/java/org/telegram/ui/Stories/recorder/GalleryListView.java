@@ -575,9 +575,7 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
             AndroidUtilities.updateVisibleRows(listView);
         }
     }
-    public void setMaxCount(int maxCount) {
-        this.maxCount = maxCount;
-    }
+    // LoogriGram: setMaxCount() deleted - unused since the story camera and editor went.
     public boolean isMultiple() {
         return !selectedPhotos.isEmpty() || multipleOnClick;
     }
@@ -666,9 +664,7 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
         canvas.restore();
     }
 
-    public MediaController.AlbumEntry getSelectedAlbum() {
-        return selectedAlbum;
-    }
+    // LoogriGram: getSelectedAlbum() deleted - unused since the story camera and editor went.
 
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
@@ -766,9 +762,8 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
     }
 
     private Utilities.Callback3<Boolean, ArrayList<MediaController.PhotoEntry>, ArrayList<Bitmap>> onSelectMultipleListener;
-    public void setOnSelectMultipleListener(Utilities.Callback3<Boolean, ArrayList<MediaController.PhotoEntry>, ArrayList<Bitmap>> listener) {
-        this.onSelectMultipleListener = listener;
-    }
+    // LoogriGram: setOnSelectMultipleListener() deleted - unused since the story camera and editor
+    // went.
 
     public MediaController.AlbumEntry selectedAlbum;
     public ArrayList<MediaController.PhotoEntry> photos;

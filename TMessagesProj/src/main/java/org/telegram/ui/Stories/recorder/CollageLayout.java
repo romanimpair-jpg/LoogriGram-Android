@@ -44,12 +44,7 @@ public class CollageLayout {
         return null;
     }
 
-    public static int getMaxCount() {
-        int max = 0;
-        for (CollageLayout layout : getLayouts())
-            max = Math.max(max, layout.parts.size());
-        return max;
-    }
+    // LoogriGram: getMaxCount() deleted - unused since the story camera and editor went.
 
     private final String src;
     public final int w, h;

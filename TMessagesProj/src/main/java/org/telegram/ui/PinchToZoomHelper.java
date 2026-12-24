@@ -807,14 +807,7 @@ public class PinchToZoomHelper {
         }
     }
 
-    public void applyTransform(Canvas canvas) {
-        if (inOverlayMode) {
-            canvas.save();
-            float s = pinchScale * finishProgress + 1f * 1f - finishProgress;
-            canvas.scale(s, s, parentOffsetX + pinchCenterX, parentOffsetY + pinchCenterY);
-            canvas.translate(parentOffsetX + pinchTranslationX * finishProgress, parentOffsetY + pinchTranslationY * finishProgress);
-        }
-    }
+    // LoogriGram: applyTransform() deleted - unused since the story viewer went.
 
     public View getChild() {
         return child;

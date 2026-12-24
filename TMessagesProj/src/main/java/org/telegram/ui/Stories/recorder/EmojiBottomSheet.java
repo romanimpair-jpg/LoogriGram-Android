@@ -1445,9 +1445,7 @@ public class EmojiBottomSheet extends BottomSheet implements NotificationCenter.
 
     private Utilities.Callback2<Bitmap, Float> drawBlurBitmap;
 
-    public void setBlurDelegate(Utilities.Callback2<Bitmap, Float> drawBlurBitmap) {
-        this.drawBlurBitmap = drawBlurBitmap;
-    }
+    // LoogriGram: setBlurDelegate() deleted - unused since the story camera and editor went.
 
     private float top;
 
@@ -1604,18 +1602,8 @@ public class EmojiBottomSheet extends BottomSheet implements NotificationCenter.
     }
     private Utilities.CallbackReturn<Integer, Boolean> onWidgetSelected;
 
-    public EmojiBottomSheet whenPlusSelected(Runnable listener) {
-        this.onPlusSelected = listener;
-        View[] pages = viewPager.getViewPages();
-        for (int i = 0; i < pages.length; ++i) {
-            View view = pages[i];
-            if (view instanceof Page) {
-                Page page = (Page) view;
-                page.adapter.update();
-            }
-        }
-        return this;
-    }
+    // LoogriGram: whenPlusSelected() deleted - unused since the Business hours, location and intro
+    // editors went.
     public EmojiBottomSheet whenWidgetSelected(Utilities.CallbackReturn<Integer, Boolean> listener) {
         this.onWidgetSelected = listener;
         View[] pages = viewPager.getViewPages();

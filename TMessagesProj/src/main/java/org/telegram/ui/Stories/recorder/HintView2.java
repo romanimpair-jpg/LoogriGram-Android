@@ -97,11 +97,8 @@ public class HintView2 extends View {
     private float arrowHalfWidth = dp(7);
     private float arrowHeight = dp(6);
 
-    public HintView2 setArrowSize(float halfWidthDp, float heightDp) {
-        this.arrowHalfWidth = dpf2(halfWidthDp);
-        this.arrowHeight = dpf2(heightDp);
-        return this;
-    }
+    // LoogriGram: setArrowSize() deleted - unused since emoji statuses and Premium stars stopped
+    // being drawn.
 
     protected final Paint backgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private Paint blurBackgroundPaint, blurCutPaint;
@@ -172,10 +169,7 @@ public class HintView2 extends View {
         return this;
     }
 
-    public HintView2 setDirection(int direction) {
-        this.direction = direction;
-        return this;
-    }
+    // LoogriGram: setDirection() deleted - unused since emoji suggestions went.
 
     public HintView2 setRounding(float roundingDp) {
         this.rounding = dp(roundingDp);
@@ -195,30 +189,8 @@ public class HintView2 extends View {
         return this;
     }
 
-    public HintView2 setFlicker(float lineWidthDp, int color) {
-        this.flicker = true;
-        flickerStart = System.currentTimeMillis();
-
-        flickerStrokePath = new Path();
-        flickerStrokePathExtrude = dpf2(lineWidthDp) / 2.0f;
-
-        flickerFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        flickerStrokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-
-        flickerStrokeGradient = new LinearGradient(0, 0, dp(64), 0, new int[] { Theme.multAlpha(color, 0.0f), Theme.multAlpha(color, 1.0f), Theme.multAlpha(color, 0.0f) }, new float[] { 0, .5f, 1f }, Shader.TileMode.CLAMP);
-        flickerStrokePaint.setShader(flickerStrokeGradient);
-
-        flickerGradient = new LinearGradient(0, 0, dp(64), 0, new int[] { Theme.multAlpha(color, 0.0f), Theme.multAlpha(color, 0.5f), Theme.multAlpha(color, 0.0f) }, new float[] { 0, .5f, 1f }, Shader.TileMode.CLAMP);
-        flickerGradientMatrix = new Matrix();
-        flickerFillPaint.setShader(flickerGradient);
-
-        flickerStrokePaint.setStyle(Paint.Style.STROKE);
-        flickerStrokePaint.setStrokeJoin(Paint.Join.ROUND);
-        flickerStrokePaint.setStrokeCap(Paint.Cap.ROUND);
-        flickerStrokePaint.setStrokeWidth(dpf2(lineWidthDp));
-
-        return this;
-    }
+    // LoogriGram: setFlicker() deleted - unused since emoji statuses and Premium stars stopped
+    // being drawn.
 
     // mutliline disables text animations
     public HintView2 setMultilineText(boolean enable) {
@@ -279,11 +251,8 @@ public class HintView2 extends View {
         return this;
     }
 
-    public HintView2 setTextTypeface(Typeface typeface) {
-        textDrawable.setTypeface(typeface);
-        textPaint.setTypeface(typeface);
-        return this;
-    }
+    // LoogriGram: setTextTypeface() deleted - unused since emoji statuses and Premium stars stopped
+    // being drawn.
 
     public HintView2 setCloseButton(boolean show) {
         this.closeButton = show;
@@ -492,10 +461,7 @@ public class HintView2 extends View {
         return this;
     }
 
-    public HintView2 setAnimatedTextHacks(boolean splitByWords, boolean preserveIndex, boolean startFromEnd) {
-        this.textDrawable.setHacks(splitByWords, preserveIndex, startFromEnd);
-        return this;
-    }
+    // LoogriGram: setAnimatedTextHacks() deleted - unused since the story camera and editor went.
 
     // distances from text to inner hint bounds
     // use setPadding() or custom layout to move possible bounds of the hint location
@@ -563,10 +529,7 @@ public class HintView2 extends View {
         return this;
     }
 
-    public HintView2 setBounce(boolean enable) {
-        repeatedBounce = enable;
-        return this;
-    }
+    // LoogriGram: setBounce() deleted - unused since the story viewer went.
 
     // works only for multiline=true
     public HintView2 setTextAlign(Layout.Alignment alignment) {
@@ -574,13 +537,7 @@ public class HintView2 extends View {
         return this;
     }
 
-    public HintView2 setBgColor(int color) {
-        if (backgroundPaint.getColor() != color) {
-            backgroundPaint.setColor(color);
-            invalidate();
-        }
-        return this;
-    }
+    // LoogriGram: setBgColor() deleted - unused since the story viewer went.
 
     private Runnable onHidden;
     public HintView2 setOnHiddenListener(Runnable listener) {

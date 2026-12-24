@@ -820,7 +820,7 @@ public class StatisticActivity extends BaseFragment implements NotificationCente
     public static final int VIEW_TYPE_STACKBAR = 2;
     public static final int VIEW_TYPE_BAR = 3;
     public static final int VIEW_TYPE_STACKLINEAR = 4;
-    public static final int VIEW_TYPE_BAR_LINEAR = 5;
+    // LoogriGram: VIEW_TYPE_BAR_LINEAR deleted - unused since channel earnings went.
 
     class Adapter extends RecyclerListView.SelectionAdapter {
 

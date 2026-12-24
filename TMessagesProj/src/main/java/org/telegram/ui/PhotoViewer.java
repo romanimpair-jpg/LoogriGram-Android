@@ -7804,9 +7804,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         }
     }
 
-    public ChatAttachAlert getParentAlert() {
-        return parentAlert;
-    }
+    // LoogriGram: getParentAlert() deleted - unused since the caption-limit promo went.
 
     private ValueAnimator navBarAnimator;
     private void animateNavBarColorTo(int color) {

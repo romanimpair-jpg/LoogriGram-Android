@@ -34,17 +34,7 @@ public class Weather {
             return emoji;
         }
 
-        public String getTemperature() {
-            return getTemperature(isDefaultCelsius());
-        }
-
-        public String getTemperature(boolean celsius) {
-            if (celsius) {
-                return (int) Math.round(temperature) + "°C";
-            } else {
-                return (int) Math.round((this.temperature * 9.0 / 5.0) + 32) + "°F";
-            }
-        }
+        // LoogriGram: getTemperature() deleted - unused since the story viewer went.
 
         public static Weather.State TLdeserialize(AbstractSerializedData stream) {
             Weather.State state = new Weather.State();

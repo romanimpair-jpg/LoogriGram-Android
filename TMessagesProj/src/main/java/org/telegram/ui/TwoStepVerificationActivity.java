@@ -667,9 +667,7 @@ public class TwoStepVerificationActivity extends BaseFragment implements Notific
         delegate = twoStepVerificationActivityDelegate;
     }
 
-    public void setDelegateString(String string) {
-        delegateTypeString = string;
-    }
+    // LoogriGram: setDelegateString() deleted - unused since gift transfers went.
 
     public static boolean canHandleCurrentPassword(TL_account.Password password, boolean login) {
         if (login) {

@@ -430,7 +430,7 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
     private int topMarginDp;
     DefaultItemAnimator emojiItemAnimator;
     private int accentColor;
-    public boolean useAccentForPlus;
+    // LoogriGram: useAccentForPlus deleted - unused since trending packs went.
 
     protected void invalidateParent() {
 
@@ -1152,7 +1152,7 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
     private float emojiSelectAlpha = 1f;
     private ImageViewEmoji emojiSelectView;
     private Rect emojiSelectRect;
-    private OvershootInterpolator overshootInterpolator = new OvershootInterpolator(2f);
+    // LoogriGram: overshootInterpolator deleted - only animateEmojiSelect() used it.
 
     protected float getScrimDrawableTranslationY() {
         return 0;
@@ -1203,73 +1203,10 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
         }
     }
 
-    private ValueAnimator emojiSelectAnimator;
+    // LoogriGram: emojiSelectAnimator deleted - only animateEmojiSelect() used it.
 
-    public void animateEmojiSelect(ImageViewEmoji view, Runnable onDone) {
-        if (emojiSelectAnimator != null || scrimDrawable == null) {
-            onDone.run();
-            return;
-        }
-
-        view.notDraw = true;
-        final Rect from = new Rect();
-        from.set(
-            contentView.getLeft() + emojiGridView.getLeft() + view.getLeft(),
-            contentView.getTop() + emojiGridView.getTop() + view.getTop(),
-            contentView.getLeft() + emojiGridView.getLeft() + view.getRight(),
-            contentView.getTop() + emojiGridView.getTop() + view.getBottom()
-        );
-
-        final AnimatedEmojiDrawable statusDrawable;
-        if (view.drawable instanceof AnimatedEmojiDrawable) {
-            statusDrawable = AnimatedEmojiDrawable.make(currentAccount, AnimatedEmojiDrawable.CACHE_TYPE_EMOJI_STATUS, ((AnimatedEmojiDrawable) view.drawable).getDocumentId());
-        } else {
-            statusDrawable = null;
-        }
-
-        emojiSelectView = view;
-        emojiSelectRect = new Rect();
-        emojiSelectRect.set(from);
-
-        boolean[] done = new boolean[1];
-        emojiSelectAnimator = ValueAnimator.ofFloat(0, 1);
-        emojiSelectAnimator.addUpdateListener(anm -> {
-            float t = (float) anm.getAnimatedValue();
-            scrimAlpha = 1f - t * t * t;
-            emojiSelectAlpha = 1f - (float) Math.pow(t, 10);
-            AndroidUtilities.lerp(from, drawableToBounds, t, emojiSelectRect);
-            float scale = Math.max(1, overshootInterpolator.getInterpolation(MathUtils.clamp(3 * t - (3 - 1), 0, 1f))) * view.getScaleX();
-            emojiSelectRect.set(
-                    (int) (emojiSelectRect.centerX() - emojiSelectRect.width() / 2f * scale),
-                    (int) (emojiSelectRect.centerY() - emojiSelectRect.height() / 2f * scale),
-                    (int) (emojiSelectRect.centerX() + emojiSelectRect.width() / 2f * scale),
-                    (int) (emojiSelectRect.centerY() + emojiSelectRect.height() / 2f * scale)
-            );
-            invalidate();
-
-            if (t > .85f && !done[0]) {
-                done[0] = true;
-                onDone.run();
-                if (statusDrawable != null && scrimDrawable != null) {
-                    scrimDrawable.play();
-                }
-            }
-        });
-        emojiSelectAnimator.addListener(new AnimatorListenerAdapter() {
-            @Override
-            public void onAnimationEnd(Animator animation) {
-                emojiSelectView = null;
-                invalidate();
-                if (!done[0]) {
-                    done[0] = true;
-                    onDone.run();
-                }
-            }
-        });
-        emojiSelectAnimator.setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT);
-        emojiSelectAnimator.setDuration(260);
-        emojiSelectAnimator.start();
-    }
+    // LoogriGram: animateEmojiSelect() deleted - unused since Premium emoji, stickers and reactions
+    // went.
 
     private boolean topGradientShown = false;
     private boolean bottomGradientShown = false;
@@ -1798,25 +1735,8 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
         updateSearchBox();
     }
 
-    public static TLRPC.Document findSticker(TLRPC.TL_messages_stickerSet set, String emoji) {
-        if (set == null) return null;
-        final String q = Emoji.fixEmoji(emoji);
-        long documentId = 0;
-        for (int i = 0; i < set.packs.size(); ++i) {
-            if (!set.packs.get(i).documents.isEmpty() && TextUtils.equals(Emoji.fixEmoji(set.packs.get(i).emoticon), q)) {
-                documentId = set.packs.get(i).documents.get(0);
-                break;
-            }
-        }
-        if (documentId == 0) return null;
-        for (int i = 0; i < set.documents.size(); ++i) {
-            TLRPC.Document d = set.documents.get(i);
-            if (d.id == documentId) {
-                return d;
-            }
-        }
-        return null;
-    }
+    // LoogriGram: findSticker() deleted - unused since message effects and the emoji animations
+    // went.
 
     private class SearchAdapter extends RecyclerListView.SelectionAdapter {
 
@@ -2811,9 +2731,8 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
 
     }
 
-    protected boolean willApplyEmoji(View view, Long documentId, TLRPC.Document document) {
-        return true;
-    }
+    // LoogriGram: willApplyEmoji() deleted - unused since Premium emoji, stickers and reactions
+    // went.
 
     protected void onEmojiSelected(View view, Long documentId, TLRPC.Document document) {
 
@@ -4447,42 +4366,9 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
         }
     }
 
-    public boolean unselect(Long documentId) {
-        selectedDocumentIds.remove(documentId);
-        boolean found = false;
-        if (emojiGridView != null) {
-            for (int i = 0; i < emojiGridView.getChildCount(); i++) {
-                if (emojiGridView.getChildAt(i) instanceof ImageViewEmoji) {
-                    ImageViewEmoji imageViewEmoji = (ImageViewEmoji) emojiGridView.getChildAt(i);
-                    if (imageViewEmoji.span != null && imageViewEmoji.span.getDocumentId() == documentId) {
-                        imageViewEmoji.unselectWithScale();
-                        found = true;
-                    } else if (imageViewEmoji.document != null && imageViewEmoji.document.id == documentId) {
-                        imageViewEmoji.unselectWithScale();
-                        found = true;
-                    }
-                }
-            }
-            emojiGridView.invalidate();
-            if (!found) {
-                for (int i = 0; i < rowHashCodes.size(); i++) {
-                    long hash = rowHashCodes.get(i);
-                    if (hash == 62425L + 13L * documentId || hash == 3212 + 13L * documentId) {
-                        if (adapter != null) {
-                            adapter.notifyItemChanged(i);
-                        }
-                        found = true;
-                        break;
-                    }
-                }
-            }
-        }
-        return found;
-    }
-
-    public void clearSelectedDocuments() {
-        selectedDocumentIds.clear();
-    }
+    // LoogriGram: unselect() deleted - unused since bot preview editing went.
+    // LoogriGram: clearSelectedDocuments() deleted - unused since the channel's own reactions
+    // editor went.
 
     public void setScrimDrawable(AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable scrimDrawable, View drawableParent) {
         this.scrimColor = scrimDrawable == null || scrimDrawable.getColor() == null ? 0 : scrimDrawable.getColor();
@@ -4536,9 +4422,7 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
     private static HashMap<Integer, Parcelable> listStates = new HashMap<Integer, Parcelable>();
     private Integer listStateId;
 
-    public void setSaveState(int saveId) {
-        listStateId = saveId;
-    }
+    // LoogriGram: setSaveState() deleted - unused since Premium emoji, stickers and reactions went.
 
     public static void clearState(int saveId) {
         listStates.remove(saveId);

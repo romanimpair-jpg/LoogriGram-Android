@@ -700,19 +700,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
     };
 
-    public final Property<View, Float> SEARCH_TRANSLATION_Y = new AnimationProperties.FloatProperty<View>("viewPagerTranslation") {
-        @Override
-        public void setValue(View object, float value) {
-            searchViewPagerTranslationY = value;
-            object.setTranslationY(panTranslationY + searchViewPagerTranslationY);
-            checkUi_searchFiltersVisibility();
-        }
-
-        @Override
-        public Float get(View object) {
-            return searchViewPagerTranslationY;
-        }
-    };
+    // LoogriGram: SEARCH_TRANSLATION_Y deleted - unused since the stories strip went.
 
     private class ContentView extends SizeNotifierFrameLayout {
 

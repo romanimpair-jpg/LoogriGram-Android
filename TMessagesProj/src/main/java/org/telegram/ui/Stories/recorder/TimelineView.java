@@ -99,15 +99,11 @@ public class TimelineView extends View {
 
     private TimelineDelegate delegate;
     private Runnable onTimelineClick;
-    public void setOnTimelineClick(Runnable click) {
-        this.onTimelineClick = click;
-    }
+    // LoogriGram: setOnTimelineClick() deleted - unused since the story camera and editor went.
 
     private int lastHeight;
     private Runnable onHeightChange;
-    public void setOnHeightChange(Runnable listener) {
-        this.onHeightChange = listener;
-    }
+    // LoogriGram: setOnHeightChange() deleted - unused since the story camera and editor went.
 
     private long progress;
     private long scroll;
@@ -191,12 +187,8 @@ public class TimelineView extends View {
     private AudioWaveformLoader waveform;
 
     private int maxCount = 1;
-    public void setMaxCount(int maxCount) {
-        this.maxCount = maxCount;
-    }
-    public int getMaxCount() {
-        return this.maxCount;
-    }
+    // LoogriGram: setMaxCount() and getMaxCount() deleted - unused since the story camera and
+    // editor went.
 
     private long maxSelectDuration() {
         return MAX_SELECT_DURATION * maxCount;
@@ -494,9 +486,7 @@ public class TimelineView extends View {
         }
     }
 
-    public void setRoundNull(boolean animated) {
-        setRound(null, 0, 0, 0, 0, 0, animated);
-    }
+    // LoogriGram: setRoundNull() deleted - unused since the story camera and editor went.
 
     public void setRound(String roundPath, long roundDuration, long offset, float left, float right, float volume, boolean animated) {
         if (TextUtils.equals(this.roundPath, roundPath)) {
@@ -541,16 +531,7 @@ public class TimelineView extends View {
         invalidate();
     }
 
-    public void selectRound(boolean select) {
-        if (select && hasRound) {
-            roundSelected = true;
-            audioSelected = false;
-        } else {
-            roundSelected = false;
-            audioSelected = hasAudio && videoTrack == null;
-        }
-        invalidate();
-    }
+    // LoogriGram: selectRound() deleted - unused since the story camera and editor went.
 
     private void setupRoundThumbs() {
         if (getMeasuredWidth() <= 0 || this.roundThumbs != null || videoTrack != null && videoTrack.duration < 1) {

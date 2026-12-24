@@ -188,8 +188,6 @@ import org.telegram.ui.Components.poll.PollAttachedMediaPack;
 import org.telegram.ui.Components.spoilers.SpoilerEffect2;
 import org.telegram.ui.Components.voip.RTMPStreamPipOverlay;
 import org.telegram.ui.Components.voip.VoIPHelper;
-import org.telegram.ui.Components.ISuperRipple;
-import org.telegram.ui.Components.SuperRipple;
 import org.telegram.ui.bots.BotWebViewAttachedSheet;
 import org.telegram.ui.bots.BotWebViewSheet;
 import org.telegram.ui.bots.WebViewRequestProps;
@@ -7967,9 +7965,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         navBarAnimator.start();
     }
 
-    public boolean isLightNavigationBar() {
-        return AndroidUtilities.getLightNavigationBar(getWindow());
-    }
+    // LoogriGram: isLightNavigationBar() deleted - unused since the story viewer went.
 
     public static void dismissAllWeb() {
         BaseFragment lastFragment = getSafeLastFragment();
@@ -8000,28 +7996,10 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             sheet.dismiss(true);
     }
 
-    public static void makeRipple(float x, float y, float intensity) {
-        if (instance == null) return;
-        instance.makeRippleInternal(x, y, intensity);
-    }
+    // LoogriGram: makeRipple() deleted - unused since the story camera and editor went.
 
-    private ISuperRipple currentRipple;
-    private void makeRippleInternal(float x, float y, float intensity) {
-        View parent = getWindow().getDecorView();
-        if (parent == null) return;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (currentRipple == null || currentRipple.view != parent) {
-                currentRipple = new SuperRipple(parent);
-            }
-        }/* else if (Build.VERSION.SDK_INT >= 26) {
-            if (currentRipple == null || currentRipple.view != parent) {
-                currentRipple = new SuperRippleFallback(parent);
-            }
-        }*/
-        if (currentRipple != null) {
-            currentRipple.animate(x, y, intensity);
-        }
-    }
+    // LoogriGram: currentRipple deleted - only makeRippleInternal() used it.
+    // LoogriGram: makeRippleInternal() deleted - only makeRipple() used it.
 
     public int getMainFragmentsStackSize() {
         return mainFragmentsStack.size();
