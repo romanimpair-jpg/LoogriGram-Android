@@ -290,7 +290,7 @@ public class MrzRecognizer {
 		int dh = Math.round(minSize * 0.704f);
 		boolean swap = rotation == 90 || rotation == 270;
 		bmp = Bitmap.createBitmap(bmp, swap ? (width / 2 - dh / 2) : 0, swap ? 0 : (height / 2 - dh / 2), swap ? dh : minSize, swap ? minSize : dh, m, false);
-		return recognize(bmp, false);
+		return recognize(bmp);
 	}
 
 	private static String capitalize(String s) {
