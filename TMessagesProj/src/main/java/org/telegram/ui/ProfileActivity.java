@@ -359,7 +359,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private int lastMeasuredContentHeight;
     private int listContentHeight;
     private boolean openingAvatar;
-    private boolean fragmentViewAttached;
+    // LoogriGram: fragmentViewAttached deleted, with the fragment view's attach and detach
+    // overrides that only set it - never read since emoji statuses and Premium stars stopped being
+    // drawn.
 
     private boolean doNotSetForeground;
     public boolean hasMainTabs;
@@ -384,7 +386,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private ActionBarMenuSubItem autoDeleteItem;
     AutoDeletePopupWrapper autoDeletePopupWrapper;
     protected float headerShadowAlpha = 1.0f;
-    private int actionBarBackgroundColor;
+    // LoogriGram: actionBarBackgroundColor deleted - written, never read since the read-time trade
+    // offer went.
     private TopView topView;
     private long userId;
     private long chatId;
@@ -1088,7 +1091,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 currentColor = color;
                 paint.setColor(color);
                 invalidate();
-                actionBarBackgroundColor = currentColor;
             }
         }
 
@@ -1100,7 +1102,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         private int btnColor;
 
         public void updateActionsColor() {
-            actionBarBackgroundColor = currentColor;
             final int headerColor = getThemedColor(Theme.key_actionBarDefault);
             if (AndroidUtilities.computePerceivedBrightness(headerColor) > .8f) {
                 btnColor = Color.WHITE;
@@ -3048,18 +3049,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 }
                 return super.drawChild(canvas, child, drawingTime);
             }
-
-            @Override
-            protected void onAttachedToWindow() {
-                super.onAttachedToWindow();
-                fragmentViewAttached = true;
-            }
-
-            @Override
-            protected void onDetachedFromWindow() {
-                super.onDetachedFromWindow();
-                fragmentViewAttached = false;
-            }
         };
 
         viewPositionWatcher = new ViewPositionWatcher(fragmentView);
@@ -3790,7 +3779,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 builder1.setTitle(LocaleController.getString(R.string.AppName));
                 builder1.setPositiveButton(LocaleController.getString(R.string.OK), (dialogInterface, i) -> {
                     SharedConfig.pushAuthKey = null;
-                    SharedConfig.pushAuthKeyId = null;
                     SharedConfig.saveConfig();
                     getConnectionsManager().switchBackend(true);
                 });
@@ -5314,7 +5302,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         nameTextView[1].setTranslationX(nameTextViewX);
         nameTextView[1].setTranslationY(Math.max(minNameY, nameTextViewY));
         onlineTextView[1].setTranslationX(getOnlineTextViewTranslationXWithOffsets(onlineTextViewX));
-        onlineTextView[1].setTranslationY(getOnlineTextViewTranslationYWithOffsets(Math.max(minOnlineY, onlineTextViewY)));
+        onlineTextView[1].setTranslationY(Math.max(minOnlineY, onlineTextViewY));
         mediaCounterTextView.setTranslationX(onlineTextViewX);
         mediaCounterTextView.setTranslationY(Math.max(minOnlineY, onlineTextViewY));
 
@@ -7163,7 +7151,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         nameTextView[1].setTranslationX(AndroidUtilities.dpf2(18f) - nameTextView[1].getLeft());
                         nameTextView[1].setTranslationY(newTop + h - getActionsExtraHeight() - dpf2(30f) - nameTextView[1].getBottom() + additionalTranslationY);
                         onlineTextView[1].setTranslationX(getOnlineTextViewTranslationXWithOffsets(dpf2(16) - onlineTextView[1].getLeft()));
-                        onlineTextView[1].setTranslationY(getOnlineTextViewTranslationYWithOffsets(newTop + h - getActionsExtraHeight() - dpf2(10) - onlineTextView[1].getBottom() + additionalTranslationY));
+                        onlineTextView[1].setTranslationY(newTop + h - getActionsExtraHeight() - dpf2(10) - onlineTextView[1].getBottom() + additionalTranslationY);
                         mediaCounterTextView.setTranslationX(onlineTextView[1].getTranslationX());
                         mediaCounterTextView.setTranslationY(onlineTextView[1].getTranslationY());
                     }
@@ -7240,7 +7228,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         refreshNameAndOnlineY();
                         nameTextView[1].setTranslationY(nameY);
                         onlineTextView[1].setTranslationX(getOnlineTextViewTranslationXWithOffsets(onlineX));
-                        onlineTextView[1].setTranslationY(getOnlineTextViewTranslationYWithOffsets(onlineY));
+                        onlineTextView[1].setTranslationY(onlineY);
                         mediaCounterTextView.setTranslationX(onlineX);
                         mediaCounterTextView.setTranslationY(onlineY);
                     }
@@ -7383,7 +7371,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         nameTextView[a].setTranslationX(nameX);
                         nameTextView[a].setTranslationY(nameY);
                         onlineTextView[a].setTranslationX(getOnlineTextViewTranslationXWithOffsets(onlineX));
-                        onlineTextView[a].setTranslationY(getOnlineTextViewTranslationYWithOffsets(onlineY));
+                        onlineTextView[a].setTranslationY(onlineY);
                         if (a == 1) {
                             mediaCounterTextView.setTranslationX(onlineX);
                         }
@@ -13370,11 +13358,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         return onlineX + Math.max(0, customPhotoOffset * expanded);
     }
 
-    private float lastOnlineTextViewY;
-    private float getOnlineTextViewTranslationYWithOffsets(float onlineY) {
-        lastOnlineTextViewY = onlineY;
-        return onlineY;
-    }
+    // LoogriGram: getOnlineTextViewTranslationYWithOffsets() and lastOnlineTextViewY deleted - the
+    // method added the Star rating view's offset to the status line's Y, and since the rating badge
+    // went it only returned its argument, so its four callers set that Y directly.
 
 
 

@@ -130,7 +130,8 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
     private int shiftDp = -2;
 
     private final float ASPECT_RATIO;
-    public final boolean onlyCollaging;
+    // LoogriGram: onlyCollaging deleted - stored, never read since the story camera and editor
+    // went; the constructor still uses its parameter.
 
     public GalleryListView(
         int currentAccount,
@@ -149,7 +150,6 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
         this.resourcesProvider = resourcesProvider;
         this.onlyPhotos = onlyPhotos;
         this.collaging = collaging;
-        this.onlyCollaging = onlyCollaging;
 
         backgroundPaint.setColor(0xff1f1f1f);
         backgroundPaint.setShadowLayer(dp(2.33f), 0, dp(-.4f), 0x08000000);

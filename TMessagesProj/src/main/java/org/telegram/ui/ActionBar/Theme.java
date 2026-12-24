@@ -2255,7 +2255,7 @@ public class Theme {
     public static Paint dialogs_errorPaint;
     public static Paint dialogs_countGrayPaint;
     public static Paint dialogs_actionMessagePaint;
-    public static Paint dialogs_tagPaint;
+    // LoogriGram: dialogs_tagPaint deleted - created, never drawn with since folder tags went.
     public static TextPaint[] dialogs_namePaint;
     public static TextPaint[] dialogs_nameEncryptedPaint;
     public static TextPaint dialogs_searchNamePaint;
@@ -7749,7 +7749,6 @@ public class Theme {
             dialogs_countTextPaint2.setTypeface(AndroidUtilities.bold());
             dialogs_countPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
             dialogs_onlineCirclePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-            dialogs_tagPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         }
 
         dialogs_countTextPaint.setTextSize(dp(12));

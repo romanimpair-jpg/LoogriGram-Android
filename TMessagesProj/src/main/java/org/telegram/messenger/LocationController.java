@@ -59,7 +59,8 @@ public class LocationController extends BaseController implements NotificationCe
     private LongSparseArray<SharingLocationInfo> sharingLocationsMapUI = new LongSparseArray<>();
 
     private Boolean servicesAvailable;
-    private boolean wasConnectedToPlayServices;
+    // LoogriGram: wasConnectedToPlayServices deleted - set, never read since onConnectionFailed()
+    // went.
     private ILocationServiceProvider.IMapApiClient apiClient;
     private final static int PLAY_SERVICES_RESOLUTION_REQUEST = 9000;
     private final static long UPDATE_INTERVAL = 1000, FASTEST_INTERVAL = 1000;
@@ -265,7 +266,6 @@ public class LocationController extends BaseController implements NotificationCe
 
     @Override
     public void onConnected(Bundle bundle) {
-        wasConnectedToPlayServices = true;
         try {
             if (Build.VERSION.SDK_INT >= 21) {
                 ApplicationLoader.getLocationServiceProvider().checkLocationSettings(locationRequest, status -> {

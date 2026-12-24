@@ -224,7 +224,6 @@ public class ReactionsLayoutInBubble {
                         }
                     }
                     ReactionButton button = new ReactionLayoutButton(old, reactionCount, isSmall);
-                    button.inGroup = messageObject.hasValidGroupId();
                     reactionButtons.add(button);
                     if (!isSmall && messageObject.messageOwner.reactions.recent_reactions != null) {
                         ArrayList<TLObject> users = null;
@@ -278,7 +277,6 @@ public class ReactionsLayoutInBubble {
                     }
                     if (isSmall && reactionCount.count > 1 && reactionCount.chosen) {
                         ReactionButton button2 = new ReactionLayoutButton(null, reactionCount, isSmall);
-                        button2.inGroup = messageObject.hasValidGroupId();
                         reactionButtons.add(button2);
                         reactionButtons.get(0).isSelected = false;
                         reactionButtons.get(1).isSelected = true;
@@ -669,7 +667,8 @@ public class ReactionsLayoutInBubble {
         public int lastDrawnBackgroundColor;
         boolean isSelected;
 
-        public boolean inGroup;
+        // LoogriGram: inGroup deleted - written, never read since the long-pressed reaction's
+        // animation went.
         AvatarsDrawable avatarsDrawable;
         ArrayList<TLObject> users;
 

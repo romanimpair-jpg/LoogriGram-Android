@@ -3423,7 +3423,6 @@ public class AlertsCreator {
         }
         final ArrayList<TLRPC.User> users = new ArrayList<>();
         final ArrayList<Long> pmLockedUsers = new ArrayList<>();
-        final ArrayList<Long> inviteLockedUsers = new ArrayList<>();
         for (TLRPC.TL_missingInvitee missing_invitee : invitedUsers.missing_invitees) {
             TLRPC.User user = null;
             if (invitedUsers.updates != null) {
@@ -3445,9 +3444,8 @@ public class AlertsCreator {
             if (missing_invitee.premium_required_for_pm) {
                 pmLockedUsers.add(user.id);
             }
-            if (missing_invitee.premium_would_allow_invite) {
-                inviteLockedUsers.add(user.id);
-            }
+            // LoogriGram: no list of who Premium would let us invite - the limit sheet offered
+            // Premium for them, and that went with its Premium offer.
         }
         if (users.isEmpty())
             return;
@@ -3456,7 +3454,7 @@ public class AlertsCreator {
             BaseFragment lastFragment = LaunchActivity.getLastFragment();
             if (lastFragment != null && lastFragment.getParentActivity() != null) {
                 LimitReachedBottomSheet restrictedUsersBottomSheet = new LimitReachedBottomSheet(lastFragment, lastFragment.getParentActivity(), LimitReachedBottomSheet.TYPE_ADD_MEMBERS_RESTRICTED, currentAccount, null);
-                restrictedUsersBottomSheet.setRestrictedUsers(currentChat, users, pmLockedUsers, inviteLockedUsers, null);
+                restrictedUsersBottomSheet.setRestrictedUsers(currentChat, users, pmLockedUsers, null);
                 restrictedUsersBottomSheet.show();
             }
         }, 200);

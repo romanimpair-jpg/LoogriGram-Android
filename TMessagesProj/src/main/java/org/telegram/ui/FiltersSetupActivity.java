@@ -559,9 +559,6 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe
             filtersStartPosition = items.size();
             for (int i = 0; i < dialogFilters.size(); ++i) {
                 items.add(ItemInner.asFilter(dialogFilters.get(i)));
-                if (MessagesController.getInstance(currentAccount).folderTags && dialogFilters.get(i).color >= 0) {
-                    loadedColors = true;
-                }
             }
             filtersSectionEnd = items.size();
 
@@ -713,7 +710,8 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe
         }
     }
 
-    private boolean loadedColors;
+    // LoogriGram: loadedColors deleted, with the folder-colour check that set it - never read since
+    // folder tags went.
 
     @Override
     public void didReceivedNotification(int id, int account, Object... args) {

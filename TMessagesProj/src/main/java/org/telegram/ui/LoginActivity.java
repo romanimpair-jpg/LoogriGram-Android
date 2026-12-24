@@ -3664,7 +3664,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                         }
                     }, ConnectionsManager.RequestFlagFailOnServerErrors | ConnectionsManager.RequestFlagWithoutLogin);
                 } else if (nextType == AUTH_TYPE_FLASH_CALL) {
-                    AndroidUtilities.setWaitingForSms(false);
+                    // LoogriGram: no setWaitingForSms (see AndroidUtilities).
                     NotificationCenter.getGlobalInstance().removeObserver(LoginActivitySmsView.this, NotificationCenter.didReceiveSmsCode);
                     waitingForEvent = false;
                     destroyCodeTimer();
@@ -4140,7 +4140,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             if (currentType == AUTH_TYPE_FRAGMENT_SMS) {
                 NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.didReceiveSmsCode);
             } else if (currentType == AUTH_TYPE_SMS) {
-                AndroidUtilities.setWaitingForSms(true);
+                // LoogriGram: no setWaitingForSms (see AndroidUtilities).
                 NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.didReceiveSmsCode);
             } else if (currentType == AUTH_TYPE_FLASH_CALL) {
                 AndroidUtilities.setWaitingForCall(true);
@@ -4532,7 +4532,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             if (currentType == AUTH_TYPE_FRAGMENT_SMS) {
                 NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.didReceiveSmsCode);
             } else if (currentType == AUTH_TYPE_SMS) {
-                AndroidUtilities.setWaitingForSms(false);
+                // LoogriGram: no setWaitingForSms (see AndroidUtilities).
                 NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.didReceiveSmsCode);
             } else if (currentType == AUTH_TYPE_FLASH_CALL) {
                 NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.didReceiveCall);
@@ -4593,7 +4593,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                             if (currentType == AUTH_TYPE_FRAGMENT_SMS) {
                                 NotificationCenter.getGlobalInstance().addObserver(LoginActivitySmsView.this, NotificationCenter.didReceiveSmsCode);
                             } else if (currentType == AUTH_TYPE_SMS) {
-                                AndroidUtilities.setWaitingForSms(true);
+                                // LoogriGram: no setWaitingForSms (see AndroidUtilities).
                                 NotificationCenter.getGlobalInstance().addObserver(LoginActivitySmsView.this, NotificationCenter.didReceiveSmsCode);
                             } else if (currentType == AUTH_TYPE_FLASH_CALL) {
                                 AndroidUtilities.setWaitingForCall(true);
@@ -4667,7 +4667,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                             if (currentType == AUTH_TYPE_FRAGMENT_SMS) {
                                 NotificationCenter.getGlobalInstance().addObserver(LoginActivitySmsView.this, NotificationCenter.didReceiveSmsCode);
                             } else if (currentType == AUTH_TYPE_SMS) {
-                                AndroidUtilities.setWaitingForSms(true);
+                                // LoogriGram: no setWaitingForSms (see AndroidUtilities).
                                 NotificationCenter.getGlobalInstance().addObserver(LoginActivitySmsView.this, NotificationCenter.didReceiveSmsCode);
                             } else if (currentType == AUTH_TYPE_FLASH_CALL) {
                                 AndroidUtilities.setWaitingForCall(true);
@@ -4764,7 +4764,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                                 if (currentType == AUTH_TYPE_FRAGMENT_SMS) {
                                     NotificationCenter.getGlobalInstance().addObserver(LoginActivitySmsView.this, NotificationCenter.didReceiveSmsCode);
                                 } else if (currentType == AUTH_TYPE_SMS) {
-                                    AndroidUtilities.setWaitingForSms(true);
+                                    // LoogriGram: no setWaitingForSms (see AndroidUtilities).
                                     NotificationCenter.getGlobalInstance().addObserver(LoginActivitySmsView.this, NotificationCenter.didReceiveSmsCode);
                                 } else if (currentType == AUTH_TYPE_FLASH_CALL) {
                                     AndroidUtilities.setWaitingForCall(true);
@@ -4907,7 +4907,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             if (currentType == AUTH_TYPE_FRAGMENT_SMS) {
                 NotificationCenter.getGlobalInstance().removeObserver(LoginActivitySmsView.this, NotificationCenter.didReceiveSmsCode);
             } else if (currentType == AUTH_TYPE_SMS) {
-                AndroidUtilities.setWaitingForSms(false);
+                // LoogriGram: no setWaitingForSms (see AndroidUtilities).
                 NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.didReceiveSmsCode);
             } else if (currentType == AUTH_TYPE_FLASH_CALL) {
                 AndroidUtilities.setWaitingForCall(false);
@@ -4923,7 +4923,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             if (currentType == AUTH_TYPE_FRAGMENT_SMS) {
                 NotificationCenter.getGlobalInstance().removeObserver(LoginActivitySmsView.this, NotificationCenter.didReceiveSmsCode);
             } else if (currentType == AUTH_TYPE_SMS) {
-                AndroidUtilities.setWaitingForSms(false);
+                // LoogriGram: no setWaitingForSms (see AndroidUtilities).
                 NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.didReceiveSmsCode);
             } else if (currentType == AUTH_TYPE_FLASH_CALL) {
                 AndroidUtilities.setWaitingForCall(false);
@@ -8848,7 +8848,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                         }
                     }), ConnectionsManager.RequestFlagFailOnServerErrors | ConnectionsManager.RequestFlagWithoutLogin);
                 } else if (nextType == AUTH_TYPE_FLASH_CALL) {
-                    AndroidUtilities.setWaitingForSms(false);
+                    // LoogriGram: no setWaitingForSms (see AndroidUtilities).
 //                    NotificationCenter.getGlobalInstance().removeObserver(LoginActivitySmsView.this, NotificationCenter.didReceiveSmsCode);
                     waitingForEvent = false;
 //                    destroyCodeTimer();

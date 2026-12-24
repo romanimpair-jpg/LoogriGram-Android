@@ -947,7 +947,6 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
                     cancelProgressAnimator.addListener(new AnimatorListenerAdapter() {
                         @Override
                         public void onAnimationEnd(Animator animation) {
-                            selectedReactionView.bigReactionSelectedProgress = 0f;
                             selectedReactionView = null;
                             emojiGridView.invalidate();
                         }
@@ -2399,14 +2398,15 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
         public boolean isFirstReactions;
         public Drawable drawable;
         public Rect drawableBounds;
-        public float bigReactionSelectedProgress;
+        // LoogriGram: bigReactionSelectedProgress deleted - written, never read since the reaction
+        // burst went.
         public boolean attached;
         ValueAnimator backAnimator;
         public boolean selected;
         private boolean shouldSelected;
         private float pressedProgress;
         public float skewAlpha;
-        public int skewIndex;
+        // LoogriGram: skewIndex deleted - written, never read since setting an emoji status went.
         public boolean isStaticIcon;
         private float selectedProgressT;
         private float selectedProgress;
@@ -3392,7 +3392,6 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
                         imageView.backgroundThreadDrawHolder[threadIndex].setBounds(AndroidUtilities.rectTmp2);
 
                         imageView.skewAlpha = 1f;
-                        imageView.skewIndex = i;
 
                         drawInBackgroundViews.add(imageView);
                     }
@@ -3465,7 +3464,6 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
                             imageView.drawable.setColorFilter(premiumStarColorFilter);
                         }
                         imageView.skewAlpha = skewAlpha;
-                        imageView.skewIndex = i;
                         if (scale != 1 || skewAlpha < 1) {
                             canvas.save();
                             if (imageView.selectedProgress > 1 && type != TYPE_TOPIC_ICON && type != TYPE_AVATAR_CONSTRUCTOR && type != TYPE_CHAT_REACTIONS) {
@@ -4318,7 +4316,6 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
                         bigReactionListener.onLongPressed(selectedReactionView);
                     }
                 }
-                selectedReactionView.bigReactionSelectedProgress = pressedProgress;
             }
 
             float pressedViewScale = 1 + 2 * pressedProgress;

@@ -705,7 +705,7 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
 
     }
 
-    public int lastDialogsEmptyType = -1;
+    // LoogriGram: lastDialogsEmptyType deleted - written, never read since contacts went.
 
     public int dialogsEmptyType() {
         if (dialogsType == 7 || dialogsType == 8) {
@@ -850,7 +850,7 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
             }
             case VIEW_TYPE_EMPTY: {
                 DialogsEmptyCell cell = (DialogsEmptyCell) holder.itemView;
-                cell.setType(lastDialogsEmptyType = dialogsEmptyType(), isOnlySelect);
+                cell.setType(dialogsEmptyType(), isOnlySelect);
                 break;
             }
             case VIEW_TYPE_REQUIRED_EMPTY: {

@@ -3845,7 +3845,7 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
                                         final TL_account.getRequirementsToContact req3 = new TL_account.getRequirementsToContact();
                                         ArrayList<TLRPC.User> users2 = new ArrayList<>();
                                         ArrayList<Long> premiumBlockedUsers = new ArrayList<>();
-                                        ArrayList<Long> premiumInviteBlockedUsers = new ArrayList<>();
+                                        // LoogriGram: no premiumInviteBlockedUsers list (see LimitReachedBottomSheet).
                                         for (long userId1 : restrictedUsers) {
                                             if (groupCall != null) {
                                                 groupCall.removeInvitedUser(userId1);
@@ -3857,7 +3857,7 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
                                             BaseFragment fragment = LaunchActivity.getSafeLastFragment();
                                             if (fragment == null) return;
                                             final LimitReachedBottomSheet restricterdUsersBottomSheet = new LimitReachedBottomSheet(fragment, fragment.getContext(), LimitReachedBottomSheet.TYPE_CALL_RESTRICTED, currentAccount, new DarkBlueThemeResourcesProvider());
-                                            restricterdUsersBottomSheet.setRestrictedUsers(null, users2, premiumBlockedUsers, premiumInviteBlockedUsers, link);
+                                            restricterdUsersBottomSheet.setRestrictedUsers(null, users2, premiumBlockedUsers, link);
                                             restricterdUsersBottomSheet.show();
                                         };
                                         // LoogriGram: a Premium account skipped asking who takes

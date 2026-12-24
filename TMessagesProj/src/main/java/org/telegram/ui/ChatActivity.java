@@ -1205,7 +1205,8 @@ public class ChatActivity extends BaseFragment implements
     private PinchToZoomHelper pinchToZoomHelper;
     // LoogriGram: emojiAnimationsOverlay played message effects, Premium
     // sticker effects and emoji interactions over the chat; all three are gone.
-    public float drawingChatListViewYoffset;
+    // LoogriGram: drawingChatListViewYoffset deleted - written, never read since the reaction burst
+    // and paid reactions went.
     public int blurredViewTopOffset;
     public int blurredViewBottomOffset;
     public ChatMessageSharedResources sharedResources;
@@ -5068,7 +5069,7 @@ public class ChatActivity extends BaseFragment implements
                     if (pullingDownAnimateProgress != 0) {
                         transitionOffset = (chatListView.getMeasuredHeight() - pullingDownOffset) * pullingDownAnimateProgress;
                     }
-                    canvas.translate(0, drawingChatListViewYoffset = -pullingDownOffset - transitionOffset);
+                    canvas.translate(0, -pullingDownOffset - transitionOffset);
                     drawChatBackgroundElements(canvas);
                     super.dispatchDraw(canvas);
                     drawChatForegroundElements(canvas);

@@ -695,7 +695,8 @@ public class AvatarConstructorFragment extends BaseFragment {
         GradientTools outGradientTools = new GradientTools();
         float changeBackgroundProgress = 1f;
         BackgroundGradient backgroundGradient;
-        boolean isCustomGradient;
+        // LoogriGram: isCustomGradient deleted - written, never read since the avatar maker's
+        // padlocks went.
 
         private ColorFilter colorFilter = new PorterDuffColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN);
         AnimatedFloat expandProgress = new AnimatedFloat(this, 200, CubicBezierInterpolator.EASE_OUT);
@@ -831,7 +832,6 @@ public class AvatarConstructorFragment extends BaseFragment {
                 wasChanged = true;
             }
             this.backgroundGradient = backgroundGradient;
-            this.isCustomGradient = isCustom;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.needCheckSystemBarColors);
             }

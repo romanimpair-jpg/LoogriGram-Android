@@ -1972,7 +1972,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
     }
 
     private int currentImageHasFace;
-    private String currentImageFaceKey;
+    // LoogriGram: currentImageFaceKey deleted - written, never read since Mobile Vision went.
     private PaintingOverlay paintingOverlay;
     private PaintingOverlay leftPaintingOverlay;
     private PaintingOverlay rightPaintingOverlay;
@@ -11738,7 +11738,6 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
             String imageKey = centerImage.getImageKey();
             if (key.equals(imageKey)) {
                 currentImageHasFace = 2;
-                currentImageFaceKey = key;
             }
         });
     }

@@ -172,7 +172,8 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
     };
 
     private ArrayList<PhotoFace> faces;
-    private int originalBitmapRotation;
+    // LoogriGram: originalBitmapRotation deleted - stored, never read since isSidewardOrientation()
+    // went.
     private BigInteger lcm;
 
     private TextView drawTab;
@@ -297,7 +298,6 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
 
         bitmapToEdit = bitmap;
         facesBitmap = originalBitmap;
-        originalBitmapRotation = originalRotation;
         undoStore = new UndoStore();
         undoStore.setDelegate(() -> {
             boolean canUndo = undoStore.canUndo();

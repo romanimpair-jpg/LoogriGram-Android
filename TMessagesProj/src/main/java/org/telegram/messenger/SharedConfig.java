@@ -198,7 +198,9 @@ public class SharedConfig {
     public static long pushStringGetTimeEnd;
     public static boolean pushStatSent;
     public static byte[] pushAuthKey;
-    public static byte[] pushAuthKeyId;
+    // LoogriGram: pushAuthKeyId deleted - never read since Firebase push went
+    // (processRemoteMessage() checked a push's key id against it); the debug menu's push reset only
+    // cleared it.
     public static boolean forceForumTabs;
     public static boolean fastWallpaperDisabled;
     public static boolean frameMetricsEnabled;

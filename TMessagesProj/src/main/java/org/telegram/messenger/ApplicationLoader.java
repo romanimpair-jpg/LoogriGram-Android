@@ -694,15 +694,9 @@ public class ApplicationLoader extends Application {
         return null;
     }
 
-    // LoogriGram: isCustomUpdate() deleted - unused since Telegram's updater went.
-    public void downloadUpdate() {}
-    // LoogriGram: cancelDownloadingUpdate() and getDownloadingUpdateProgress() deleted - unused
-    // since the store-specific app modules went.
-    // LoogriGram: isDownloadingUpdate() deleted - unused since Telegram's updater went.
-    public void checkUpdate(boolean force, Runnable whenDone) {}
-    public BetaUpdate getUpdate() {
-        return null;
-    }
-    // LoogriGram: getDownloadedUpdateFile() deleted - unused since the store-specific app modules
-    // went.
+    // LoogriGram: Telegram's update hooks deleted - isCustomUpdate(), isDownloadingUpdate(),
+    // downloadUpdate(), checkUpdate() and getUpdate(), unused since Telegram's updater went, and
+    // cancelDownloadingUpdate(), getDownloadingUpdateProgress() and getDownloadedUpdateFile(),
+    // unused since the store-specific app modules went: their ApplicationLoaderImpl was the only
+    // override. BetaUpdate, getUpdate()'s type, went with them.
 }

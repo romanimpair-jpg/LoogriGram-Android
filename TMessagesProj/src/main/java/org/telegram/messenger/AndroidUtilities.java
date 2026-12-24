@@ -269,9 +269,8 @@ public class AndroidUtilities {
     private static final Hashtable<String, Typeface> typefaceCache = new Hashtable<>();
     public static float touchSlop;
     private static int prevOrientation = -10;
-    private static boolean waitingForSms = false;
+    // LoogriGram: waitingForSms and smsLock deleted with setWaitingForSms() (see there).
     private static boolean waitingForCall = false;
-    private static final Object smsLock = new Object();
     private static final Object callLock = new Object();
 
     @Deprecated
@@ -2328,19 +2327,11 @@ public class AndroidUtilities {
     }
 
     // LoogriGram: isWaitingForSms() deleted - unused since Google sign-in and the SMS Retriever
-    // went.
-
-    public static void setWaitingForSms(boolean value) {
-        synchronized (smsLock) {
-            // LoogriGram: the flag is still kept - callers read it - but there
-            // is no SMS Retriever to start. That was Google's API for reading
-            // the login code out of the incoming SMS without holding the
-            // READ_SMS permission, and it needs Play Services. The code is
-            // typed in by hand instead, which is what already happened on this
-            // phone; the difference is that we no longer pretend to try.
-            waitingForSms = value;
-        }
-    }
+    // went - and setWaitingForSms() with it, which since that removal only set the flag
+    // isWaitingForSms() read. The SMS Retriever was Google's API for reading the login code out
+    // of the incoming SMS without READ_SMS, and it needs Play Services; the code is typed in by
+    // hand. LoginActivity and PassportActivity called the setter as a code screen opened and
+    // closed.
 
     public static int getShadowHeight() {
         if (density >= 4.0f) {

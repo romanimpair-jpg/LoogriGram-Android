@@ -7477,7 +7477,7 @@ public class PassportActivity extends BaseFragment implements NotificationCenter
             }
             waitingForEvent = true;
             if (verificationType == 2) {
-                AndroidUtilities.setWaitingForSms(true);
+                // LoogriGram: no setWaitingForSms (see AndroidUtilities).
                 NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.didReceiveSmsCode);
             } else if (verificationType == 3) {
                 AndroidUtilities.setWaitingForCall(true);
@@ -7737,7 +7737,7 @@ public class PassportActivity extends BaseFragment implements NotificationCenter
                                         }
                                     }, ConnectionsManager.RequestFlagFailOnServerErrors);
                                 } else if (nextType == 3) {
-                                    AndroidUtilities.setWaitingForSms(false);
+                                    // LoogriGram: no setWaitingForSms (see AndroidUtilities).
                                     NotificationCenter.getGlobalInstance().removeObserver(PhoneConfirmationView.this, NotificationCenter.didReceiveSmsCode);
                                     waitingForEvent = false;
                                     destroyCodeTimer();
@@ -7788,7 +7788,7 @@ public class PassportActivity extends BaseFragment implements NotificationCenter
             }
             nextPressed = true;
             if (verificationType == 2) {
-                AndroidUtilities.setWaitingForSms(false);
+                // LoogriGram: no setWaitingForSms (see AndroidUtilities).
                 NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.didReceiveSmsCode);
             } else if (verificationType == 3) {
                 AndroidUtilities.setWaitingForCall(false);
@@ -7815,7 +7815,7 @@ public class PassportActivity extends BaseFragment implements NotificationCenter
                         createTimer();
                     }
                     if (verificationType == 2) {
-                        AndroidUtilities.setWaitingForSms(true);
+                        // LoogriGram: no setWaitingForSms (see AndroidUtilities).
                         NotificationCenter.getGlobalInstance().addObserver(PhoneConfirmationView.this, NotificationCenter.didReceiveSmsCode);
                     } else if (verificationType == 3) {
                         AndroidUtilities.setWaitingForCall(true);
@@ -7865,7 +7865,7 @@ public class PassportActivity extends BaseFragment implements NotificationCenter
             destroyCodeTimer();
             currentParams = null;
             if (verificationType == 2) {
-                AndroidUtilities.setWaitingForSms(false);
+                // LoogriGram: no setWaitingForSms (see AndroidUtilities).
                 NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.didReceiveSmsCode);
             } else if (verificationType == 3) {
                 AndroidUtilities.setWaitingForCall(false);
@@ -7879,7 +7879,7 @@ public class PassportActivity extends BaseFragment implements NotificationCenter
         public void onDestroyActivity() {
             super.onDestroyActivity();
             if (verificationType == 2) {
-                AndroidUtilities.setWaitingForSms(false);
+                // LoogriGram: no setWaitingForSms (see AndroidUtilities).
                 NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.didReceiveSmsCode);
             } else if (verificationType == 3) {
                 AndroidUtilities.setWaitingForCall(false);

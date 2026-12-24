@@ -911,12 +911,11 @@ public class Emoji {
         }
 
         public boolean drawn;
-        public float lastDrawX, lastDrawY;
+        // LoogriGram: lastDrawX and lastDrawY deleted - written on every draw, never read since
+        // emoji suggestions went.
 
         @Override
         public void draw(Canvas canvas, CharSequence text, int start, int end, float x, int top, int y, int bottom, Paint paint) {
-            lastDrawX = x + scale * size / 2f;
-            lastDrawY = top + (bottom - top) / 2f;
             drawn = true;
 
             boolean restoreAlpha = false;

@@ -107,7 +107,7 @@ public class MessageSendPreview extends Dialog {
     private int messageObjectsWidth;
     private final LongSparseArray<MessageObject.GroupedMessages> groupedMessagesMap = new LongSparseArray<>();
     private ChatMessageCell mainMessageCell;
-    private int mainMessageCellId;
+    // LoogriGram: mainMessageCellId deleted - written, never read since message effects went.
     private int getMainMessageCellPosition() {
         return groupedMessagesMap.isEmpty() || messageObjects.size() < 10 ? 0 : messageObjects.size() % 10;
     }
@@ -964,7 +964,6 @@ public class MessageSendPreview extends Dialog {
                 if (position == getMainMessageCellPosition() && !messageObject.needDrawForwarded()) {
                     mainMessageCell = cell;
                     mainMessageCell.setParentViewSize(AndroidUtilities.displaySize.x, AndroidUtilities.displaySize.y);
-                    mainMessageCellId = messageObject.getId();
                 }
             }
 

@@ -111,7 +111,8 @@ public class LimitReachedBottomSheet extends BottomSheetWithRecyclerListView {
     private ArrayList<String> inactiveChatsSignatures = new ArrayList<>();
     private ArrayList<TLRPC.User> restrictedUsers = new ArrayList<>();
     private ArrayList<Long> premiumMessagingBlockedUsers = new ArrayList<>();
-    private ArrayList<Long> premiumInviteBlockedUsers = new ArrayList<>();
+    // LoogriGram: premiumInviteBlockedUsers deleted, and setRestrictedUsers' parameter that only
+    // filled it - nothing read it since the limit sheet's Premium offer went.
 
     PremiumButtonView premiumButtonView;
     public Runnable onSuccessRunnable;
@@ -540,7 +541,6 @@ public class LimitReachedBottomSheet extends BottomSheetWithRecyclerListView {
         TLRPC.Chat chat,
         ArrayList<TLRPC.User> userRestrictedPrivacy,
         ArrayList<Long> premiumMessagingBlockedUsers,
-        ArrayList<Long> premiumInviteBlockedUsers,
         String forceLink
     ) {
         fromChat = chat;
@@ -548,7 +548,6 @@ public class LimitReachedBottomSheet extends BottomSheetWithRecyclerListView {
         canSendLink = !TextUtils.isEmpty(forceLink) || ChatObject.canUserDoAdminAction(chat, ChatObject.ACTION_INVITE);
         restrictedUsers = new ArrayList<>(userRestrictedPrivacy);
         this.premiumMessagingBlockedUsers = premiumMessagingBlockedUsers;
-        this.premiumInviteBlockedUsers = premiumInviteBlockedUsers;
         selectedChats.clear();
         if (canSendLink) {
             for (TLRPC.User user : restrictedUsers) {

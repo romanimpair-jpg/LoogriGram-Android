@@ -537,7 +537,8 @@ public class ChatActivityEnterView extends FrameLayout implements
     private int originalViewHeight;
     private LinearLayout attachLayout;
     private ImageView attachButton;
-    private float attachButtonAlpha = 1.0f;
+    // LoogriGram: attachButtonAlpha deleted - written beside every alpha it shadowed, never read
+    // since the attach button stopped hiding.
     private ImageView suggestButton;
     @Nullable
     private ImageView botButton;
@@ -6273,7 +6274,7 @@ public class ChatActivityEnterView extends FrameLayout implements
 
         if (wasSent) {
             if (attachButton != null) {
-                attachButton.setAlpha(attachButtonAlpha = 0f);
+                attachButton.setAlpha(0f);
                 attachButton.setScaleX(0);
                 attachButton.setScaleY(0);
             }
@@ -6292,7 +6293,7 @@ public class ChatActivityEnterView extends FrameLayout implements
 
             animators.add(ObjectAnimator.ofFloat(recordedAudioPanel, View.ALPHA, 0.0f));
             if (attachButton != null) {
-                animators.add(ObjectAnimator.ofFloat(attachButton, View.ALPHA, attachButtonAlpha = 1.0f));
+                animators.add(ObjectAnimator.ofFloat(attachButton, View.ALPHA, 1.0f));
                 animators.add(ObjectAnimator.ofFloat(attachButton, View.SCALE_X, 1.0f));
                 animators.add(ObjectAnimator.ofFloat(attachButton, View.SCALE_Y, 1.0f));
             }
@@ -6386,13 +6387,13 @@ public class ChatActivityEnterView extends FrameLayout implements
 
             AnimatorSet attachIconAnimator;
             if (attachButton != null) {
-                attachButton.setAlpha(attachButtonAlpha = 0f);
+                attachButton.setAlpha(0f);
                 attachButton.setScaleX(0);
                 attachButton.setScaleY(0);
 
                 attachIconAnimator = new AnimatorSet();
                 attachIconAnimator.playTogether(
-                        ObjectAnimator.ofFloat(attachButton, View.ALPHA, attachButtonAlpha = 1.0f),
+                        ObjectAnimator.ofFloat(attachButton, View.ALPHA, 1.0f),
                         ObjectAnimator.ofFloat(attachButton, View.SCALE_X, 1.0f),
                         ObjectAnimator.ofFloat(attachButton, View.SCALE_Y, 1.0f)
                 );
@@ -7443,7 +7444,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                     animators.add(ObjectAnimator.ofFloat(attachLayout, ATTACH_LAYOUT_ALPHA, 1.0f));
                     animators.add(ObjectAnimator.ofFloat(attachLayout, View.SCALE_X, 1.0f));
                     if (attachButton != null) {
-                        animators.add(ObjectAnimator.ofFloat(attachButton, View.ALPHA, attachButtonAlpha = 1.0f));
+                        animators.add(ObjectAnimator.ofFloat(attachButton, View.ALPHA, 1.0f));
                         animators.add(ObjectAnimator.ofFloat(attachButton, View.SCALE_X, 1.0f));
                         animators.add(ObjectAnimator.ofFloat(attachButton, View.SCALE_Y, 1.0f));
                     }
@@ -7613,7 +7614,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                     animators.add(ObjectAnimator.ofFloat(attachLayout, ATTACH_LAYOUT_ALPHA, 1.0f));
                     animators.add(ObjectAnimator.ofFloat(attachLayout, View.SCALE_X, 1.0f));
                     if (attachButton != null) {
-                        animators.add(ObjectAnimator.ofFloat(attachButton, View.ALPHA, attachButtonAlpha = 1.0f));
+                        animators.add(ObjectAnimator.ofFloat(attachButton, View.ALPHA, 1.0f));
                         animators.add(ObjectAnimator.ofFloat(attachButton, View.SCALE_X, 1.0f));
                         animators.add(ObjectAnimator.ofFloat(attachButton, View.SCALE_Y, 1.0f));
                     }
@@ -7752,7 +7753,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                     updateFieldRight(1);
                 }
                 if (attachButton != null) {
-                    attachButton.setAlpha(attachButtonAlpha = 1.0f);
+                    attachButton.setAlpha(1.0f);
                     attachButton.setScaleX(1.0f);
                     attachButton.setScaleY(1.0f);
                 }
@@ -7990,7 +7991,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                         ObjectAnimator.ofFloat(attachLayout, ATTACH_LAYOUT_ALPHA, 0f)
                 );
                 viewTransition.playTogether(
-                    ObjectAnimator.ofFloat(attachButton, View.ALPHA, attachButtonAlpha = 0f),
+                    ObjectAnimator.ofFloat(attachButton, View.ALPHA, 0f),
                     ObjectAnimator.ofFloat(attachButton, View.SCALE_X, 0.5f),
                     ObjectAnimator.ofFloat(attachButton, View.SCALE_Y, 0.5f)
                 );
@@ -8128,7 +8129,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                         ObjectAnimator.ofFloat(attachLayout, ATTACH_LAYOUT_ALPHA, 1f)
                     );
                     runningAnimationAudio.playTogether(
-                        ObjectAnimator.ofFloat(attachButton, View.ALPHA, attachButtonAlpha = 1.0f),
+                        ObjectAnimator.ofFloat(attachButton, View.ALPHA, 1.0f),
                         ObjectAnimator.ofFloat(attachButton, View.SCALE_X, 1.0f),
                         ObjectAnimator.ofFloat(attachButton, View.SCALE_Y, 1.0f)
                     );
@@ -8491,7 +8492,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                             ObjectAnimator.ofFloat(attachLayout, ATTACH_LAYOUT_TRANSLATION_X, 0)
                         );
                         iconsAnimator.playTogether(
-                            ObjectAnimator.ofFloat(attachButton, View.ALPHA, attachButtonAlpha = 1.0f),
+                            ObjectAnimator.ofFloat(attachButton, View.ALPHA, 1.0f),
                             ObjectAnimator.ofFloat(attachButton, View.SCALE_X, 1.0f),
                             ObjectAnimator.ofFloat(attachButton, View.SCALE_Y, 1.0f)
                         );
@@ -8525,7 +8526,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                             ObjectAnimator.ofFloat(attachLayout, ATTACH_LAYOUT_ALPHA, 1f)
                         );
                         icons2.playTogether(
-                            ObjectAnimator.ofFloat(attachButton, View.ALPHA, attachButtonAlpha = 1.0f),
+                            ObjectAnimator.ofFloat(attachButton, View.ALPHA, 1.0f),
                             ObjectAnimator.ofFloat(attachButton, View.SCALE_X, 1.0f),
                             ObjectAnimator.ofFloat(attachButton, View.SCALE_Y, 1.0f)
                         );
@@ -8624,7 +8625,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                         ObjectAnimator.ofFloat(attachLayout, ATTACH_LAYOUT_ALPHA, 1f)
                     );
                     iconsAnimator.playTogether(
-                        ObjectAnimator.ofFloat(attachButton, View.ALPHA, attachButtonAlpha = 1.0f),
+                        ObjectAnimator.ofFloat(attachButton, View.ALPHA, 1.0f),
                         ObjectAnimator.ofFloat(attachButton, View.SCALE_X, 1.0f),
                         ObjectAnimator.ofFloat(attachButton, View.SCALE_Y, 1.0f)
                     );
@@ -8988,7 +8989,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             audioVideoButtonContainer.setVisibility(GONE);
             attachLayout.setVisibility(GONE);
             if (attachButton != null) {
-                attachButton.setAlpha(attachButtonAlpha = 0.0f);
+                attachButton.setAlpha(0.0f);
                 attachButton.setScaleX(0.5f);
                 attachButton.setScaleY(0.5f);
             }
@@ -9038,7 +9039,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                 // LoogriGram: the attach button comes back in slow mode too,
                 // as on desktop.
                 if (attachButton != null) {
-                    attachButton.setAlpha(attachButtonAlpha = 1.0f);
+                    attachButton.setAlpha(1.0f);
                     attachButton.setScaleX(1.0f);
                     attachButton.setScaleY(1.0f);
                 }
@@ -9060,7 +9061,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                 updateAttachLayoutParams();
                 attachLayout.setVisibility(VISIBLE);
                 if (attachButton != null) {
-                    attachButton.setAlpha(attachButtonAlpha = 1.0f);
+                    attachButton.setAlpha(1.0f);
                     attachButton.setScaleX(1.0f);
                     attachButton.setScaleY(1.0f);
                 }
@@ -11896,7 +11897,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                         }
                     }
                     if (fromDraft && attachButton != null) {
-                        attachButton.setAlpha(attachButtonAlpha = 0f);
+                        attachButton.setAlpha(0f);
                         attachButton.setScaleX(0);
                         attachButton.setScaleY(0);
                     }

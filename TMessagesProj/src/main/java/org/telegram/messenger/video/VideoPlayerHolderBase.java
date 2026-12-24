@@ -1,11 +1,7 @@
 package org.telegram.messenger.video;
 
-import android.graphics.Bitmap;
-import android.graphics.Color;
-import android.graphics.Paint;
 import android.graphics.SurfaceTexture;
 import android.net.Uri;
-import android.os.Build;
 import android.view.Surface;
 import android.view.SurfaceView;
 import android.view.TextureView;
@@ -37,13 +33,12 @@ public class VideoPlayerHolderBase {
     private int currentAccount;
     long playerDuration;
     boolean audioDisabled;
-    public boolean stubAvailable;
+    // LoogriGram: stubAvailable, playerStubBitmap and playerStubPaint deleted with prepareStub()
+    // (see there).
 
     private TextureView textureView;
     private SurfaceView surfaceView;
     private Surface surface;
-    public Bitmap playerStubBitmap;
-    public Paint playerStubPaint;
     public long pendingSeekTo;
     Uri contentUri;
 
@@ -307,10 +302,6 @@ public class VideoPlayerHolderBase {
             videoPlayer = null;
             dispatchQueue.cancelRunnable(progressRunnable);
         });
-        if (playerStubBitmap != null) {
-            AndroidUtilities.recycleBitmap(playerStubBitmap);
-            playerStubBitmap = null;
-        }
         return true;
     }
 
@@ -322,7 +313,6 @@ public class VideoPlayerHolderBase {
             return;
         }
         paused = true;
-        prepareStub();
         dispatchQueue.postRunnable(() -> {
             if (videoPlayer != null) {
                 videoPlayer.pause();
@@ -330,21 +320,10 @@ public class VideoPlayerHolderBase {
         });
     }
 
-    public void prepareStub() {
-        if (surfaceView != null && firstFrameRendered && surfaceView.getHolder().getSurface().isValid()) {
-            stubAvailable = true;
-            if (playerStubBitmap == null) {
-                playerStubBitmap = Bitmap.createBitmap(720, 1280, Bitmap.Config.ARGB_8888);
-                playerStubPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-            }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                AndroidUtilities.getBitmapFromSurface(surfaceView, playerStubBitmap);
-                if (playerStubBitmap.getPixel(0, 0) == Color.TRANSPARENT) {
-                    stubAvailable = false;
-                }
-            }
-        }
-    }
+    // LoogriGram: prepareStub() deleted - on every pause it copied a surface-view player's frame
+    // into a 720x1280 bitmap, the "stub" the story viewer drew while its video was paused, and
+    // nothing has drawn it since the story viewer went. pause() no longer makes it and release()
+    // no longer recycles it.
 
     public void setSpeed(float speed) {
         if (released) {
