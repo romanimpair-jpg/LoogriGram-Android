@@ -22,12 +22,8 @@
     <string name="WrongCountry">Código do país inválido</string>
     <string name="AccountAlreadyLoggedIn">Esta conta já está conectada a partir deste aplicativo.</string>
     <string name="AccountSwitch">Trocar</string>
-    <string name="SyncContacts">Sincronizar Contatos</string>
-    <string name="SyncContactsOn">Contatos deste dispositivo serão adicionados à sua conta.</string>
-    <string name="SyncContactsOff">Contatos deste dispositivo não serão adicionados à sua conta.</string>
     <string name="SyncContactsInfoOn">Contatos deste dispositivo serão adicionados à sua conta.</string>
     <string name="SyncContactsInfoOff">Ative para sincronizar continuamente contatos deste dispositivos com a sua conta.</string>
-    <string name="SyncContactsAdded">Contatos deste dispositivo foram adicionados à sua conta.</string>
     <string name="ConfirmCorrectNumber">Este é o número correto?</string>
     <string name="WrongNumberFormat">Formato incorreto</string>
     <string name="ShortNumberInfo">O número inserido é muito curto para **%1$s**:\n\n**%2$s**\n\nPor favor, insira o número correto com o código do país.</string>
@@ -73,7 +69,6 @@
     <string name="RequestCallButton">Ligue-me para ditar o código</string>
     <string name="RequestMissedCall">Obter código por ligação</string>
     <string name="LoginAccessibilityCountryCode">Código do país</string>
-    <string name="SignInWithGoogle">Login com o Google</string>
     <!--signup view-->
     <string name="YourName">Seu Nome</string>
     <string name="RegisterText2">Digite seu nome e coloque uma foto de perfil.</string>
@@ -97,12 +92,7 @@
     <string name="WidgetLoggedOff">A conta foi removida.</string>
     <!--notification-->
     <string name="NotificationMessageGiftCode">%1$s te enviou um Código de Presente de %2$s de Telegram Premium</string>
-    <string name="NotificationMessageGiveaway">%1$s te enviou um sorteio de %2$sx assinaturas do Premium de \n%3$sm</string>
     <string name="NotificationMessageChannelGiveaway">%1$s postou um sorteio de %2$s assinaturas do Premium de %3$s meses</string>
-    <string name="NotificationMessageChatGiveaway">%1$s enviou um sorteio de %3$sx assinaturas Premium de %4$sm no grupo %2$s</string>
-    <string name="NotificationPinnedGiveaway">%1$s fixou um sorteio</string>
-    <string name="NotificationReactGiveaway">%1$s reagiu %2$s ao seu sorteio</string>
-    <string name="NotificationChatReactGiveaway">%1$s reagiu %3$s no grupo %2$s ao seu sorteio</string>
     <string name="MessageLifetimeChanged">"%1$s alterou o timer de autodestruição para %2$s "</string>
     <string name="MessageLifetimeChangedOutgoing">Você alterou o timer de autodestruição para %1$s</string>
     <string name="MessageLifetimeRemoved">%1$s desativou o timer de autodestruição</string>
@@ -111,13 +101,9 @@
     <string name="NotificationMessageScheduled">&#128467; Você: %1$s</string>
     <string name="NotificationMessageScheduledName">&#128467; Você</string>
     <string name="NotificationMessageText">%1$s: %2$s</string>
-    <string name="NotificationMessageFew">%1$s te enviou %2$s</string>
-    <string name="NotificationMessageAlbum">%1$s te enviou um álbum</string>
-    <string name="NotificationMessageForwardFew">%1$s te encaminhou %2$s</string>
     <string name="NotificationMessageNoText">%1$s te enviou uma mensagem</string>
     <string name="NotificationMessagePhoto">%1$s te enviou uma foto</string>
     <string name="NotificationMessageVideo">%1$s te enviou um vídeo</string>
-    <string name="NotificationMessageInvoice">%1$s te enviou um recibo para %2$s</string>
     <string name="NotificationMessageSDPhoto">%1$s te enviou uma foto autodestrutiva</string>
     <string name="NotificationMessageSDVideo">%1$s te enviou um video autodestrutivo</string>
     <string name="NotificationMessageContact2">%1$s compartilhou um contato %2$s com você</string>
@@ -126,7 +112,6 @@
     <string name="NotificationMessageMap">%1$s te enviou uma localização</string>
     <string name="NotificationMessageLiveLocation">%1$s te enviou uma localização ao vivo</string>
     <string name="NotificationMessageGame">%1$s te convidou para jogar %2$s</string>
-    <string name="NotificationMessageGameScored">%1$s marcou %3$s no jogo %2$s</string>
     <string name="NotificationMessageDocument">%1$s te enviou um arquivo</string>
     <string name="NotificationMessageGif">%1$s te enviou um GIF</string>
     <string name="NotificationMessageAudio">%1$s enviou uma mensagem de voz</string>
@@ -144,26 +129,15 @@
     <string name="NotificationMessageGroupMap">%1$s enviou uma localização para o grupo %2$s</string>
     <string name="NotificationMessageGroupLiveLocation">%1$s compartilhou a localização ao vivo com o grupo %2$s</string>
     <string name="NotificationMessageGroupGame">%1$s convidou o grupo %2$s para jogar %3$s</string>
-    <string name="NotificationMessageGroupGameScored">%1$s marcou %4$s no jogo %3$s no grupo %2$s</string>
     <string name="NotificationMessageGroupDocument">%1$s enviou um arquivo para o grupo %2$s</string>
     <string name="NotificationMessageGroupGif">%1$s enviou um GIF para o grupo %2$s</string>
-    <string name="NotificationMessageGroupInvoice">%1$s enviou um recibo ao grupo %2$s por %3$s</string>
     <string name="NotificationMessageGroupAudio">%1$s enviou uma mensagem de voz para %2$s</string>
     <string name="NotificationMessageGroupRound">%1$s enviou uma mensagem de vídeo para o grupo %2$s</string>
     <string name="NotificationMessageGroupMusic">%1$s enviou um arquivo de áudio ao grupo %2$s</string>
     <string name="NotificationMessageGroupSticker">%1$s enviou um sticker ao grupo %2$s</string>
     <string name="NotificationMessageGroupStickerEmoji">%1$s enviou um %3$s sticker ao grupo %2$s</string>
-    <string name="NotificationMessageRecurringPay">%1$s foi cobrado %2$s</string>
-    <string name="NotificationPaidMedia_one">%1$d &#11088;&#65039; mídia</string>
-    <string name="NotificationPaidMedia_other">%1$d &#11088;&#65039; mídias</string>
-    <string name="NotificationMessagePaidMedia_one">%2$s te enviou um post pago por %1$d estrela</string>
-    <string name="NotificationMessagePaidMedia_other">%2$s te enviou um post pago por %1$d estrelas</string>
-    <string name="NotificationChannelMessagePaidMedia_one">%2$s postou um post pago por %1$d estrela</string>
-    <string name="NotificationChannelMessagePaidMedia_other">%2$s postou um post pago por %1$d estrelas</string>
     <string name="NotificationPinnedPaidMedia_one">%2$s fixou um post pago que custa %1$d estrela</string>
     <string name="NotificationPinnedPaidMedia_other">%2$s fixou um post pago que custa %1$d estrelas</string>
-    <string name="NotificationChatMessagePaidMedia_one">%2$s postou um post pago no grupo %3$s por %1$d estrela</string>
-    <string name="NotificationChatMessagePaidMedia_other">%2$s postou um post pago no grupo %3$s por %1$d estrelas</string>
     <string name="NotificationInvitedToGroup">%1$s te convidou para o grupo %2$s</string>
     <string name="NotificationEditedGroupName">%1$s renomeou o grupo %2$s</string>
     <string name="NotificationEditedGroupPhoto">%1$s alterou a foto do grupo para %2$s</string>
@@ -182,9 +156,6 @@
     <string name="NotificationUnrecognizedDevice">%1$s,\nDetectamos que alguém acessou a sua conta a partir de um novo dispositivo em %2$s\n\nDispositivo: %3$s\nLocalização: %4$s\n\nSe não foi você, vá em Configurações &gt; Dispositivos e termine essa sessão.\n\nSe você acha que alguém acessou a sua conta sem a sua permissão, você pode habilitar a Verificação em Duas Etapas nas configurações de Privacidade e Segurança.\n\nAtenciosamente,\nEquipe do Telegram.</string>
     <string name="NotificationContactNewPhoto">%1$s atualizou a foto do perfil</string>
     <string name="NotificationInvitedToGroupByLink">%1$s entrou para o grupo %2$s via link de convite</string>
-    <string name="NotificationGroupFew">%1$s enviou %3$s ao grupo %2$s</string>
-    <string name="NotificationGroupAlbum">%1$s enviou um álbum para o grupo %2$s</string>
-    <string name="NotificationGroupForwardedFew">%1$s encaminhou %3$s ao grupo %2$s</string>
     <string name="NotificationHiddenName">LoogriGram</string>
     <string name="NotificationHiddenChatName">LoogriGram</string>
     <string name="NotificationHiddenChatUserName">Usuário</string>
@@ -199,7 +170,6 @@
     <string name="NotificationActionPinnedQuiz2">%1$s fixou o quiz \"%3$s\" no grupo %2$s</string>
     <string name="NotificationActionPinnedPhoto">%1$s fixou uma foto no grupo %2$s</string>
     <string name="NotificationActionPinnedGame">%1$s fixou um jogo no grupo %2$s</string>
-    <string name="NotificationActionPinnedGameScore">%1$s fixou um placar de jogo no grupo %2$s</string>
     <string name="NotificationActionPinnedVideo">%1$s fixou um vídeo no grupo %2$s</string>
     <string name="NotificationActionPinnedFile">%1$s fixou um arquivo no grupo %2$s</string>
     <string name="NotificationActionPinnedSticker">%1$s fixou um sticker no grupo %2$s</string>
@@ -211,17 +181,14 @@
     <string name="NotificationActionPinnedGeoLive">%1$s fixou uma localização ao vivo no grupo %2$s</string>
     <string name="NotificationActionPinnedGif">%1$s fixou um GIF no grupo %2$s</string>
     <string name="NotificationActionPinnedMusic">%1$s fixou um arquivo de áudio no grupo %2$s</string>
-    <string name="NotificationActionPinnedInvoice">%1$s fixou um recibo no grupo %2$s</string>
     <string name="NotificationActionPinnedTextChannel">%1$s fixou \"%2$s\"</string>
     <string name="NotificationActionPinnedNoTextChannel">%1$s fixou uma mensagem</string>
     <string name="NotificationActionPinnedPollChannel2">%1$s fixou uma enquete %2$s</string>
     <string name="NotificationActionPinnedQuizChannel2">%1$s fixou o quiz \"%2$s\"</string>
     <string name="NotificationActionPinnedPhotoChannel">%1$s fixou uma foto</string>
     <string name="NotificationActionPinnedGameChannel">%1$s fixou um jogo</string>
-    <string name="NotificationActionPinnedGameScoreChannel">%1$s fixou um placar de jogo</string>
     <string name="NotificationActionPinnedVideoChannel">%1$s fixou um vídeo</string>
     <string name="NotificationActionPinnedFileChannel">%1$s fixou um arquivo</string>
-    <string name="NotificationActionPinnedInvoiceChannel">%1$s fixou um recibo</string>
     <string name="NotificationActionPinnedStickerChannel">%1$s fixou um sticker</string>
     <string name="NotificationActionPinnedStickerEmojiChannel">%1$s fixou um %2$s sticker</string>
     <string name="NotificationActionPinnedVoiceChannel">%1$s fixou uma mensagem de voz</string>
@@ -237,10 +204,8 @@
     <string name="NotificationActionPinnedQuizUser">%1$s fixou o quiz %2$s</string>
     <string name="NotificationActionPinnedPhotoUser">%1$s fixou uma foto</string>
     <string name="NotificationActionPinnedGameUser">%1$s fixou um jogo</string>
-    <string name="NotificationActionPinnedGameScoreUser">%1$s fixou uma pontuação de jogo</string>
     <string name="NotificationActionPinnedVideoUser">%1$s fixou um vídeo</string>
     <string name="NotificationActionPinnedFileUser">%1$s fixou um arquivo</string>
-    <string name="NotificationActionPinnedInvoiceUser">%1$s fixou uma fatura</string>
     <string name="NotificationActionPinnedStickerUser">%1$s fixou um sticker</string>
     <string name="NotificationActionPinnedStickerEmojiUser">%1$s fixou o sticker %2$s</string>
     <string name="NotificationActionPinnedVoiceUser">%1$s fixou uma mensagem de voz</string>
@@ -262,8 +227,6 @@
     <string name="LastSeenDate">visto</string>
     <string name="LastSeenFormatted">visto %1$s</string>
     <string name="LastSeenDateFormatted">visto %1$s</string>
-    <string name="InviteFriends">Convidar Amigos</string>
-    <string name="SearchFriends">Buscar amigos</string>
     <string name="GlobalSearch">Busca global</string>
     <string name="ShowMore">Mostrar mais</string>
     <string name="ShowLess">Mostrar menos</string>
@@ -274,8 +237,6 @@
     <string name="NewMessageTitle">Nova Mensagem</string>
     <string name="InviteFriendsHelp">Selecione os contatos para convidar ao Telegram</string>
     <string name="InviteToTelegram">CONVIDAR PARA O TELEGRAM</string>
-    <string name="UpdateContactsTitle">Atualizar contatos?</string>
-    <string name="UpdateContactsMessage">O Telegram detectou muitos contatos não sincronizados, deseja sincronizá-los agora? Escolha \'OK\' se você está usando seu próprio celular, cartão SIM e conta do Google.</string>
     <!--settings view-->
     <string name="ResetNotificationsText">Todas as configurações de notificação foram redefinidas</string>
     <string name="ResetNotificationsAlertTitle">Redefinir todas as notificações</string>
@@ -344,9 +305,6 @@
     <string name="BackgroundBlurred">Desfoque</string>
     <string name="BackgroundMotion">Movimento</string>
     <string name="ChangeChatBackground">Alterar Papel de Parede</string>
-    <string name="ChangeUserNameColor">Trocar Cor do Nome</string>
-    <string name="ChangeChannelNameColor2">Aparência</string>
-    <string name="ChangeGroupAppearance">Aparência</string>
     <string name="ChatBackground">Papel de Parede</string>
     <string name="ResetChatBackgrounds">Redefinir Papéis de Parede</string>
     <string name="ResetChatBackgroundsInfo">Remove todos os papéis de parede enviados e restaura os pré-instalados.</string>
@@ -392,7 +350,6 @@
     <string name="PinnedMessages">Mensagens Fixadas</string>
     <string name="TranslateMessages">Traduzir Mensagens</string>
     <string name="ShowTranslateButton">Mostrar o Botão Traduzir</string>
-    <string name="ShowTranslateChatButton">Traduzir Chats Inteiros</string>
     <string name="DoNotTranslate">Não Traduzir</string>
     <string name="Languages_one">%1$d Idioma</string>
     <string name="Languages_other">%1$d Idiomas</string>
@@ -495,7 +452,6 @@
     <string name="SaveToGallerySettings">Salvar na Galeria</string>
     <string name="SoundMuted">Silenciado</string>
     <string name="EditName">Editar Nome</string>
-    <string name="ProfileColorEdit">Trocar cor do perfil</string>
     <string name="NotificationsCustomize">Personalizar</string>
     <string name="NotificationsCustom">Personalizado</string>
     <string name="NotificationsImportance">Prioridade</string>
@@ -551,7 +507,6 @@
     <string name="DebugClearLogs">Limpar Logs</string>
     <string name="DebugMenuEnableLogs">Ativar Logs</string>
     <string name="DebugMenuDisableLogs">Desativar Logs</string>
-    <string name="DebugMenuImportContacts">Importar Contatos</string>
     <string name="DebugMenuResetDialogs">Redefinir Chats</string>
     <string name="DebugMenuReadAllDialogs">Marcar todos os chats como lidos</string>
     <string name="DebugMenuCheckAppUpdate">Checar por atualização</string>
@@ -598,7 +553,6 @@
     <string name="UseProxyUsername">Nome de Usuário</string>
     <string name="UseProxySocks5">Proxy SOCKS5</string>
     <string name="UseProxyTelegram">Proxy MTProto</string>
-    <string name="UseProxyTelegramError">O proxy que você está usando não está configurado corretamente e será desabilitado. Por favor, encontre outro.</string>
     <string name="UseProxySponsor">Patrocinador do Proxy</string>
     <string name="UseProxySponsorInfo">Esse canal é mostrado pelo seu servidor proxy. Para remover esse canal de sua lista de conversas, desative o proxy em Configurações do LoogriGram &gt; Dados e Armazenamento.</string>
     <string name="UseProxyInfo">Configurações de proxy SOCKS5.</string>
@@ -670,12 +624,6 @@
     <string name="QRCodePermissionNoCameraWithHint">O **LoogriGram** precisa de acesso à câmera para você escanear Códigos QR. Toque em Configurações &gt; Permissões, e ative a **Câmera**.</string>
     <string name="SetProfilePhoto">Definir Foto do Perfil</string>
     <string name="AppUpdate">Atualizar o LoogriGram</string>
-    <string name="AppUpdateVersionAndSize">Versão %1$s • %2$s</string>
-    <string name="AppUpdateDownloading">Baixando... %1$d%%</string>
-    <string name="AppUpdateNow">Atualizar Agora</string>
-    <string name="AppUpdateDownloadNow">Baixar Agora</string>
-    <string name="AppUpdateRemindMeLater">Lembrar mais tarde</string>
-    <string name="AppUpdateChangelogEmpty">**O que há de novo?**\n\n• Correções de bugs e melhorias.</string>
     <string name="Permanent">Link Primário</string>
     <string name="LinkHashExpired">O link não está mais ativo</string>
     <string name="CancelForwardPrivate">O que deseja fazer com %1$s do seu chat com **%2$s**?</string>
@@ -749,8 +697,6 @@
     <string name="YourEmailSkip">Pular</string>
     <string name="YourEmailSkipWarning">Atenção</string>
     <string name="YourEmailSkipWarningText">Espere, é sério.\n\nSe você esquecer a sua senha, perderá acesso à sua conta do Telegram. Não terá uma forma de recuperar.</string>
-    <string name="YourEmailAlmostThere">Quase lá!</string>
-    <string name="YourEmailAlmostThereText">Por favor, verifique o seu email para completar a configuração da Verificação em Duas Etapas (não esqueça da pasta spam).</string>
     <string name="YourPasswordSuccess">Tudo certo!</string>
     <string name="YourPasswordChangedSuccessText">A sua senha de Verificação em Duas Etapas foi alterada.</string>
     <string name="YourEmailSuccessText">Seu email de recuperação para a Verificação em Duas Etapas está ativo.</string>
@@ -776,7 +722,6 @@
     <string name="PasswordHintTextLogin">Cria uma dica para a sua senha.</string>
     <string name="PasswordDoNotMatch">As senhas não são iguais</string>
     <string name="ReEnterPassword">Repita a senha</string>
-    <string name="AbortPassword">Desistir da configuração</string>
     <string name="AbortPasswordMenu">Cancelar Configuração</string>
     <string name="AbortEmail">Desistir de Configurar E-mail</string>
     <string name="Abort">Desistir</string>
@@ -811,7 +756,6 @@
     <string name="LoginPasswordTextShort">A Verificação em Duas Etapas está ativada. A sua conta está protegida com uma senha adicional.</string>
     <string name="ForgotPassword">Esqueceu a senha?</string>
     <string name="PasswordRecovery">Recuperação de Senha</string>
-    <string name="PasswordCode">Código</string>
     <string name="PasswordReset">Senha desativada</string>
     <string name="ResendCode">Reenviar Código</string>
     <string name="VerificationCode">Código de Verificação</string>
@@ -832,11 +776,9 @@
     <string name="Open">Abrir</string>
     <string name="Save">Salvar</string>
     <string name="Cancel">Cancelar</string>
-    <string name="Reduce">Diminuir</string>
     <string name="Close">Fechar</string>
     <string name="Change">Alterar</string>
     <string name="Add">Adicionar</string>
-    <string name="Added">Adicionado</string>
     <string name="Edit">Editar</string>
     <string name="Send">Enviar</string>
     <string name="Call">Ligar</string>
@@ -844,7 +786,6 @@
     <string name="Copy">Copiar</string>
     <string name="Restrict">Restringir</string>
     <string name="Ban">Banir</string>
-    <string name="Rename">Renomear</string>
     <string name="Delete">Apagar</string>
     <string name="Start">Iniciar</string>
     <string name="Forward">Encaminhar</string>
@@ -858,7 +799,6 @@
     <string name="CreateLink">Criar Link</string>
     <string name="Crop">CORTAR</string>
     <string name="UpdateApp">Atualizar aplicativo</string>
-    <string name="Update">ATUALIZAR</string>
     <string name="Accept">Aceitar</string>
     <string name="Agree">Concordo</string>
     <string name="Decline">Rejeitar</string>
@@ -943,7 +883,6 @@
     <string name="ActionBotDocumentPhone">Número de Telefone</string>
     <string name="ActionBotDocumentEmail">Endereço de Email</string>
     <string name="UnsupportedMedia2">Esta mensagem não é compatível com a sua versão do LoogriGram. Por favor, atualize para a versão mais recente.</string>
-    <string name="YourVersionIsLatest">Sua versão está atualizada.</string>
     <string name="AttachPhoto">Foto</string>
     <string name="AttachVideo">Vídeo</string>
     <string name="AttachDestructingPhoto">Foto Autodestrutiva</string>
@@ -1000,7 +939,6 @@
     <string name="NoPlayerInstalled">Você não possui um reprodutor de vídeo, instale um para continuar</string>
     <string name="NoMailInstalled">Por favor, envie um email descrevendo o problema para reports@stel.com.</string>
     <string name="NoHandleAppInstalled">Você não possui um aplicativo que suporte o tipo de arquivo \'%1$s\', por favor instale um para continuar</string>
-    <string name="InviteUser">Esse usuário ainda não tem o Telegram, deseja enviar um convite?</string>
     <string name="AreYouSure">Tem certeza?</string>
     <string name="AddToTheGroupAlertTitle">Adicionar bot</string>
     <string name="AddToTheGroupAlertText">Deseja adicionar **%1$s** ao grupo **%2$s**?</string>
@@ -1131,7 +1069,6 @@
     <string name="PermissionDrawAboveOtherAppsGroupCall">O modo flutuante permite usar o recurso \"Aperte para Falar\" e também ver quem está falando até mesmo quando você estiver fora do LoogriGram.</string>
     <string name="PermissionOpenSettings">Configurações</string>
     <string name="PermissionXiaomiLockscreen">Por favor, permita que o LoogriGram seja mostrado na tela de bloqueio para que as chamadas possam funcionar corretamente.</string>
-    <string name="PermissionBackgroundLocation">Para enviar a sua localização ao vivo neste chat, o Telegram precisa de acesso contínuo à sua localização, inclusive enquanto o app estiver em segundo plano.\n\nO Telegram acessará a sua localização somente pela duração que você escolher e você pode parar de compartilhar a qualquer momento. Não usaremos a sua localização para nenhum outro motivo além de compartilhar neste chat.</string>
     <string name="PermissionDrawAboveOtherAppsTitle">Picture-in-Picture</string>
     <string name="PermissionDrawAboveOtherAppsGroupCallTitle">Chat de vídeo flutuante</string>
     <!--Intro view-->
@@ -1148,10 +1085,6 @@
     <string name="Page5Message">O **Telegram** não tem limites no\ntamanho das suas mídias e chats.</string>
     <string name="Page6Message">O **Telegram** permite que você\nacesse suas mensagens\nem vários dispositivos.</string>
     <string name="StartMessaging">Comece a Conversar</string>
-    <!--contacts shortcuts-->
-    <string name="ContactShortcutMessage">Mensagem para %1$s</string>
-    <string name="ContactShortcutVoiceCall">Chamar %1$s por voz</string>
-    <string name="ContactShortcutVideoCall">Chamar %1$s por vídeo</string>
     <!--date formatters-->
     <string name="formatterBoostExpired">dd \'de\' MMM \'de\' yyyy</string>
     <string name="formatterGiveawayCard">dd \'de\' MMM \'de\' yyyy</string>

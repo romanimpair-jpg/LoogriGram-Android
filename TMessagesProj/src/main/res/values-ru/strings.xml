@@ -22,12 +22,8 @@
     <string name="WrongCountry">Некорректный код страны</string>
     <string name="AccountAlreadyLoggedIn">Вы уже зашли в этот аккаунт.</string>
     <string name="AccountSwitch">Переключиться</string>
-    <string name="SyncContacts">Синхронизировать контакты</string>
-    <string name="SyncContactsOn">Контакты с этого устройства будут импортироваться для этого аккаунта.</string>
-    <string name="SyncContactsOff">Контакты с этого устройства не будут импортироваться для этого аккаунта.</string>
     <string name="SyncContactsInfoOn">Контакты с этого устройства будут импортироваться в Ваш аккаунт.</string>
     <string name="SyncContactsInfoOff">Включите, чтобы добавлять контакты с этого устройства к Вашему аккаунту.</string>
-    <string name="SyncContactsAdded">Контакты с этого устройства были добавлены к Вашему аккаунту.</string>
     <string name="ConfirmCorrectNumber">Правильно ли указан номер?</string>
     <string name="WrongNumberFormat">Некорректный формат</string>
     <string name="ShortNumberInfo">Указанный номер слишком короткий для региона **%1$s**:\n\n**%2$s**\n\nУбедитесь, что правильно указываете номер. Он должен начинаться с кода страны.</string>
@@ -73,7 +69,6 @@
     <string name="RequestCallButton">Получить звонок с кодом</string>
     <string name="RequestMissedCall">Получить звонок с кодом</string>
     <string name="LoginAccessibilityCountryCode">Код страны</string>
-    <string name="SignInWithGoogle">Войти через аккаунт Google</string>
     <!--signup view-->
     <string name="YourName">Ваше имя</string>
     <string name="RegisterText2">Пожалуйста, добавьте имя и фотографию.</string>
@@ -127,8 +122,6 @@
     <string name="YourEmailSkip">Пропустить</string>
     <string name="YourEmailSkipWarning">Внимание</string>
     <string name="YourEmailSkipWarningText">Это важно.\n\nЕсли Вы забудете пароль, Вы навсегда потеряете доступ к своему аккаунту. Восстановить его будет невозможно.</string>
-    <string name="YourEmailAlmostThere">Почти готово!</string>
-    <string name="YourEmailAlmostThereText">Пожалуйста, проверьте почту (не забудьте о папке со спамом), чтобы завершить установку облачного пароля.</string>
     <string name="YourPasswordSuccess">Готово!</string>
     <string name="YourPasswordChangedSuccessText">Ваш облачный пароль изменён.</string>
     <string name="YourEmailSuccessText">Адрес для восстановления облачного пароля активирован.</string>
@@ -154,7 +147,6 @@
     <string name="PasswordHintTextLogin">Задайте подсказку для пароля.</string>
     <string name="PasswordDoNotMatch">Пароли не совпадают</string>
     <string name="ReEnterPassword">Повторите пароль</string>
-    <string name="AbortPassword">Прервать настройку облачного пароля</string>
     <string name="AbortPasswordMenu">Отменить настройку</string>
     <string name="AbortEmail">Прервать настройку почты</string>
     <string name="Abort">Прервать</string>
@@ -189,7 +181,6 @@
     <string name="LoginPasswordTextShort">Ваш аккаунт дополнительно защищён облачным паролем.</string>
     <string name="ForgotPassword">Забыли пароль?</string>
     <string name="PasswordRecovery">Восстановление пароля</string>
-    <string name="PasswordCode">Код</string>
     <string name="PasswordReset">Пароль отключён</string>
     <string name="ResendCode">Отправить ещё раз</string>
     <string name="VerificationCode">Код подтверждения</string>

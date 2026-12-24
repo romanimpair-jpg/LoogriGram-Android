@@ -22,12 +22,8 @@
     <string name="WrongCountry">رمز الدولة غير صالح</string>
     <string name="AccountAlreadyLoggedIn">تم تسجيل الدخول إلى هذا الحساب من هذا التطبيق.</string>
     <string name="AccountSwitch">تبديل</string>
-    <string name="SyncContacts">مزامنة جهات الاتصال</string>
-    <string name="SyncContactsOn">ستتم إضافة جهات اتصال هذا الجهاز إلى هذا الحساب.</string>
-    <string name="SyncContactsOff">لن يتم إضافة جهات اتصال هذا الجهاز إلى هذا الحساب.</string>
     <string name="SyncContactsInfoOn">ستتم إضافة جهات اتصال جهازك هذا إلى حسابك.</string>
     <string name="SyncContactsInfoOff">قم بالتفعيل لمزامنة جهات اتصال هذا الجهاز مع حسابك باستمرار.</string>
-    <string name="SyncContactsAdded">تمت إضافة جهات اتصال جهازك إلى حسابك.</string>
     <string name="ConfirmCorrectNumber">هل هذا هو الرقم الصحيح؟</string>
     <string name="WrongNumberFormat">صيغة غير صحيحة</string>
     <string name="ShortNumberInfo">الرقم الذي أدخلته قصير جدًا لـ **%1$s**:\n\n**%2$s**\n\nيرجى إدخال الرقم الصحيح مسبوقًا بمفتاح الدولة.</string>
@@ -73,7 +69,6 @@
     <string name="RequestCallButton">اتصل بي لإملاء الرمز</string>
     <string name="RequestMissedCall">الحصول على الرمز بمكالمة هاتفية</string>
     <string name="LoginAccessibilityCountryCode">مفتاح الدولة</string>
-    <string name="SignInWithGoogle">التسجيل بحساب Google</string>
     <!--signup view-->
     <string name="YourName">اسمك</string>
     <string name="RegisterText2">يُرجى إدخال اسمك وإضافة صورة لملفك الشخصي.</string>
@@ -97,12 +92,7 @@
     <string name="WidgetLoggedOff">تم الخروج من الحساب.</string>
     <!--notification-->
     <string name="NotificationMessageGiftCode">أرسل لك %1$s رمز هدية للاشتراك لمدة %2$s في  تيليجرام المميز</string>
-    <string name="NotificationMessageGiveaway">أرسل لك %1$s رسالة بخصوص السحب على %2$s x المميز لمدة %3$s أشهر.</string>
     <string name="NotificationMessageChannelGiveaway">نشرت قناة %1$s سحب %2$s من الاشتراك المُميّز بمدة %3$s أشهر.</string>
-    <string name="NotificationMessageChatGiveaway">أرسل %1$s رسالة حول سحب %3$sx المميز لمدة %4$s أشهر. للمجموعة %2$s</string>
-    <string name="NotificationPinnedGiveaway">سحب مثبت من %1$s</string>
-    <string name="NotificationReactGiveaway">تفاعل %1$s بالرمز %2$s على السحب الخاص بك</string>
-    <string name="NotificationChatReactGiveaway">تفاعل %1$s مع %3$s في المجموعة %2$s على السحب الخاص بك</string>
     <string name="MessageLifetimeChanged">عيّن %1$s عداد التدمير الذاتي ليصبح %2$s</string>
     <string name="MessageLifetimeChangedOutgoing">لقد قمت بتعيين عداد التدمير الذاتي لـ %1$s</string>
     <string name="MessageLifetimeRemoved">%1$s عطّل عداد التدمير الذاتي</string>
@@ -111,13 +101,9 @@
     <string name="NotificationMessageScheduled">&#128197; أنت: %1$s</string>
     <string name="NotificationMessageScheduledName">&#128197; أنت</string>
     <string name="NotificationMessageText">%1$s: %2$s</string>
-    <string name="NotificationMessageFew">%2$s من %1$s</string>
-    <string name="NotificationMessageAlbum">أرسل لك %1$s حُزمة وسائط</string>
-    <string name="NotificationMessageForwardFew">حوَّل %1$s %2$s إليك</string>
     <string name="NotificationMessageNoText">أرسل لك %1$s رسالةً</string>
     <string name="NotificationMessagePhoto">%1$s صورة</string>
     <string name="NotificationMessageVideo">مقطع مرئي من %1$s</string>
-    <string name="NotificationMessageInvoice">أرسل لك %1$s فاتورة %2$s</string>
     <string name="NotificationMessageSDPhoto">أرسل لك %1$s صورةً ذاتية التدمير</string>
     <string name="NotificationMessageSDVideo">أرسل لك %1$s مقطعًا مرئيًا ذاتي التدمير</string>
     <string name="NotificationMessageContact2">أرسل لك %1$s جهة اتصال %2$s</string>
@@ -126,7 +112,6 @@
     <string name="NotificationMessageMap">أرسل لك %1$s موقعًا</string>
     <string name="NotificationMessageLiveLocation">أرسل لك %1$s موقعًا حيًا</string>
     <string name="NotificationMessageGame">دعاك %1$s للعب %2$s</string>
-    <string name="NotificationMessageGameScored">أحرز %1$s %3$s في لعبة %2$s</string>
     <string name="NotificationMessageDocument">" أرسل لك %1$s ملفًا"</string>
     <string name="NotificationMessageGif">أرسل لك %1$s صورةً متحركة</string>
     <string name="NotificationMessageAudio">أرسل لك %1$s رسالةً صوتية</string>
@@ -144,26 +129,15 @@
     <string name="NotificationMessageGroupMap">أرسل %1$s موقعًا حيًا لمجموعة %2$s</string>
     <string name="NotificationMessageGroupLiveLocation">شارك %1$s موقعه الحي مع مجموعة %2$s</string>
     <string name="NotificationMessageGroupGame">دعا %1$s مجموعة %2$s للعب %3$s</string>
-    <string name="NotificationMessageGroupGameScored">أحرز %1$s %4$s في لعبة %3$s في مجموعة %2$s</string>
     <string name="NotificationMessageGroupDocument">أرسل %1$s ملفًا لمجموعة %2$s</string>
     <string name="NotificationMessageGroupGif">أرسل %1$s صورةً متحركة لمجموعة %2$s</string>
-    <string name="NotificationMessageGroupInvoice">أرسل %1$s فاتورةً لمجموعة %2$s لقاء %3$s</string>
     <string name="NotificationMessageGroupAudio">أرسل %1$s رسالة صوتية إلى %2$s</string>
     <string name="NotificationMessageGroupRound">أرسل %1$s رسالةً مرئيةً لمجموعة %2$s</string>
     <string name="NotificationMessageGroupMusic">أرسل %1$s ملفًا صوتيًا لمجموعة %2$s</string>
     <string name="NotificationMessageGroupSticker">أرسل %1$s ملصقًا لمجموعة %2$s</string>
     <string name="NotificationMessageGroupStickerEmoji">أرسل %1$s ملصق %3$s لمجموعة %2$s</string>
-    <string name="NotificationMessageRecurringPay">%1$s|تم سحب المبلغ:&#160;%2$s</string>
-    <string name="NotificationPaidMedia_one">%1$d &#11088; للوسائط</string>
-    <string name="NotificationPaidMedia_other">%1$d &#11088; للوسائط</string>
-    <string name="NotificationMessagePaidMedia_one">تم إرسال منشور من قبل %2$s بقيمة نجمة</string>
-    <string name="NotificationMessagePaidMedia_other">تم إرسال منشور من قبل %2$s بقيمة %1$d نجمة</string>
-    <string name="NotificationChannelMessagePaidMedia_one">نشر %2$s منشوراً مدفوع الأجر مقابل نجمة واحدة</string>
-    <string name="NotificationChannelMessagePaidMedia_other">نشر %2$s منشوراً مدفوع الأجر مقابل %1$d نجمة</string>
     <string name="NotificationPinnedPaidMedia_one">%2$s تم ثبيت منشور مدفوع مقابل نجمة</string>
     <string name="NotificationPinnedPaidMedia_other">%2$s تم ثبيت منشور مدفوع مقابل %1$d نجمة</string>
-    <string name="NotificationChatMessagePaidMedia_one">نشر %2$s منشورًا مدفوع الأجر في مجموعة %3$s مقابل نجمة واحدة</string>
-    <string name="NotificationChatMessagePaidMedia_other">نشر %2$s منشورًل مدفوع الأجر في مجموعة %3$s مقابل %1$d نجمة</string>
     <string name="NotificationInvitedToGroup">أضافك %1$s لمجموعة %2$s</string>
     <string name="NotificationEditedGroupName">انضم %1$s للمجموعة %2$s</string>
     <string name="NotificationEditedGroupPhoto">غيّرَ %1$s صورة مجموعة %2$s</string>
@@ -182,9 +156,6 @@
     <string name="NotificationUnrecognizedDevice">%1$s،\nلاحظنا تسجيل دخول إلى حسابك من جهاز جديد في: %2$s\n\nالجهاز: %3$s\nالموقع: %4$s\n\nإن لم يكن أنت من قام بتسجيل الدخول؛ فيمكنك الذهاب إلى الإعدادات &gt; الأجهزة وإنهاء تلك الجلسة.\n\nإن كنت تعتقد أن شخصًا ما قام بتسجيل الدخول دون إذنك؛ فيمكنك تفعيل التحقق بخطوتين في إعدادات الخصوصية والأمان.\n\nتحياتنا،\nفريق تيليجرام</string>
     <string name="NotificationContactNewPhoto">حدّثَ %1$s صورته الشخصية</string>
     <string name="NotificationInvitedToGroupByLink">%1$s انضم للمجموعة %2$s عبر رابط دعوة</string>
-    <string name="NotificationGroupFew">أرسل %1$s %3$s لمجموعة %2$s</string>
-    <string name="NotificationGroupAlbum">أرسل %1$s حُزمة وسائط لمجموعة %2$s</string>
-    <string name="NotificationGroupForwardedFew">أعاد %1$s تحويل %3$s لمجموعة %2$s</string>
     <string name="NotificationHiddenName">LoogriGram</string>
     <string name="NotificationHiddenChatName">LoogriGram</string>
     <string name="NotificationHiddenChatUserName">مستخدم</string>
@@ -199,7 +170,6 @@
     <string name="NotificationActionPinnedQuiz2">أرسل %1$s الاختبار «%3$s» لمجموعة %2$s</string>
     <string name="NotificationActionPinnedPhoto">ثبّتَ %1$s صورةً في مجموعة %2$s</string>
     <string name="NotificationActionPinnedGame">ثبّتَ %1$s لعبةً في مجموعة %2$s</string>
-    <string name="NotificationActionPinnedGameScore">ثبّتَ %1$s نتيجة لعبة في مجموعة %2$s</string>
     <string name="NotificationActionPinnedVideo">ثبّتَ %1$s مقطعًا مرئيًا في مجموعة %2$s</string>
     <string name="NotificationActionPinnedFile">ثبّتَ %1$s ملفًا في مجموعة %2$s</string>
     <string name="NotificationActionPinnedSticker">ثبّتَ %1$s ملصقًا في مجموعة %2$s</string>
@@ -211,17 +181,14 @@
     <string name="NotificationActionPinnedGeoLive">ثبّتَ %1$s موقعًا حيًا في مجموعة %2$s</string>
     <string name="NotificationActionPinnedGif">ثبّتَ %1$s صورةً متحركة في مجموعة %2$s</string>
     <string name="NotificationActionPinnedMusic">ثبّتَ %1$s ملفًا صوتيًا في مجموعة %2$s</string>
-    <string name="NotificationActionPinnedInvoice">ثبّتَ %1$s فاتورةً في مجموعة %2$s</string>
     <string name="NotificationActionPinnedTextChannel">ثبت %1$s «%2$s»</string>
     <string name="NotificationActionPinnedNoTextChannel">ثبت %1$s رسالة</string>
     <string name="NotificationActionPinnedPollChannel2">ثبّتَت %1$s استفتاء %2$s</string>
     <string name="NotificationActionPinnedQuizChannel2">ثبت %1$s الاختبار «%2$s»</string>
     <string name="NotificationActionPinnedPhotoChannel">%1$s ثبت صورة</string>
     <string name="NotificationActionPinnedGameChannel">ثبّت %1$s لعبة</string>
-    <string name="NotificationActionPinnedGameScoreChannel">ثبّتَت %1$s نتيجة لعبة</string>
     <string name="NotificationActionPinnedVideoChannel">ثبت %1$s مقطعًا مرئيًا</string>
     <string name="NotificationActionPinnedFileChannel">ثبت %1$s ملفًا</string>
-    <string name="NotificationActionPinnedInvoiceChannel">%1$s ثبت فاتورة</string>
     <string name="NotificationActionPinnedStickerChannel">%1$s ثبت ملصق</string>
     <string name="NotificationActionPinnedStickerEmojiChannel">ثبت %1$s ملصق %2$s</string>
     <string name="NotificationActionPinnedVoiceChannel">ثبت %1$s رسالةً صوتية</string>
@@ -237,10 +204,8 @@
     <string name="NotificationActionPinnedQuizUser">ثبّت %1$s اختبار %2$s</string>
     <string name="NotificationActionPinnedPhotoUser">ثبّت %1$s صورة</string>
     <string name="NotificationActionPinnedGameUser">ثبّت %1$s لعبة</string>
-    <string name="NotificationActionPinnedGameScoreUser">ثبّت %1$s نتيجة لعبة</string>
     <string name="NotificationActionPinnedVideoUser">ثبّت %1$s مقطعًا مرئيًا</string>
     <string name="NotificationActionPinnedFileUser">ثبّت %1$s ملفًا</string>
-    <string name="NotificationActionPinnedInvoiceUser">ثبّت %1$s فاتورة</string>
     <string name="NotificationActionPinnedStickerUser">ثبّت %1$s ملصقًا</string>
     <string name="NotificationActionPinnedStickerEmojiUser">ثبّت %1$s ملصق %2$s</string>
     <string name="NotificationActionPinnedVoiceUser">ثبّت %1$s رسالة صوتيّة</string>
@@ -335,9 +300,6 @@
     <string name="BackgroundBlurred">ضبابية</string>
     <string name="BackgroundMotion">متحركة</string>
     <string name="ChangeChatBackground">تغيير خلفية المحادثة</string>
-    <string name="ChangeUserNameColor">تغيير لون الاسم</string>
-    <string name="ChangeChannelNameColor2">المظهر</string>
-    <string name="ChangeGroupAppearance">المظهر</string>
     <string name="ChatBackground">خلفية المحادثة</string>
     <string name="ResetChatBackgrounds">إعادة تعيين الخلفيات</string>
     <string name="ResetChatBackgroundsInfo">إزالة كل الخلفيات المرفوعة واستعادة الخلفيات الافتراضية.</string>
@@ -383,7 +345,6 @@
     <string name="PinnedMessages">الرسائل المثبتة</string>
     <string name="TranslateMessages">ترجمة الرسائل</string>
     <string name="ShowTranslateButton">إظهار زر الترجمة</string>
-    <string name="ShowTranslateChatButton">ترجمة المحادثات&#160;بأكملها</string>
     <string name="DoNotTranslate">عدم ترجمة</string>
     <string name="Languages_one">لغة واحدة</string>
     <string name="Languages_other">%1$d لغةٍ</string>
@@ -486,7 +447,6 @@
     <string name="SaveToGallerySettings">حفظ في المعرض</string>
     <string name="SoundMuted">تم كتم الصوت</string>
     <string name="EditName">تعديل الاسم</string>
-    <string name="ProfileColorEdit">تغيير لون الملف الشخصي</string>
     <string name="NotificationsCustomize">تخصيص</string>
     <string name="NotificationsCustom">مخصص</string>
     <string name="NotificationsImportance">الأهمية</string>
@@ -568,7 +528,6 @@
     <string name="UseProxyUsername">اسم المستخدم</string>
     <string name="UseProxySocks5">بروكسي SOCKS5</string>
     <string name="UseProxyTelegram">بروكسي MTProto</string>
-    <string name="UseProxyTelegramError">لم يتم إعداد البروكسي الذي تستخدمه بشكل صحيح وسيتم تعطيله. يرجى العثور على واحد آخر.</string>
     <string name="UseProxySponsor">راعي البروكسي</string>
     <string name="UseProxySponsorInfo">تُعرض هذه القناة من قبل البروكسي. يمكنك إزالة هذه القناة من قائمة محادثاتك بتعطيل اتصال البروكسي من إعدادات LoogriGram&gt; البيانات والتخزين.</string>
     <string name="UseProxyInfo">إعدادات بروكسي SOCKS5</string>
@@ -640,12 +599,6 @@
     <string name="QRCodePermissionNoCameraWithHint">يحتاج **LoogriGram** الوصول للكاميرا ليتمكن من مسح رموز QR. يرجى الذهاب إلى الإعدادات &gt; الأذونات &gt; تشغيل **الكاميرا**.</string>
     <string name="SetProfilePhoto">"تعيين صورة للملف الشخصي "</string>
     <string name="AppUpdate">تحديث LoogriGram</string>
-    <string name="AppUpdateVersionAndSize">الإصدار %1$s • %2$s</string>
-    <string name="AppUpdateDownloading">يتم التنزيل… %1$d%%</string>
-    <string name="AppUpdateNow">تحديثه الآن</string>
-    <string name="AppUpdateDownloadNow">تنزيله الآن</string>
-    <string name="AppUpdateRemindMeLater">تذكيري لاحقًا</string>
-    <string name="AppUpdateChangelogEmpty">**ما الجديد؟**\n\n• إصلاح للمشاكل وتحسينات أخرى.</string>
     <string name="Permanent">الرابط الأساسي</string>
     <string name="LinkHashExpired">لم يعد الرابط نشطًا</string>
     <string name="CancelForwardPrivate">ما الذي تود فعله بـ %1$s من محادثتك مع %2$s؟</string>
@@ -687,7 +640,6 @@
     <string name="PermissionDrawAboveOtherAppsGroupCall">"يتيح لك الوضع العائم استخدام المايكروفون ومعرفة من الذي يتحدث عندما تكون خارج LoogriGram. "</string>
     <string name="PermissionOpenSettings">الإعدادات</string>
     <string name="PermissionXiaomiLockscreen">يرجى السماح لـ LoogriGram بالظهور على شاشة القفل للتمكن من إجراء المكالمات دون مشاكل.</string>
-    <string name="PermissionBackgroundLocation">"لمشاركة موقعك المباشر في هذه المحادثة؛ يحتاج تيليجرام الوصول إلى موقعك باستمرار، بما في ذلك أثناء عمل التطبيق في الخلفية.\n\n سنستخدم موقعك للمدة التي تختارها أنت فقط ويمكنك التوقف عن مشاركته في أي وقت. لن نستخدم موقعك لأي غرض بخلاف مشاركته في هذه المحادثة. "</string>
     <string name="PermissionDrawAboveOtherAppsTitle">صورة داخل&#160;صورة</string>
     <string name="PermissionDrawAboveOtherAppsGroupCallTitle">المحادثة المرئية العائمة</string>
     <!--media view-->
@@ -768,8 +720,6 @@
     <string name="YourEmailSkip">تخطي</string>
     <string name="YourEmailSkipWarning">تحذير</string>
     <string name="YourEmailSkipWarningText">المخاطرة حقيقية!\n\nإن نسيت كلمة مرورك؛ ستفقد الوصول إلى حسابك في تيليجرام. لن تكون هناك أي طريقة لاستعادته.</string>
-    <string name="YourEmailAlmostThere">انتهينا تقريبًا!</string>
-    <string name="YourEmailAlmostThereText">يرجى تفقُّد بريدك الإلكتروني والضغطُ على رابط التأكيد لإتمام تفعيل التحقق بخطوتين. قم بتفقُّد مجلدِ الرسائل غير المرغوب بها أيضًا.</string>
     <string name="YourPasswordSuccess">نجح الأمر!</string>
     <string name="YourPasswordChangedSuccessText">تم تغيير كلمة مرور التحقق بخطوتين.</string>
     <string name="YourEmailSuccessText">تم تفعيل بريد الاسترداد الإلكتروني لعملية التحقق بخطوتين.</string>
@@ -795,7 +745,6 @@
     <string name="PasswordHintTextLogin">إنشاء تلميح لكلمة المرور.</string>
     <string name="PasswordDoNotMatch">كلمتا المرور غير متطابقتين</string>
     <string name="ReEnterPassword">أعد كتابة كلمة المرور</string>
-    <string name="AbortPassword">إلغاء عملية إعداد التحقق بخطوتين</string>
     <string name="AbortPasswordMenu">إلغاء الإعداد</string>
     <string name="AbortEmail">إلغاء إعداد بريد الاسترداد</string>
     <string name="Abort">إلغاء</string>
@@ -830,7 +779,6 @@
     <string name="LoginPasswordTextShort">تم تفعيل التحقق بخطوتين. حسابك محمي بكلمة مرور إضافية.</string>
     <string name="ForgotPassword">هل نسيت كلمة المرور؟</string>
     <string name="PasswordRecovery">استرداد كلمة المرور</string>
-    <string name="PasswordCode">الرمز</string>
     <string name="PasswordReset">تم تعطيل كلمة المرور</string>
     <string name="ResendCode">إعادة إرسال الرمز</string>
     <string name="VerificationCode">رمز التحقق</string>
@@ -854,11 +802,9 @@
     <string name="Open">فتح</string>
     <string name="Save">حفظ</string>
     <string name="Cancel">إلغاء</string>
-    <string name="Reduce">تقليل</string>
     <string name="Close">إغلاق</string>
     <string name="Change">تغيير</string>
     <string name="Add">إضافة</string>
-    <string name="Added">مُضافة</string>
     <string name="Edit">تعديل</string>
     <string name="Send">إرسال</string>
     <string name="Call">اتصال</string>
@@ -866,7 +812,6 @@
     <string name="Copy">نسخ</string>
     <string name="Restrict">تقييد</string>
     <string name="Ban">حظر</string>
-    <string name="Rename">إعادة تسمية</string>
     <string name="Delete">حذف</string>
     <string name="Start">بدء</string>
     <string name="Forward">تحويل</string>
@@ -880,7 +825,6 @@
     <string name="CreateLink">إنشاء رابط</string>
     <string name="Crop">قص</string>
     <string name="UpdateApp">تحديث التطبيق</string>
-    <string name="Update">تحديث</string>
     <string name="Accept">قبول</string>
     <string name="Agree">موافق</string>
     <string name="Decline">رفض</string>
@@ -965,7 +909,6 @@
     <string name="ActionBotDocumentPhone">رقم الهاتف</string>
     <string name="ActionBotDocumentEmail">عنوان البريد الإلكتروني</string>
     <string name="UnsupportedMedia2">نسختك الحالية من LoogriGram لا تدعم هذه الرسالة. يرجى تحديث التطبيق إلى أحدث نسخة.</string>
-    <string name="YourVersionIsLatest">نسختك محدثة.</string>
     <string name="AttachPhoto">صورة</string>
     <string name="AttachVideo">مقطع مرئي</string>
     <string name="AttachDestructingPhoto">صورة ذاتية التدمير</string>
@@ -1022,7 +965,6 @@
     <string name="NoPlayerInstalled">لا تملك أي مشغل للمقاطع المرئية على جهازك، يرجى تنزيل واحد للمتابعة</string>
     <string name="NoMailInstalled">يرجى إرسال بريد إلكتروني على reports@stel.com لإخبارنا بمشكلتك.</string>
     <string name="NoHandleAppInstalled">لا تملك تطبيقًا يمكنه فتح صيغة الملفات \'%1$s\'، يرجى تنزيل تطبيق مناسب للاستمرار</string>
-    <string name="InviteUser">هذا المستخدم ليس لديه تيليجرام بعد، هل تريد دعوته؟</string>
     <string name="AreYouSure">هل أنت متأكد؟</string>
     <string name="AddToTheGroupAlertTitle">إضافة البوت</string>
     <string name="AddToTheGroupAlertText">هل ترغب في إضافة **%1$s** لمجموعة **%2$s**؟</string>

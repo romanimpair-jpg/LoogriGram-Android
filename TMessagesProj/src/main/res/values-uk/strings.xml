@@ -22,12 +22,8 @@
     <string name="WrongCountry">Некоректний код країни</string>
     <string name="AccountAlreadyLoggedIn">Цей акаунт уже додано до застосунку.</string>
     <string name="AccountSwitch">Перемкнутися</string>
-    <string name="SyncContacts">Синхронізувати контакти</string>
-    <string name="SyncContactsOn">Контакти з цього пристрою будуть додані до цього акаунта.</string>
-    <string name="SyncContactsOff">Контакти з цього пристрою не будуть додані до вашого акаунта.</string>
     <string name="SyncContactsInfoOn">Контакти з цього пристрою будуть додані до вашого акаунта.</string>
     <string name="SyncContactsInfoOff">Увімкніть для постійної синхронізації контактів цього пристрою з вашим акаунтом.</string>
-    <string name="SyncContactsAdded">Контакти з цього пристрою додані до вашого акаунта.</string>
     <string name="ConfirmCorrectNumber">Це ваш номер телефону?</string>
     <string name="WrongNumberFormat">Неправильний формат</string>
     <string name="ShortNumberInfo">Вказаний номер є занадто коротким для **%1$s**:\n\n**%2$s**\n\nВведіть номер телефону повністю, разом із кодом країни.</string>
@@ -73,7 +69,6 @@
     <string name="RequestCallButton">Продиктувати код у виклику</string>
     <string name="RequestMissedCall">Отримати код у виклику</string>
     <string name="LoginAccessibilityCountryCode">Код країни</string>
-    <string name="SignInWithGoogle">Увійти через Google</string>
     <!--signup view-->
     <string name="YourName">Ваше імʼя</string>
     <string name="RegisterText2">Вкажіть своє імʼя та додайте фото для профілю.</string>
@@ -139,8 +134,6 @@
     <string name="YourEmailSkip">Пропустити</string>
     <string name="YourEmailSkipWarning">Попередження</string>
     <string name="YourEmailSkipWarningText">Ні, серйозно.\n\nЯкщо ви забудете пароль, ви втратите доступ до акаунта Telegram. Його буде неможливо відновити.</string>
-    <string name="YourEmailAlmostThere">Майже готово!</string>
-    <string name="YourEmailAlmostThereText">Щоб активувати двоетапну перевірку, введіть код з листа, який ми вам надіслали. Не забудьте перевірити теку зі спамом.</string>
     <string name="YourPasswordSuccess">Успіх!</string>
     <string name="YourPasswordChangedSuccessText">Пароль двоетапної перевірки змінено.</string>
     <string name="YourEmailSuccessText">Адреса е-пошти для скидання пароля двоетапної перевірки тепер активна.</string>
@@ -166,7 +159,6 @@
     <string name="PasswordHintTextLogin">Створіть підказку для свого пароля.</string>
     <string name="PasswordDoNotMatch">Паролі не збігаються</string>
     <string name="ReEnterPassword">Введіть пароль ще раз</string>
-    <string name="AbortPassword">Скасувати встановлення двоетапної перевірки</string>
     <string name="AbortPasswordMenu">Скасувати встановлення</string>
     <string name="AbortEmail">Перервати додавання е-пошти для відновлення</string>
     <string name="Abort">Перервати</string>
@@ -201,7 +193,6 @@
     <string name="LoginPasswordTextShort">У вас увімкнено двоетапну перевірку. Ваш акаунт захищений додатковим паролем.</string>
     <string name="ForgotPassword">Забули пароль?</string>
     <string name="PasswordRecovery">Відновлення пароля</string>
-    <string name="PasswordCode">Код</string>
     <string name="PasswordReset">Пароль деактивовано</string>
     <string name="ResendCode">Надіслати код ще раз</string>
     <string name="VerificationCode">Код підтвердження</string>

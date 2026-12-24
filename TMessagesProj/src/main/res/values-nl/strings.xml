@@ -22,12 +22,8 @@
     <string name="WrongCountry">Ongeldig landnummer</string>
     <string name="AccountAlreadyLoggedIn">Dit account heeft al een actieve sessie in deze app.</string>
     <string name="AccountSwitch">Wissel</string>
-    <string name="SyncContacts">Contacten synchroniseren</string>
-    <string name="SyncContactsOn">Contacten van dit apparaat worden aan dit account toegevoegd</string>
-    <string name="SyncContactsOff">Contacten van dit apparaat worden niet aan dit account toegevoegd.</string>
     <string name="SyncContactsInfoOn">Contacten op dit apparaat worden aan je account toegevoegd.</string>
     <string name="SyncContactsInfoOff">Schakel dit in om contacten op je apparaat continu met je account te synchroniseren.</string>
-    <string name="SyncContactsAdded">Contacten van dit apparaat zijn aan je account toegevoegd.</string>
     <string name="ConfirmCorrectNumber">Is dit het juiste nummer?</string>
     <string name="WrongNumberFormat">Verkeerd formaat</string>
     <string name="ShortNumberInfo">Het nummer dat je hebt verstrekt, is te kort voor **%1$s**:\n\n**%2$s**\n\nVoer alsjeblieft het juiste nummer in (inclusief de landcode).</string>
@@ -73,7 +69,6 @@
     <string name="RequestCallButton">Bel me om de code op te lezen</string>
     <string name="RequestMissedCall">Code via oproep ontvangen</string>
     <string name="LoginAccessibilityCountryCode">Landnummer</string>
-    <string name="SignInWithGoogle">Inloggen met Google</string>
     <!--signup view-->
     <string name="YourName">Je naam</string>
     <string name="RegisterText2">Voer je naam in en voeg een profielfoto toe.</string>
@@ -133,12 +128,7 @@
     <string name="SearchMusic">Zoek muziek</string>
     <!--notification-->
     <string name="NotificationMessageGiftCode">%1$s heeft je een cadeaucode voor %2$s Telegram Premium gestuurd</string>
-    <string name="NotificationMessageGiveaway">%1$s heeft je een winactie voor %2$s premium-abonnementen van %3$s maanden gestuurd</string>
     <string name="NotificationMessageChannelGiveaway">%1$s is een winactie voor %2$s premium-abonnementen van %3$s maanden gestart</string>
-    <string name="NotificationMessageChatGiveaway">%1$s heeft een winactie voor %3$s premium-abonnementen van %4$s maanden naar de groep %2$s gestuurd</string>
-    <string name="NotificationPinnedGiveaway">%1$s heeft een winactie vastgezet</string>
-    <string name="NotificationReactGiveaway">%1$s heeft met %2$s op je winactie gereageerd</string>
-    <string name="NotificationChatReactGiveaway">%1$s heeft met %3$s op je winactie in de groep %2$s gereageerd</string>
     <string name="MessageLifetimeChanged">%1$s heeft de zelfvernietigingstimer ingesteld op %2$s</string>
     <string name="MessageLifetimeChangedOutgoing">Je hebt de zelfvernietigingstimer ingesteld op %1$s</string>
     <string name="MessageLifetimeRemoved">%1$s heeft de zelfvernietigingstimer uitgeschakeld</string>
@@ -147,13 +137,9 @@
     <string name="NotificationMessageScheduled">&#128197; Jij: %1$s</string>
     <string name="NotificationMessageScheduledName">&#128197; Jij</string>
     <string name="NotificationMessageText">%1$s: %2$s</string>
-    <string name="NotificationMessageFew">%1$s heeft je %2$s gestuurd</string>
-    <string name="NotificationMessageAlbum">%1$s stuurde je een album</string>
-    <string name="NotificationMessageForwardFew">%1$s heeft %2$s naar je doorgestuurd</string>
     <string name="NotificationMessageNoText">%1$s heeft je een bericht gestuurd</string>
     <string name="NotificationMessagePhoto">%1$s heeft je een foto gestuurd</string>
     <string name="NotificationMessageVideo">%1$s heeft je een video gestuurd</string>
-    <string name="NotificationMessageInvoice">%1$s heeft je een factuur voor %2$s gestuurd</string>
     <string name="NotificationMessageSDPhoto">%1$s heeft je een zelfvernietigende foto gestuurd</string>
     <string name="NotificationMessageSDVideo">%1$s heeft je een zelfvernietigende video gestuurd</string>
     <string name="NotificationMessageContact2">%1$s deelde een contact %2$s met je</string>
@@ -162,7 +148,6 @@
     <string name="NotificationMessageMap">%1$s heeft je een locatie gestuurd</string>
     <string name="NotificationMessageLiveLocation">%1$s deelt een live-locatie met je</string>
     <string name="NotificationMessageGame">%1$s wil %2$s met je spelen</string>
-    <string name="NotificationMessageGameScored">%1$s behaalde %3$s punten met het spel %2$s</string>
     <string name="NotificationMessageDocument">%1$s heeft je een bestand gestuurd</string>
     <string name="NotificationMessageGif">%1$s heeft je een GIF gestuurd</string>
     <string name="NotificationMessageAudio">%1$s heeft je een spraakbericht gestuurd</string>
@@ -180,26 +165,15 @@
     <string name="NotificationMessageGroupMap">%1$s heeft een locatie gestuurd naar de groep %2$s</string>
     <string name="NotificationMessageGroupLiveLocation">%1$s deelt een live-locatie met groep %2$s</string>
     <string name="NotificationMessageGroupGame">%1$s wil %3$s met de groep %2$s spelen</string>
-    <string name="NotificationMessageGroupGameScored">%1$s behaalde %4$s punten met het spel %3$s in de groep %2$s</string>
     <string name="NotificationMessageGroupDocument">%1$s heeft een bestand gestuurd naar de groep %2$s</string>
     <string name="NotificationMessageGroupGif">%1$s heeft een GIF gestuurd naar de groep %2$s</string>
-    <string name="NotificationMessageGroupInvoice">%1$s heeft een factuur naar de groep %2$s voor %3$s gestuurd</string>
     <string name="NotificationMessageGroupAudio">%1$s stuurde een spraakbericht %2$s</string>
     <string name="NotificationMessageGroupRound">%1$s heeft een videobericht gestuurd naar de groep %2$s</string>
     <string name="NotificationMessageGroupMusic">%1$s heeft een muziekbestand gestuurd naar de groep %2$s</string>
     <string name="NotificationMessageGroupSticker">%1$s heeft een sticker gestuurd naar de groep %2$s</string>
     <string name="NotificationMessageGroupStickerEmoji">%1$s heeft een %3$s sticker gestuurd naar de groep %2$s</string>
-    <string name="NotificationMessageRecurringPay">Er is %2$s bij %1$s in rekening gebracht</string>
-    <string name="NotificationPaidMedia_one">%1$d &#11088;&#65039; media</string>
-    <string name="NotificationPaidMedia_other">%1$d &#11088;&#65039; media</string>
-    <string name="NotificationMessagePaidMedia_one">%2$s heeft je een betaald bericht gestuurd voor %1$d ster</string>
-    <string name="NotificationMessagePaidMedia_other">%2$s heeft je een betaald bericht gestuurd voor %1$d sterren</string>
-    <string name="NotificationChannelMessagePaidMedia_one">%2$s heeft een betaald bericht geplaatst voor %1$d ster</string>
-    <string name="NotificationChannelMessagePaidMedia_other">%2$s heeft een betaald bericht geplaatst voor %1$d sterren</string>
     <string name="NotificationPinnedPaidMedia_one">%2$s heeft een betaald bericht vastgezet voor %1$d ster</string>
     <string name="NotificationPinnedPaidMedia_other">%2$s heeft een betaald bericht vastgezet voor %1$d sterren</string>
-    <string name="NotificationChatMessagePaidMedia_one">%2$s heeft een betaald bericht in de groep %3$s geplaatst voor %1$d ster</string>
-    <string name="NotificationChatMessagePaidMedia_other">%2$s heeft een betaald bericht in de groep %3$s geplaatst voor %1$d sterren</string>
     <string name="NotificationInvitedToGroup">%1$s heeft je uitgenodigd voor de groep %2$s</string>
     <string name="NotificationEditedGroupName">%1$s heeft de groepsnaam van %2$s gewijzigd</string>
     <string name="NotificationEditedGroupPhoto">%1$s heeft de groepsfoto voor %2$s aangepast</string>
@@ -218,9 +192,6 @@
     <string name="NotificationUnrecognizedDevice">%1$s,\nEr is op %2$s vanaf een nieuw apparaat op je account ingelogd.\n\nApparaat: %3$s\nLocatie: %4$s\n\nAls dit niet door jou is gedaan, kun je gaan naar Instellingen &gt; Apparaten en deze sessie beëindigen.\n\nAls je gelooft dat iemand zonder jouw toestemming op je account is ingelogd, kun je tweestapsverificatie inschakelen via Instellingen &gt; Privacy en veiligheid.\n\nMet vriendelijke groet,\nHet Telegram-team</string>
     <string name="NotificationContactNewPhoto">%1$s heeft zijn/haar profielfoto gewijzigd</string>
     <string name="NotificationInvitedToGroupByLink">%1$s is nu lid van de groep %2$s via uitnodigingslink</string>
-    <string name="NotificationGroupFew">%1$s heeft %3$s naar de groep %2$s gestuurd</string>
-    <string name="NotificationGroupAlbum">%1$s heeft een album naar de groep %2$s gestuurd</string>
-    <string name="NotificationGroupForwardedFew">%1$s heeft %3$s naar de groep %2$s doorgestuurd</string>
     <string name="NotificationHiddenName">LoogriGram</string>
     <string name="NotificationHiddenChatName">LoogriGram</string>
     <string name="NotificationHiddenChatUserName">Gebruiker</string>
@@ -235,7 +206,6 @@
     <string name="NotificationActionPinnedQuiz2">%1$s heeft de quiz \"%3$s\" vastgezet in de groep %2$s</string>
     <string name="NotificationActionPinnedPhoto">%1$s heeft een foto vastgezet in de groep %2$s</string>
     <string name="NotificationActionPinnedGame">%1$s heeft een spel in de groep %2$s vastgezet</string>
-    <string name="NotificationActionPinnedGameScore">%1$s heeft een score vastgezet in de groep %2$s</string>
     <string name="NotificationActionPinnedVideo">%1$s heeft video vastgezet in de groep %2$s</string>
     <string name="NotificationActionPinnedFile">%1$s heeft bestand vastgezet in de groep %2$s</string>
     <string name="NotificationActionPinnedSticker">%1$s heeft sticker vastgezet in de groep %2$s</string>
@@ -247,17 +217,14 @@
     <string name="NotificationActionPinnedGeoLive">%1$s heeft live-locatie vastgezet in de groep %2$s</string>
     <string name="NotificationActionPinnedGif">%1$s heeft GIF vastgezet in de groep %2$s</string>
     <string name="NotificationActionPinnedMusic">%1$s heeft muziekbestand vastgezet in de groep %2$s</string>
-    <string name="NotificationActionPinnedInvoice">%1$s heeft een factuur in de groep %2$s vastgezet</string>
     <string name="NotificationActionPinnedTextChannel">%1$s heeft \"%2$s\" vastgezet</string>
     <string name="NotificationActionPinnedNoTextChannel">%1$s heeft een bericht vastgezet</string>
     <string name="NotificationActionPinnedPollChannel2">%1$s heeft een peiling vastgezet %2$s</string>
     <string name="NotificationActionPinnedQuizChannel2">%1$s heeft quiz \"%2$s\" vastgezet</string>
     <string name="NotificationActionPinnedPhotoChannel">%1$s heeft een foto vastgezet</string>
     <string name="NotificationActionPinnedGameChannel">%1$s heeft een spel vastgezet</string>
-    <string name="NotificationActionPinnedGameScoreChannel">%1$s heeft een score vastgezet</string>
     <string name="NotificationActionPinnedVideoChannel">%1$s heeft video vastgezet</string>
     <string name="NotificationActionPinnedFileChannel">%1$s heeft bestand vastgezet</string>
-    <string name="NotificationActionPinnedInvoiceChannel">%1$s heeft een factuur vastgezet</string>
     <string name="NotificationActionPinnedStickerChannel">%1$s heeft sticker vastgezet</string>
     <string name="NotificationActionPinnedStickerEmojiChannel">%1$s heeft een %2$s sticker vastgezet</string>
     <string name="NotificationActionPinnedVoiceChannel">%1$s heeft spraakbericht vastgezet</string>
@@ -273,10 +240,8 @@
     <string name="NotificationActionPinnedQuizUser">%1$s heeft de quiz %2$s vastgezet</string>
     <string name="NotificationActionPinnedPhotoUser">%1$s zette een foto vast</string>
     <string name="NotificationActionPinnedGameUser">%1$s zette een spel vast</string>
-    <string name="NotificationActionPinnedGameScoreUser">%1$s zette een spelscore vast</string>
     <string name="NotificationActionPinnedVideoUser">%1$s zette een video vast</string>
     <string name="NotificationActionPinnedFileUser">%1$s zette een bestand vast</string>
-    <string name="NotificationActionPinnedInvoiceUser">%1$s zette een factuur vast</string>
     <string name="NotificationActionPinnedStickerUser">%1$s zette een sticker vast</string>
     <string name="NotificationActionPinnedStickerEmojiUser">%1$s heeft sticker %2$s vastgezet</string>
     <string name="NotificationActionPinnedVoiceUser">%1$s zette een spraakbericht vast</string>
@@ -371,9 +336,6 @@
     <string name="BackgroundBlurred">Vervaagd</string>
     <string name="BackgroundMotion">Beweging</string>
     <string name="ChangeChatBackground">Chatachtergrond wijzigen</string>
-    <string name="ChangeUserNameColor">Naamkleur wijzigen</string>
-    <string name="ChangeChannelNameColor2">Uiterlijk</string>
-    <string name="ChangeGroupAppearance">Uiterlijk</string>
     <string name="ChatBackground">Chatachtergrond</string>
     <string name="ResetChatBackgrounds">Chatachtergronden resetten</string>
     <string name="ResetChatBackgroundsInfo">Alle geüploade achtergronden verwijderen en de voorgeïnstalleerde herstellen.</string>
@@ -419,7 +381,6 @@
     <string name="PinnedMessages">Vastgezette berichten</string>
     <string name="TranslateMessages">Berichten vertalen</string>
     <string name="ShowTranslateButton">Vertaalknop tonen</string>
-    <string name="ShowTranslateChatButton">Volledige chats vertalen</string>
     <string name="DoNotTranslate">Niet vertalen</string>
     <string name="Languages_one">%1$d taal</string>
     <string name="Languages_other">%1$d talen</string>
@@ -522,7 +483,6 @@
     <string name="SaveToGallerySettings">Opslaan in galerij</string>
     <string name="SoundMuted">Geluid gedempt</string>
     <string name="EditName">Naam wijzigen</string>
-    <string name="ProfileColorEdit">Profielkleur wijzigen</string>
     <string name="NotificationsCustomize">Aanpassen</string>
     <string name="NotificationsCustom">Aangepast</string>
     <string name="NotificationsImportance">Prioriteit</string>
@@ -604,7 +564,6 @@
     <string name="UseProxyUsername">Gebruiker</string>
     <string name="UseProxySocks5">SOCKS5 Proxy</string>
     <string name="UseProxyTelegram">MTProto Proxy</string>
-    <string name="UseProxyTelegramError">De door jou ingestelde proxy is niet correct geconfigureerd en zal daarom worden uitgeschakeld. Probeer een andere Proxy.</string>
     <string name="UseProxySponsor">Proxysponsor</string>
     <string name="UseProxySponsorInfo">Dit kanaal is zichtbaar omdat je een proxyserver gebruikt. Om dit kanaal uit je chatlijst te verwijderen, kun je de proxy uitschakelen via de instellingen van LoogriGram &gt; Data en opslag.</string>
     <string name="UseProxyInfo">SOCKS5 proxy-instellingen</string>
@@ -676,12 +635,6 @@
     <string name="QRCodePermissionNoCameraWithHint">**LoogriGram** heeft toegang tot je camera nodig, zodat je QR-codes kunt scannen. Tik op Instellingen &gt; Machtigingen en schakel **Camera** aan.</string>
     <string name="SetProfilePhoto">Profielfoto instellen</string>
     <string name="AppUpdate">Update uitvoeren</string>
-    <string name="AppUpdateVersionAndSize">Versie %1$s • %2$s</string>
-    <string name="AppUpdateDownloading">Aan het downloaden... %1$d%%</string>
-    <string name="AppUpdateNow">Update uitvoeren</string>
-    <string name="AppUpdateDownloadNow">Nu downloaden</string>
-    <string name="AppUpdateRemindMeLater">Herinner me later</string>
-    <string name="AppUpdateChangelogEmpty">**Wat is er nieuw?**\n\n• Probleemoplossingen en verbeteringen</string>
     <string name="Permanent">Primaire link</string>
     <string name="LinkHashExpired">Link is niet meer actief</string>
     <string name="CancelForwardPrivate">Wat wil je met %1$s uit je chat met **%2$s** doen?</string>
@@ -755,8 +708,6 @@
     <string name="YourEmailSkip">Overslaan</string>
     <string name="YourEmailSkipWarning">Waarschuwing</string>
     <string name="YourEmailSkipWarningText">Nee, werkelijk.\n\nAls je jouw wachtwoord vergeet, verlies je de toegang tot je Telegram-account. Er is geen manier om het te herstellen.</string>
-    <string name="YourEmailAlmostThere">Bijna klaar!</string>
-    <string name="YourEmailAlmostThereText">Controleer je e-mail (vergeet je spam niet) om de activering van tweestapsverificatie te voltooien.</string>
     <string name="YourPasswordSuccess">Gelukt!</string>
     <string name="YourPasswordChangedSuccessText">Je tweestapsverificatiewachtwoord is aangepast.</string>
     <string name="YourEmailSuccessText">Je herstel-e-mailadres voor tweestapsverificatie is nu actief.</string>
@@ -782,7 +733,6 @@
     <string name="PasswordHintTextLogin">Maak een hint aan voor je wachtwoord</string>
     <string name="PasswordDoNotMatch">Wachtwoorden komen niet overeen</string>
     <string name="ReEnterPassword">Wachtwoord opnieuw invoeren</string>
-    <string name="AbortPassword">Instellen van tweestapsverificatie annuleren</string>
     <string name="AbortPasswordMenu">Instellen annuleren</string>
     <string name="AbortEmail">Instellen van herstel-e-mailadres annuleren</string>
     <string name="Abort">Annuleren</string>
@@ -817,7 +767,6 @@
     <string name="LoginPasswordTextShort">Tweestapsverificatie is ingeschakeld. Je account is met een extra wachtwoord beveiligd.</string>
     <string name="ForgotPassword">Wachtwoord vergeten?</string>
     <string name="PasswordRecovery">Wachtwoordherstel</string>
-    <string name="PasswordCode">Code</string>
     <string name="PasswordReset">Wachtwoord uitgeschakeld</string>
     <string name="ResendCode">Code opnieuw versturen</string>
     <string name="VerificationCode">Verificatiecode</string>
@@ -869,7 +818,6 @@
     <string name="NoPlayerInstalled">Je hebt geen mediaspeler. Installeer een mediaspeler om door te gaan.</string>
     <string name="NoMailInstalled">Je kunt een e-mail met een beschrijving van het probleem sturen naar reports@stel.com</string>
     <string name="NoHandleAppInstalled">Je hebt geen apps die bestandstype \'%1$s\' kunnen verwerken, gelieve een compatibele app te installeren</string>
-    <string name="InviteUser">Deze gebruiker heeft nog geen Telegram. Wil je een uitnodiging sturen?</string>
     <string name="AreYouSure">Weet je het zeker?</string>
     <string name="AddToTheGroupAlertTitle">Bot toevoegen</string>
     <string name="AddToTheGroupAlertText">**%1$s** toevoegen aan de groep **%2$s**?</string>
@@ -1000,13 +948,8 @@
     <string name="PermissionDrawAboveOtherAppsGroupCall">Met overlay-modus  kun je Push-To-Talk gebruiken en zien wie er aan het praten is zelfs als je LoogriGram niet in de voorgrond hebt.</string>
     <string name="PermissionOpenSettings">Instellingen</string>
     <string name="PermissionXiaomiLockscreen">Sta LoogriGram toe om weer te kunnen geven op het vergrendelscherm om ervoor te zorgen dat oproepen goed werken.</string>
-    <string name="PermissionBackgroundLocation">Om je Live-locatie in deze chat te kunnen delen heeft Telegram constante toegang tot je locatie nodig, ook als deze op de achtergrond draait.\n\nWe gebruiken je locatie alleen voor de periode die jij instelt en je kunt het delen op ieder moment stoppen. We maken alleen gebruik van je locatiegegevens voor het delen ervan in deze chat.</string>
     <string name="PermissionDrawAboveOtherAppsTitle">Beeld-in-beeld</string>
     <string name="PermissionDrawAboveOtherAppsGroupCallTitle">Videochatoverlay</string>
-    <!--contacts shortcuts-->
-    <string name="ContactShortcutMessage">Bericht naar %1$s</string>
-    <string name="ContactShortcutVoiceCall">Spraakoproep naar %1$s</string>
-    <string name="ContactShortcutVideoCall">Video-oproep naar %1$s</string>
     <!--date formatters-->
     <string name="formatterBoostExpired">dd MMM yyyy</string>
     <string name="formatterGiveawayCard">dd MMM yyyy</string>
