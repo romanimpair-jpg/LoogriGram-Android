@@ -4427,7 +4427,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         });
 
         final boolean containsSendMessage = audioToSendMessageObject != null || messageEditText != null && !TextUtils.isEmpty(messageEditText.getText());
-        boolean putCameraTexture = false;
+        // LoogriGram: no putCameraTexture - it told the send preview's message effects about the camera texture, and those went.
         ArrayList<MessageObject> messages = new ArrayList<>();
         int id = 0;
 
@@ -4495,7 +4495,6 @@ public class ChatActivityEnterView extends FrameLayout implements
             messageObject.notime = true;
             messages.add(messageObject);
         } else if (parentFragment != null && parentFragment.instantCameraView != null && parentFragment.instantCameraView.getTextureView() != null) {
-            putCameraTexture = true;
             messageSendPreview.setCameraTexture(parentFragment.instantCameraView.getTextureView());
         }
 
@@ -7053,7 +7052,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             animated = false;
         }
         final CharSequence message = messageEditText == null ? "" : AndroidUtilities.getTrimmedString(messageEditText.getTextToUse());
-        boolean shownSendButton = false;
+        // LoogriGram: no shownSendButton - only story replies asked whether the send button showed.
         if (slowModeTimer > 0 && slowModeTimer != Integer.MAX_VALUE && !isSlowModeIgnored()) {
             if (slowModeButton.getVisibility() != VISIBLE) {
                 if (animated) {
@@ -7220,7 +7219,6 @@ public class ChatActivityEnterView extends FrameLayout implements
                 }
             }
         } else if (message.length() > 0 || forceShowSendButton || audioToSend != null || videoToSendMessageObject != null || slowModeTimer == Integer.MAX_VALUE && !isSlowModeIgnored() || animatorIsBlockedByStreaming.getValue()) {
-            shownSendButton = true;
             final String caption = messageEditText == null ? null : messageEditText.getCaption();
             boolean showBotButton = caption != null && (getSendButtonInternal().getVisibility() == VISIBLE || expandStickersButton != null && expandStickersButton.getVisibility() == VISIBLE);
             boolean showSendButton = caption == null && (cancelBotButton.getVisibility() == VISIBLE || expandStickersButton != null && expandStickersButton.getVisibility() == VISIBLE);

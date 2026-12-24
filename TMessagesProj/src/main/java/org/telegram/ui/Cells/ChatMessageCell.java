@@ -19074,10 +19074,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         // behind it and the detach that cancelled it are all gone.
 
         if ((topicButton != null && (drawTopic || transitionParams.animateDrawTopic)) && drawNameLayout && nameLayout != null && (currentPosition == null || currentPosition.minX == 0 && currentPosition.minY == 0) && !(currentMessageObject.deleted && !drawingToBitmap && currentMessagesGroup != null && currentMessagesGroup.messages.size() >= 1)) {
-            int color;
+            // LoogriGram: no color local - it tinted the emoji status beside the name, and emoji
+            // statuses are drawn for nobody.
             float nameX, nameY;
             if (currentMessageObject.shouldDrawWithoutBackground()) {
-                color = getThemedColor(Theme.key_chat_stickerNameText);
                 if (currentMessageObject.isOutOwner()) {
                     nameX = dp(28);
                 } else {
@@ -19091,41 +19091,6 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 } else {
                     nameX = backgroundDrawableLeft + transitionParams.deltaLeft + dp(!mediaBackground && drawPinnedBottom ? 11 : 17) + getExtraTextX();
                 }
-                if (currentMessageObject.isOutOwner() && ChatObject.isChannel(currentChat)) {
-                    if (currentBackgroundDrawable != null && currentBackgroundDrawable.hasGradient()) {
-                        color = getThemedColor(Theme.key_chat_messageTextOut);
-                    } else {
-                        color = getThemedColor(Theme.key_chat_outForwardedNameText);
-                    }
-                } else if (currentMessageObject.isOutOwner()) {
-                    color = getThemedColor(Theme.key_chat_outForwardedNameText);
-                } else if (
-                    currentMessageObject.overrideLinkColor >= 0 ||
-                    currentMessageObject.isFromUser() && currentUser != null ||
-                    currentMessageObject.isFromChannel() && currentChat != null
-                ) {
-                    int colorId;
-                    if (currentMessageObject.overrideLinkColor >= 0) {
-                        colorId = currentMessageObject.overrideLinkColor;
-                    } else if (currentMessageObject.isFromUser() && currentUser != null) {
-                        colorId = UserObject.getColorId(currentUser);
-                    } else {
-                        colorId = ChatObject.getColorId(currentChat);
-                    }
-                    if (colorId < 7) {
-                        color = getThemedColor(Theme.keys_avatar_nameInMessage[colorId]);
-                    } else {
-                        MessagesController.PeerColors peerColors = MessagesController.getInstance(currentAccount).peerColors;
-                        MessagesController.PeerColor peerColor = peerColors != null ? peerColors.getColor(colorId) : null;
-                        if (peerColor != null) {
-                            color = peerColor.getColor(0, resourcesProvider);
-                        } else {
-                            color = getThemedColor(Theme.key_chat_inForwardedNameText);
-                        }
-                    }
-                } else {
-                    color = getThemedColor(Theme.key_chat_inForwardedNameText);
-                }
                 nameY = dp(drawPinnedTop ? 9 : 10);
             }
             if (currentMessagesGroup != null && currentMessagesGroup.transitionParams.backgroundChangeBounds) {
@@ -19134,12 +19099,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             }
             nameX += animationOffsetX;
             nameY += transitionParams.deltaTop;
-            float nx;
-            if (transitionParams.animateSign) {
-                nx = transitionParams.animateNameX + (nameX - transitionParams.animateNameX) * transitionParams.animateChangeProgress;
-            } else {
-                nx = nameX;
-            }
+            // LoogriGram: no nx - the name's x placed the emoji status beside it, and emoji statuses
+            // are drawn for nobody.
             float ny = nameY;
             final float avatarAlpha;
             if (transitionParams.animateDrawAvatar) {
@@ -19147,7 +19108,6 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             } else {
                 avatarAlpha = drawNameAvatar ? 1.0f : 0.0f;
             }
-            nx += dp(32.33f) * avatarAlpha;
             final float avatarY = ny;
             if (adminLayout == null) {
                 ny += dp(5) * avatarAlpha;

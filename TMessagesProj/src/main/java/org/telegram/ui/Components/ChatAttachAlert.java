@@ -3408,7 +3408,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
                 setCaptionAbove(false, false);
             });
 
-            boolean hasMessageToEffect = false;
+            // LoogriGram: no hasMessageToEffect - it offered message effects in the send preview, and those went.
             MessageObject messageWithCaption = null;
 
             ArrayList<MessageObject> messageObjects = new ArrayList<>();
@@ -3543,7 +3543,6 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
                             messageObject.sendPreview = true;
                             messageObject.notime = true;
                             messageObject.isOutOwnerCached = true;
-                            hasMessageToEffect = true;
                             messageObjects.add(messageObject);
                             if (messageWithCaption == null && !TextUtils.isEmpty(msg.message)) {
                                 messageWithCaption = messageObject;
@@ -3580,13 +3579,11 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
                         messageObject.notime = true;
                         messageObject.isOutOwnerCached = true;
                         messageObjects.add(messageObject);
-                        hasMessageToEffect = true;
                         if (i == 0 && messageWithCaption == null && !TextUtils.isEmpty(msg.message)) {
                             messageWithCaption = messageObject;
                         }
                     }
                 } else if (currentAttachLayout == audioLayout) {
-                    hasMessageToEffect = true;
                     messageObjects.addAll(audioLayout.getSelected());
                     if (!messageObjects.isEmpty()) {
                         MessageObject firstMessageObject = messageObjects.get(0);

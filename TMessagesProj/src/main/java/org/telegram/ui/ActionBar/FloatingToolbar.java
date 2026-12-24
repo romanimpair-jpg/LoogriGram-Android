@@ -1402,17 +1402,16 @@ public final class FloatingToolbar {
         textView.setFocusable(false);
         textView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         textView.setFocusableInTouchMode(false);
-        int color;
+        // LoogriGram: no color local - it tinted a formatting item's Premium padlock, which went
+        // when story caption formatting stopped being a Premium feature.
         int selectorColor = getThemedColor(Theme.key_listSelector);
         if (currentStyle == STYLE_DIALOG) {
-            textView.setTextColor(color = getThemedColor(Theme.key_dialogTextBlack));
+            textView.setTextColor(getThemedColor(Theme.key_dialogTextBlack));
         } else if (currentStyle == STYLE_BLACK) {
-            textView.setTextColor(color = 0xfffafafa);
+            textView.setTextColor(0xfffafafa);
             selectorColor = 0x20ffffff;
         } else if (currentStyle == STYLE_THEME) {
-            textView.setTextColor(color = getThemedColor(Theme.key_windowBackgroundWhiteBlackText));
-        } else {
-            color = getThemedColor(Theme.key_windowBackgroundWhiteBlackText);
+            textView.setTextColor(getThemedColor(Theme.key_windowBackgroundWhiteBlackText));
         }
         if (first || last) {
             menuItemButton.setBackground(Theme.createRadSelectorDrawable(selectorColor, first ? 12 : 0, last ? 12 : 0, last ? 12 : 0, first ? 12 : 0));

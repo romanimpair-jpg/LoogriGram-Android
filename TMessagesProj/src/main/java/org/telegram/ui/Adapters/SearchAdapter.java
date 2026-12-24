@@ -320,7 +320,7 @@ public class SearchAdapter extends RecyclerListView.SelectionAdapter {
             case 0: {
                 TLObject object = (TLObject) getItem(position);
                 if (object != null) {
-                    long id = 0;
+                    // LoogriGram: no id local - it checked the user picker's selection, which went with contacts.
                     String un = null;
                     boolean self = false;
                     if (object instanceof TLRPC.User) {
@@ -336,11 +336,9 @@ public class SearchAdapter extends RecyclerListView.SelectionAdapter {
                                 }
                             }
                         }
-                        id = ((TLRPC.User) object).id;
                         self = ((TLRPC.User) object).self;
                     } else if (object instanceof TLRPC.Chat) {
                         un = ChatObject.getPublicUsername((TLRPC.Chat) object);
-                        id = ((TLRPC.Chat) object).id;
                     }
 
                     CharSequence username = null;

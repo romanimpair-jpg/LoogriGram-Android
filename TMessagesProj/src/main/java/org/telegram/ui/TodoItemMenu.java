@@ -59,8 +59,6 @@ import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.ActionBarMenuSubItem;
 import org.telegram.ui.ActionBar.ActionBarPopupWindow;
 import org.telegram.ui.ActionBar.Theme;
-import org.telegram.ui.Cells.BaseCell;
-import org.telegram.ui.Cells.ChatActionCell;
 import org.telegram.ui.Cells.ChatMessageCell;
 import org.telegram.ui.Components.AudioVisualizerDrawable;
 import org.telegram.ui.Components.Bulletin;
@@ -630,23 +628,8 @@ public class TodoItemMenu extends Dialog {
             reactionsLayout.setDelegate(new ReactionsContainerLayout.ReactionsContainerDelegate() {
                 @Override
                 public void onReactionClicked(View v, ReactionsLayoutInBubble.VisibleReaction visibleReaction, boolean longpress, boolean addToRecent) {
-                    float x = 0, y = 0;
-                    BaseCell cell = chatActivity.findMessageCell(message.getId(), true);
-                    if (cell instanceof ChatMessageCell) {
-                        final ChatMessageCell messageCell = (ChatMessageCell) cell;
-                        final ReactionsLayoutInBubble.ReactionButton btn = messageCell.reactionsLayoutInBubble.getReactionButton(visibleReaction);
-                        if (btn != null) {
-                            x = messageCell.reactionsLayoutInBubble.x + btn.x + btn.width / 2f;
-                            y = messageCell.reactionsLayoutInBubble.y + btn.y + btn.height / 2f;
-                        }
-                    } else if (cell instanceof ChatActionCell) {
-                        final ChatActionCell actionCell = (ChatActionCell) cell;
-                        final ReactionsLayoutInBubble.ReactionButton btn = actionCell.reactionsLayoutInBubble.getReactionButton(visibleReaction);
-                        if (btn != null) {
-                            x = actionCell.reactionsLayoutInBubble.x + btn.x + btn.width / 2f;
-                            y = actionCell.reactionsLayoutInBubble.y + btn.y + btn.height / 2f;
-                        }
-                    }
+                    // LoogriGram: the reaction button's centre is not looked up any more - only the
+                    // reaction burst started from it, and that went.
                     // LoogriGram: a star was treated as a long press, because that is
                     // what opened the pay-to-react sheet. Nothing offers a star now.
                     chatActivity.selectReaction(message, visibleReaction,false, longpress, addToRecent, false);

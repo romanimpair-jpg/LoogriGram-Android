@@ -5310,10 +5310,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
         final Object onlineTextViewTag = onlineTextView[1].getTag();
         int statusColor;
-        boolean online = false;
+        // LoogriGram: no online local - it coloured the decorated profile background's status, and that went.
         if (onlineTextViewTag instanceof Integer) {
             statusColor = getThemedColor((Integer) onlineTextViewTag);
-            online = (Integer) onlineTextViewTag == Theme.key_profile_status;
         } else {
             statusColor = getThemedColor(Theme.key_actionBarDefaultSubtitle);
         }
@@ -6097,7 +6096,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private boolean processOnClickOrPress(final int position, final View view, final float x, final float y) {
         if (position == usernameRow || position == setUsernameRow) {
             final String username;
-            final TLRPC.TL_username usernameObj;
+            // LoogriGram: no usernameObj - it told a Fragment collectible username apart, and those are plain now.
             if (userId != 0) {
                 final TLRPC.User user = getMessagesController().getUser(userId);
                 String username1 = UserObject.getPublicUsername(user);
@@ -6105,14 +6104,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     return false;
                 }
                 username = username1;
-                usernameObj = DialogObject.findUsername(username, user);
             } else if (chatId != 0) {
                 final TLRPC.Chat chat = getMessagesController().getChat(chatId);
                 if (chat == null || topicId == 0 && !ChatObject.isPublic(chat)) {
                     return false;
                 }
                 username = ChatObject.getPublicUsername(chat);
-                usernameObj = DialogObject.findUsername(username, chat);
             } else {
                 return false;
             }
