@@ -5187,9 +5187,7 @@ public class MessagesController extends BaseController implements NotificationCe
         });
     }
 
-    public TLRPC.TL_chatInviteExported getExportedInvite(long chatId) {
-        return exportedChats.get(chatId);
-    }
+    // LoogriGram: getExportedInvite() deleted - only GroupInviteActivity used it.
 
     public boolean putUser(TLRPC.User user, boolean fromCache) {
         return putUser(user, fromCache, false);
@@ -15637,38 +15635,7 @@ public class MessagesController extends BaseController implements NotificationCe
         });
     }
 
-    protected void deleteMessagesByPush(long dialogId, ArrayList<Integer> ids, long channelId) {
-        getMessagesStorage().getStorageQueue().postRunnable(() -> {
-            AndroidUtilities.runOnUIThread(() -> {
-                getNotificationCenter().postNotificationName(NotificationCenter.messagesDeleted, ids, channelId, false);
-                if (channelId == 0) {
-                    for (int b = 0, size2 = ids.size(); b < size2; b++) {
-                        Integer id = ids.get(b);
-                        MessageObject obj = dialogMessagesByIds.get(id);
-                        if (obj != null) {
-                            obj.deleted = true;
-                        }
-                    }
-                } else {
-                    ArrayList<MessageObject> objs = dialogMessage.get(-channelId);
-                    if (objs != null) {
-                        for (int i = 0; i < objs.size(); ++i) {
-                            MessageObject obj = objs.get(i);
-                            for (int b = 0, size2 = ids.size(); b < size2; b++) {
-                                if (obj.getId() == ids.get(b)) {
-                                    obj.deleted = true;
-                                    break;
-                                }
-                            }
-                        }
-                    }
-                }
-            });
-            getMessagesStorage().deletePushMessages(dialogId, ids);
-            ArrayList<Long> dialogIds = getMessagesStorage().markMessagesAsDeleted(dialogId, ids, false, true, 0, 0);
-            getMessagesStorage().updateDialogsWithDeletedMessages(dialogId, channelId, ids, dialogIds);
-        });
-    }
+    // LoogriGram: deleteMessagesByPush() deleted - only processRemoteMessage() used it.
 
     // LoogriGram: only for the local "added you" / "joined" service message.
     // The inviter is no longer stored - only the "X invited you" pill read it

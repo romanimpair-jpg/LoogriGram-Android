@@ -27,7 +27,6 @@ import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.SimpleTextView;
 import org.telegram.ui.ActionBar.TextViewWithLoading;
 import org.telegram.ui.ActionBar.Theme;
-import org.telegram.ui.Cells.SessionCell;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.Components.spoilers.SpoilersTextView;
 import org.telegram.ui.LaunchActivity;
@@ -43,20 +42,7 @@ public class TableView extends TableLayout {
     // platform icon with it. The gift sheet's rows (a wallet address, a user
     // with their emoji status, a date) went with that sheet.
     public static HashMap<String, CombinedDrawable> cachedPlatformDrawables;
-    public static CombinedDrawable getPlatformDrawable(String platform) {
-        return getPlatformDrawable(platform, 44);
-    }
-    public static CombinedDrawable getPlatformDrawable(String platform, int sz) {
-        if (sz != 44) return SessionCell.createDrawable(sz, platform);
-        if (cachedPlatformDrawables == null) {
-            cachedPlatformDrawables = new HashMap<>();
-        }
-        CombinedDrawable drawable = cachedPlatformDrawables.get(platform);
-        if (drawable == null) {
-            cachedPlatformDrawables.put(platform, drawable = SessionCell.createDrawable(44, platform));
-        }
-        return drawable;
-    }
+    // LoogriGram: getPlatformDrawable() deleted - only addRowUser() used it.
 
     private final Theme.ResourcesProvider resourcesProvider;
 
@@ -90,16 +76,8 @@ public class TableView extends TableLayout {
         return row;
     }
 
-    public TableRow addRowUnpadded(CharSequence title, View content) {
-        TableRow row = new TableRow(getContext());
-        TableRow.LayoutParams lp;
-        lp = new TableRow.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT);
-        row.addView(new TableRowTitle(this, title), lp);
-        lp = new TableRow.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
-        row.addView(new TableRowContent(this, content, true), lp);
-        addView(row);
-        return row;
-    }
+    // LoogriGram: addRowUnpadded() deleted - only addRowLink(), addRowMonospaced() and addRowUser()
+    // used it.
 
     // LoogriGram: addRowMonospaced() and addRowLink() deleted - unused since the Stars and TON
     // wallet went.

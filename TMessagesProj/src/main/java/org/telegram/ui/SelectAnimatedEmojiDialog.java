@@ -2526,28 +2526,7 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
             }
         }
 
-        public void unselectWithScale() {
-            if (selected) {
-                cancelBackAnimator();
-                pressedProgress = 1f;
-                backAnimator = ValueAnimator.ofFloat(pressedProgress, 0);
-                backAnimator.addUpdateListener(animation -> {
-                    pressedProgress = (float) animation.getAnimatedValue();
-                    emojiGridView.invalidate();
-                });
-                backAnimator.addListener(new AnimatorListenerAdapter() {
-                    @Override
-                    public void onAnimationEnd(Animator animation) {
-                        super.onAnimationEnd(animation);
-                        backAnimator = null;
-                    }
-                });
-                backAnimator.setInterpolator(new OvershootInterpolator(5.0f));
-                backAnimator.setDuration(350);
-                backAnimator.start();
-                setViewSelected(false, true);
-            }
-        }
+        // LoogriGram: unselectWithScale() deleted - only unselect() used it.
 
         public void setViewSelectedWithScale(boolean selected, boolean animated) {
             boolean wasSelected = this.selected;
@@ -4342,29 +4321,7 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
         }
     }
 
-    public void setMultiSelected(Long documentId, boolean animated) {
-        boolean isSelected;
-        if (!selectedDocumentIds.contains(documentId)) {
-            isSelected = true;
-            selectedDocumentIds.add(documentId);
-        } else {
-            isSelected = false;
-            selectedDocumentIds.remove(documentId);
-        }
-        if (emojiGridView != null) {
-            for (int i = 0; i < emojiGridView.getChildCount(); i++) {
-                if (emojiGridView.getChildAt(i) instanceof ImageViewEmoji) {
-                    ImageViewEmoji imageViewEmoji = (ImageViewEmoji) emojiGridView.getChildAt(i);
-                    if (imageViewEmoji.span != null && imageViewEmoji.span.getDocumentId() == documentId) {
-                        imageViewEmoji.setViewSelectedWithScale(isSelected, animated);
-                    } else if (imageViewEmoji.document != null && imageViewEmoji.document.id == documentId) {
-                        imageViewEmoji.setViewSelectedWithScale(isSelected, animated);
-                    }
-                }
-            }
-            emojiGridView.invalidate();
-        }
-    }
+    // LoogriGram: setMultiSelected() deleted - only addReactionToEditText() used it.
 
     // LoogriGram: unselect() deleted - unused since bot preview editing went.
     // LoogriGram: clearSelectedDocuments() deleted - unused since the channel's own reactions

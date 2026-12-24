@@ -162,13 +162,7 @@ public class SimpleTextView extends View implements Drawable.Callback {
         return layout;
     }
 
-    public float getLayoutX() {
-        return layoutX;
-    }
-
-    public float getLayoutY() {
-        return layoutY;
-    }
+    // LoogriGram: getLayoutX() and getLayoutY() deleted - only LinksSimpleTextView used them.
 
     @Override
     protected void onAttachedToWindow() {

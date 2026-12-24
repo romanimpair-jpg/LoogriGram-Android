@@ -514,9 +514,7 @@ public class Utilities {
         public void run(T arg);
     }
 
-    public static interface CallbackVoidReturn<ReturnType> {
-        public ReturnType run();
-    }
+    // LoogriGram: CallbackVoidReturn deleted - only getUiBlurBitmap and setUiBlurBitmap() used it.
 
     public static interface Callback0Return<ReturnType> {
         public ReturnType run();

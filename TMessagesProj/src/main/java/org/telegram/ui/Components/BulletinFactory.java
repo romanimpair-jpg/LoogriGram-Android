@@ -725,26 +725,12 @@ public final class BulletinFactory {
         return create(layout, Bulletin.DURATION_LONG);
     }
 
-    public Bulletin createEmojiLoadingBulletin(TLRPC.Document document, CharSequence text, CharSequence button, Runnable onButtonClick) {
-        final Bulletin.LoadingLottieLayout layout = new Bulletin.LoadingLottieLayout(getContext(), resourcesProvider);
-        if (MessageObject.isTextColorEmoji(document)) {
-            layout.imageView.setColorFilter(new PorterDuffColorFilter(Theme.getColor(Theme.key_undo_infoColor), PorterDuff.Mode.SRC_IN));
-        }
-        layout.setAnimation(document, 36, 36);
-        layout.textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
-        layout.textView.setSingleLine(false);
-        layout.textView.setMaxLines(3);
-        layout.textLoadingView.setText(text);
-        layout.textLoadingView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
-        layout.textLoadingView.setSingleLine(false);
-        layout.textLoadingView.setMaxLines(3);
-        layout.setButton(new Bulletin.UndoButton(getContext(), true, resourcesProvider).setText(button).setUndoAction(onButtonClick));
-        return create(layout, Bulletin.DURATION_LONG);
-    }
+    // LoogriGram: createEmojiLoadingBulletin() deleted - only createContainsEmojiBulletin() used
+    // it.
 
     public static final int CONTAINS_EMOJI_IN_MESSAGE = 0;
-    public static final int CONTAINS_EMOJI_IN_TOPIC = 1;
-    public static final int CONTAINS_EMOJI_IN_STORY = 2;
+    // LoogriGram: CONTAINS_EMOJI_IN_TOPIC and CONTAINS_EMOJI_IN_STORY deleted - only
+    // createContainsEmojiBulletin() used them.
 
     // LoogriGram: createContainsEmojiBulletin() deleted - unused since the story viewer went.
 

@@ -4,23 +4,13 @@ import org.telegram.tgnet.AbstractSerializedData;
 import org.telegram.tgnet.OutputSerializedData;
 import org.telegram.tgnet.TLObject;
 
-import java.util.TimeZone;
 
 // LoogriGram: this also looked up the forecast for the story editor's weather
 // sticker. Stories are not posted here; what is left is the state a weather
 // sticker carries in a video and on a story.
 public class Weather {
 
-    public static boolean isDefaultCelsius() {
-        final String timezone = TimeZone.getDefault().getID();
-        return !(
-            timezone.startsWith("US/") ||
-            "America/Nassau".equals(timezone) ||
-            "America/Belize".equals(timezone) ||
-            "America/Cayman".equals(timezone) ||
-            "Pacific/Palau".equals(timezone)
-        );
-    }
+    // LoogriGram: isDefaultCelsius() deleted - only getTemperature() used it.
 
     public static class State extends TLObject {
         public double lat, lng;

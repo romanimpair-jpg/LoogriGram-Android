@@ -397,7 +397,7 @@ public class BackupImageView extends View {
         }
     }
 
-    public Text blurText;
+    // LoogriGram: blurText deleted - only drawBlurredText() and setBlurredText() used it.
     // LoogriGram: blurTextClipPath and blurTextBgColorFilter deleted - only setBlurredText() and
     // drawBlurredText() used them.
 

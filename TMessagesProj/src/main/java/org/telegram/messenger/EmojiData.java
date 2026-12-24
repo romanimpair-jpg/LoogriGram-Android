@@ -521,17 +521,8 @@ public class EmojiData {
     public static final HashSet<String> emojiBigColoredMap = new HashSet<>(emojiBigColored.length);
     public static final HashMap<CharSequence, CharSequence> emojiAliasMap = new HashMap<>(aliasNew.length);
 
-    public static boolean isHeartEmoji(String emoji) {
-        return "🩷".equals(emoji) || "❤".equals(emoji) || "🧡".equals(emoji) || "💛".equals(emoji) || "💚".equals(emoji) || "🩵".equals(emoji) || "💙".equals(emoji) || "💜".equals(emoji) || "🖤".equals(emoji) || "🩶".equals(emoji) || "🤍".equals(emoji) || "🤎".equals(emoji);
-    }
-
-    public static boolean isPeachEmoji(String emoji) {
-        return "\uD83C\uDF51".equals(emoji);
-    }
-
-    public static boolean isCofinEmoji(String emoji) {
-        return "⚰".equals(emoji);
-    }
+    // LoogriGram: isHeartEmoji(), isPeachEmoji() and isCofinEmoji() deleted - only
+    // hasEmojiSupportVibration() used them.
 
     // LoogriGram: hasEmojiSupportVibration() deleted - unused since message effects and the emoji
     // animations went.

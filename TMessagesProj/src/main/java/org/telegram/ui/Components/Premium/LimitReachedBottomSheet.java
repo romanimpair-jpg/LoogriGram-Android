@@ -66,8 +66,7 @@ public class LimitReachedBottomSheet extends BottomSheetWithRecyclerListView {
     public static final int TYPE_ACCOUNTS = 7;
 
     public static final int TYPE_CAPTION = 8;
-    public static final int TYPE_GIFS = 9;
-    public static final int TYPE_STICKERS = 10;
+    // LoogriGram: TYPE_GIFS and TYPE_STICKERS deleted - only limitTypeToServerString() used them.
 
     public static final int TYPE_ADD_MEMBERS_RESTRICTED = 11;
     public static final int TYPE_CALL_RESTRICTED = 34;

@@ -7833,32 +7833,7 @@ public class MessagesStorage extends BaseController {
         });
     }
 
-    public boolean checkMessageByRandomId(long random_id) {
-        boolean[] result = new boolean[1];
-        CountDownLatch countDownLatch = new CountDownLatch(1);
-        storageQueue.postRunnable(() -> {
-            SQLiteCursor cursor = null;
-            try {
-                cursor = database.queryFinalized(String.format(Locale.US, "SELECT random_id FROM randoms_v2 WHERE random_id = %d", random_id));
-                if (cursor.next()) {
-                    result[0] = true;
-                }
-            } catch (Exception e) {
-                checkSQLException(e);
-            } finally {
-                if (cursor != null) {
-                    cursor.dispose();
-                }
-            }
-            countDownLatch.countDown();
-        });
-        try {
-            countDownLatch.await();
-        } catch (Exception e) {
-            checkSQLException(e);
-        }
-        return result[0];
-    }
+    // LoogriGram: checkMessageByRandomId() deleted - only processRemoteMessage() used it.
 
     public boolean checkMessageId(long dialogId, int mid) {
         boolean[] result = new boolean[1];

@@ -407,22 +407,6 @@ public class VoIPGroupNotification {
             VoIPFragment.getInstance().finish();
         }
     }
-    public static void hideByCallId(Context context, int currentAccount, long call_id) {
-        if (currentState == null || currentState.currentAccount != currentAccount || currentState.call_id != call_id) {
-            return;
-        }
-        if (missRunnable != null) {
-            AndroidUtilities.cancelRunOnUIThread(missRunnable);
-        }
-        currentState = null;
-        currentCallId = 0;
-        final NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-        nm.cancel(VoIPService.ID_INCOMING_CALL_PRENOTIFICATION);
-        VoIPPreNotificationService.stopRinging();
-
-        if (VoIPFragment.getInstance() != null) {
-            VoIPFragment.getInstance().finish();
-        }
-    }
+    // LoogriGram: hideByCallId() deleted - only processRemoteMessage() used it.
 
 }

@@ -1,11 +1,8 @@
 package org.telegram.ui.Components.Reactions;
 
 
-import android.graphics.Paint;
 import android.os.Bundle;
-import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
-import android.text.Spanned;
 import android.text.TextUtils;
 
 import org.telegram.messenger.ChatObject;
@@ -71,22 +68,8 @@ public class ReactionsUtils {
         return "";
     }
 
-    public static SpannableString createSpannableText(AnimatedEmojiSpan span, String key) {
-        SpannableString spannable = new SpannableString(key);
-        spannable.setSpan(span, 0, spannable.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        return spannable;
-    }
-
-    public static AnimatedEmojiSpan createAnimatedEmojiSpan(TLRPC.Document document, Long documentId, Paint.FontMetricsInt fontMetricsInt) {
-        AnimatedEmojiSpan span;
-        if (document != null) {
-            span = new AnimatedEmojiSpan(document, 1.0f, fontMetricsInt);
-        } else {
-            span = new AnimatedEmojiSpan(documentId, 1.0f, fontMetricsInt);
-        }
-        span.cacheType = AnimatedEmojiDrawable.getCacheTypeForEnterView();
-        return span;
-    }
+    // LoogriGram: createSpannableText() and createAnimatedEmojiSpan() deleted - only
+    // addReactionToEditText() used them.
 
     // LoogriGram: addReactionToEditText() deleted - unused since the channel's own reactions editor
     // went.

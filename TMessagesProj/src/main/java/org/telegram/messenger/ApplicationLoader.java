@@ -33,7 +33,6 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 
 
-import org.json.JSONObject;
 import org.telegram.messenger.voip.VideoCapturerDevice;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
@@ -643,9 +642,7 @@ public class ApplicationLoader extends Application {
 
     // LoogriGram: logDualCamera() deleted - unused since the story camera and editor went.
 
-    protected void logDualCameraInternal(boolean success, boolean vendor) {
-
-    }
+    // LoogriGram: logDualCameraInternal() deleted - only logDualCamera() used it.
 
     // LoogriGram: checkApkInstallPermissions and openApkInstall, the hooks that
     // installed an update Telegram's servers sent as a document, went with
@@ -683,9 +680,7 @@ public class ApplicationLoader extends Application {
         return false;
     }
 
-    public boolean consumePush(int account, JSONObject json) {
-        return false;
-    }
+    // LoogriGram: consumePush() deleted - only processRemoteMessage() used it.
 
     public void onResume() {
 

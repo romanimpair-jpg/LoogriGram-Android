@@ -1,13 +1,10 @@
 package org.telegram.messenger.utils.tlutils;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.core.math.MathUtils;
 
 import org.telegram.tgnet.tl.TL_stars;
 
-import java.math.BigDecimal;
-import java.math.MathContext;
 
 public class AmountUtils {
     public enum Currency { STARS, TON }
@@ -33,13 +30,7 @@ public class AmountUtils {
             return (double) nanos / getDecimals(currency);
         }
 
-        // todo rename: asPlainString
-        public String asDecimalString() {
-            return new BigDecimal(asNano())
-                .divide(BigDecimal.valueOf(getDecimals(currency)), MathContext.UNLIMITED)
-                .stripTrailingZeros()
-                .toPlainString();
-        }
+        // LoogriGram: asDecimalString() deleted - only formatAsDecimalSpaced() used it.
 
         // LoogriGram: asFormatString() deleted - unused since held money messages stopped building
         // text.
@@ -110,37 +101,7 @@ public class AmountUtils {
             return new Amount(currency, nanos);
         }
 
-        public static Amount fromDecimal(long decimal, Currency currency) {
-            if (currency == null) {
-                return null;
-            }
-
-            return new Amount(currency, decimal * getDecimals(currency));
-        }
-
-        public static Amount fromDecimal(double decimal, Currency currency) {
-            if (currency == null) {
-                return null;
-            }
-
-            return new Amount(currency, (long) (decimal * getDecimals(currency)));
-        }
-
-        @Nullable
-        public static Amount fromDecimal(String string, Currency currency) {
-            try {
-                final BigDecimal nanosBig = new BigDecimal(string)
-                        .multiply(BigDecimal.valueOf(getDecimals(currency)));
-                if (nanosBig.compareTo(BigDecimal.valueOf(Long.MAX_VALUE)) > 0) {
-                    return null;
-                }
-
-                final long nanos = nanosBig.longValue();
-                return fromNano(nanos, currency);
-            } catch (NumberFormatException e) {
-                return null;
-            }
-        }
+        // LoogriGram: fromDecimal() deleted - only AmountLimits used it.
 
         public static Amount of(TL_stars.StarsAmount amount) {
             if (amount instanceof TL_stars.TL_starsAmount) {
@@ -181,15 +142,7 @@ public class AmountUtils {
 
 
 
-    private static class AmountLimit {
-        private final Amount min;
-        private final Amount max;
-
-        public AmountLimit(Amount min, Amount max) {
-            this.min = min;
-            this.max = max;
-        }
-    }
+    // LoogriGram: AmountLimit deleted - only AmountLimits used it.
 
     // LoogriGram: AmountLimits deleted - unused since gift offers went.
 }

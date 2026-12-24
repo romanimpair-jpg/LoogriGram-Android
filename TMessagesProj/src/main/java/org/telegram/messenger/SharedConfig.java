@@ -762,21 +762,8 @@ public class SharedConfig {
 
     // LoogriGram: setNewAppVersionAvailable() deleted - unused since Telegram's updater went.
 
-    // returns a >= b
-    public static boolean versionBiggerOrEqual(String a, String b) {
-        String[] partsA = a.split("\\.");
-        String[] partsB = b.split("\\.");
-        for (int i = 0; i < Math.min(partsA.length, partsB.length); ++i) {
-            int numA = Integer.parseInt(partsA[i]);
-            int numB = Integer.parseInt(partsB[i]);
-            if (numA < numB) {
-                return false;
-            } else if (numA > numB) {
-                return true;
-            }
-        }
-        return true;
-    }
+    // LoogriGram: versionBiggerOrEqual() deleted - only higherThan() and
+    // setNewAppVersionAvailable() used it.
 
     public static boolean checkPasscode(String passcode) {
         if (passcodeSalt.length == 0) {

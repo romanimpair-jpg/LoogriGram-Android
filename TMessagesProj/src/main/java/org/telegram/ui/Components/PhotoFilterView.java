@@ -1190,20 +1190,7 @@ public class PhotoFilterView extends FrameLayout implements FilterShaders.Filter
         return Theme.getColor(key, resourcesProvider);
     }
 
-    public void setEnhanceValue(float value) {
-        enhanceValue = value * 100f;
-        updateFiltersEmpty();
-        for (int i = 0; i < recyclerListView.getChildCount(); ++i) {
-            View child = recyclerListView.getChildAt(i);
-            if (child instanceof PhotoEditToolCell && recyclerListView.getChildAdapterPosition(child) == enhanceTool) {
-                ((PhotoEditToolCell) child).setIconAndTextAndValue(LocaleController.getString(R.string.Enhance), enhanceValue, 0, 100);
-                break;
-            }
-        }
-        if (eglThread != null) {
-            eglThread.requestRender(true);
-        }
-    }
+    // LoogriGram: setEnhanceValue() deleted - only EnhanceView used it.
 
     public class ToolsAdapter extends RecyclerListView.SelectionAdapter {
 

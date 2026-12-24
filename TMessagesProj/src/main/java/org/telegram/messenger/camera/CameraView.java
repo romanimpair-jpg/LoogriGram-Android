@@ -260,7 +260,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
     private long toggleDualUntil;
     // LoogriGram: closingDualCamera deleted - only enableDualInternal() used it.
     private boolean initFirstCameraAfterSecond;
-    public boolean toggledDualAsSave;
+    // LoogriGram: toggledDualAsSave deleted - only enableDualInternal() and toggleDual() used it.
 
     public boolean isDual() {
         return dual;

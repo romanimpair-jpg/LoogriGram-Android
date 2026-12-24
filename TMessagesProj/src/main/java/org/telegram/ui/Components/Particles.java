@@ -8,7 +8,6 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
-import android.graphics.PointF;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.Rect;
@@ -17,7 +16,6 @@ import android.graphics.RectF;
 import androidx.annotation.Nullable;
 import androidx.core.graphics.ColorUtils;
 
-import com.google.zxing.common.detector.MathUtils;
 
 import org.telegram.messenger.LiteMode;
 import org.telegram.messenger.Utilities;
@@ -169,37 +167,7 @@ public class Particles {
 
     // LoogriGram: generateGrid() deleted - unused since the gift sheet and gift data went.
 
-    static boolean isValidPoint(PointF[][] grid, int width, int height, float cellsize,
-                                int gwidth, int gheight,
-                                PointF p, float radius) {
-        /* Make sure the point is on the screen */
-        final int gp = dp(15) / 2;
-        if ((p.x < gp) || (p.x >= (width - gp)) || (p.y < gp) || (p.y >= (height - gp)))
-            return false;
-
-        /* Check neighboring eight cells */
-        int xindex = (int)Math.floor(p.x / cellsize);
-        int yindex = (int)Math.floor(p.y / cellsize);
-        int i0 = Math.max(xindex - 1, 0);
-        int i1 = Math.min(xindex + 1, gwidth - 1);
-        int j0 = Math.max(yindex - 1, 0);
-        int j1 = Math.min(yindex + 1, gheight - 1);
-
-        for (int i = i0; i <= i1; i++)
-            for (int j = j0; j <= j1; j++)
-                if (grid[i][j] != null)
-                    if (MathUtils.distance(grid[i][j].x, grid[i][j].y, p.x, p.y) < radius)
-                        return false;
-
-        /* If we get here, return true */
-        return true;
-    }
-
-    static void insertPoint(PointF[][] grid, float cellsize, PointF point) {
-        int xindex = (int)Math.floor(point.x / cellsize);
-        int yindex = (int)Math.floor(point.y / cellsize);
-        grid[xindex][yindex] = point;
-    }
+    // LoogriGram: isValidPoint() and insertPoint() deleted - only poissonDiskSampling() used them.
 
 
     // LoogriGram: poissonDiskSampling() deleted - only generateGrid() used it.
