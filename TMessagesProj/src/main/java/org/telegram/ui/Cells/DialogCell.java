@@ -3391,7 +3391,7 @@ public class DialogCell extends BaseCell implements Theme.Colorable {
                         avatarDrawable.setAvatarType(AvatarDrawable.AVATAR_TYPE_SAVED);
                         avatarImage.setImage(null, null, avatarDrawable, null, user, 0);
                     } else {
-                        avatarImage.setForUserOrChat(user, avatarDrawable, null, true, VectorAvatarThumbDrawable.TYPE_SMALL, false);
+                        avatarImage.setForUserOrChat(user, avatarDrawable, null, VectorAvatarThumbDrawable.TYPE_SMALL, false);
                     }
                 } else if (chat != null) {
                     TLRPC.Chat chat = this.chat;

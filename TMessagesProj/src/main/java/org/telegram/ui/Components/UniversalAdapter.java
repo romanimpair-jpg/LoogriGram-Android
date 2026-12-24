@@ -1021,7 +1021,7 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
 
     @Override
     public void onViewAttachedToWindow(@NonNull RecyclerView.ViewHolder holder) {
-        updateReorder(holder, allowReorder);
+        updateReorder(holder);
         updateColors(holder);
     }
 
@@ -1035,7 +1035,9 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
         }
     }
 
-    public void updateReorder(RecyclerView.ViewHolder holder, boolean allowReorder) {
+    // LoogriGram: no allowReorder parameter - it let a Business quick reply be dragged, and quick
+    // replies went.
+    public void updateReorder(RecyclerView.ViewHolder holder) {
         if (holder == null) return;
         final int viewType = holder.getItemViewType();
         if (viewType >= UItem.factoryViewTypeStartsWith) {

@@ -49,7 +49,6 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.Emoji;
 import org.telegram.messenger.FileLog;
-import org.telegram.messenger.LanguageDetector;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.R;
@@ -65,7 +64,6 @@ import org.telegram.ui.Components.AnimatedEmojiSpan;
 import org.telegram.ui.Components.CornerPath;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.RecyclerListView;
-import org.telegram.ui.RestrictedLanguagesSelectActivity;
 
 import java.util.ArrayList;
 
@@ -1565,38 +1563,19 @@ public abstract class TextSelectionHelper<Cell extends TextSelectionHelper.Selec
                 if (pasteItem != null) {
                     pasteItem.setVisible(canPaste() && clipboardHasContent());
                 }
-                if (onTranslateListener != null && LanguageDetector.hasSupport() && getSelectedText() != null) {
-                    LanguageDetector.detectLanguage(getSelectedText().toString(), lng -> {
-                        translateFromLanguage = lng;
-                        updateTranslateButton(menu);
-                    }, err -> {
-                        FileLog.e("mlkit: failed to detect language in selection");
-                        FileLog.e(err);
-                        translateFromLanguage = null;
-                        updateTranslateButton(menu);
-                    });
-                } else {
-                    translateFromLanguage = null;
-                    updateTranslateButton(menu);
-                }
+                updateTranslateButton(menu);
                 return true;
             }
 
-            private String translateFromLanguage = null;
+            // LoogriGram: no language detection of the selection - ML Kit's detector went, so
+            // translateFromLanguage was always null and the Translate item showed whenever there
+            // is a listener, which is all this checks now.
             private void updateTranslateButton(Menu menu) {
-                String translateToLanguage = LocaleController.getInstance().getCurrentLocale().getLanguage();
                 MenuItem translateItem = menu.findItem(TRANSLATE);
                 if (translateItem == null) {
                     return;
                 }
-                translateItem.setVisible(
-                    onTranslateListener != null && (
-                        (
-                            translateFromLanguage != null &&
-                            !RestrictedLanguagesSelectActivity.getRestrictedLanguages().contains(translateFromLanguage)
-                        ) || !LanguageDetector.hasSupport()
-                    )
-                );
+                translateItem.setVisible(onTranslateListener != null);
             }
 
             @Override
@@ -1626,7 +1605,8 @@ public abstract class TextSelectionHelper<Cell extends TextSelectionHelper.Selec
                 } else if (itemId == TRANSLATE) {
                     if (onTranslateListener != null) {
                         String translateToLanguage = LocaleController.getInstance().getCurrentLocale().getLanguage();
-                        onTranslateListener.run(getSelectedText(), translateFromLanguage, translateToLanguage, () -> showActions());
+                        // LoogriGram: the source language is unknown (null) - see updateTranslateButton.
+                        onTranslateListener.run(getSelectedText(), null, translateToLanguage, () -> showActions());
                     }
                     hideActions();
                     return true;

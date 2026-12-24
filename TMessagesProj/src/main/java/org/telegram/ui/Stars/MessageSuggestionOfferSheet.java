@@ -51,10 +51,11 @@ public class MessageSuggestionOfferSheet extends BottomSheet {
     public static final int MODE_INPUT = 0;
     public static final int MODE_EDIT = 1;
 
+    // LoogriGram: no dialogId parameter - it set the price options and the Stars top-up, and priced
+    // suggested posts went.
     public MessageSuggestionOfferSheet(
         Context context,
         int currentAccount,
-        long dialogId,
         MessageSuggestionParams startParams,
         ChatActivity chatActivity,
         Theme.ResourcesProvider resourcesProvider,
@@ -127,7 +128,7 @@ public class MessageSuggestionOfferSheet extends BottomSheet {
             ScaleStateListAnimator.apply(publishingTimeOutline, .02f, 1.2f);
             publishingTimeOutline.setOnClickListener(v -> AlertsCreator.createSuggestedMessageDatePickerDialog(context, selectedTime, (notify, scheduleDate, scheduleRepeatPeriod) -> {
                 if (notify) {
-                    setSelectedTime(scheduleDate, true);
+                    setSelectedTime(scheduleDate);
                 }
             }, resourcesProvider, AlertsCreator.SUGGEST_DATE_PICKER_MODE_EDIT).show());
             bodyLayout.addView(publishingTimeOutline, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 58, 18, 24, 18, 0));
@@ -177,12 +178,14 @@ public class MessageSuggestionOfferSheet extends BottomSheet {
         footerLayout.addView(buttonView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48, 18, 0, 18, 8));
 
         checkButtonOfferText(false);
-        setSelectedTime(startParams.time, false);
+        setSelectedTime(startParams.time);
         setCustomView(layout);
 
     }
 
-    private void setSelectedTime(long selectedTime, boolean animated) {
+    // LoogriGram: no animated parameter - it animated the offer button's price-dependent state, and
+    // the price went.
+    private void setSelectedTime(long selectedTime) {
         if (this.selectedTime != selectedTime) {
             this.selectedTime = selectedTime;
             this.publishingTimeField.setText(formatDateTime(selectedTime));

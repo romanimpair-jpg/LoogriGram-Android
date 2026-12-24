@@ -821,7 +821,7 @@ public class StickerMakerView extends FrameLayout implements NotificationCenter.
         if (Build.VERSION.SDK_INT < 24) return;
         sourceBitmap = source;
         this.orientation = orientation;
-        segment(source, orientation, subjects -> {
+        segment(subjects -> {
             final ArrayList<SegmentedObject> finalObjects = new ArrayList<>();
 
             Utilities.themeQueue.postRunnable(() -> {
@@ -896,7 +896,7 @@ public class StickerMakerView extends FrameLayout implements NotificationCenter.
                 });
 
             });
-        }, whenEmpty);
+        });
     }
 
     private static class SubjectMock {
@@ -913,8 +913,10 @@ public class StickerMakerView extends FrameLayout implements NotificationCenter.
         }
     }
 
-    private void segment(Bitmap bitmap, int orientation, Utilities.Callback<List<SubjectMock>> whenDone, Utilities.Callback<SegmentedObject> whenEmpty) {
-        // LoogriGram: no subject segmentation and no image labelling.
+    private void segment(Utilities.Callback<List<SubjectMock>> whenDone) {
+        // LoogriGram: no subject segmentation and no image labelling - and so no bitmap,
+        // orientation or empty-image callback to take; segmentImage's own callback handles the
+        // empty result.
         //
         // The cutout came from ML Kit's subject segmenter and the suggested
         // emoji from its image labeller, both delivered as on-demand modules

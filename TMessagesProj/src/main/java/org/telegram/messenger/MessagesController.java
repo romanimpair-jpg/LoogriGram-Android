@@ -9519,11 +9519,9 @@ public class MessagesController extends BaseController implements NotificationCe
         }
     }
 
+    // LoogriGram: sendTyping's emojicon parameter is gone, and the overload that only passed null
+    // for it - the emoji interactions that sent one went with the big animations.
     public boolean sendTyping(long dialogId, long threadMsgId, int action, int classGuid) {
-        return sendTyping(dialogId, threadMsgId, action, null, classGuid);
-    }
-
-    public boolean sendTyping(long dialogId, long threadMsgId, int action, String emojicon, int classGuid) {
         // LoogriGram: ghost mode sends no typing or activity - which covers
         // recording voice, uploading and the rest, since every action funnels
         // through here, secret chats included. false is already a routine

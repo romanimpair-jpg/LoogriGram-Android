@@ -332,6 +332,6 @@ public class DoubleLinearChartView extends BaseChartView<DoubleLinearChartData, 
             int rightIndex = chartData.linesK[0] == 1 ? 1 : 0;
             k = chartData.linesK[rightIndex];
         }
-        return new ChartHorizontalLinesData(newMaxHeight, newMinHeight, useMinHeight, k, signaturePaint, signaturePaint2);
+        return new ChartHorizontalLinesData(newMaxHeight, newMinHeight, useMinHeight, k);
     }
 }

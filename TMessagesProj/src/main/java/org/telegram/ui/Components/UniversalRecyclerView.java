@@ -236,7 +236,7 @@ public class UniversalRecyclerView extends RecyclerListView {
         if (reorderingAllowed == allow) return;
         adapter.updateReorder(reorderingAllowed = allow);
         AndroidUtilities.forEachViews(this, view -> {
-            adapter.updateReorder(getChildViewHolder(view), reorderingAllowed);
+            adapter.updateReorder(getChildViewHolder(view));
         });
     }
 

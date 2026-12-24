@@ -631,7 +631,7 @@ public class AvatarConstructorFragment extends BaseFragment {
         if (previewView == null) {
             return;
         }
-        previewView.setGradient(gradient, false);
+        previewView.setGradient(gradient);
         if (previewCell.getAnimatedEmoji() != null) {
             long docId = previewCell.getAnimatedEmoji().getDocumentId();
             previewView.documentId = docId;
@@ -651,7 +651,7 @@ public class AvatarConstructorFragment extends BaseFragment {
         gradient.color3 = AvatarConstructorFragment.defaultColors[0][2];
         gradient.color4 = AvatarConstructorFragment.defaultColors[0][3];
 
-        previewView.setGradient(gradient, false);
+        previewView.setGradient(gradient);
         previewView.documentId = docId;
         previewView.backupImageView.setAnimatedEmojiDrawable(new AnimatedEmojiDrawable(AnimatedEmojiDrawable.CACHE_TYPE_AVATAR_CONSTRUCTOR_PREVIEW, currentAccount, docId));
         backgroundSelectView.selectGradient(gradient);
@@ -664,7 +664,7 @@ public class AvatarConstructorFragment extends BaseFragment {
         gradient.color2 = emojiMarkup.background_colors.size() > 1 ? ColorUtils.setAlphaComponent(emojiMarkup.background_colors.get(1), 255) : 0;
         gradient.color3 = emojiMarkup.background_colors.size() > 2 ? ColorUtils.setAlphaComponent(emojiMarkup.background_colors.get(2), 255) : 0;
         gradient.color4 = emojiMarkup.background_colors.size() > 3 ? ColorUtils.setAlphaComponent(emojiMarkup.background_colors.get(3), 255) : 0;
-        previewView.setGradient(gradient, false);
+        previewView.setGradient(gradient);
 
 
         if (emojiMarkup instanceof TLRPC.TL_videoSizeEmojiMarkup) {
@@ -825,7 +825,9 @@ public class AvatarConstructorFragment extends BaseFragment {
             }
         }
 
-        public void setGradient(BackgroundGradient backgroundGradient, boolean isCustom) {
+        // LoogriGram: no isCustom parameter - it marked a custom gradient for the padlock, and the
+        // avatar maker's padlocks went.
+        public void setGradient(BackgroundGradient backgroundGradient) {
             if (this.backgroundGradient != null) {
                 outGradientTools.setColors(this.backgroundGradient.color1, this.backgroundGradient.color2, this.backgroundGradient.color3, this.backgroundGradient.color4);
                 changeBackgroundProgress = 0f;
@@ -906,7 +908,7 @@ public class AvatarConstructorFragment extends BaseFragment {
             setOnItemClickListener((view, position) -> {
                 if (view instanceof GradientSelectorView) {
                     selectedItemId = ((GradientSelectorView) view).backgroundGradient.stableId;
-                    previewView.setGradient(((GradientSelectorView) view).backgroundGradient, false);
+                    previewView.setGradient(((GradientSelectorView) view).backgroundGradient);
                     if (adapter != null) {
                         adapter.notifyDataSetChanged();
                     }

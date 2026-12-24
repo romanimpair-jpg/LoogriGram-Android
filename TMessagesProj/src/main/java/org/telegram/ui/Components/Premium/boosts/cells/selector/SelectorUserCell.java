@@ -197,7 +197,7 @@ public class SelectorUserCell extends BaseCell {
         if (checkBox != null) {
             checkBox.setAlpha(1f);
         }
-        titleTextView.setRightDrawable(statusBadgeComponent.updateDrawable(user, Theme.getColor(Theme.key_chats_verifiedBackground), false));
+        titleTextView.setRightDrawable(statusBadgeComponent.updateDrawable(user, false));
     }
 
     public void setCustomUser(Drawable icon, CharSequence title, CharSequence subtitle) {

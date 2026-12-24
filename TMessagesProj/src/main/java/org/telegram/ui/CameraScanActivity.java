@@ -1048,7 +1048,7 @@ public class CameraScanActivity extends BaseFragment {
         try {
             Size size = cameraView.getPreviewSize();
             if (currentType == TYPE_MRZ) {
-                final MrzRecognizer.Result res = MrzRecognizer.recognize(bitmap, false);
+                final MrzRecognizer.Result res = MrzRecognizer.recognize(bitmap);
                 if (res != null && !TextUtils.isEmpty(res.firstName) && !TextUtils.isEmpty(res.lastName) && !TextUtils.isEmpty(res.number) && res.birthDay != 0 && (res.expiryDay != 0 || res.doesNotExpire) && res.gender != MrzRecognizer.Result.GENDER_UNKNOWN) {
                     recognized = true;
                     CameraController.getInstance().stopPreview(cameraView.getCameraSession());

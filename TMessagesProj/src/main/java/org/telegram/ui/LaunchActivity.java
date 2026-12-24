@@ -5601,7 +5601,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                             photoPathsArray.get(0).caption = m[0].toString();
                             sendingText = null;
                         }
-                        SendMessagesHelper.prepareSendingMedia(accountInstance, photoPathsArray, did, replyToMsg, replyToMsg, null, false, photoPathsArray.size() > 1, null, notify, scheduleDate, scheduleRepeatPeriod, 0, false, null, null, false, 0, null);
+                        SendMessagesHelper.prepareSendingMedia(accountInstance, photoPathsArray, did, replyToMsg, replyToMsg, null, false, photoPathsArray.size() > 1, null, notify, scheduleDate, scheduleRepeatPeriod, false, null, null, false, 0, null);
                     }
                 } else {
                     if (videoPath != null) {
@@ -5620,7 +5620,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                             photoPathsArray.get(0).caption = m[0].toString();
                             sendingText = null;
                         }
-                        SendMessagesHelper.prepareSendingMedia(accountInstance, photoPathsArray, did, replyToMsg, replyToMsg, null, false, photoPathsArray.size() > 1, null, notify, scheduleDate, scheduleRepeatPeriod, 0, false, null, null, false, 0, null);
+                        SendMessagesHelper.prepareSendingMedia(accountInstance, photoPathsArray, did, replyToMsg, replyToMsg, null, false, photoPathsArray.size() > 1, null, notify, scheduleDate, scheduleRepeatPeriod, false, null, null, false, 0, null);
                     }
                 }
                 if (documentsPathsArray != null || documentsUrisArray != null) {

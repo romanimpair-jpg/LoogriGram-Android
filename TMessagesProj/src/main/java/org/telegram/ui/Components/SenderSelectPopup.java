@@ -73,11 +73,11 @@ public class SenderSelectPopup extends ActionBarPopupWindow {
     private final List<TLRPC.TL_sendAsPeer> shownPeers = new ArrayList<>();
 
     @SuppressLint("WrongConstant")
+    // LoogriGram: no isChannel parameter - it worded send-as's Premium hint, and that went.
     public SenderSelectPopup(
         Context context,
         ChatActivity parentFragment,
         MessagesController messagesController,
-        boolean isChannel,
         TLRPC.Peer defPeer,
         TLRPC.TL_channels_sendAsPeers sendAsPeers,
         OnSelectCallback selectCallback,

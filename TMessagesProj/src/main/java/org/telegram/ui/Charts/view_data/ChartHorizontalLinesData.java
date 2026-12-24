@@ -20,13 +20,13 @@ public class ChartHorizontalLinesData {
 
     public int fixedAlpha = 255;
 
+    // LoogriGram: no text paints - they drew the TON and Stars glyphs of earnings amounts, and
+    // channel earnings went.
     public ChartHorizontalLinesData(
         long newMaxHeight,
         long newMinHeight,
         boolean useMinHeight,
-        float k,
-        TextPaint firstTextPaint, TextPaint secondTextPaint
-    ) {
+        float k) {
         if (!useMinHeight) {
             long v = newMaxHeight;
             if (newMaxHeight > 100) {

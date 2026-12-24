@@ -7085,7 +7085,7 @@ public class PassportActivity extends BaseFragment implements NotificationCenter
 
                 if (needRecoginze && !didRecognizeSuccessfully) {
                     try {
-                        final MrzRecognizer.Result result = MrzRecognizer.recognize(bitmap, currentDocumentsType.type instanceof TLRPC.TL_secureValueTypeDriverLicense);
+                        final MrzRecognizer.Result result = MrzRecognizer.recognize(bitmap);
                         if (result != null) {
                             didRecognizeSuccessfully = true;
                             AndroidUtilities.runOnUIThread(() -> {

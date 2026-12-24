@@ -150,7 +150,6 @@ import org.telegram.messenger.FileLog;
 import org.telegram.messenger.HashtagSearchController;
 import org.telegram.messenger.ImageLocation;
 import org.telegram.messenger.ImageReceiver;
-import org.telegram.messenger.LanguageDetector;
 import org.telegram.messenger.LiteMode;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MediaController;
@@ -300,7 +299,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -1605,7 +1603,7 @@ public class ChatActivity extends BaseFragment implements
                 showMenu = messageObject.messageOwner.action instanceof TLRPC.TL_messageActionSetMessagesTTL || actionCell.getMessageObject().type == MessageObject.TYPE_SUGGEST_PHOTO || actionCell.getMessageObject().isWallpaperAction();
             }
             if (!actionBar.isActionModeShowed() && (!isReport() || showMenu)) {
-                result = createMenu(view, false, true, x, y, true);
+                result = createMenu(view, false, true, x, y);
             } else {
                 boolean outside = false;
                 if (view instanceof ChatMessageCell) {
@@ -1779,7 +1777,7 @@ public class ChatActivity extends BaseFragment implements
                     return;
                 }
             }
-            createMenu(view, true, false, x, y, false);
+            createMenu(view, true, false, x, y);
         }
 
         @Override
@@ -1850,7 +1848,7 @@ public class ChatActivity extends BaseFragment implements
                     AlertsCreator.showPaidFeaturesUnsupported();
                     return;
                 }
-                selectReaction(view, messageObject, null, null, x, y, customReaction, true, false, false, false);
+                selectReaction(messageObject, customReaction, true, false, false, false);
             } else {
                 TLRPC.TL_availableReaction reaction = getMediaDataController().getReactionsMap().get(reactionString);
                 if (reaction == null) {
@@ -1863,7 +1861,7 @@ public class ChatActivity extends BaseFragment implements
                 if (!available) {
                     return;
                 }
-                selectReaction(view, messageObject, null, null, x, y, ReactionsLayoutInBubble.VisibleReaction.fromEmojicon(reaction), true, false, false, false);
+                selectReaction(messageObject, ReactionsLayoutInBubble.VisibleReaction.fromEmojicon(reaction), true, false, false, false);
             }
         }
     };
@@ -2173,7 +2171,7 @@ public class ChatActivity extends BaseFragment implements
 
         @Override
         public void didPressSuggestionButton() {
-            new MessageSuggestionOfferSheet(getContext(), currentAccount, dialog_id, messageSuggestionParams != null ? messageSuggestionParams: MessageSuggestionParams.empty(), ChatActivity.this, getResourceProvider(), MessageSuggestionOfferSheet.MODE_INPUT, ChatActivity.this::showFieldPanelForSuggestionParams).show();
+            new MessageSuggestionOfferSheet(getContext(), currentAccount, messageSuggestionParams != null ? messageSuggestionParams: MessageSuggestionParams.empty(), ChatActivity.this, getResourceProvider(), MessageSuggestionOfferSheet.MODE_INPUT, ChatActivity.this::showFieldPanelForSuggestionParams).show();
         }
 
         @Override
@@ -7423,7 +7421,7 @@ public class ChatActivity extends BaseFragment implements
             }
 
             if (fieldPanelShown == 5) {
-                new MessageSuggestionOfferSheet(context, currentAccount, dialog_id, messageSuggestionParams != null ? messageSuggestionParams: MessageSuggestionParams.empty(), this, getResourceProvider(), MessageSuggestionOfferSheet.MODE_INPUT, this::showFieldPanelForSuggestionParams).show();
+                new MessageSuggestionOfferSheet(context, currentAccount, messageSuggestionParams != null ? messageSuggestionParams: MessageSuggestionParams.empty(), this, getResourceProvider(), MessageSuggestionOfferSheet.MODE_INPUT, this::showFieldPanelForSuggestionParams).show();
             } else if (fieldPanelShown == 1 && editingMessageObject != null) {
                 if (editingMessageObject.needResendWhenEdit() && !isButtonPress) {
                     showSuggestionOfferForEditMessage(messageSuggestionParams != null ? messageSuggestionParams: MessageSuggestionParams.empty());
@@ -10838,9 +10836,9 @@ public class ChatActivity extends BaseFragment implements
                                 if (editingMessageObject != null && editingMessageObject.needResendWhenEdit()) {
                                     MessageSuggestionParams params = messageSuggestionParams != null ?
                                         messageSuggestionParams : MessageSuggestionParams.of(editingMessageObject.messageOwner.suggested_post);
-                                    SendMessagesHelper.prepareSendingMedia(getAccountInstance(), photos, dialog_id, editingMessageObject, getThreadMessage(), replyingQuote, button == 4 || forceDocument, arg, null, notify, scheduleDate, scheduleRepeatPeriod, chatMode, updateStickersOrder, null, getMessageChatSendParams(), invertMedia, getSendMonoForumPeerId(), params);
+                                    SendMessagesHelper.prepareSendingMedia(getAccountInstance(), photos, dialog_id, editingMessageObject, getThreadMessage(), replyingQuote, button == 4 || forceDocument, arg, null, notify, scheduleDate, scheduleRepeatPeriod, updateStickersOrder, null, getMessageChatSendParams(), invertMedia, getSendMonoForumPeerId(), params);
                                 } else {
-                                    SendMessagesHelper.prepareSendingMedia(getAccountInstance(), photos, dialog_id, replyingMessageObject, getThreadMessage(), replyingQuote, button == 4 || forceDocument, arg, editingMessageObject, notify, scheduleDate, scheduleRepeatPeriod, chatMode, updateStickersOrder, null, getMessageChatSendParams(), invertMedia, getSendMonoForumPeerId(), messageSuggestionParams);
+                                    SendMessagesHelper.prepareSendingMedia(getAccountInstance(), photos, dialog_id, replyingMessageObject, getThreadMessage(), replyingQuote, button == 4 || forceDocument, arg, editingMessageObject, notify, scheduleDate, scheduleRepeatPeriod, updateStickersOrder, null, getMessageChatSendParams(), invertMedia, getSendMonoForumPeerId(), messageSuggestionParams);
                                 }
                             }
                             afterMessageSend();
@@ -12145,7 +12143,7 @@ public class ChatActivity extends BaseFragment implements
     @Override
     public void didSelectPhotos(ArrayList<SendMessagesHelper.SendingMediaInfo> photos, boolean notify, int scheduleDate, int scheduleRepeatPeriod) {
         fillEditingMediaWithCaption(photos.get(0).caption, photos.get(0).entities);
-        SendMessagesHelper.prepareSendingMedia(getAccountInstance(), photos, dialog_id, replyingMessageObject, getThreadMessage(), replyingQuote, true, false, editingMessageObject, notify, scheduleDate, scheduleRepeatPeriod, chatMode, photos.get(0).updateStickersOrder, null, getMessageChatSendParams(), false, getSendMonoForumPeerId(), getSendMessageSuggestionParams());
+        SendMessagesHelper.prepareSendingMedia(getAccountInstance(), photos, dialog_id, replyingMessageObject, getThreadMessage(), replyingQuote, true, false, editingMessageObject, notify, scheduleDate, scheduleRepeatPeriod, photos.get(0).updateStickersOrder, null, getMessageChatSendParams(), false, getSendMonoForumPeerId(), getSendMessageSuggestionParams());
         afterMessageSend();
         if (scheduleDate != 0) {
             if (scheduledMessagesCount == -1) {
@@ -12188,7 +12186,7 @@ public class ChatActivity extends BaseFragment implements
             return;
         }
         fillEditingMediaWithCaption(photos.get(0).caption, photos.get(0).entities);
-        SendMessagesHelper.prepareSendingMedia(getAccountInstance(), photos, dialog_id, replyingMessageObject, getThreadMessage(), replyingQuote, false, true, editingMessageObject, notify, scheduleDate, 0, chatMode, photos.get(0).updateStickersOrder, null, getMessageChatSendParams(), false, getSendMonoForumPeerId(), messageSuggestionParams);
+        SendMessagesHelper.prepareSendingMedia(getAccountInstance(), photos, dialog_id, replyingMessageObject, getThreadMessage(), replyingQuote, false, true, editingMessageObject, notify, scheduleDate, 0, photos.get(0).updateStickersOrder, null, getMessageChatSendParams(), false, getSendMonoForumPeerId(), messageSuggestionParams);
         afterMessageSend();
         if (scheduleDate != 0) {
             if (scheduledMessagesCount == -1) {
@@ -16608,6 +16606,10 @@ public class ChatActivity extends BaseFragment implements
         if (mentionContainer != null && mentionContainer.getAdapter() != null) {
             mentionContainer.getAdapter().onRequestPermissionsResultFragment(requestCode, permissions, grantResults);
         }
+        // LoogriGram: no branch for the attach menu's contact and live location request codes (5,
+        // 30) - it called ChatAttachAlert's onRequestPermissionsResultFragment, empty since
+        // contacts went and the location tab asks through PermissionRequest with its own callback.
+        // No later branch takes those codes.
         if (requestCode == BasePermissionsActivity.REQUEST_CODE_EXTERNAL_STORAGE) {
             if (chatAttachAlert != null) {
                 chatAttachAlert.getPhotoLayout().checkStorage();
@@ -16615,8 +16617,6 @@ public class ChatActivity extends BaseFragment implements
             if (chatThemeBottomSheet != null && chatThemeBottomSheet.chatAttachAlert != null) {
                 chatThemeBottomSheet.chatAttachAlert.getPhotoLayout().checkStorage();
             }
-        } else if ((requestCode == BasePermissionsActivity.REQUEST_CODE_ATTACH_CONTACT || requestCode == 30) && chatAttachAlert != null) {
-            chatAttachAlert.onRequestPermissionsResultFragment(requestCode, permissions, grantResults);
         } else if ((requestCode == 17 || requestCode == 18) && chatAttachAlert != null) {
             chatAttachAlert.getPhotoLayout().checkCamera(grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED);
             chatAttachAlert.getPhotoLayout().checkStorage();
@@ -17571,7 +17571,7 @@ public class ChatActivity extends BaseFragment implements
                 entry.reset();
             }
             fillEditingMediaWithCaption(photos.get(0).caption, photos.get(0).entities);
-            SendMessagesHelper.prepareSendingMedia(getAccountInstance(), photos, dialog_id, replyingMessageObject, getThreadMessage(), replyingQuote, forceDocument, true, null, notify, scheduleDate, 0, chatMode, photos.get(0).updateStickersOrder, null, getMessageChatSendParams(), false, getSendMonoForumPeerId(), messageSuggestionParams);
+            SendMessagesHelper.prepareSendingMedia(getAccountInstance(), photos, dialog_id, replyingMessageObject, getThreadMessage(), replyingQuote, forceDocument, true, null, notify, scheduleDate, 0, photos.get(0).updateStickersOrder, null, getMessageChatSendParams(), false, getSendMonoForumPeerId(), messageSuggestionParams);
             afterMessageSend();
             if (chatActivityEnterView != null) {
                 chatActivityEnterView.setFieldText("");
@@ -26760,8 +26760,10 @@ public class ChatActivity extends BaseFragment implements
         textSelectionHintWasShowed = false;
     }
 
-    private boolean createMenu(View v, boolean single, boolean listView, float x, float y, boolean longpress) {
-        return createMenu(v, single, listView, x, y, true, longpress);
+    // LoogriGram: no longpress parameter on the three createMenu overloads - only the payment
+    // messages' menu rows asked whether the press was long, and payments went.
+    private boolean createMenu(View v, boolean single, boolean listView, float x, float y) {
+        return createMenu(v, single, listView, x, y, true);
     }
 
     private CharSequence getMessageCaption(MessageObject messageObject, MessageObject.GroupedMessages group) {
@@ -26802,12 +26804,12 @@ public class ChatActivity extends BaseFragment implements
     }
 
 
-    private boolean createMenu(View v, boolean single, boolean listView, float x, float y, boolean searchGroup, boolean longpress) {
-        return createMenu(v, single, listView, x, y, searchGroup, longpress, false);
+    private boolean createMenu(View v, boolean single, boolean listView, float x, float y, boolean searchGroup) {
+        return createMenu(v, single, listView, x, y, searchGroup, false);
     }
 
     @SuppressLint("ClickableViewAccessibility")
-    private boolean createMenu(View v, boolean single, boolean listView, float x, float y, boolean searchGroup, boolean longpress, boolean suggestEdit) {
+    private boolean createMenu(View v, boolean single, boolean listView, float x, float y, boolean searchGroup, boolean suggestEdit) {
         if (actionBar.isActionModeShowed() || isReport()) {
             return false;
         }
@@ -27089,8 +27091,8 @@ public class ChatActivity extends BaseFragment implements
                 return false;
             }
 
-            final AtomicBoolean waitForLangDetection = new AtomicBoolean(false);
-            final AtomicReference<Runnable> onLangDetectionDone = new AtomicReference(null);
+            // LoogriGram: no waitForLangDetection or onLangDetectionDone - the menu waited for ML
+            // Kit's language detection before showing, and that went with the detector.
 
             Rect rect = new Rect();
 
@@ -27703,7 +27705,6 @@ public class ChatActivity extends BaseFragment implements
                                 }
                             });
                         } else if (selectedObject != null && selectedObject.messageOwner != null && selectedObject.messageOwner.originalLanguage != null) {
-                            waitForLangDetection.set(false);
                             String fromLang = selectedObject.messageOwner.originalLanguage;
                             cell.setVisibility(
                                 fromLang != null && (!fromLang.equals(toLang) || !fromLang.equals(toLangDefault) || fromLang.equals(TranslateController.UNKNOWN_LANGUAGE)) && (
@@ -27741,69 +27742,6 @@ public class ChatActivity extends BaseFragment implements
                                     updateTopPanel(true);
                                 }
                             });
-                        } else if (LanguageDetector.hasSupport()) {
-                            final String[] fromLang = {null};
-                            cell.setVisibility(View.GONE);
-                            waitForLangDetection.set(true);
-                            LanguageDetector.detectLanguage(
-                                finalMessageText.toString(),
-                                (String lang) -> {
-                                    fromLang[0] = lang;
-                                    if (fromLang[0] != null && (!fromLang[0].equals(toLang) || !fromLang[0].equals(toLangDefault) || fromLang[0].equals(TranslateController.UNKNOWN_LANGUAGE)) && (
-                                        translateEnabled && !RestrictedLanguagesSelectActivity.getRestrictedLanguages().contains(fromLang[0]) ||
-                                        (currentChat != null && (currentChat.has_link || ChatObject.isPublic(currentChat)) || selectedObject.messageOwner.fwd_from != null) && ("uk".equals(fromLang[0]) || "ru".equals(fromLang[0]))
-                                    )) {
-                                        cell.setVisibility(View.VISIBLE);
-                                    }
-                                    waitForLangDetection.set(false);
-                                    if (onLangDetectionDone.get() != null) {
-                                        onLangDetectionDone.get().run();
-                                        onLangDetectionDone.set(null);
-                                    }
-                                },
-                                (Exception e) -> {
-                                    FileLog.e("mlkit: failed to detect language in message");
-                                    waitForLangDetection.set(false);
-                                    if (onLangDetectionDone.get() != null) {
-                                        onLangDetectionDone.get().run();
-                                        onLangDetectionDone.set(null);
-                                    }
-                                }
-                            );
-                            cell.setOnClickListener(e -> {
-                                if (selectedObject == null || i >= options.size() || getParentActivity() == null) {
-                                    return;
-                                }
-                                String toLangValue = fromLang[0] != null && fromLang[0].equals(toLang) ? toLangDefault : toLang;
-                                ArrayList<TLRPC.MessageEntity> entities = selectedObject != null && selectedObject.messageOwner != null ? selectedObject.messageOwner.entities : null;
-                                TranslateAlert2 alert = TranslateAlert2.showAlert(getParentActivity(), this, currentAccount, inputPeer, messageIdToTranslate[0], fromLang[0], toLangValue, finalMessageText, entities, onLinkPress, () -> dimBehindView(false));
-                                alert.setDimBehind(false);
-                                closeMenu(false);
-
-//                                final TranslateAlert3 alert =
-//                                    new TranslateAlert3(getContext(), resourceProvider)
-//                                        .setText(fromLang[0], finalMessageText)
-//                                        .setMessage(dialog_id, shouldTranslateByText ? 0 : messageIdToTranslate[0])
-//                                        .setToLanguage(fromLang[0] != null && fromLang[0].equals(toLang) ? toLangDefault : toLang)
-//                                        .setNoforwards(noforwards)
-//                                        .setOnLinkPress(onLinkPress);
-//                                alert.setOnDismissListener(() -> dimBehindView(false));
-//                                alert.setDimBehind(false);
-//                                alert.show();
-//                                closeMenu(false);
-
-                                int hintCount = MessagesController.getNotificationsSettings(currentAccount).getInt("dialog_show_translate_count" + getDialogId(), 5);
-                                if (hintCount > 0) {
-                                    hintCount--;
-                                    MessagesController.getNotificationsSettings(currentAccount).edit().putInt("dialog_show_translate_count" + getDialogId(), hintCount).apply();
-                                    updateTopPanel(true);
-                                }
-                            });
-                            cell.postDelayed(() -> {
-                                if (onLangDetectionDone.get() != null) {
-                                    onLangDetectionDone.getAndSet(null).run();
-                                }
-                            }, 250);
                         } else if (translateEnabled) {
                             cell.setOnClickListener(e -> {
                                 if (selectedObject == null || i >= options.size() || getParentActivity() == null) {
@@ -27951,7 +27889,7 @@ public class ChatActivity extends BaseFragment implements
                                     y = actionCell.reactionsLayoutInBubble.y + btn.y + btn.height / 2f;
                                 }
                             }
-                            selectReaction(cell, primaryMessage, finalReactionsLayout, v, x, y, visibleReaction,false, longpress, addToRecent, false);
+                            selectReaction(primaryMessage, visibleReaction,false, longpress, addToRecent, false);
                         }
 
                         @Override
@@ -28148,11 +28086,7 @@ public class ChatActivity extends BaseFragment implements
                     }
                 }, 420);
             };
-            if (waitForLangDetection.get()) {
-                onLangDetectionDone.set(showMenu);
-            } else {
-                showMenu.run();
-            }
+            showMenu.run();
             chatListView.stopScroll();
             chatLayoutManager.setCanScrollVertically(false);
             dimBehindView(v, true);
@@ -28477,7 +28411,9 @@ public class ChatActivity extends BaseFragment implements
 
     Runnable updateReactionRunnable;
 
-    public void selectReaction(View cell, MessageObject primaryMessage, ReactionsContainerLayout reactionsLayout, View fromView, float x, float y, ReactionsLayoutInBubble.VisibleReaction visibleReaction, boolean fromDoubleTap, boolean bigEmoji, boolean addToRecent, boolean withoutAnimation) {
+    // LoogriGram: the cell, reactions layout, source view and touch point parameters are gone -
+    // they placed the reaction burst and the paid-reaction overlay, and both went.
+    public void selectReaction(MessageObject primaryMessage, ReactionsLayoutInBubble.VisibleReaction visibleReaction, boolean fromDoubleTap, boolean bigEmoji, boolean addToRecent, boolean withoutAnimation) {
         if (isInScheduleMode() || primaryMessage == null) {
             return;
         }
@@ -29717,7 +29653,7 @@ public class ChatActivity extends BaseFragment implements
                 final MessageObject msg = selectedObjectGroup != null ? selectedObjectGroup.findPrimaryMessageObject() : selectedObject;
                 final TLRPC.SuggestedPost suggestedPost = msg != null && msg.messageOwner != null ? msg.messageOwner.suggested_post : null;
 
-                new MessageSuggestionOfferSheet(getContext(), currentAccount, dialog_id, MessageSuggestionParams.of(suggestedPost), this, getResourceProvider(), MessageSuggestionOfferSheet.MODE_EDIT, newParams -> {
+                new MessageSuggestionOfferSheet(getContext(), currentAccount, MessageSuggestionParams.of(suggestedPost), this, getResourceProvider(), MessageSuggestionOfferSheet.MODE_EDIT, newParams -> {
                     final TLRPC.SuggestedPost newSuggestedPost = newParams.toTl();
                     if (msg != null && msg.messageOwner != null && newSuggestedPost != null) {
                         getMessagesController().addOfferToSuggestedMessage(msg, newSuggestedPost);
@@ -29751,7 +29687,7 @@ public class ChatActivity extends BaseFragment implements
         if (editingMessageObject == null) {
             return;
         }
-        new MessageSuggestionOfferSheet(getContext(), currentAccount, dialog_id, oldParams, this, getResourceProvider(), MessageSuggestionOfferSheet.MODE_INPUT, params -> {
+        new MessageSuggestionOfferSheet(getContext(), currentAccount, oldParams, this, getResourceProvider(), MessageSuggestionOfferSheet.MODE_INPUT, params -> {
             messageSuggestionParams = params;
             editingMessageObject.messageOwner.suggested_post = params.toTl();
 
@@ -32298,7 +32234,7 @@ public class ChatActivity extends BaseFragment implements
                         if (inPreviewMode) {
                             return false;
                         }
-                        return createMenu(cell, false, false, x, y, true);
+                        return createMenu(cell, false, false, x, y);
                     }
 
                     @Override
@@ -32423,7 +32359,9 @@ public class ChatActivity extends BaseFragment implements
                         setup ? DialogObject.getName(currentAccount, userInfo.bot_manager_id) : null
                     );
                 }
-                updateBotHelpCellClick(helpView);
+                // LoogriGram: a bot's help text is never clickable - the click offered to translate
+                // it once ML Kit had detected its language, and the detector went.
+                helpView.setClickable(false);
             } else if (position == botForumStartThreadRow) {
                 BotAskCell cell = (BotAskCell) holder.itemView;
                 cell.setDialogId(getDialogId());
@@ -34349,7 +34287,7 @@ public class ChatActivity extends BaseFragment implements
                     VoIPHelper.startCall(currentUser, messageObject.isVideoCall(), userInfo != null && userInfo.video_calls_available, getParentActivity(), getMessagesController().getUserFull(currentUser.id), getAccountInstance());
                 }
             } else {
-                createMenu(cell, true, false, otherX, otherY, messageObject.isMusic(), false);
+                createMenu(cell, true, false, otherX, otherY, messageObject.isMusic());
             }
         }
 
@@ -34815,7 +34753,7 @@ public class ChatActivity extends BaseFragment implements
                     onLoad.run();
                 }
             } else if (button.id == BotInlineKeyboard.ButtonCustom.SUGGESTION_EDIT) {
-                createMenu(cell, true, false, cell.getLastTouchX(), cell.getLastTouchY(), true, false, true);
+                createMenu(cell, true, false, cell.getLastTouchX(), cell.getLastTouchY(), true, true);
             } else if (button.id == BotInlineKeyboard.ButtonCustom.OPEN_MESSAGE_THREAD) {
                 topicsTabs.selectTopic(messageObject.getTopicId(), true);
             }
@@ -35240,7 +35178,7 @@ public class ChatActivity extends BaseFragment implements
             if (openStickerPreview(cell)) {
                 return;
             }
-            createMenu(cell, false, false, x, y, false);
+            createMenu(cell, false, false, x, y);
             startMultiselect(chatListView.getChildAdapterPosition(cell));
         }
 
@@ -35863,7 +35801,7 @@ public class ChatActivity extends BaseFragment implements
                 message.putInDownloadsStore = true;
             }
             if (message.isSendError()) {
-                createMenu(cell, false, false, x, y, false);
+                createMenu(cell, false, false, x, y);
                 return;
             } else if (message.isSending()) {
                 return;
@@ -38384,51 +38322,6 @@ public class ChatActivity extends BaseFragment implements
         }
     }
 
-    private void updateBotHelpCellClick(BotHelpCell cell) {
-        final boolean translateButtonEnabled = MessagesController.getInstance(currentAccount).getTranslateController().isContextTranslateEnabled();
-        if (translateButtonEnabled && LanguageDetector.hasSupport()) {
-            final CharSequence text = cell.getText();
-            LanguageDetector.detectLanguage(text == null ? "" : text.toString(), lang -> {
-                String toLang = LocaleController.getInstance().getCurrentLocale().getLanguage();
-                if (lang != null && (!lang.equals(toLang) || lang.equals("und")) && !RestrictedLanguagesSelectActivity.getRestrictedLanguages().contains(lang)) {
-                    cell.setOnClickListener(e -> {
-
-                        ActionBarPopupWindow.ActionBarPopupWindowLayout layout = new ActionBarPopupWindow.ActionBarPopupWindowLayout(getContext());
-                        Drawable shadowDrawable2 = ContextCompat.getDrawable(getContext(), R.drawable.popup_fixed_alert4).mutate();
-                        shadowDrawable2.setColorFilter(new PorterDuffColorFilter(getThemedColor(Theme.key_actionBarDefaultSubmenuBackground), PorterDuff.Mode.MULTIPLY));
-                        layout.setBackground(shadowDrawable2);
-
-                        final Runnable[] dismiss = new Runnable[1];
-                        ActionBarMenuSubItem translateButton = new ActionBarMenuSubItem(getContext(), true, true);
-                        translateButton.setTextAndIcon(LocaleController.getString(R.string.TranslateMessage), R.drawable.msg_translate);
-                        translateButton.setOnClickListener(e2 -> {
-                            TranslateAlert2.showAlert(getContext(), this, currentAccount, lang, toLang, text, null, null, null);
-                            if (dismiss[0] != null) {
-                                dismiss[0].run();
-                            }
-                        });
-                        layout.addView(translateButton);
-
-                        ActionBarPopupWindow window = new ActionBarPopupWindow(layout, LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT);
-                        dismiss[0] = () -> window.dismiss();
-                        window.setPauseNotifications(true);
-                        window.setDismissAnimationDuration(220);
-                        window.setOutsideTouchable(true);
-                        window.setClippingEnabled(true);
-                        window.setAnimationStyle(R.style.PopupContextAnimation);
-                        window.setFocusable(true);
-                        window.showAsDropDown(cell, cell.getWidth() / 2 - AndroidUtilities.dp(90), AndroidUtilities.dp(-16), Gravity.BOTTOM | Gravity.LEFT);
-                    });
-                } else {
-                    cell.setClickable(false);
-                }
-            }, err -> {
-                cell.setClickable(false);
-            });
-        } else {
-            cell.setClickable(false);
-        }
-    }
 
     @Override
     protected boolean allowPresentFragment() {
@@ -38814,7 +38707,7 @@ public class ChatActivity extends BaseFragment implements
         options.add(R.drawable.msg_notifications, getString(R.string.RelativeDateMenuSetAReminder), () -> {
             options.dontDismiss();
 
-            AlertsCreator.createScheduleDatePickerDialog(getContext(), null, selfDialogId, entity.date, true, (notify, scheduleDate, scheduleRepeatPeriod) -> {
+            AlertsCreator.createScheduleDatePickerDialog(getContext(), null, selfDialogId, entity.date, (notify, scheduleDate, scheduleRepeatPeriod) -> {
                 if (notify) {
                     SendMessagesHelper.getInstance(currentAccount).sendMessage(finalArrayList, selfDialogId, false, false, true, scheduleDate, 0, null, -1, 0, null);
                     AndroidUtilities.runOnUIThread(() -> {
@@ -39392,7 +39285,7 @@ public class ChatActivity extends BaseFragment implements
         } else if (cell instanceof ChatActionCell) {
             messageObject = ((ChatActionCell) cell).getMessageObject();
         } else return;
-        selectReaction(cell, messageObject, null, null, x, y, visibleReaction,false, false, false, false);
+        selectReaction(messageObject, visibleReaction,false, false, false, false);
     }
 
     public void fillMessageMenu(

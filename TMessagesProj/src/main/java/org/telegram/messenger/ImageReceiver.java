@@ -412,10 +412,12 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
         setForUserOrChat(object, avatarDrawable, null);
     }
     public void setForUserOrChat(TLObject object, Drawable avatarDrawable, Object parentObject) {
-        setForUserOrChat(object, avatarDrawable, parentObject, false, 0, false);
+        setForUserOrChat(object, avatarDrawable, parentObject, 0, false);
     }
 
-    public void setForUserOrChat(TLObject object, Drawable avatarDrawable, Object parentObject, boolean animationEnabled, int vectorType, boolean big) {
+    // LoogriGram: no animationEnabled parameter - it let a Premium user's video avatar play, and
+    // others' Premium changes nothing drawn.
+    public void setForUserOrChat(TLObject object, Drawable avatarDrawable, Object parentObject, int vectorType, boolean big) {
         if (parentObject == null) {
             parentObject = object;
         }

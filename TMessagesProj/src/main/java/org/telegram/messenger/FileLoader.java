@@ -1822,7 +1822,9 @@ public class FileLoader extends BaseController {
 
     // LoogriGram: a Premium account could upload twice this. The account is
     // never Premium; the server's free limit is the only one.
-    public static boolean checkUploadFileSize(int currentAccount, long length) {
+    // LoogriGram: no account parameter - it chose Premium's larger upload limit, and the limit is
+    // the free one.
+    public static boolean checkUploadFileSize(long length) {
         return length < DEFAULT_MAX_FILE_SIZE;
     }
 

@@ -17,39 +17,17 @@ import java.util.HashMap;
 
 public class MrzRecognizer {
 
-	public static Result recognize(Bitmap bitmap, boolean tryDriverLicenseFirst) {
-		Result res;
-		if (tryDriverLicenseFirst) {
-			res = recognizeBarcode(bitmap);
-			if (res != null)
-				return res;
-		}
+	// LoogriGram: recognize() reads the machine-readable zone only. recognizeBarcode(), which used
+	// Google's Mobile Vision barcode detector for North American driver licences and the PDF417 on
+	// newer Russian ones, is deleted: the detector is not bundled - Play Services downloads it - so
+	// since Mobile Vision went it only returned null. tryDriverLicenseFirst, which ordered the two
+	// readers, went with it. recognizeMRZ() is Telegram's own pure-Java reader for passports and ID
+	// cards, and still works.
+	public static Result recognize(Bitmap bitmap) {
 		try {
-			res = recognizeMRZ(bitmap);
-			if (res != null)
-				return res;
+			return recognizeMRZ(bitmap);
 		} catch (Exception ignore) {
 		}
-		if (!tryDriverLicenseFirst) {
-			res = recognizeBarcode(bitmap);
-			if (res != null)
-				return res;
-		}
-		return null;
-	}
-
-	private static Result recognizeBarcode(Bitmap bitmap) {
-		// LoogriGram: no barcode reading. This used Google's Mobile Vision
-		// barcode detector, which has built-in parsers for North American
-		// driver licence barcodes and the PDF417 on newer Russian ones. The
-		// detector is not bundled - Play Services downloads it - so it never
-		// worked here.
-		//
-		// recognizeMRZ above is untouched and is not Google's: it is
-		// Telegram's own pure-Java reader for the machine-readable zone on
-		// passports and ID cards. That still works, so document scanning is
-		// not lost, only the driver-licence barcode shortcut. recognize()
-		// already treats a null from here as "not a barcode, try the MRZ".
 		return null;
 	}
 

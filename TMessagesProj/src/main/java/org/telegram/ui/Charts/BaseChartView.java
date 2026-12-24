@@ -931,7 +931,7 @@ public abstract class BaseChartView<T extends ChartData, L extends LineViewData>
     protected ChartHorizontalLinesData createHorizontalLinesData(long newMaxHeight, long newMinHeight) {
         // LoogriGram: k was the graph's USD rate, which only revenue graphs
         // carried; 0 is what every other graph always had.
-        return new ChartHorizontalLinesData(newMaxHeight, newMinHeight, useMinHeight, 0, signaturePaint, signaturePaint2);
+        return new ChartHorizontalLinesData(newMaxHeight, newMinHeight, useMinHeight, 0);
     }
 
     ValueAnimator createAnimator(float f1, float f2, ValueAnimator.AnimatorUpdateListener l) {

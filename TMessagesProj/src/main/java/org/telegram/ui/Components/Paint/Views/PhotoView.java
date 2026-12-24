@@ -113,7 +113,7 @@ public class PhotoView extends EntityView {
 
         bitmap = StoryEntry.getScaledBitmap(opts -> BitmapFactory.decodeFile(path, opts), 1920, 1920, false, false);
         if (bitmap != null) {
-            segmentImage(bitmap);
+            segmentImage();
         }
 //        centerImage.setAspectFit(true);
 //        centerImage.setInvalidateAll(true);
@@ -159,8 +159,8 @@ public class PhotoView extends EntityView {
 
     private boolean segmentingLoading, segmentingLoaded;
     public Bitmap segmentedImage;
-    public void segmentImage(Bitmap source) {
-        // LoogriGram: no subject segmentation. This asked ML Kit to cut the
+    public void segmentImage() {
+        // LoogriGram: no subject segmentation, so no source bitmap to take. This asked ML Kit to cut the
         // foreground subject out of the image, and the model arrives as an
         // on-demand module delivered by Play Services - so it was never going
         // to run here. Marked loaded so nothing retries: the failure path

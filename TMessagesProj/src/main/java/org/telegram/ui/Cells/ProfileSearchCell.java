@@ -396,7 +396,7 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
                 nameLeft = dp(11);
             }
             nameLockTop = dp(22.0f);
-            updateStatus(false, null, null, false);
+            updateStatus(false, false);
         } else if (chat != null) {
             dialog_id = -chat.id;
             drawCheck = chat.verified;
@@ -411,7 +411,7 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
             } else {
                 nameLeft = dp(11);
             }
-            updateStatus(drawCheck, null, chat, false);
+            updateStatus(drawCheck, false);
         } else if (user != null) {
             dialog_id = user.id;
             if (!LocaleController.isRTL) {
@@ -421,7 +421,7 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
             }
             nameLockTop = dp(21);
             drawCheck = user.verified;
-            updateStatus(drawCheck, user, null, false);
+            updateStatus(drawCheck, false);
         }
         if (!LocaleController.isRTL) {
             statusLeft = dp(AndroidUtilities.leftBaseline);
@@ -683,7 +683,9 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
 
     // LoogriGram: the verified check only - no emoji status, no Premium star and
     // no bot verification icon, as on desktop.
-    public void updateStatus(boolean verified, TLRPC.User user, TLRPC.Chat chat, boolean animated) {
+    // LoogriGram: no user and chat parameters - they chose the emoji status and bot verification
+    // icon beside the name, and those are not drawn here.
+    public void updateStatus(boolean verified, boolean animated) {
         statusDrawable.center = LocaleController.isRTL;
         if (allowEmojiStatus && verified) {
             statusDrawable.set(new CombinedDrawable(Theme.dialogs_verifiedDrawable, Theme.dialogs_verifiedCheckDrawable, 0, 0), animated);

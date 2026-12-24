@@ -433,7 +433,7 @@ public class MessageSeenView extends FrameLayout {
         }
 
         private void updateStatus(boolean animated) {
-            nameView.setRightDrawable(statusBadgeComponent.updateDrawable(object, Theme.getColor(Theme.key_chats_verifiedBackground), animated));
+            nameView.setRightDrawable(statusBadgeComponent.updateDrawable(object, animated));
         }
 
         @Override

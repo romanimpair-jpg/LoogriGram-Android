@@ -43,19 +43,17 @@ import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 import java.util.Set;
 
 public class TranslateController extends BaseController {
 
     public static final String UNKNOWN_LANGUAGE = "und";
 
-    private static final int REQUIRED_TOTAL_MESSAGES_CHECKED = 6;
-    private static final int REQUIRED_TOTAL_MESSAGES_CHECKED_AUTOTRANSLATE = 2;
-    private static final float REQUIRED_PERCENTAGE_MESSAGES_TRANSLATABLE = .60F;
-    private static final float REQUIRED_MIN_MESSAGES_TRANSLATABLE_AUTOTRANSLATE = 2;
-    private static final float REQUIRED_MIN_PERCENTAGE_MESSAGES_UNKNOWN = .65F;
-    private static final float REQUIRED_MIN_PERCENTAGE_MESSAGES_UNKNOWN_AUTOTRANSLATE = .80F;
+    // LoogriGram: REQUIRED_TOTAL_MESSAGES_CHECKED, REQUIRED_TOTAL_MESSAGES_CHECKED_AUTOTRANSLATE,
+    // REQUIRED_PERCENTAGE_MESSAGES_TRANSLATABLE, REQUIRED_MIN_MESSAGES_TRANSLATABLE_AUTOTRANSLATE,
+    // REQUIRED_MIN_PERCENTAGE_MESSAGES_UNKNOWN and
+    // REQUIRED_MIN_PERCENTAGE_MESSAGES_UNKNOWN_AUTOTRANSLATE deleted - only
+    // checkDialogTranslatable() used them.
 
     private static final int MAX_SYMBOLS_PER_REQUEST = 25000;
     private static final int MAX_MESSAGES_PER_REQUEST = 20;
@@ -210,12 +208,7 @@ public class TranslateController extends BaseController {
         return notified;
     }
 
-    private int hash(MessageObject messageObject) {
-        if (messageObject == null) {
-            return 0;
-        }
-        return Objects.hash(messageObject.getDialogId(), messageObject.getId());
-    }
+    // LoogriGram: hash() deleted - only checkLanguage() used it.
 
     public static String currentLanguage() {
         String lang = LocaleController.getInstance().getCurrentLocaleInfo().pluralLangCode;
@@ -556,7 +549,6 @@ public class TranslateController extends BaseController {
         }
 
         if (!isTranslatingDialog(dialogId)) {
-            checkLanguage(messageObject);
             return;
         }
 
@@ -787,114 +779,12 @@ public class TranslateController extends BaseController {
         detectedDialogLanguage.clear();
     }
 
-    private static String getDetectLanguageText(MessageObject messageObject) {
-        if (messageObject == null || messageObject.messageOwner == null) {
-            return null;
-        }
-        if (!TextUtils.isEmpty(messageObject.messageOwner.message)) {
-            return messageObject.messageOwner.message;
-        }
-        if (messageObject.type == MessageObject.TYPE_ARTICLE && !TextUtils.isEmpty(messageObject.messageText)) {
-            return messageObject.messageText.toString();
-        }
-        return null;
-    }
 
-    private ArrayList<Integer> pendingLanguageChecks = new ArrayList<>();
-    private void checkLanguage(MessageObject messageObject) {
-        if (!LanguageDetector.hasSupport()) {
-            return;
-        }
-        final String detectText = getDetectLanguageText(messageObject);
-        if (!isTranslatable(messageObject) || messageObject.messageOwner == null || TextUtils.isEmpty(detectText)) {
-            return;
-        }
-        if (messageObject.messageOwner.originalLanguage != null) {
-            checkDialogTranslatable(messageObject);
-            return;
-        }
+    // LoogriGram: checkLanguage(), with getDetectLanguageText() and pendingLanguageChecks, deleted -
+    // it detected a message's language on the device to offer translating the chat, and returned at
+    // once since ML Kit's language detector went (LanguageDetector.hasSupport() was false).
 
-        final long dialogId = messageObject.getDialogId();
-        final int hash = hash(messageObject);
-        if (isDialogTranslatable(dialogId)) {
-            return;
-        }
-        if (pendingLanguageChecks.contains(hash)) {
-            return;
-        }
-
-        pendingLanguageChecks.add(hash);
-
-        Utilities.stageQueue.postRunnable(() -> {
-            LanguageDetector.detectLanguage(detectText, lng -> AndroidUtilities.runOnUIThread(() -> {
-                String detectedLanguage = lng;
-                if (detectedLanguage == null) {
-                    detectedLanguage = UNKNOWN_LANGUAGE;
-                }
-                messageObject.messageOwner.originalLanguage = detectedLanguage;
-                getMessagesStorage().updateMessageCustomParams(dialogId, messageObject.messageOwner);
-                pendingLanguageChecks.remove((Integer) hash);
-                checkDialogTranslatable(messageObject);
-            }), err -> AndroidUtilities.runOnUIThread(() -> {
-                messageObject.messageOwner.originalLanguage = UNKNOWN_LANGUAGE;
-                getMessagesStorage().updateMessageCustomParams(dialogId, messageObject.messageOwner);
-                pendingLanguageChecks.remove((Integer) hash);
-            }));
-        });
-    }
-
-    private void checkDialogTranslatable(MessageObject messageObject) {
-        if (messageObject == null || messageObject.messageOwner == null) {
-            return;
-        }
-
-        final long dialogId = messageObject.getDialogId();
-        TranslatableDecision translatableMessages = translatableDialogMessages.get(dialogId);
-        if (translatableMessages == null) {
-            translatableDialogMessages.put(dialogId, translatableMessages = new TranslatableDecision());
-        }
-
-        final boolean isUnknown = isTranslatable(messageObject) && (
-            messageObject.messageOwner.originalLanguage == null ||
-            UNKNOWN_LANGUAGE.equals(messageObject.messageOwner.originalLanguage)
-        );
-        final boolean translatable = (
-            isTranslatable(messageObject) &&
-            messageObject.messageOwner.originalLanguage != null &&
-            !UNKNOWN_LANGUAGE.equals(messageObject.messageOwner.originalLanguage) &&
-            !isLanguageRestricted(messageObject.messageOwner.originalLanguage)
-        );
-
-        if (isUnknown) {
-            translatableMessages.unknown.add(messageObject.getId());
-        } else {
-            (translatable ? translatableMessages.certainlyTranslatable : translatableMessages.certainlyNotTranslatable).add(messageObject.getId());
-        }
-
-        if (!isUnknown) {
-            detectedDialogLanguage.put(dialogId, messageObject.messageOwner.originalLanguage);
-        }
-
-        final int translatableCount = translatableMessages.certainlyTranslatable.size();
-        final int unknownCount = translatableMessages.unknown.size();
-        final int notTranslatableCount = translatableMessages.certainlyNotTranslatable.size();
-        final int totalCount = translatableCount + unknownCount + notTranslatableCount;
-        final boolean autotranslation = isChatAutoTranslated(dialogId);
-        if (
-            totalCount >= (autotranslation ? REQUIRED_TOTAL_MESSAGES_CHECKED_AUTOTRANSLATE : REQUIRED_TOTAL_MESSAGES_CHECKED) &&
-            (autotranslation ?
-                translatableCount >= REQUIRED_MIN_MESSAGES_TRANSLATABLE_AUTOTRANSLATE :
-                (translatableCount / (float) (translatableCount + notTranslatableCount)) >= REQUIRED_PERCENTAGE_MESSAGES_TRANSLATABLE
-            ) &&
-            (unknownCount / (float) totalCount) < (autotranslation ? REQUIRED_MIN_PERCENTAGE_MESSAGES_UNKNOWN_AUTOTRANSLATE : REQUIRED_MIN_PERCENTAGE_MESSAGES_UNKNOWN)
-        ) {
-            translatableDialogs.add(dialogId);
-            translatableDialogMessages.remove((Long) dialogId);
-            AndroidUtilities.runOnUIThread(() -> {
-                NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.dialogIsTranslatable, dialogId);
-            }, 450);
-        }
-    }
+    // LoogriGram: checkDialogTranslatable() deleted - only checkLanguage() used it.
 
     private final Set<Integer> loadingTranslations = new HashSet<>();
     private final Set<Integer> loadingTranscriptionTranslations = new HashSet<>();
@@ -1771,42 +1661,11 @@ public class TranslateController extends BaseController {
     // LoogriGram: a story's caption was detected and translated here, for the
     // story viewer. Stories are removed, as on desktop.
 
-    private final HashSet<MessageKey> detectingPhotos = new HashSet<>();
     private final HashSet<MessageKey> translatingPhotos = new HashSet<>();
 
-    public void detectPhotoLanguage(MessageObject messageObject, Utilities.Callback<String> done) {
-        if (messageObject == null || messageObject.messageOwner == null || !LanguageDetector.hasSupport() || TextUtils.isEmpty(messageObject.messageOwner.message)) {
-            return;
-        }
-        if (!TextUtils.isEmpty(messageObject.messageOwner.originalLanguage)) {
-            if (done != null) {
-                done.run(messageObject.messageOwner.originalLanguage);
-            }
-            return;
-        }
-
-        MessageKey key = new MessageKey(messageObject);
-        if (detectingPhotos.contains(key)) {
-            return;
-        }
-        detectingPhotos.add(key);
-
-        LanguageDetector.detectLanguage(messageObject.messageOwner.message, lng -> AndroidUtilities.runOnUIThread(() -> {
-            messageObject.messageOwner.originalLanguage = lng;
-            getMessagesStorage().updateMessageCustomParams(key.dialogId, messageObject.messageOwner);
-            detectingPhotos.remove(key);
-            if (done != null) {
-                done.run(lng);
-            }
-        }), err -> AndroidUtilities.runOnUIThread(() -> {
-            messageObject.messageOwner.originalLanguage = UNKNOWN_LANGUAGE;
-            getMessagesStorage().updateMessageCustomParams(key.dialogId, messageObject.messageOwner);
-            detectingPhotos.remove(key);
-            if (done != null) {
-                done.run(UNKNOWN_LANGUAGE);
-            }
-        }));
-    }
+    // LoogriGram: detectPhotoLanguage() deleted, with detectingPhotos - it detected a photo
+    // caption's language for the viewer's Translate item, and returned at once since ML Kit's
+    // language detector went, never calling back.
 
     public boolean canTranslatePhoto(MessageObject messageObject, String detectedLanguage) {
         if (messageObject != null && messageObject.messageOwner != null && messageObject.messageOwner.originalLanguage != null) {

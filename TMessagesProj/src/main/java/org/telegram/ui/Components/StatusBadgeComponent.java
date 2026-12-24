@@ -21,18 +21,20 @@ public class StatusBadgeComponent {
         statusDrawable = new AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable(parentView, AndroidUtilities.dp(sizeDp));
     }
 
-    public Drawable updateDrawable(TLObject object, int colorFilter, boolean animated) {
+    // LoogriGram: no colorFilter parameter on either updateDrawable - it tinted an emoji status,
+    // and those are drawn for nobody; the verified check keeps its own colours.
+    public Drawable updateDrawable(TLObject object, boolean animated) {
         if (object instanceof TLRPC.User) {
-            return updateDrawable((TLRPC.User) object, null, colorFilter, animated);
+            return updateDrawable((TLRPC.User) object, null, animated);
         } else if (object instanceof TLRPC.Chat) {
-            return updateDrawable(null, (TLRPC.Chat) object, colorFilter, animated);
+            return updateDrawable(null, (TLRPC.Chat) object, animated);
         }
-        return updateDrawable(null, null, colorFilter, animated);
+        return updateDrawable(null, null, animated);
     }
 
     // LoogriGram: the verified check only. An emoji status and the Premium star
     // that stood in for one are drawn for nobody, as on desktop.
-    public Drawable updateDrawable(TLRPC.User user, TLRPC.Chat chat, int colorFilter, boolean animated) {
+    public Drawable updateDrawable(TLRPC.User user, TLRPC.Chat chat, boolean animated) {
         if (chat != null && chat.verified || user != null && user.verified) {
             statusDrawable.set(verifiedDrawable = (verifiedDrawable == null ? new CombinedDrawable(Theme.dialogs_verifiedDrawable, Theme.dialogs_verifiedCheckDrawable) : verifiedDrawable), animated);
             statusDrawable.setColor(null);

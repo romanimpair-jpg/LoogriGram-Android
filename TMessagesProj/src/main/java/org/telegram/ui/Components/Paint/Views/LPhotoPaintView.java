@@ -116,7 +116,7 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
     private float offsetTranslationY;
 
     private Bitmap bitmapToEdit;
-    private Bitmap facesBitmap;
+    // LoogriGram: facesBitmap deleted - only detectFaces() read it (see there).
     private UndoStore undoStore;
 
     private DispatchQueue queue;
@@ -297,7 +297,6 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
         queue = new DispatchQueue("Paint");
 
         bitmapToEdit = bitmap;
-        facesBitmap = originalBitmap;
         undoStore = new UndoStore();
         undoStore.setDelegate(() -> {
             boolean canUndo = undoStore.canUndo();
@@ -1310,11 +1309,6 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
     private void openStickersView() {
         final int wasSelectedIndex = tabsSelectedIndex;
         switchTab(1);
-        postDelayed(() -> {
-            if (facesBitmap != null) {
-                detectFaces();
-            }
-        }, 350);
         EmojiBottomSheet emojiBottomSheet = new EmojiBottomSheet(getContext(), false, resourcesProvider, false) {
             @Override
             public boolean canShowWidget(Integer id) {
@@ -1630,17 +1624,10 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
 
     // LoogriGram: isSidewardOrientation() deleted - unused since the story camera and editor went.
 
-    private void detectFaces() {
-        // LoogriGram: no face detection. This ran Google's Mobile Vision face
-        // detector to find eyes, mouth and chin so a mask sticker could be
-        // placed and angled on a face automatically. The detector is not part
-        // of the library - isOperational() is false until Play Services
-        // downloads it - so it never worked on this phone; upstream's own
-        // "face detection is not operational" branch was the live path.
-        //
-        // faces stays the empty list it starts as, which is what that branch
-        // left it as. Masks can still be placed and rotated by hand.
-    }
+    // LoogriGram: detectFaces() deleted, with the delayed call in openStickersView() that ran it.
+    // It ran Google's Mobile Vision face detector to place a mask sticker on a face; the detector
+    // needs Play Services, so since Mobile Vision went it was empty. faces stays the empty list it
+    // starts as, and masks are placed and rotated by hand.
 
     @Override
     public void shutdown() {

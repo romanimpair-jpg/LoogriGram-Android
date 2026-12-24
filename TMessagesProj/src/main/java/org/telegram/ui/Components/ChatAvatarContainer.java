@@ -1365,7 +1365,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
                 avatarDrawable.setScaleSize(1f);
                 if (avatarImageView != null) {
                     avatarImageView.setAnimatedEmojiDrawable(null);
-                    avatarImageView.imageReceiver.setForUserOrChat(user, avatarDrawable,  null, true, VectorAvatarThumbDrawable.TYPE_STATIC, false);
+                    avatarImageView.imageReceiver.setForUserOrChat(user, avatarDrawable,  null, VectorAvatarThumbDrawable.TYPE_STATIC, false);
                 }
             }
         } else if (ChatObject.isMonoForum(chat)) {

@@ -129,7 +129,7 @@ public class ReactedUserHolderView extends FrameLayout {
         }
 
         int colorFilter = Theme.getColor(Theme.key_chats_verifiedBackground, resourcesProvider);
-        statusBadgeComponent.updateDrawable(user, chat, colorFilter, false);
+        statusBadgeComponent.updateDrawable(user, chat, false);
 
         avatarDrawable.setInfo(currentAccount, u);
         if (user != null) {

@@ -52,7 +52,6 @@ import org.json.JSONArray;
 import org.json.JSONTokener;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.Emoji;
-import org.telegram.messenger.LanguageDetector;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessagesController;
@@ -488,12 +487,9 @@ public class TranslateAlert2 extends BottomSheet implements NotificationCenter.N
     public static void alternativeTranslate(String text, String fromLng, String toLng, Utilities.Callback2<String, Boolean> done) {
         if (done == null) return;
         if (fromLng == null) {
-            LanguageDetector.detectLanguage(text, lng -> {
-                alternativeTranslate(text, lng, toLng, done);
-            }, e -> {
-                alternativeTranslate(text, "en", toLng, done);
-            });
-            return;
+            // LoogriGram: an unknown source language is taken as English - detecting it on the
+            // device went with ML Kit, and its failure path already retried with "en".
+            fromLng = "en";
         }
         final String etext = Uri.encode(text);
         if (etext.length() > 5000) {

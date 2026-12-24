@@ -3668,7 +3668,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
                 final ChatActivity finalChatActivity = chatActivity;
                 final long finalDialogId1 = dialogId;
                 options.add(R.drawable.input_suggest_paid_24, getString(R.string.PostSuggestionsSendWithOffer), () -> {
-                    new MessageSuggestionOfferSheet(getContext(), currentAccount, finalDialogId1,
+                    new MessageSuggestionOfferSheet(getContext(), currentAccount,
                             finalChatActivity.messageSuggestionParams != null ? finalChatActivity.messageSuggestionParams: MessageSuggestionParams.empty(),
                             finalChatActivity, resourcesProvider, MessageSuggestionOfferSheet.MODE_INPUT, (params) -> {
 
@@ -4458,8 +4458,9 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
         }
     }
 
-    public void onRequestPermissionsResultFragment(int requestCode, String[] permissions, int[] grantResults) {
-    }
+    // LoogriGram: onRequestPermissionsResultFragment() deleted - it opened the contacts tab or
+    // live location sharing once allowed, and was empty since contacts went and the location tab
+    // asks through PermissionRequest with its own callback. ChatActivity no longer forwards.
 
     // LoogriGram: openContactsLayout built the address book tab. See the
     // attach button handler above.

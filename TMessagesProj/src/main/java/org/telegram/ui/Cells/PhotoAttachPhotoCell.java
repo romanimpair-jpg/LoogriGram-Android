@@ -474,7 +474,9 @@ public class PhotoAttachPhotoCell extends FrameLayout {
         return videoInfoContainer;
     }
 
-    public void setPhotoEntry(MediaController.PhotoEntry entry, boolean selectedMultiple, boolean needCheckShow, boolean last, boolean allowLivePhotos) {
+    // LoogriGram: no selectedMultiple parameter - it showed the price of a photo picked among
+    // several, and paid media went.
+    public void setPhotoEntry(MediaController.PhotoEntry entry, boolean needCheckShow, boolean last, boolean allowLivePhotos) {
         pressed = false;
         photoEntry = entry;
         isLast = last;

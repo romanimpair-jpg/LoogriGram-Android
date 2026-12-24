@@ -1971,8 +1971,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         }
     }
 
-    private int currentImageHasFace;
-    // LoogriGram: currentImageFaceKey deleted - written, never read since Mobile Vision went.
+    // LoogriGram: currentImageHasFace and currentImageFaceKey deleted with detectFaces() (see
+    // there); the face state was always 0, "not checked".
     private PaintingOverlay paintingOverlay;
     private PaintingOverlay leftPaintingOverlay;
     private PaintingOverlay rightPaintingOverlay;
@@ -7665,7 +7665,6 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                 if (paintingOverlay.getVisibility() == View.VISIBLE) {
                     containerView.requestLayout();
                 }
-                detectFaces();
             }
             if (imageReceiver == centerImage && set && placeProvider != null && placeProvider.scaleToFill() && !ignoreDidSetImage && sendPhotoType != SELECT_TYPE_AVATAR && sendPhotoType != SELECT_TYPE_STICKER) {
                 if (!wasLayout) {
@@ -11709,38 +11708,12 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         }
     }
 
-    private void detectFaces() {
-        // LoogriGram: no face detection. This ran Google's Mobile Vision face
-        // detector to find eyes, mouth and chin so a mask sticker could be
-        // placed and angled on a face automatically. The detector is not part
-        // of the library - isOperational() is false until Play Services
-        // downloads it - so it never worked on this phone; upstream's own
-        // "face detection is not operational" branch was the live path.
-        //
-        // faces stays the empty list it starts as, which is what that branch
-        // left it as. Masks can still be placed and rotated by hand.
-    }
-
-    private void detectFaces(String key, ImageReceiver.BitmapHolder bitmap, int orientation) {
-        // LoogriGram: this asked the Mobile Vision detector merely whether the
-        // image contains a face, to decide whether to offer mask stickers.
-        // Same detector, same problem: not operational without Play Services.
-        //
-        // What follows is upstream's own not-operational branch, which was the
-        // live path here already - state 2 meaning "asked, and there is no
-        // answer". The bitmap release is kept; skipping it would leak a full
-        // size bitmap per image viewed.
-        if (key == null || bitmap == null || bitmap.bitmap == null) {
-            return;
-        }
-        AndroidUtilities.runOnUIThread(() -> {
-            bitmap.release();
-            String imageKey = centerImage.getImageKey();
-            if (key.equals(imageKey)) {
-                currentImageHasFace = 2;
-            }
-        });
-    }
+    // LoogriGram: detectFaces() and its three-argument half deleted. The first ran Google's Mobile
+    // Vision face detector to place a mask sticker on a face, the second asked it whether the
+    // image had one; the detector needs Play Services, and since Mobile Vision went the first was
+    // empty and the second, which released the bitmap the first had taken, uncalled. The photo
+    // viewer no longer calls either when an image appears, and the filter view is told "no faces"
+    // for any photo that is not an avatar's or a video, which is what it was told already.
 
     private boolean wasCountViewShown;
 
@@ -12305,10 +12278,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                 int hasFaces;
                 if (sendPhotoType == SELECT_TYPE_AVATAR) {
                     hasFaces = 1;
-                } else if (isCurrentVideo || currentImageHasFace == 2) {
+                } else if (isCurrentVideo) {
                     hasFaces = 2;
                 } else {
-                    hasFaces = currentImageHasFace == 1 ? 1 : 0;
+                    hasFaces = 0;
                 }
                 Bitmap bitmapMask = stickerMakerView.getSegmentedDarkMaskImage();
                 photoFilterView = new PhotoFilterView(parentActivity, videoTextureView != null ? (VideoEditTextureView) videoTextureView : null, bitmap, bitmapMask, orientation, state, isCurrentVideo ? null : paintingOverlay, hasFaces, videoTextureView == null && (editState.cropState != null && editState.cropState.mirrored || cropTransform.isMirrored()), true, null, resourcesProvider);
@@ -14287,27 +14260,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                     captionTranslated = false;
                     captionDetectedLanguage = null;
                 }
-                if (translateController.isContextTranslateEnabled()) {
-                    final MessageObject messageObject = newMessageObject;
-                    translateController.detectPhotoLanguage(messageObject, lng -> {
-                        if (index != switchingToIndex) {
-                            return;
-                        }
-                        captionDetectedLanguage = lng;
-                        if (translateController.isContextTranslateEnabled() && translateController.canTranslatePhoto(messageObject, captionDetectedLanguage)) {
-                            if (captionTranslated) {
-                                menuItem.showSubItem(gallery_menu_hide_translation);
-                                menuItem.hideSubItem(gallery_menu_translate);
-                            } else {
-                                menuItem.showSubItem(gallery_menu_translate);
-                                menuItem.hideSubItem(gallery_menu_hide_translation);
-                            }
-                        } else {
-                            menuItem.hideSubItem(gallery_menu_translate);
-                            menuItem.hideSubItem(gallery_menu_hide_translation);
-                        }
-                    });
-                }
+                // LoogriGram: no caption language detection here - TranslateController's
+                // detectPhotoLanguage() never called back since ML Kit went, and is deleted.
                 if (translateController.isContextTranslateEnabled() && translateController.canTranslatePhoto(newMessageObject, captionDetectedLanguage)) {
                     if (captionTranslated) {
                         menuItem.showSubItem(gallery_menu_hide_translation);
@@ -15728,7 +15682,6 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                 videoFrameBitmap = null;
             }
         }
-        detectFaces();
         if (captionEdit != null) {
             long dialogId = 0;
             if (placeProvider != null)
