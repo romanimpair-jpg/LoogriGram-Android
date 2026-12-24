@@ -102,8 +102,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
     public boolean WRITE_TO_FILE_IN_BACKGROUND = false;
 
     // LoogriGram: isStory, set by the story camera for smaller photos and a
-    // preview no bigger than asked, went with stories.
-    public boolean recordHevc;
+    // preview no bigger than asked, went with stories; so did recordHevc.
     private float scaleX, scaleY;
     private Size[] previewSize = new Size[2];
     private Size[] pictureSize = new Size[2];
@@ -120,7 +119,6 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
     private Matrix txform = new Matrix();
     private Matrix matrix = new Matrix();
     private int focusAreaSize;
-    private Drawable thumbDrawable;
 
     private final boolean useCamera2 = false && SharedConfig.isUsingCamera2(UserConfig.selectedAccount);
     private final CameraSessionWrapper[] cameraSession = new CameraSessionWrapper[2];
@@ -340,31 +338,9 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
         }
     }
 
-    Rect bounds = new Rect();
-
-    @Override
-    protected void onDraw(Canvas canvas) {
-        if (thumbDrawable != null) {
-            bounds.set(0, 0, getMeasuredWidth(), getMeasuredHeight());
-            int W = thumbDrawable.getIntrinsicWidth(), H = thumbDrawable.getIntrinsicHeight();
-            float scale = 1f / Math.min(W / (float) Math.max(1, bounds.width()), H / (float) Math.max(1, bounds.height()));
-            thumbDrawable.setBounds(
-                (int) (bounds.centerX() - W * scale / 2f),
-                (int) (bounds.centerY() - H * scale / 2f),
-                (int) (bounds.centerX() + W * scale / 2f),
-                (int) (bounds.centerY() + H * scale / 2f)
-            );
-            thumbDrawable.draw(canvas);
-        }
-        super.onDraw(canvas);
-    }
-
-    @Override
-    protected boolean verifyDrawable(@NonNull Drawable who) {
-        return who == thumbDrawable || super.verifyDrawable(who);
-    }
-
-    // LoogriGram: setThumbDrawable() deleted - unused since the story camera and editor went.
+    // LoogriGram: setThumbDrawable() deleted - unused since the story camera and editor went - and
+    // thumbDrawable, which only it set, with the onDraw() and verifyDrawable() overrides that drew
+    // and claimed it.
 
     private int measurementsCount = 0;
     @Override
@@ -2348,7 +2324,6 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
                 handler.sendMessage(handler.obtainMessage(MSG_STOP_RECORDING, sendWhenDone, 0));
             }
         };
-        private String outputMimeType;
 
         public void startRecording(File outputFile, android.opengl.EGLContext sharedContext) {
             String model = Build.DEVICE;
@@ -2832,34 +2807,12 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
                 audioEncoder.configure(audioFormat, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE);
                 audioEncoder.start();
 
-                boolean shouldUseHevc = recordHevc;
-                outputMimeType = shouldUseHevc ? "video/hevc" : "video/avc";
-                try {
-                    if (shouldUseHevc) {
-                        String encoderName = SharedConfig.findGoodHevcEncoder();
-                        if (encoderName != null) {
-                            videoEncoder = MediaCodec.createByCodecName(encoderName);
-                        }
-                    } else {
-                        outputMimeType = "video/avc";
-                        videoEncoder = MediaCodec.createEncoderByType(outputMimeType);
-                    }
-                    if (outputMimeType.equals("video/hevc") && videoEncoder != null && !videoEncoder.getCodecInfo().isHardwareAccelerated()) {
-                        FileLog.e("hevc encoder isn't hardware accelerated");
-                        videoEncoder.release();
-                        videoEncoder = null;
-                    }
-                } catch (Throwable e) {
-                    FileLog.e("can't get hevc encoder");
-                    FileLog.e(e);
-                }
-                if (videoEncoder == null && outputMimeType.equals("video/hevc")) {
-                    outputMimeType = "video/avc";
-                    videoEncoder = MediaCodec.createEncoderByType(outputMimeType);
-                }
+                // LoogriGram: recordHevc went - only the story recorder set it - and with it the
+                // HEVC encoder search and fallback and the outputMimeType field; always AVC here.
+                videoEncoder = MediaCodec.createEncoderByType("video/avc");
                 firstEncode = true;
 
-                MediaFormat format = MediaFormat.createVideoFormat(outputMimeType, videoWidth, videoHeight);
+                MediaFormat format = MediaFormat.createVideoFormat("video/avc", videoWidth, videoHeight);
 
                 format.setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface);
                 format.setInteger(MediaFormat.KEY_BIT_RATE, videoBitrate);
@@ -3045,7 +2998,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
                                 videoBufferInfo.size -= prependHeaderSize;
                             }
                             if (firstEncode && (videoBufferInfo.flags & MediaCodec.BUFFER_FLAG_KEY_FRAME) != 0) {
-                                MediaCodecVideoConvertor.cutOfNalData(outputMimeType, encodedData, videoBufferInfo);
+                                MediaCodecVideoConvertor.cutOfNalData("video/avc", encodedData, videoBufferInfo);
                                 firstEncode = false;
                             }
                             MediaCodec.BufferInfo bufferInfo = new MediaCodec.BufferInfo();
@@ -3062,9 +3015,6 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
                                 }
                             });
                         } else if (videoTrackIndex == -5) {
-                            if (outputMimeType.equals("video/hevc")) {
-                                throw new RuntimeException("need fix parsing csd data");
-                            }
                             byte[] csd = new byte[videoBufferInfo.size];
                             encodedData.limit(videoBufferInfo.offset + videoBufferInfo.size);
                             encodedData.position(videoBufferInfo.offset);

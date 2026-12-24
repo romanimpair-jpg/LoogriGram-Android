@@ -2661,33 +2661,10 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                     int encId = intent.getIntExtra("encId", 0);
                     int widgetId = intent.getIntExtra("appWidgetId", 0);
                     long topicId = intent.getLongExtra("topicId", 0);
-                    final String oauth_url = intent.getStringExtra("oauth_url");
-                    if (oauth_url != null) {
-                        final TLRPC.TL_messages_requestUrlAuth req = new TLRPC.TL_messages_requestUrlAuth();
-                        req.url = oauth_url;
-                        req.flags |= 4;
-                        ConnectionsManager.getInstance(intentAccount[0]).sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
-                            final BaseFragment fragment = getSafeLastFragment();
-                            if (response != null) {
-                                if (response instanceof TLRPC.TL_urlAuthResultRequest) {
-                                    OAuthSheet.handle(false, currentAccount, req, (TLRPC.TL_urlAuthResultRequest) response);
-                                } else if (response instanceof TLRPC.TL_urlAuthResultAccepted) {
-                                    OAuthSheet.handle(false, currentAccount, req, (TLRPC.TL_urlAuthResultAccepted) response);
-                                } else if (response instanceof TLRPC.TL_urlAuthResultDefault) {
-                                    AlertsCreator.showOpenUrlAlert(fragment, oauth_url, false, true);
-                                }
-                            } else if (error != null) {
-                                if ("URL_EXPIRED".equalsIgnoreCase(error.text)) {
-                                    OAuthSheet.getBulletinFactory()
-                                        .createSimpleBulletin(R.raw.error, getString(R.string.BotAuthLoggedInFailTitle), getString(R.string.BotAuthLoggedInFailNoDomain))
-                                        .show();
-                                } else {
-                                    OAuthSheet.getBulletinFactory().showForError(error);
-                                }
-                            }
-                        }), ConnectionsManager.RequestFlagFailOnServerErrors);
-                        pushOpened = true;
-                    } else if (widgetId != 0) {
+                    // LoogriGram: an "oauth_url" extra asked the server about a login link and offered the
+                    // OAuth sheet; only an OAuth login notification put it, and since nothing marks a push as
+                    // one (isOauthPush) only another app's intent could, so it is no longer read.
+                    if (widgetId != 0) {
                         open_settings = 6;
                         open_widget_edit = widgetId;
                         open_widget_edit_type = intent.getIntExtra("appWidgetType", 0);

@@ -48,13 +48,11 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.Theme;
-import org.telegram.ui.Components.AnimatedFloat;
 import org.telegram.ui.Components.CanvasButton;
 import org.telegram.ui.Components.CheckBoxBase;
 import org.telegram.ui.Components.ColoredImageSpan;
 import org.telegram.ui.Components.CubicBezierInterpolator;
 import org.telegram.ui.Components.FlickerLoadingView;
-import org.telegram.ui.Components.Shaker;
 import org.telegram.ui.Components.Text;
 import org.telegram.ui.Components.spoilers.SpoilerEffect;
 import org.telegram.ui.Components.spoilers.SpoilerEffect2;
@@ -63,11 +61,9 @@ import org.telegram.ui.PhotoViewer;
 
 public class SharedPhotoVideoCell2 extends FrameLayout {
 
-    public int imageReceiverColor = 0;
     public ImageReceiver imageReceiverFullSize = new ImageReceiver();
     public ImageReceiver imageReceiver = new ImageReceiver();
     public ImageReceiver blurImageReceiver = new ImageReceiver();
-    private Shaker shaker;
     int currentAccount;
     MessageObject currentMessageObject;
     int currentParentColumnsCount;
@@ -116,12 +112,9 @@ public class SharedPhotoVideoCell2 extends FrameLayout {
 
     CanvasButton canvasButton;
 
-    private boolean check2, reorder;
-    // LoogriGram: setCheck2() deleted - unused since profile stories went.
-    public void setReorder(boolean value) {
-        this.reorder = value;
-        invalidate();
-    }
+    // LoogriGram: setCheck2() deleted - unused since profile stories went; with it check2 and the
+    // profile-stories look it switched on (inset check box, dominant-colour check background,
+    // reorder shaking), and the uncalled setReorder() and the never-set reordering it read.
 
     public SharedPhotoVideoCell2(Context context, SharedResources sharedResources, int currentAccount) {
         super(context);
@@ -139,12 +132,6 @@ public class SharedPhotoVideoCell2 extends FrameLayout {
                     blurImageReceiver.getBitmap().recycle();
                 }
                 blurImageReceiver.setImageBitmap(Utilities.stackBlurBitmapMax(imageReceiver.getBitmap()));
-            }
-            if (set && !thumb && check2 && imageReceiver.getBitmap() != null) {
-                imageReceiverColor = AndroidUtilities.getDominantColor(imageReceiver.getBitmap());
-                if (checkBoxBase != null) {
-                    checkBoxBase.setBackgroundColor(Theme.blendOver(imageReceiverColor, Theme.multAlpha(Color.WHITE, .25f)));
-                }
             }
         });
 
@@ -434,7 +421,6 @@ public class SharedPhotoVideoCell2 extends FrameLayout {
         final float rightpadding = padding;
         final float toppadding = 0;
         final float bottompadding = padding;
-        final float reorderingF = animatedReordering.set(reordering);
 
         float imageWidth = (getMeasuredWidth() - leftpadding - rightpadding) * imageScale;
         float imageHeight = (getMeasuredHeight() - toppadding - bottompadding) * imageScale;
@@ -467,12 +453,12 @@ public class SharedPhotoVideoCell2 extends FrameLayout {
             canvas.save();
         }
 
-        if (((checkBoxBase != null && checkBoxBase.isChecked()) || PhotoViewer.isShowingImage(currentMessageObject)) && !check2) {
+        if ((checkBoxBase != null && checkBoxBase.isChecked()) || PhotoViewer.isShowingImage(currentMessageObject)) {
             canvas.drawRect(leftpadding, toppadding, leftpadding + imageWidth - rightpadding, toppadding + imageHeight - bottompadding, sharedResources.backgroundPaint);
         }
 
         if (checkBoxProgress > 0) {
-            float offset = dp(check2 ? 7 : 10) * checkBoxProgress;
+            float offset = dp(10) * checkBoxProgress;
             imageReceiver.setImageCoords(leftpadding + offset, padding + offset, imageWidth - offset * 2, imageHeight - offset * 2);
             blurImageReceiver.setImageCoords(leftpadding + offset, padding + offset, imageWidth - offset * 2, imageHeight - offset * 2);
         } else {
@@ -489,16 +475,6 @@ public class SharedPhotoVideoCell2 extends FrameLayout {
             lerp(dp(1), dp(8), checkBoxProgress),
             lerp(dp(1), dp(8), checkBoxProgress)
         );
-        if (check2) {
-            canvas.save();
-            if (reorder || reordering) {
-                canvas.translate(imageReceiver.getCenterX(), imageReceiver.getCenterY());
-                if (shaker == null) shaker = new Shaker(this);
-                shaker.concat(canvas, Math.max(checkBoxProgress, reorderingF));
-                canvas.scale(1f - reorderingF * 0.075f, 1f - reorderingF * 0.075f);
-                canvas.translate(-imageReceiver.getCenterX(), -imageReceiver.getCenterY());
-            }
-        }
         if (!PhotoViewer.isShowingImage(currentMessageObject)) {
             imageReceiver.draw(canvas);
             if (currentMessageObject != null && currentMessageObject.hasMediaSpoilers() && !currentMessageObject.isMediaSpoilersRevealedInSharedMedia) {
@@ -603,26 +579,13 @@ public class SharedPhotoVideoCell2 extends FrameLayout {
             Theme.chat_livePhoto.draw(canvas);
         }
         drawDuration(canvas, bounds, customsAlpha);
-        if (check2) {
-            canvas.restore();
-        }
 
         if (checkBoxBase != null && (style == STYLE_CACHE || checkBoxBase.getProgress() != 0)) {
             canvas.save();
-            if (check2 && (reorder || reordering)) {
-                canvas.translate(imageReceiver.getCenterX(), imageReceiver.getCenterY());
-                if (shaker == null) shaker = new Shaker(this);
-                shaker.concat(canvas, .5f * Math.max(checkBoxProgress, reorderingF));
-                canvas.scale(1f - reorderingF * 0.075f, 1f - reorderingF * 0.075f);
-                canvas.translate(-imageReceiver.getCenterX(), -imageReceiver.getCenterY());
-            }
             float x, y;
             if (style == STYLE_CACHE) {
                 x = imageWidth + dp(2) - dp(25) - dp(4);
                 y = dp(4);
-            } else if (check2) {
-                x = imageWidth + dp(2) - dp(22 + 5 * checkBoxProgress);
-                y = dp(-2) + dp(5) * checkBoxProgress;
             } else {
                 x = imageWidth + dp(2) - dp(25);
                 y = 0;
@@ -864,9 +827,6 @@ public class SharedPhotoVideoCell2 extends FrameLayout {
         if (checkBoxBase == null) {
             checkBoxBase = new CheckBoxBase(this, 21, null);
             checkBoxBase.setColor(-1, Theme.key_sharedMedia_photoPlaceholder, Theme.key_checkboxCheck);
-            if (check2 && imageReceiverColor != 0) {
-                checkBoxBase.setBackgroundColor(Theme.blendOver(imageReceiverColor, Theme.multAlpha(Color.WHITE, .25f)));
-            }
             checkBoxBase.setDrawUnchecked(false);
             checkBoxBase.setBackgroundType(1);
             checkBoxBase.setBounds(0, 0, dp(24), dp(24));
@@ -962,7 +922,6 @@ public class SharedPhotoVideoCell2 extends FrameLayout {
         return super.onTouchEvent(event);
     }
 
-    private boolean reordering;
-    private final AnimatedFloat animatedReordering = new AnimatedFloat(this, 0, 320, CubicBezierInterpolator.EASE_OUT_QUINT);
-    // LoogriGram: setReordering() deleted - uncalled since the profile's Gifts tab went.
+    // LoogriGram: setReordering() deleted - uncalled since the profile's Gifts tab went; reordering
+    // and animatedReordering went with check2 (see the top of the class).
 }

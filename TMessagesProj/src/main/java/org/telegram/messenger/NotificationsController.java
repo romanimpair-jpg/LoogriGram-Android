@@ -57,8 +57,6 @@ import androidx.core.content.pm.ShortcutManagerCompat;
 import androidx.core.graphics.ColorUtils;
 import androidx.core.graphics.drawable.IconCompat;
 
-import com.google.common.collect.Lists;
-
 import org.telegram.messenger.support.LongSparseIntArray;
 import org.telegram.messenger.utils.tlutils.TLKeyboardHelper;
 import org.telegram.messenger.utils.tlutils.TlUtils;
@@ -924,19 +922,8 @@ public class NotificationsController extends BaseController implements Notificat
                     }
                     continue;
                 }
-                if (messageObject != null && messageObject.isOauthPush) {
-                    if (messageObject.messageOwner == null) continue;
-                    int msg_id = messageObject.messageOwner.id;
-                    long date = messageObject.messageOwner.date;
-                    long expire_date = date + 60;
-                    long now = ConnectionsManager.getInstance(currentAccount).getCurrentTime();
-                    if (now > expire_date) continue;
-                    AndroidUtilities.runOnUIThread(() -> {
-                        final LongSparseArray<ArrayList<Integer>> deletedMessages = new LongSparseArray<>();
-                        deletedMessages.put(0, Lists.newArrayList(msg_id));
-                        removeDeletedMessagesFromNotifications(deletedMessages, false);
-                    }, (expire_date - now) * 1000L);
-                }
+                // LoogriGram: MessageObject.isOauthPush went - only the bot login push in the deleted
+                // Firebase payload parser set it; its 60 s expiry and storage exceptions with it.
                 int mid = messageObject.getId();
                 long randomId = messageObject.isFcmMessage() ? messageObject.messageOwner.random_id : 0;
                 long dialogId = messageObject.getDialogId();
@@ -990,13 +977,13 @@ public class NotificationsController extends BaseController implements Notificat
                     }
                     continue;
                 }
-                if (isFcm && !messageObject.isOauthPush) {
+                if (isFcm) {
                     getMessagesStorage().putPushMessage(messageObject);
                 }
 
                 long originalDialogId = dialogId;
                 long topicId = MessageObject.getTopicId(currentAccount, messageObject.messageOwner, getMessagesController().isForum(messageObject));
-                if (dialogId == openedDialogId && ApplicationLoader.isScreenOn && !messageObject.isOauthPush) {
+                if (dialogId == openedDialogId && ApplicationLoader.isScreenOn) {
                     if (!isFcm) {
                         playInChatSound();
                     }
@@ -2309,7 +2296,7 @@ public class NotificationsController extends BaseController implements Notificat
         }
 
         String name = null;
-        if (messageObject.getDialogId() == UserObject.OAUTH || messageObject.isOauthPush) {
+        if (messageObject.getDialogId() == UserObject.OAUTH) {
             name = LocaleController.getString(R.string.BotAuthNotificationTitle);
         } else if (fromId > 0) {
             if (messageObject.messageOwner.from_scheduled) {
@@ -4178,9 +4165,7 @@ public class NotificationsController extends BaseController implements Notificat
             Intent intent = new Intent(ApplicationLoader.applicationContext, LaunchActivity.class);
             intent.setAction("com.tmessages.openchat" + Math.random() + Integer.MAX_VALUE);
             intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            if (lastMessageObject != null && lastMessageObject.isOauthPush) {
-                intent.putExtra("oauth_url", lastMessageObject.localName);
-            }
+            // LoogriGram: the "oauth_url" extra for bot login-code pushes (isOauthPush) went with them.
             //intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK);
             if (!DialogObject.isEncryptedDialog(dialog_id)) {
                 if (pushDialogs.size() == 1) {
@@ -5041,9 +5026,8 @@ public class NotificationsController extends BaseController implements Notificat
             intent.setAction("com.tmessages.openchat" + Math.random() + Integer.MAX_VALUE);
             intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
             intent.addCategory(Intent.CATEGORY_LAUNCHER);
-            if (lastMessageObject != null && lastMessageObject.isOauthPush) {
-                intent.putExtra("oauth_url", lastMessageObject.localName);
-            } else if (DialogObject.isEncryptedDialog(dialogId)) {
+            // LoogriGram: the "oauth_url" extra for bot login-code pushes (isOauthPush) went with them.
+            if (DialogObject.isEncryptedDialog(dialogId)) {
                 intent.putExtra("encId", DialogObject.getEncryptedChatId(dialogId));
             } else if (DialogObject.isUserDialog(dialogId)) {
                 intent.putExtra("userId", dialogId);

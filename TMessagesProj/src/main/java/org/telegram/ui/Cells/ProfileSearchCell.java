@@ -54,7 +54,6 @@ import org.telegram.ui.Components.AnimatedEmojiDrawable;
 import org.telegram.ui.Components.AnimatedFloat;
 import org.telegram.ui.Components.AvatarDrawable;
 import org.telegram.ui.Components.ButtonBounce;
-import org.telegram.ui.Components.CanvasButton;
 import org.telegram.ui.Components.CheckBox2;
 import org.telegram.ui.Components.CombinedDrawable;
 import org.telegram.ui.Components.CubicBezierInterpolator;
@@ -102,9 +101,6 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
     private int nameLockLeft;
     private int nameLockTop;
     private int nameWidth;
-    CanvasButton actionButton;
-    private StaticLayout actionLayout;
-    private int actionLeft;
 
     private int sublabelOffsetX;
     private int sublabelOffsetY;
@@ -870,19 +866,8 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
             canvas.restore();
         }
 
-        if (actionLayout != null) {
-            actionButton.setColor(Theme.getColor(Theme.key_chats_unreadCounter), Theme.getColor(Theme.key_chats_unreadCounterText));
-            AndroidUtilities.rectTmp.set(actionLeft, countTop, actionLeft + actionLayout.getWidth(), countTop + dp(23));
-            AndroidUtilities.rectTmp.inset(-dp(16), -dp(4));
-            actionButton.setRect(AndroidUtilities.rectTmp);
-            actionButton.setRounded(true);
-            actionButton.draw(canvas);
-
-            canvas.save();
-            canvas.translate(actionLeft, countTop + dp(4));
-            actionLayout.draw(canvas);
-            canvas.restore();
-        }
+        // LoogriGram: the Invite button (actionLayout, actionLeft, actionButton) went - only an
+        // address-book contact built it, and the address book is removed.
 
         if (dontDrawAvatar) {
 
@@ -1015,9 +1000,6 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
             }
             if (hit || openButtonBounce.isPressed())
                 return true;
-        }
-        if (actionButton != null && actionButton.checkTouchEvent(event)) {
-            return true;
         }
         return super.onTouchEvent(event);
     }

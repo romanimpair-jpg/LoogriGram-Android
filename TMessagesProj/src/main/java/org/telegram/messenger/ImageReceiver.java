@@ -58,7 +58,6 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
 
     List<ImageReceiver> preloadReceivers;
     private boolean allowCrossfadeWithImage = true;
-    private boolean allowDrawWhileCacheGenerating;
     private ArrayList<Decorator> decorators;
 
     public boolean updateThumbShaderMatrix() {
@@ -2231,14 +2230,11 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
         isVisible = value;
         if (invalidate) {
             invalidate();
-            if (visibleInvalidate != null) {
-                visibleInvalidate.run();
-            }
         }
     }
 
-    private Runnable visibleInvalidate;
-    // LoogriGram: setVisibleInvalidate() deleted - unused since profile stories went.
+    // LoogriGram: setVisibleInvalidate() deleted - unused since profile stories went; with it the
+    // visibleInvalidate callback it stored, which setVisible() ran.
 
     public final Runnable invalidateRunnable = this::invalidate;
     public void invalidate() {
@@ -2948,7 +2944,8 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
             fileDrawable.setAutoRepeat(autoRepeat);
             fileDrawable.setAutoRepeatCount(autoRepeatCount);
             fileDrawable.setAutoRepeatTimeout(autoRepeatTimeout);
-            fileDrawable.setAllowDrawFramesWhileCacheGenerating(allowDrawWhileCacheGenerating);
+            // LoogriGram: allowDrawWhileCacheGenerating went with setAllowDrawWhileCacheGenerating();
+            // it was always false, the drawable's own default, so nothing is passed on.
             animationReadySent = false;
         }
         invalidate();

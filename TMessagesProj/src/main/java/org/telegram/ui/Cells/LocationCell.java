@@ -96,11 +96,11 @@ public class LocationCell extends FrameLayout {
     }
 
     public void setLocation(TLRPC.TL_messageMediaVenue location, int pos, boolean divider) {
-        setLocation(location, null, pos, divider, false);
+        setLocation(location, null, pos, divider);
     }
 
-    private boolean allowTextAnimation;
-    // LoogriGram: setAllowTextAnimation() deleted - unused since the map's Geocoder went.
+    // LoogriGram: setAllowTextAnimation() deleted - unused since the map's Geocoder went; with it
+    // allowTextAnimation, so setLocation() never animates its texts and takes no animated flag.
 
     public static int getColorForIndex(int index) {
         switch (index % 7) {
@@ -143,15 +143,15 @@ public class LocationCell extends FrameLayout {
 
     private float enterAlpha = 0f;
     private ValueAnimator enterAnimator;
-    public void setLocation(TLRPC.TL_messageMediaVenue location, String label, int pos, boolean divider, boolean animated) {
+    public void setLocation(TLRPC.TL_messageMediaVenue location, String label, int pos, boolean divider) {
         needDivider = divider;
         if (location != null) {
-            nameTextView.setText(getTitle(location), allowTextAnimation && !LocaleController.isRTL && animated);
+            nameTextView.setText(getTitle(location), false);
         }
         if (label != null) {
-            addressTextView.setText(label, allowTextAnimation && !LocaleController.isRTL);
+            addressTextView.setText(label, false);
         } else if (location != null) {
-            addressTextView.setText(location.address, allowTextAnimation && !LocaleController.isRTL && animated);
+            addressTextView.setText(location.address, false);
         }
         int color = getColorForIndex(pos);
         if (location != null && location.icon != null) {

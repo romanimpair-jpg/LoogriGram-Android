@@ -8681,9 +8681,8 @@ public class MediaDataController extends BaseController {
         }
     }
 
-    public TLRPC.TL_emojiList replyIconsDefault;
     // LoogriGram: loadReplyIcons() deleted - unused since our own name and profile colour screen
-    // went.
+    // went - and replyIconsDefault, which only it filled.
 
     private boolean draftVoicesLoaded = false;
     public LongSparseArray<DraftVoice> draftVoices = new LongSparseArray<>();

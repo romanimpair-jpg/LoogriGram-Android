@@ -280,7 +280,6 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
     }
 
     private boolean genCacheSend;
-    private boolean allowDrawFramesWhileCacheGenerating;
 
     protected final Runnable loadFrameRunnable = this::loadFrameRunnableInternal;
 
@@ -349,10 +348,6 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
                 if (precache && bitmapsCache != null) {
                     try {
                         result = bitmapsCache.getFrame(currentFrame / framesPerUpdates, backgroundBitmap);
-                        if (!bitmapsCache.needGenCache() && allowDrawFramesWhileCacheGenerating && nativePtr != null) {
-                            nativePtr.recycle();
-                            nativePtr = null;
-                        }
                     } catch (Exception e) {
                         FileLog.e(e);
                     }
@@ -364,14 +359,10 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
                         genCacheSend = true;
                         AndroidUtilities.runOnUIThread(uiRunnableGenerateCache);
                     }
-                    if (allowDrawFramesWhileCacheGenerating) {
-                        if (nativePtr == null) {
-                            nativePtr = RLottieNative.createFromFile(args.file.toString(), args.json, width, height, null, false, args.colorReplacement, false, args.fitzModifier, layerColors);
-                        }
-                        result = nativePtr != null ? nativePtr.getFrame(currentFrame, backgroundBitmap, needClearBitmap) : -1;
-                    } else {
-                        result = -1;
-                    }
+                    // LoogriGram: no frames drawn while the cache is generated -
+                    // allowDrawFramesWhileCacheGenerating, which allowed it, was set only by
+                    // ImageReceiver's allowDrawWhileCacheGenerating, which nothing sets.
+                    result = -1;
                 }
                 if (result < 0) {
                     return LOAD_FRAME_RESULT_ERROR;
@@ -844,7 +835,7 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
             || destroyWhenDone
             || isRecycled
             || !isRunning && (!decodeSingleFrame || singleFrameDecoded)
-            || generatingCache && !allowDrawFramesWhileCacheGenerating;
+            || generatingCache;
 
         if (ignoreScheduleNext) {
             return false;
@@ -1225,9 +1216,8 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
         String name;
     }
 
-    public final void setAllowDrawFramesWhileCacheGenerating(boolean allow) {
-        allowDrawFramesWhileCacheGenerating = allow;
-    }
+    // LoogriGram: setAllowDrawFramesWhileCacheGenerating() deleted - only ImageReceiver called it,
+    // with a flag nothing set any more.
 
 
     public int estimateSizeInCache() {

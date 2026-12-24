@@ -37,7 +37,6 @@ public class GraySectionCell extends FrameLayout implements Theme.Colorable {
     private AnimatedTextView rightTextView;
     private FrameLayout.LayoutParams rightTextViewLayoutParams;
     private final Theme.ResourcesProvider resourcesProvider;
-    private int layerHeight = 32;
 
     public GraySectionCell(Context context) {
         this(context, null);
@@ -92,10 +91,11 @@ public class GraySectionCell extends FrameLayout implements Theme.Colorable {
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         super.onMeasure(
                 MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.EXACTLY),
-                MeasureSpec.makeMeasureSpec(dp(layerHeight), MeasureSpec.EXACTLY));
+                MeasureSpec.makeMeasureSpec(dp(32), MeasureSpec.EXACTLY));
     }
 
-    // LoogriGram: setLayerHeight() deleted - unused since boosts and giveaways went.
+    // LoogriGram: setLayerHeight() deleted - unused since boosts and giveaways went; with it the
+    // layerHeight field, always its initial 32.
 
     public void setTextColor(int key) {
         int color = getThemedColor(key);

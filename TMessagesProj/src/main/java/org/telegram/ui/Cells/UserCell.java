@@ -73,7 +73,6 @@ public class UserCell extends FrameLayout implements NotificationCenter.Notifica
 
     private CharSequence currentName;
     private CharSequence currentStatus;
-    private int currentId;
     private int currentDrawable;
 
     private boolean selfAsSavedMessages;
@@ -549,9 +548,11 @@ public class UserCell extends FrameLayout implements NotificationCenter.Notifica
             } else if (currentChat != null) {
                 avatarDrawable.setInfo(currentAccount, currentChat);
             } else if (currentName != null) {
-                avatarDrawable.setInfo(currentId, currentName.toString(), null);
+                // LoogriGram: currentId, set only by setCurrentId() for the attach menu's
+                // address-book contacts (gone), was always 0.
+                avatarDrawable.setInfo(0, currentName.toString(), null);
             } else {
-                avatarDrawable.setInfo(currentId, "#", null);
+                avatarDrawable.setInfo(0, "#", null);
             }
         }
 

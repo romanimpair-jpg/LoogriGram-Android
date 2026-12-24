@@ -5904,9 +5904,9 @@ public class AndroidUtilities {
 
     public static boolean hasDialogOnTop(BaseFragment fragment) {
         if (fragment == null) return false;
-        if (fragment.visibleDialog != null && !(fragment.visibleDialog instanceof AlertDialog) && !(
-            fragment.visibleDialog instanceof BottomSheet && ((BottomSheet) fragment.visibleDialog).attachedFragment != null
-        )) return true;
+        // LoogriGram: no exception for a sheet attached to the fragment - BottomSheet.attachedFragment
+        // went with makeAttached() (boosts).
+        if (fragment.visibleDialog != null && !(fragment.visibleDialog instanceof AlertDialog)) return true;
         if (fragment.getParentLayout() == null) return false;
         List<View> globalViews = allGlobalViews();
         if (globalViews == null || globalViews.isEmpty()) return false;

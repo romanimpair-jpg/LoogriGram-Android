@@ -27,7 +27,6 @@ import android.os.Build;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
-import android.text.method.LinkMovementMethod;
 import android.transition.ChangeBounds;
 import android.transition.Transition;
 import android.transition.TransitionManager;
@@ -78,7 +77,6 @@ import org.telegram.ui.Components.CubicBezierInterpolator;
 import org.telegram.ui.Components.EditTextBoldCursor;
 import org.telegram.ui.Components.ItemOptions;
 import org.telegram.ui.Components.LayoutHelper;
-import org.telegram.ui.Components.LinkSpanDrawable;
 import org.telegram.ui.Components.RLottieDrawable;
 import org.telegram.ui.Components.RLottieImageView;
 import org.telegram.ui.Components.blur3.BlurredBackgroundDrawableViewFactory;
@@ -2320,7 +2318,6 @@ public class ActionBarMenuItem extends FrameLayout {
     public static final int VIEW_TYPE_SUBITEM = 0;
     public static final int VIEW_TYPE_COLORED_GAP = 1;
     public static final int VIEW_TYPE_SWIPEBACKITEM = 2;
-    public static final int VIEW_TYPE_TEXT = 3;
 
     private ArrayList<Item> lazyList;
     private HashMap<Integer, Item> lazyMap;
@@ -2334,7 +2331,6 @@ public class ActionBarMenuItem extends FrameLayout {
         public CharSequence text;
         public boolean dismiss, needCheck;
         public View viewToSwipeBack;
-        public int textSizeDp;
 
         private View view;
         private View.OnClickListener overrideClickListener;
@@ -2439,19 +2435,9 @@ public class ActionBarMenuItem extends FrameLayout {
                     cell.setColors(textColor, iconColor);
                 }
                 view = cell;
-            } else if (viewType == VIEW_TYPE_TEXT) {
-                LinkSpanDrawable.LinksTextView textView = new LinkSpanDrawable.LinksTextView(parent.getContext());
-                textView.setTag(R.id.fit_width_tag, 1);
-                textView.setPadding(AndroidUtilities.dp(13), 0, AndroidUtilities.dp(13), AndroidUtilities.dp(8));
-                textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, textSizeDp);
-                textView.setTextColor(Theme.getColor(Theme.key_actionBarDefaultSubmenuItem));
-                textView.setMovementMethod(LinkMovementMethod.getInstance());
-                textView.setLinkTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteLinkText));
-                textView.setText(text);
-                textView.setMaxWidth(dp(200));
-                parent.popupLayout.addView(textView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 0, 0, 8, 0, 0));
-                view = textView;
             }
+            // LoogriGram: the VIEW_TYPE_TEXT row and its textSizeDp went - only asText() (deleted with
+            // lazilyAddText()) made such an item.
             if (view != null) {
                 view.setVisibility(visibility);
                 if (overrideClickListener != null) {

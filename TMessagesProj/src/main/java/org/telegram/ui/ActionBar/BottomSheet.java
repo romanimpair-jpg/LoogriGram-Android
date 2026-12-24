@@ -46,7 +46,6 @@ import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.animation.Interpolator;
-import android.view.inputmethod.InputMethodManager;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -79,7 +78,6 @@ import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.Components.CubicBezierInterpolator;
 import org.telegram.ui.Components.ItemOptions;
 import org.telegram.ui.Components.LayoutHelper;
-import org.telegram.ui.LaunchActivity;
 
 import java.util.ArrayList;
 
@@ -251,7 +249,8 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
     private OnDismissListener onHideListener;
     protected Theme.ResourcesProvider resourcesProvider;
     protected boolean isPortrait;
-    public boolean pauseAllHeavyOperations = true;
+    // LoogriGram: pauseAllHeavyOperations went - only the avatar maker's custom colour picker
+    // (removed) cleared it; a sheet's opening always pauses heavy operations while it animates.
     private AnimationNotificationsLocker notificationsLocker = new AnimationNotificationsLocker();
     protected int playingImagesLayerNum;
     protected int openedLayerNum;
@@ -1317,27 +1316,12 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
 
     private void onCreateInternal() {
 
-        Window window = null;
-        if (attachedFragment != null) {
-            attachedFragment.addSheet(this);
-            if (attachedFragment.getLayoutContainer() == null) return;
-
-            InputMethodManager imm = (InputMethodManager) getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
-            if (imm.hideSoftInputFromWindow(attachedFragment.getLayoutContainer().getWindowToken(), InputMethodManager.HIDE_NOT_ALWAYS)) {
-                AndroidUtilities.runOnUIThread(() -> {
-                    AndroidUtilities.removeFromParent(container);
-                    attachedFragment.getLayoutContainer().addView(container);
-                }, 80);
-            } else {
-                AndroidUtilities.removeFromParent(container);
-                attachedFragment.getLayoutContainer().addView(container);
-            }
-
-        } else {
-            window = getWindow();
-            window.setWindowAnimations(R.style.DialogNoAnimation);
-            setContentView(container, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        }
+        // LoogriGram: a sheet is always its own window. attachedFragment - a sheet drawn inside a
+        // fragment's layout instead - was set only by makeAttached(), deleted with boosts; every
+        // attached-sheet branch in this class went with it.
+        Window window = getWindow();
+        window.setWindowAnimations(R.style.DialogNoAnimation);
+        setContentView(container, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         if (useLightStatusBar && Build.VERSION.SDK_INT >= 23) {
             int color = Theme.getColor(Theme.key_actionBarDefault, null, true);
@@ -1460,32 +1444,28 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
             }
         }
 
-        if (attachedFragment != null) {
-
-        } else if (window != null) {
-            WindowManager.LayoutParams params = window.getAttributes();
-            params.width = ViewGroup.LayoutParams.MATCH_PARENT;
-            params.gravity = Gravity.TOP | Gravity.LEFT;
-            params.dimAmount = 0;
-            params.flags &= ~WindowManager.LayoutParams.FLAG_DIM_BEHIND;
-            if (focusable) {
-                params.softInputMode = focusableSoftInputMode;
-            } else {
-                params.flags |= WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM;
-            }
-            if (isFullscreen) {
-                params.flags |= WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN |
-                    WindowManager.LayoutParams.FLAG_LAYOUT_INSET_DECOR |
-                    WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS;
-                params.flags |= WindowManager.LayoutParams.FLAG_FULLSCREEN;
-                container.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_FULLSCREEN);
-            }
-            params.height = ViewGroup.LayoutParams.MATCH_PARENT;
-            if (Build.VERSION.SDK_INT >= 28) {
-                params.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
-            }
-            window.setAttributes(params);
+        WindowManager.LayoutParams params = window.getAttributes();
+        params.width = ViewGroup.LayoutParams.MATCH_PARENT;
+        params.gravity = Gravity.TOP | Gravity.LEFT;
+        params.dimAmount = 0;
+        params.flags &= ~WindowManager.LayoutParams.FLAG_DIM_BEHIND;
+        if (focusable) {
+            params.softInputMode = focusableSoftInputMode;
+        } else {
+            params.flags |= WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM;
         }
+        if (isFullscreen) {
+            params.flags |= WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN |
+                WindowManager.LayoutParams.FLAG_LAYOUT_INSET_DECOR |
+                WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS;
+            params.flags |= WindowManager.LayoutParams.FLAG_FULLSCREEN;
+            container.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_FULLSCREEN);
+        }
+        params.height = ViewGroup.LayoutParams.MATCH_PARENT;
+        if (Build.VERSION.SDK_INT >= 28) {
+            params.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+        }
+        window.setAttributes(params);
     }
 
     @Override
@@ -1504,9 +1484,6 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
                 flags &=~ View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
             }
             container.setSystemUiVisibility(flags);
-        }
-        if (attachedFragment != null) {
-            LaunchActivity.instance.checkSystemBarColors(true, true, true);
         }
     }
 
@@ -1575,11 +1552,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
             return;
         }
         refusedByLock = false;
-        if (attachedFragment != null) {
-            onCreateInternal();
-        } else {
-            super.show();
-        }
+        super.show();
         setShowing(true);
         if (focusable) {
             getWindow().setSoftInputMode(focusableSoftInputMode);
@@ -1797,9 +1770,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
                             getWindow().setAttributes(params);
                         }
                     }
-                    if (pauseAllHeavyOperations) {
-                        NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.startAllHeavyOperations, 512);
-                    }
+                    NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.startAllHeavyOperations, 512);
                     notificationsLocker.unlock();
                 }
 
@@ -1811,9 +1782,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
                     }
                 }
             });
-            if (pauseAllHeavyOperations) {
-                NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.stopAllHeavyOperations, 512);
-            }
+            NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.stopAllHeavyOperations, 512);
             currentSheetAnimation.start();
         }
     }
@@ -2165,16 +2134,11 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
     }
 
     public void dismissInternal() {
-        if (attachedFragment != null) {
-            attachedFragment.removeSheet(this);
-            AndroidUtilities.removeFromParent(container);
-        } else {
-            try {
-                super.dismiss();
-            } catch (Exception e) {
-                //ignore: not attached to window manager
-                FileLog.e(e, false);
-            }
+        try {
+            super.dismiss();
+        } catch (Exception e) {
+            //ignore: not attached to window manager
+            FileLog.e(e, false);
         }
         if (refusedByLock) {
             // LoogriGram: never shown, so Dialog calls no listener; posted, as it posts.
@@ -2398,12 +2362,6 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
             container.invalidate();
         }
 
-        if (attachedFragment != null) {
-            LaunchActivity.instance.checkSystemBarColors(true, true, true);
-            AndroidUtilities.setLightNavigationBar(getWindowView(), AndroidUtilities.computePerceivedBrightness(getNavigationBarColor(getThemedColor(Theme.key_windowBackgroundGray))) >= .721f);
-//            AndroidUtilities.setLightStatusBar(dialog != null ? dialog.windowView : windowView, attachedToActionBar && AndroidUtilities.computePerceivedBrightness(actionBar.getBackgroundColor()) > .721f);
-            return;
-        }
 //        if (Color.alpha(color) > 120) {
 //            AndroidUtilities.setLightStatusBar(getWindow(), false);
 //            AndroidUtilities.setLightNavigationBar(getWindow(), false);
@@ -2471,23 +2429,13 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
     }
 
 
-    public BaseFragment attachedFragment;
-
-    // LoogriGram: makeAttached() deleted - unused since boosts went.
+    // LoogriGram: makeAttached() deleted - unused since boosts went - and with it attachedFragment
+    // and the onBackPressed() override, which only dismissed an attached sheet differently.
 
     @Override
     public boolean onAttachedBackPressed() {
         onBackPressed();
         return true;
-    }
-
-    @Override
-    public void onBackPressed() {
-        if (attachedFragment == null) {
-            super.onBackPressed();
-        } else {
-            dismiss();
-        }
     }
 
     private WindowVisibilityManager windowVisibilityManager;

@@ -1,7 +1,6 @@
 package org.telegram.ui.Cells;
 
 import android.content.Context;
-import android.graphics.Canvas;
 import android.graphics.drawable.Drawable;
 import android.text.SpannableStringBuilder;
 import android.view.Gravity;
@@ -38,7 +37,6 @@ import org.telegram.messenger.LocaleController;
 import org.telegram.ui.Components.StatusBadgeComponent;
 
 public class ReactedUserHolderView extends FrameLayout {
-    public boolean drawDivider;
     int currentAccount;
 
     // LoogriGram: STYLE_STORY was a story's viewers list: a taller row with a
@@ -251,32 +249,12 @@ public class ReactedUserHolderView extends FrameLayout {
 
     }
 
-    private float alphaInternal = 1f;
     // LoogriGram: alphaAnimator deleted - only animateAlpha() used it.
     // LoogriGram: animateAlpha() deleted - uncalled since the story viewer went.
 
-    // LoogriGram: getAlphaInternal() deleted - unused since the story viewer went.
-
-    @Override
-    protected void dispatchDraw(Canvas canvas) {
-        boolean restore = false;
-        if (alphaInternal < 1) {
-            canvas.saveLayerAlpha(0, 0, getWidth(), getHeight(), (int) (0xFF * alphaInternal), Canvas.ALL_SAVE_FLAG);
-            restore = true;
-        }
-        super.dispatchDraw(canvas);
-        if (drawDivider) {
-            float leftMargin = AndroidUtilities.dp(55);
-            if (LocaleController.isRTL) {
-                canvas.drawLine(0, getMeasuredHeight() - 1, getMeasuredWidth() - leftMargin, getMeasuredHeight() - 1, Theme.getThemePaint(Theme.key_paint_divider, resourcesProvider));
-            } else {
-                canvas.drawLine(leftMargin, getMeasuredHeight() - 1, getMeasuredWidth(), getMeasuredHeight() - 1,  Theme.getThemePaint(Theme.key_paint_divider, resourcesProvider));
-            }
-        }
-        if (restore) {
-            canvas.restore();
-        }
-    }
+    // LoogriGram: getAlphaInternal() deleted - unused since the story viewer went - and the
+    // dispatchDraw() override, which faded the row by alphaInternal (only animateAlpha() changed
+    // it) and drew a divider when drawDivider was set (only the story viewer's list set it).
 
     public Theme.ResourcesProvider getResourcesProvider() {
         return resourcesProvider;

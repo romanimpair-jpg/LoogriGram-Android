@@ -97,7 +97,6 @@ import org.telegram.ui.Components.ColoredImageSpan;
 import org.telegram.ui.Components.CommunityAvatarDrawable;
 import org.telegram.ui.Components.Forum.ForumUtilities;
 import org.telegram.ui.Components.ImageUpdater;
-import org.telegram.ui.Components.LoadingDrawable;
 import org.telegram.ui.Components.MediaActionDrawable;
 import org.telegram.ui.Components.RadialProgress2;
 import org.telegram.ui.Components.RadialProgressView;
@@ -129,7 +128,6 @@ public class ChatActionCell extends BaseCell implements DownloadController.FileD
     private int backgroundRectHeight;
     private int backgroundButtonTop;
     private final ButtonBounce bounce = new ButtonBounce(this);
-    private LoadingDrawable loadingDrawable;
 
     @Override
     public void didReceivedNotification(int id, int account, Object... args) {
@@ -1824,32 +1822,8 @@ public class ChatActionCell extends BaseCell implements DownloadController.FileD
                 canvas.restore();
             }
 
-            if (messageObject.flickerLoading) {
-                if (loadingDrawable == null) {
-                    loadingDrawable = new LoadingDrawable(themeDelegate);
-                    loadingDrawable.setGradientScale(2f);
-                    loadingDrawable.setAppearByGradient(true);
-                    loadingDrawable.setColors(
-                        Theme.multAlpha(Color.WHITE, .08f),
-                        Theme.multAlpha(Color.WHITE, .2f),
-                        Theme.multAlpha(Color.WHITE, .2f),
-                        Theme.multAlpha(Color.WHITE, .7f)
-                    );
-                    loadingDrawable.strokePaint.setStrokeWidth(dp(1));
-                }
-                loadingDrawable.resetDisappear();
-                loadingDrawable.setBounds(giftButtonRect);
-                loadingDrawable.setRadiiDp(16);
-                loadingDrawable.draw(canvas);
-            } else if (loadingDrawable != null) {
-                loadingDrawable.setBounds(giftButtonRect);
-                loadingDrawable.setRadiiDp(16);
-                loadingDrawable.disappear();
-                loadingDrawable.draw(canvas);
-                if (loadingDrawable.isDisappeared()) {
-                    loadingDrawable.reset();
-                }
-            }
+            // LoogriGram: the shimmer over the button (MessageObject.flickerLoading, loadingDrawable)
+            // went - only ChatActivity's gift-link progress set it, and gift links are removed.
 
             canvas.restore();
         }
@@ -2489,17 +2463,14 @@ public class ChatActionCell extends BaseCell implements DownloadController.FileD
         invalidatesParent = value;
     }
 
-    private Runnable invalidateListener;
-    // LoogriGram: setInvalidateListener() deleted - unused since paid reactions went.
+    // LoogriGram: setInvalidateListener() deleted - unused since paid reactions went; with it the
+    // invalidateListener it stored, which invalidate() ran.
 
     @Override
     public void invalidate() {
         super.invalidate();
         if (invalidateWithParent != null) {
             invalidateWithParent.invalidate();
-        }
-        if (invalidateListener != null) {
-            invalidateListener.run();
         }
         if (invalidatesParent && getParent() != null) {
             View parent = (View) getParent();

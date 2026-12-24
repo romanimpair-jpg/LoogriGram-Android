@@ -31,9 +31,7 @@ import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.INavigationLayout;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ChatActivity;
-import org.telegram.ui.ChatBackgroundDrawable;
 import org.telegram.ui.Components.AnimatedColor;
-import org.telegram.ui.Components.AnimatedFloat;
 import org.telegram.ui.Components.AvatarDrawable;
 import org.telegram.ui.Components.BackgroundGradientDrawable;
 import org.telegram.ui.Components.CubicBezierInterpolator;
@@ -444,34 +442,23 @@ public class ThemePreviewMessagesCell extends LinearLayout {
         }
     }
 
-    private Drawable overrideDrawable;
     // LoogriGram: setOverrideBackground() deleted - unused since our own name and profile colour
-    // screen went.
-
-    @Override
-    protected void onAttachedToWindow() {
-        super.onAttachedToWindow();
-        if (overrideDrawable instanceof ChatBackgroundDrawable) {
-            ((ChatBackgroundDrawable) overrideDrawable).onAttachedToWindow(this);
-        }
-    }
+    // screen went; with it overrideDrawable, and customAnimation and its overrideDrawableUpdate,
+    // which only that screen set - the preview always draws the cached wallpaper.
 
     @Override
     protected boolean verifyDrawable(@NonNull Drawable who) {
-        return who == overrideDrawable || who == oldBackgroundDrawable || super.verifyDrawable(who);
+        return who == oldBackgroundDrawable || super.verifyDrawable(who);
     }
-
-    public boolean customAnimation;
-    private final AnimatedFloat overrideDrawableUpdate = new AnimatedFloat(this, 0, 350, CubicBezierInterpolator.EASE_OUT_QUINT);
 
     @Override
     protected void onDraw(Canvas canvas) {
-        Drawable newDrawable = overrideDrawable != null ? overrideDrawable : Theme.getCachedWallpaperNonBlocking();
+        Drawable newDrawable = Theme.getCachedWallpaperNonBlocking();
         if (Theme.wallpaperLoadTask != null) {
             invalidate();
         }
         if (newDrawable != backgroundDrawable && newDrawable != null) {
-            if (Theme.isAnimatingColor() || customAnimation) {
+            if (Theme.isAnimatingColor()) {
                 oldBackgroundDrawable = backgroundDrawable;
                 oldBackgroundGradientDisposable = backgroundGradientDisposable;
             } else if (backgroundGradientDisposable != null) {
@@ -479,16 +466,15 @@ public class ThemePreviewMessagesCell extends LinearLayout {
                 backgroundGradientDisposable = null;
             }
             backgroundDrawable = newDrawable;
-            overrideDrawableUpdate.set(0, true);
         }
-        float themeAnimationValue = customAnimation ? overrideDrawableUpdate.set(1) : parentLayout.getThemeAnimationValue();
+        float themeAnimationValue = parentLayout.getThemeAnimationValue();
         for (int a = 0; a < 2; a++) {
             Drawable drawable = a == 0 ? oldBackgroundDrawable : backgroundDrawable;
             if (drawable == null) {
                 continue;
             }
             int alpha;
-            if (a == 1 && oldBackgroundDrawable != null && (parentLayout != null || customAnimation)) {
+            if (a == 1 && oldBackgroundDrawable != null && parentLayout != null) {
                 alpha = (int) (255 * themeAnimationValue);
             } else {
                 alpha = 255;
@@ -558,9 +544,6 @@ public class ThemePreviewMessagesCell extends LinearLayout {
         if (oldBackgroundGradientDisposable != null) {
             oldBackgroundGradientDisposable.dispose();
             oldBackgroundGradientDisposable = null;
-        }
-        if (overrideDrawable instanceof ChatBackgroundDrawable) {
-            ((ChatBackgroundDrawable) overrideDrawable).onDetachedFromWindow(this);
         }
     }
 

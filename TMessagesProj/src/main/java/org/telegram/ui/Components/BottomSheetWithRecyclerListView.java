@@ -9,7 +9,6 @@ import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
 import android.text.TextUtils;
-import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -30,7 +29,6 @@ import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.BottomSheet;
 import org.telegram.ui.ActionBar.SimpleTextView;
 import org.telegram.ui.ActionBar.Theme;
-import org.telegram.ui.LaunchActivity;
 
 public abstract class BottomSheetWithRecyclerListView extends BottomSheet {
 
@@ -96,7 +94,6 @@ public abstract class BottomSheetWithRecyclerListView extends BottomSheet {
         this(context, fragment, needFocus, hasFixedSize, useNested, false, actionBarType, resourcesProvider);
     }
 
-    EditTextEmoji editTextEmoji;
     // LoogriGram: setEditTextEmoji() deleted - unused since gift auctions went.
 
     @SuppressLint("AppCompatCustomView")
@@ -154,7 +151,6 @@ public abstract class BottomSheetWithRecyclerListView extends BottomSheet {
             };
         } else {
             containerView = new SizeNotifierFrameLayout(context) {
-                 private boolean ignoreLayout = false;
 
                  @Override
                  protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
@@ -163,63 +159,10 @@ public abstract class BottomSheetWithRecyclerListView extends BottomSheet {
                      if (stackFromEnd) {
                          heightMeasureSpec = MeasureSpec.makeMeasureSpec(contentHeight, MeasureSpec.EXACTLY);
                      }
-                     if (editTextEmoji != null) {
-                         onMeasureInternal(widthMeasureSpec, heightMeasureSpec);
-                     } else {
-                         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
-                     }
-                 }
-
-                 private void onMeasureInternal(int widthMeasureSpec, int heightMeasureSpec) {
-                     int widthSize = MeasureSpec.getSize(widthMeasureSpec);
-                     int heightSize = MeasureSpec.getSize(heightMeasureSpec);
-
-                     setMeasuredDimension(widthSize, heightSize);
-//                     widthSize -= backgroundPaddingLeft * 2;
-
-                     int keyboardSize = 0;
-                     if (editTextEmoji != null && !editTextEmoji.isWaitingForKeyboardOpen() && keyboardSize <= AndroidUtilities.dp(20) && !editTextEmoji.isPopupShowing() && !editTextEmoji.isAnimatePopupClosing()) {
-                         ignoreLayout = true;
-                         editTextEmoji.hideEmojiView();
-                         ignoreLayout = false;
-                     }
-
-                     if (keyboardSize <= AndroidUtilities.dp(20)) {
-                         int paddingBottom = 0;
-                         if (!keyboardVisible) {
-                             if (editTextEmoji != null) {
-                                 paddingBottom = editTextEmoji.getEmojiPadding();
-                             }
-                         }
-                         if (!AndroidUtilities.isInMultiwindow) {
-                             heightSize -= paddingBottom;
-                             heightMeasureSpec = MeasureSpec.makeMeasureSpec(heightSize, MeasureSpec.EXACTLY);
-                         }
-                     }
-
-                     int childCount = getChildCount();
-                     for (int i = 0; i < childCount; i++) {
-                         View child = getChildAt(i);
-                         if (child == null || child.getVisibility() == GONE) {
-                             continue;
-                         }
-                         if (editTextEmoji != null && editTextEmoji.isPopupView(child)) {
-//                             if (inBubbleMode) {
-//                                 child.measure(MeasureSpec.makeMeasureSpec(widthSize, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(heightSize + getPaddingTop(), MeasureSpec.EXACTLY));
-//                             } else
-                             if (AndroidUtilities.isInMultiwindow || AndroidUtilities.isTablet()) {
-                                 if (AndroidUtilities.isTablet()) {
-                                     child.measure(MeasureSpec.makeMeasureSpec(widthSize, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(Math.min(AndroidUtilities.dp(AndroidUtilities.isTablet() ? 200 : 320), heightSize - AndroidUtilities.statusBarHeight + getPaddingTop()), MeasureSpec.EXACTLY));
-                                 } else {
-                                     child.measure(MeasureSpec.makeMeasureSpec(widthSize, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(heightSize - AndroidUtilities.statusBarHeight + getPaddingTop(), MeasureSpec.EXACTLY));
-                                 }
-                             } else {
-                                 child.measure(MeasureSpec.makeMeasureSpec(widthSize, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(child.getLayoutParams().height, MeasureSpec.EXACTLY));
-                             }
-                         } else {
-                             measureChildWithMargins(child, widthMeasureSpec, 0, heightMeasureSpec, 0);
-                         }
-                     }
+                     // LoogriGram: editTextEmoji, set only by the removed sheets that had an emoji field, was
+                     // always null: onMeasureInternal() and the onLayout() override, which made room for its
+                     // emoji panel, went.
+                     super.onMeasure(widthMeasureSpec, heightMeasureSpec);
                  }
 
                  @Override
@@ -247,82 +190,6 @@ public abstract class BottomSheetWithRecyclerListView extends BottomSheet {
                           dismiss();
                      }
                      return super.dispatchTouchEvent(event);
-                 }
-
-                 @Override
-                 protected void onLayout(boolean changed, int l, int t, int r, int b) {
-                     if (editTextEmoji == null) {
-                         super.onLayout(changed, l, t, r, b);
-                         return;
-                     }
-                     final int count = getChildCount();
-                     int keyboardSize = measureKeyboardHeight();
-                     int paddingBottom = getPaddingBottom();
-                     if (!keyboardVisible && editTextEmoji != null) {
-                         if (keyboardSize <= AndroidUtilities.dp(20) && !AndroidUtilities.isInMultiwindow && !AndroidUtilities.isTablet()) {
-                             paddingBottom += editTextEmoji.getEmojiPadding();
-                         }
-                     }
-                     setBottomClip(paddingBottom);
-
-                     for (int i = 0; i < count; i++) {
-                         final View child = getChildAt(i);
-                         if (child.getVisibility() == GONE) {
-                             continue;
-                         }
-                         final LayoutParams lp = (LayoutParams) child.getLayoutParams();
-
-                         final int width = child.getMeasuredWidth();
-                         final int height = child.getMeasuredHeight();
-
-                         int childLeft;
-                         int childTop;
-
-                         int gravity = lp.gravity;
-                         if (gravity == -1) {
-                             gravity = Gravity.TOP | Gravity.LEFT;
-                         }
-
-                         final int absoluteGravity = gravity & Gravity.HORIZONTAL_GRAVITY_MASK;
-                         final int verticalGravity = gravity & Gravity.VERTICAL_GRAVITY_MASK;
-
-                         switch (absoluteGravity & Gravity.HORIZONTAL_GRAVITY_MASK) {
-                             case Gravity.CENTER_HORIZONTAL:
-                                 childLeft = (r - l - width) / 2 + lp.leftMargin - lp.rightMargin;
-                                 break;
-                             case Gravity.RIGHT:
-                                 childLeft = (r - l) - width - lp.rightMargin - getPaddingRight() - backgroundPaddingLeft;
-                                 break;
-                             case Gravity.LEFT:
-                             default:
-                                 childLeft = lp.leftMargin + getPaddingLeft();
-                         }
-
-                         switch (verticalGravity) {
-                             case Gravity.TOP:
-                                 childTop = lp.topMargin + getPaddingTop();
-                                 break;
-                             case Gravity.CENTER_VERTICAL:
-                                 childTop = ((b - paddingBottom) - t - height) / 2 + lp.topMargin - lp.bottomMargin;
-                                 break;
-                             case Gravity.BOTTOM:
-                                 childTop = ((b - paddingBottom) - t) - height - lp.bottomMargin;
-                                 break;
-                             default:
-                                 childTop = lp.topMargin;
-                         }
-
-                         if (child instanceof EmojiView) {
-                             if (AndroidUtilities.isTablet()) {
-                                 childTop = getMeasuredHeight() - child.getMeasuredHeight();
-                             } else {
-                                 childTop = getMeasuredHeight() + keyboardSize - child.getMeasuredHeight();
-                             }
-                         }
-                         child.layout(childLeft, childTop, childLeft + width, childTop + height);
-                     }
-
-                     notifyHeightChanged();
                  }
             };
         }
@@ -784,9 +651,8 @@ public abstract class BottomSheetWithRecyclerListView extends BottomSheet {
     }
 
     private void updateStatusBar() {
-        if (attachedFragment != null) {
-            LaunchActivity.instance.checkSystemBarColors(true, true, true);
-        } else if (actionBar != null && actionBar.getTag() != null) {
+        // LoogriGram: the attached-sheet branch went with BottomSheet.attachedFragment (boosts).
+        if (actionBar != null && actionBar.getTag() != null) {
             AndroidUtilities.setLightStatusBar(this, isLightStatusBar());
         } else if (baseFragment != null) {
             AndroidUtilities.setLightStatusBar(this, baseFragment.isLightStatusBar());

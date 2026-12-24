@@ -34,7 +34,7 @@ public class EmojiThemes {
     public static final String REMOVED_EMOJI = "❌";
 
     public boolean showAsDefaultStub;
-    public boolean showAsRemovedStub;
+    // LoogriGram: showAsRemovedStub went - only createChatThemesRemoved() (deleted) set it.
     public ThemeKey key;
     public TLRPC.ChatTheme chatTheme;
     public String emoji;
@@ -78,7 +78,7 @@ public class EmojiThemes {
     }
 
     public boolean isAnyStub() {
-        return showAsDefaultStub || showAsRemovedStub;
+        return showAsDefaultStub;
     }
 
     public static EmojiThemes createPreviewFullTheme(int currentAccount, TLRPC.TL_theme tl_theme) {

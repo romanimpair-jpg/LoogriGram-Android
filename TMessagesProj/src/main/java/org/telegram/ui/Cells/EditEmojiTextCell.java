@@ -50,10 +50,8 @@ public class EditEmojiTextCell extends FrameLayout {
 
     private boolean showLimitWhenEmpty;
     private int showLimitWhenNear = -1;
-    private boolean showLimitWhenFocused;
-
-    public boolean autofocused;
-    private boolean focused;
+    // LoogriGram: showLimitWhenFocused went - only setShowLimitOnFocus() (deleted) set it - and with
+    // it the focused and autofocused flags, which only its limit check read.
 
     private boolean allowEntities = true;
 
@@ -80,7 +78,7 @@ public class EditEmojiTextCell extends FrameLayout {
     private void updateLimitText() {
         if (editTextEmoji == null || editTextEmoji.getEditText() == null) return;
         limitCount = maxLength - getText().length();
-        limit.setText(TextUtils.isEmpty(getText()) && !showLimitWhenEmpty || showLimitWhenFocused && (!focused || autofocused) || (showLimitWhenNear != -1 && limitCount > showLimitWhenNear) ? "" : "" + limitCount);
+        limit.setText(TextUtils.isEmpty(getText()) && !showLimitWhenEmpty || (showLimitWhenNear != -1 && limitCount > showLimitWhenNear) ? "" : "" + limitCount);
     }
 
     public void whenHitEnter(Runnable whenEnter) {
@@ -221,11 +219,7 @@ public class EditEmojiTextCell extends FrameLayout {
         editText.setCursorWidth(1.5f);
         editText.addTextChangedListener(new TextWatcher() {
             @Override
-            public void beforeTextChanged(CharSequence charSequence, int i, int i2, int i3) {
-                if (!ignoreEditText) {
-                    autofocused = false;
-                }
-            }
+            public void beforeTextChanged(CharSequence charSequence, int i, int i2, int i3) {}
             @Override
             public void onTextChanged(CharSequence charSequence, int i, int i2, int i3) {}
             @Override
@@ -256,10 +250,6 @@ public class EditEmojiTextCell extends FrameLayout {
         editText.setOnFocusChangeListener(new OnFocusChangeListener() {
             @Override
             public void onFocusChange(View v, boolean hasFocus) {
-                focused = hasFocus;
-                if (showLimitWhenFocused) {
-                    updateLimitText();
-                }
                 onFocusChanged(hasFocus);
             }
         });

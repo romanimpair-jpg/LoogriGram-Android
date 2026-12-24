@@ -438,7 +438,8 @@ public class ImageLoader {
         private long imageSize;
         private long lastProgressTime;
         private boolean canRetry = true;
-        private String overrideUrl;
+        // LoogriGram: overrideUrl went - only the deleted 3-argument constructor (iTunes cover
+        // lookup) set it, so the task always fetches the image location itself.
         private HttpURLConnection httpConnection;
 
         public HttpImageTask(CacheImage cacheImage, long size) {
@@ -486,7 +487,7 @@ public class ImageLoader {
                     // LoogriGram: public addresses only, every redirect checked (openSafeHttpConnection);
                     // Java followed any redirect within http or https here, to any address (2026-12-12).
                     if (!isCancelled()) {
-                        httpConnection = openSafeHttpConnection(overrideUrl != null ? overrideUrl : location, hop -> {
+                        httpConnection = openSafeHttpConnection(location, hop -> {
                             hop.addRequestProperty("User-Agent", "Mozilla/5.0 (iPhone; CPU iPhone OS 10_0 like Mac OS X) AppleWebKit/602.1.38 (KHTML, like Gecko) Version/10.0 Mobile/14A5297c Safari/602.1");
                             hop.setConnectTimeout(5000);
                             hop.setReadTimeout(5000);

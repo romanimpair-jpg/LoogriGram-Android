@@ -6229,7 +6229,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
         int framerate = info.framerate;
         int bitrate = info.bitrate;
         int originalBitrate = info.originalBitrate;
-        boolean isSecret = DialogObject.isEncryptedDialog(messageObject.getDialogId()) || info.forceFragmenting;
+        // LoogriGram: VideoEditedInfo.forceFragmenting went - only the story recorder set it.
+        boolean isSecret = DialogObject.isEncryptedDialog(messageObject.getDialogId());
         final File cacheFile = new File(messageObject.messageOwner.attachPath);
         if (cacheFile.exists()) {
             cacheFile.delete();

@@ -87,7 +87,7 @@ public class VideoEditedInfo {
     public int account;
     public boolean isDark;
     public long wallpaperPeerId = Long.MIN_VALUE;
-    public boolean forceFragmenting;
+    // LoogriGram: forceFragmenting went - only the story recorder (StoryEntry) set it.
 
     public boolean alreadyScheduledConverting;
 

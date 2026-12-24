@@ -177,7 +177,7 @@ public class MessageObject {
     // was drawn as. That was large emoji, removed as on desktop.
     public boolean isTopicMainMessage;
     public boolean settingAvatar;
-    public boolean flickerLoading;
+    // LoogriGram: flickerLoading went - only ChatActivity's gift-link progress set it.
     public TLRPC.VideoSize emojiMarkup;
     public CharSequence messageText;
     public CharSequence messageTextShort;
@@ -192,7 +192,7 @@ public class MessageObject {
     public String customName;
     public boolean reactionsChanged;
     public boolean isReactionPush;
-    public boolean isOauthPush;
+    // LoogriGram: isOauthPush went - only PushListenerController's bot login-code push set it.
     public boolean putInDownloadsStore;
     public boolean isDownloadingFile;
     private int isRoundVideoCached;

@@ -194,9 +194,8 @@ public class SharedConfig {
     public static int pushType = PushListenerController.PUSH_TYPE_FIREBASE;
     public static String pushString = "";
     public static String pushStringStatus = "";
-    public static long pushStringGetTimeStart;
-    public static long pushStringGetTimeEnd;
-    public static boolean pushStatSent;
+    // LoogriGram: pushStringGetTimeStart/End (set only by the Firebase token request) and
+    // pushStatSent deleted with the push-token timing report they fed (PushListenerController).
     public static byte[] pushAuthKey;
     // LoogriGram: pushAuthKeyId deleted - never read since Firebase push went
     // (processRemoteMessage() checked a push's key id against it); the debug menu's push reset only
@@ -436,7 +435,6 @@ public class SharedConfig {
                 editor.putBoolean("allowScreenCapture", allowScreenCapture);
                 editor.putString("pushString2", pushString);
                 editor.putInt("pushType", pushType);
-                editor.putBoolean("pushStatSent", pushStatSent);
                 editor.putString("pushAuthKey", pushAuthKey != null ? Base64.encodeToString(pushAuthKey, Base64.DEFAULT) : "");
                 editor.putInt("lastLocalId", lastLocalId);
                 editor.putString("passportConfigJson", passportConfigJson);
@@ -514,7 +512,6 @@ public class SharedConfig {
             lastLocalId = preferences.getInt("lastLocalId", -210000);
             pushString = preferences.getString("pushString2", "");
             pushType = preferences.getInt("pushType", PushListenerController.PUSH_TYPE_FIREBASE);
-            pushStatSent = preferences.getBoolean("pushStatSent", false);
             passportConfigJson = preferences.getString("passportConfigJson", "");
             passportConfigHash = preferences.getInt("passportConfigHash", 0);
             storageCacheDir = preferences.getString("storageCacheDir", null);

@@ -11031,9 +11031,6 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             overrideInvalidate.run();
             return;
         }
-        if (invalidateListener != null) {
-            invalidateListener.run();
-        }
         super.invalidate();
         if ((invalidatesParent || currentMessagesGroup != null && invalidateParentForce()) && getParent() != null) {
             View parent = (View) getParent();
@@ -11057,9 +11054,6 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             overrideInvalidate.run();
             return;
         }
-        if (invalidateListener != null) {
-            invalidateListener.run();
-        }
         super.invalidate();
         if ((invalidatesParent || currentMessagesGroup != null && invalidateParentForce()) && getParent() != null) {
             View parent = (View) getParent();
@@ -11079,8 +11073,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         overrideInvalidate = callback;
     }
 
-    private Runnable invalidateListener;
-    // LoogriGram: setInvalidateListener() deleted - unused since paid reactions went.
+    // LoogriGram: setInvalidateListener() deleted - unused since paid reactions went; with it the
+    // invalidateListener it stored, which the three invalidate methods ran.
 
 
     @Override
@@ -11091,9 +11085,6 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         if (overrideInvalidate != null) {
             overrideInvalidate.run();
             return;
-        }
-        if (invalidateListener != null) {
-            invalidateListener.run();
         }
         super.invalidate(l, t, r, b);
         if (invalidatesParent) {
