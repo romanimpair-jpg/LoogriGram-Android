@@ -48,7 +48,7 @@ public class UItem extends AdapterWithDiffUtils.Item {
     public int flags;
 
     public int intValue;
-    public float floatValue;
+    // LoogriGram: floatValue deleted - only the profile's Gifts tab (ProfileGiftsContainer) set it.
     public long longValue;
 
     public View.OnClickListener clickCallback;
@@ -629,7 +629,6 @@ public class UItem extends AdapterWithDiffUtils.Item {
             TextUtils.equals(textValue, item.textValue) &&
             view == item.view &&
             intValue == item.intValue &&
-            Math.abs(floatValue - item.floatValue) < 0.01f &&
             longValue == item.longValue &&
             drawable == item.drawable &&
             Objects.equals(object, item.object) &&

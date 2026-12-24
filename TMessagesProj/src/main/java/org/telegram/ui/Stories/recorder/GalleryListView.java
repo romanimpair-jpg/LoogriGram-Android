@@ -216,12 +216,11 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
                     if (selectedPhotos.contains(entry)) {
                         selectedPhotos.remove(entry);
                     } else {
-                        if (selectedPhotos.size() + 1 > maxCount) {
-                            AndroidUtilities.shakeViewSpring(cell, shiftDp = -shiftDp);
-                            BotWebViewVibrationEffect.APP_ERROR.vibrate();
-                            return;
-                        }
-                        selectedPhotos.add(entry);
+                        // LoogriGram: maxCount, set only by the story recorder (setMaxCount, gone), is 0,
+                        // so nothing can be selected: the pick is refused.
+                        AndroidUtilities.shakeViewSpring(cell, shiftDp = -shiftDp);
+                        BotWebViewVibrationEffect.APP_ERROR.vibrate();
+                        return;
                     }
                     AndroidUtilities.updateVisibleRows(listView);
                     updateSelectButtonVisible();
@@ -242,12 +241,11 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
                     if (selectedPhotos.contains(entry)) {
                         selectedPhotos.remove(entry);
                     } else {
-                        if (selectedPhotos.size() + 1 > maxCount) {
-                            AndroidUtilities.shakeViewSpring(view, shiftDp = -shiftDp);
-                            BotWebViewVibrationEffect.APP_ERROR.vibrate();
-                            return true;
-                        }
-                        selectedPhotos.add(entry);
+                        // LoogriGram: maxCount, set only by the story recorder (setMaxCount, gone), is 0,
+                        // so nothing can be selected: the pick is refused.
+                        AndroidUtilities.shakeViewSpring(view, shiftDp = -shiftDp);
+                        BotWebViewVibrationEffect.APP_ERROR.vibrate();
+                        return true;
                     }
                     AndroidUtilities.updateVisibleRows(listView);
                     updateSelectButtonVisible();
@@ -562,7 +560,6 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
     }
 
     private boolean multipleOnClick;
-    private int maxCount;
     public void setMultipleOnClick(boolean multiple) {
         if (this.multipleOnClick != multiple) {
             this.multipleOnClick = multiple;
@@ -1446,12 +1443,11 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
                         if (selectedPhotos.contains(photo)) {
                             selectedPhotos.remove(photo);
                         } else {
-                            if (selectedPhotos.size() + 1 > maxCount) {
-                                AndroidUtilities.shakeViewSpring(cell, shiftDp = -shiftDp);
-                                BotWebViewVibrationEffect.APP_ERROR.vibrate();
-                                return;
-                            }
-                            selectedPhotos.add(photo);
+                            // LoogriGram: maxCount, set only by the story recorder (setMaxCount, gone), is 0,
+                            // so nothing can be selected: the pick is refused.
+                            AndroidUtilities.shakeViewSpring(cell, shiftDp = -shiftDp);
+                            BotWebViewVibrationEffect.APP_ERROR.vibrate();
+                            return;
                         }
                         AndroidUtilities.updateVisibleRows(listView);
                         updateSelectButtonVisible();

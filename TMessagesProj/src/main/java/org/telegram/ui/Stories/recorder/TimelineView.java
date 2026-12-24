@@ -185,12 +185,12 @@ public class TimelineView extends View {
     private boolean resetWaveform;
     private AudioWaveformLoader waveform;
 
-    private int maxCount = 1;
     // LoogriGram: setMaxCount() and getMaxCount() deleted - unused since the story camera and
-    // editor went.
+    // editor went - and maxCount, which stayed 1: one selection of at most MAX_SELECT_DURATION,
+    // so the split marks drawn over a longer video for several stories went too.
 
     private long maxSelectDuration() {
-        return MAX_SELECT_DURATION * maxCount;
+        return MAX_SELECT_DURATION;
     }
 
     private long getBaseDuration() {
@@ -2469,28 +2469,6 @@ public class TimelineView extends View {
                         .8f
                     );
                 }
-                if (maxCount > 1 && videoTrack != null) {
-                    final long duration = (long) (videoTrack.duration * (videoTrack.right - videoTrack.left));
-                    if (duration > MAX_SELECT_DURATION + 9_999L) {
-                        final float videoLeft = px + ph + (videoTrack.left * videoTrack.duration - scroll) / (float) scrollDuration * sw;
-                        final float videoRight = px + ph + (videoTrack.right * videoTrack.duration - scroll) / (float) scrollDuration * sw;
-                        canvas.save();
-                        canvas.clipRect(videoLeft, h - py - videoHeight, videoRight, h - py);
-                        regionPaint.setAlpha((int) (0xFF * lerp(.8f, 1.f, video)));
-                        final int count = (int) Math.min(maxCount - 1, duration / MAX_SELECT_DURATION);
-                        for (int i = 1; i <= count; ++i) {
-                            final long thisDuration = Math.min(MAX_SELECT_DURATION, duration - i * MAX_SELECT_DURATION);
-                            if (thisDuration < MIN_SELECT_DURATION) {
-                                break;
-                            }
-                            float x = px + ph + ((long) (videoTrack.duration * videoTrack.left) + i * MAX_SELECT_DURATION - scroll) / (float) scrollDuration * sw;
-                            canvas.drawRect(x, h - py - videoHeight, x + dp(1), h - py, regionPaint);
-                            canvas.drawText("#" + (1 + i), x + dp(2), h - py - videoHeight + dp(14), countTextPaint);
-                        }
-                        canvas.restore();
-                    }
-                }
-
                 // draw progress
                 float loopT = loopProgress.set(0);
                 final float y1 = h - getContentHeight() + py - dpf2(2.3f);
