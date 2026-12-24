@@ -23,7 +23,6 @@ import android.view.ViewConfiguration;
 import android.widget.TextView;
 
 import org.telegram.messenger.AndroidUtilities;
-import org.telegram.messenger.Emoji;
 import org.telegram.messenger.FileLog;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Cells.TextSelectionHelper;
@@ -49,7 +48,6 @@ public class SpoilersTextView extends TextView implements TextSelectionHelper.Si
 
     public int cacheType = AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES;
     private AnimatedEmojiSpan.EmojiGroupedSpans animatedEmoji;
-    private boolean useAlphaForEmoji = true;
 
     private final LinkSpanDrawable.LinkCollector links;
     private Theme.ResourcesProvider resourcesProvider;
@@ -190,7 +188,9 @@ public class SpoilersTextView extends TextView implements TextSelectionHelper.Si
         super.setText(text, type);
     }
 
-    // LoogriGram: setUseAlphaForEmoji() deleted - unused since Business chat links went.
+    // LoogriGram: setUseAlphaForEmoji() deleted - unused since Business chat links went - and
+    // its field (always true) with it; onDraw no longer sets Emoji.emojiDrawingUseAlpha to the
+    // true it already is.
 
     @Override
     protected void onTextChanged(CharSequence text, int start, int lengthBefore, int lengthAfter) {
@@ -251,9 +251,7 @@ public class SpoilersTextView extends TextView implements TextSelectionHelper.Si
                 path.addRect(bounds.left + pl, bounds.top + pt, bounds.right + pl, bounds.bottom + pt, Path.Direction.CW);
             }
             canvas.clipPath(path, Region.Op.DIFFERENCE);
-            Emoji.emojiDrawingUseAlpha = useAlphaForEmoji;
             super.onDraw(canvas);
-            Emoji.emojiDrawingUseAlpha = true;
             canvas.restore();
 
             if (spoilers.get(0).hasRipplePath()) {

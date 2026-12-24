@@ -643,7 +643,6 @@ public class ReactionsLayoutInBubble {
         public boolean wasDrawn;
         public String key;
         public boolean choosen;
-        public boolean drawBgOnlyIfChosen;
 
         public String countText;
         public TLRPC.Reaction reaction;
@@ -779,11 +778,8 @@ public class ReactionsLayoutInBubble {
                 serviceTextColor = Theme.getColor(Theme.key_chat_serviceText, resourcesProvider);
                 serviceBackgroundColor = Color.TRANSPARENT;
             }
-
-            if (drawBgOnlyIfChosen) {
-                backgroundColor = 0;
-                serviceBackgroundColor = 0;
-            }
+            // LoogriGram: the drawBgOnlyIfChosen paths went - only the saved-messages tag
+            // list (SearchTagsList, a Premium feature) set it.
 
             updateColors(progress);
             textPaint.setColor(lastDrawnTextColor);
@@ -810,7 +806,7 @@ public class ReactionsLayoutInBubble {
                 canvas.scale(bounceScale, bounceScale, x + w / 2f, y + height / 2f);
             }
             float rad = height / 2f;
-            if (getDrawServiceShaderBackground() > 0 && !drawBgOnlyIfChosen) {
+            if (getDrawServiceShaderBackground() > 0) {
                 Paint paint1 = Theme.getThemePaint(Theme.key_paint_chatActionBackground, resourcesProvider);
                 Paint paint2 = Theme.getThemePaint(Theme.key_paint_chatActionBackgroundDarken, resourcesProvider);
                 int oldAlpha = paint1.getAlpha();

@@ -119,7 +119,6 @@ public class ItemOptions {
     private Drawable scrimViewBackground;
     private int scrimViewBackgroundShadowColor;
     private int gravity = Gravity.RIGHT;
-    private boolean ignoreX;
 
     private int scrimViewPadding;
     private int scrimViewRoundRadius;
@@ -302,7 +301,7 @@ public class ItemOptions {
         return this;
     }
 
-    // LoogriGram: ignoreX() deleted - uncalled since the story viewer went.
+    // LoogriGram: ignoreX() and its field deleted - uncalled since the story viewer went.
 
     public ItemOptions addIf(boolean condition, int iconResId, CharSequence text, boolean isRed, Runnable onClickListener) {
         if (!condition) {
@@ -838,18 +837,9 @@ public class ItemOptions {
         return this;
     }
 
-    private boolean allowMoveScrim;
-    // LoogriGram: allowMoveScrim() deleted - uncalled since the profile's Gifts tab went.
-
-    private int allowMoveScrimGravity;
-    // LoogriGram: allowMoveScrimGravity() deleted - uncalled since profile stories went.
-
-    private int animateToWidth;
-    private int animateToHeight;
-    // LoogriGram: animateToSize() deleted - unused since the profile's Gifts tab went.
-
-    private boolean hideScrimUnder;
-    // LoogriGram: hideScrimUnder() deleted - uncalled since the profile's Gifts tab went.
+    // LoogriGram: allowMoveScrim(), animateToSize() and hideScrimUnder() deleted with their
+    // fields and the scrim move/resize paths - set only by the profile's Gifts tab, which went.
+    // allowMoveScrimGravity() and its field went with profile stories.
 
     public ItemOptions setGravity(int gravity) {
         this.gravity = gravity;
@@ -869,18 +859,18 @@ public class ItemOptions {
     // (a menu moving with its scrim view, reposition) served only the article
     // editor, which is deleted, as on desktop.
 
-    public boolean needsFocus;
-    // LoogriGram: needsFocus() deleted - uncalled since the buy-a-collectible tab went.
+    // LoogriGram: needsFocus() and its field deleted - set only by the buy-a-collectible tab,
+    // which went; the popup never takes the keyboard.
 
     private int minWidthDp;
-    private int fixedWidthDp;
 
     public ItemOptions setMinWidth(int minWidthDp) {
         this.minWidthDp = minWidthDp;
         return this;
     }
 
-    // LoogriGram: setFixedWidth() deleted - unused since the story camera and editor went.
+    // LoogriGram: setFixedWidth() and its field deleted - unused since the story camera and
+    // editor went.
 
 
     public ItemOptions setDimAlpha(int dimAlpha) {
@@ -899,8 +889,8 @@ public class ItemOptions {
         return this;
     }
 
-    private boolean allowCenter;
-    // LoogriGram: allowCenter() deleted - uncalled since the story camera and editor went.
+    // LoogriGram: allowCenter() and its field deleted - uncalled since the story camera and
+    // editor went.
 
     private boolean forceBottom;
     public ItemOptions forceBottom(boolean force) {
@@ -1064,18 +1054,8 @@ public class ItemOptions {
 
         setupSelectors();
 
-        if (fixedWidthDp > 0) {
-            for (int j = 0; j < layout.getChildCount() - 1; ++j) {
-                View child = j == layout.getChildCount() - 1 ? lastLayout : layout.getChildAt(j);
-                if (child instanceof ActionBarPopupWindow.ActionBarPopupWindowLayout) {
-                    ActionBarPopupWindow.ActionBarPopupWindowLayout popupLayout = (ActionBarPopupWindow.ActionBarPopupWindowLayout) child;
-                    for (int i = 0; i < popupLayout.getItemsCount(); ++i) {
-                        ViewGroup.LayoutParams lp = popupLayout.getItemAt(i).getLayoutParams();
-                        lp.width = dp(fixedWidthDp);
-                    }
-                }
-            }
-        } else if (minWidthDp > 0) {
+        // LoogriGram: the fixed-width branch went with setFixedWidth() (story camera/editor).
+        if (minWidthDp > 0) {
             for (int j = 0; j < layout.getChildCount() - 1; ++j) {
                 View child = j == layout.getChildCount() - 1 ? lastLayout : layout.getChildAt(j);
                 if (child instanceof ActionBarPopupWindow.ActionBarPopupWindowLayout) {
@@ -1113,16 +1093,12 @@ public class ItemOptions {
         RectF scrimViewBounds = new RectF();
         if (scrimView instanceof ScrimView) {
             ((ScrimView) scrimView).getBounds(scrimViewBounds);
-        } else if (animateToWidth != 0 && animateToHeight != 0) {
-            scrimViewBounds.set(0, 0, animateToWidth, animateToHeight);
         } else {
+            // LoogriGram: animateToSize() bounds and ignoreX went (profile Gifts tab, story viewer).
             scrimViewBounds.set(0, 0, scrimView.getMeasuredWidth(), scrimView.getMeasuredHeight());
         }
         x += scrimViewBounds.left;
         y += scrimViewBounds.top;
-        if (ignoreX) {
-            x = point[0] = 0;
-        }
 
         if (dimAlpha > 0 || blur || blurForMenu) {
             DimView dimViewLocal = dimView = new DimView(context);
@@ -1133,9 +1109,6 @@ public class ItemOptions {
             container.getViewTreeObserver().addOnPreDrawListener(preDrawListener);
             container.addView(dimView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
             dimView.setProgress(0);
-            if (hideScrimUnder) {
-                scrimView.setVisibility(View.INVISIBLE);
-            }
             if (dimAnimator != null) {
                 dimAnimator.cancel();
                 dimAnimator = null;
@@ -1157,22 +1130,10 @@ public class ItemOptions {
                     dimAnimator = null;
                 }
             });
-            if (allowMoveScrim) {
-                dimAnimator.setDuration(380);
-                dimAnimator.setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT);
-            } else {
-                dimAnimator.setDuration(150);
-            }
+            // LoogriGram: the slower moving-scrim animation and the scrim move went with
+            // allowMoveScrim() (profile Gifts tab).
+            dimAnimator.setDuration(150);
             dimAnimator.start();
-        }
-        if (allowMoveScrim && dimView != null) {
-            if (animateToWidth != 0) {
-                dimView.moveToX = (container.getWidth() - animateToWidth) / 2f;
-                if (allowMoveScrimGravity == Gravity.LEFT) {
-                    dimView.moveToX = dp(36);
-                }
-                x += -point[0] + dimView.moveToX;
-            }
         }
         layout.measure(View.MeasureSpec.makeMeasureSpec(container.getMeasuredWidth(), View.MeasureSpec.AT_MOST), View.MeasureSpec.makeMeasureSpec(container.getMeasuredHeight(), View.MeasureSpec.AT_MOST));
         final RectF layoutBounds = new RectF();
@@ -1208,13 +1169,8 @@ public class ItemOptions {
         actionBarPopupWindow.setFocusable(true);
         actionBarPopupWindow.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         actionBarPopupWindow.setAnimationStyle(R.style.PopupContextAnimation);
-        if (needsFocus) {
-            actionBarPopupWindow.setInputMethodMode(ActionBarPopupWindow.INPUT_METHOD_NEEDED);
-            actionBarPopupWindow.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN);
-        } else {
-            actionBarPopupWindow.setInputMethodMode(ActionBarPopupWindow.INPUT_METHOD_NOT_NEEDED);
-            actionBarPopupWindow.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_UNSPECIFIED);
-        }
+        actionBarPopupWindow.setInputMethodMode(ActionBarPopupWindow.INPUT_METHOD_NOT_NEEDED);
+        actionBarPopupWindow.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_UNSPECIFIED);
 
         if (AndroidUtilities.isTablet()) {
             y += container.getPaddingTop();
@@ -1251,21 +1207,13 @@ public class ItemOptions {
         float scrimHeight = onTopOfScrim ? 0 : scrimViewBounds.height();
         boolean above = false;
         if (forceBottom) {
-            if (allowMoveScrim) {
-                Y = (int) (y + scrimHeight);
-            } else {
-                Y = (int) (Math.min(y + scrimHeight, bottomLimit) - layout.getMeasuredHeight() + container.getY());
-            }
+            Y = (int) (Math.min(y + scrimHeight, bottomLimit) - layout.getMeasuredHeight() + container.getY());
         } else if (scrimView != null) {
             if (forceTop || y + scrimHeight + layout.getMeasuredHeight() + dp(16) > bottomLimit) {
                 above = true;
                 // put above scrimView
                 y -= scrimHeight;
                 y -= layout.getMeasuredHeight();
-                if (allowCenter && Math.max(0, y + scrimHeight) + layout.getMeasuredHeight() > point[1] + scrimViewBounds.top && scrimViewBounds.height() == scrimView.getHeight()) {
-                    above = false;
-                    y = (container.getHeight() - layout.getMeasuredHeight()) / 2f - scrimHeight - container.getY();
-                }
             }
             Y = (int) (y + scrimHeight + container.getY()); // under scrimView
         } else {
@@ -1274,28 +1222,8 @@ public class ItemOptions {
         if (swipeback && above && !overridenSwipebackGravity && lastLayout != null) {
             lastLayout.swipeBackGravityBottom = true;
         }
-
-        if (allowMoveScrim && dimView != null) {
-//            float layoutTop = Utilities.clamp(Y + this.translateY, container.getHeight() - layout.getMeasuredHeight(), 0);
-//            float layoutBottom = layoutTop + layout.getMeasuredHeight();
-//            if (AndroidUtilities.intersect1d(layoutTop, layoutBottom, point[1], point[1] + scrimViewBounds.bottom)) {
-//                if (forceBottom || layoutTop < point[1] + scrimViewBounds.bottom) {
-//                    dimView.moveToY = layoutTop - scrimViewBounds.bottom;
-//                } else if (layoutBottom > point[1]) {
-//                    dimView.moveToY = layoutBottom;
-//                } else {
-//                    dimView.moveToY = point[1];
-//                }
-//            } else {
-//                dimView.moveToY = point[1];
-//            }
-            dimView.moveToY = (container.getHeight() - (layout.getMeasuredHeight() + scrimViewBounds.bottom)) / 2f;
-            Y = (int) (dimView.moveToY + scrimViewBounds.bottom);
-            X = (int) (dimView.moveToX + scrimViewBounds.right - layout.getMeasuredWidth() + dp(4));
-            if (allowMoveScrimGravity == Gravity.LEFT) {
-                X = (int) (dimView.moveToX - dp(8));
-            }
-        }
+        // LoogriGram: allowCenter() recentring (story camera/editor) and the moved-scrim
+        // placement (allowMoveScrim(), profile Gifts tab) went.
 
         if (!longPressSelectionEnabled) {
             // End the gesture that opened the menu so its source view cannot keep scrolling.
@@ -1464,17 +1392,10 @@ public class ItemOptions {
 
                 AndroidUtilities.removeFromParent(dimViewFinal);
                 container.getViewTreeObserver().removeOnPreDrawListener(preDrawListener);
-                if (hideScrimUnder) {
-                    scrimView.setVisibility(View.VISIBLE);
-                }
             }
         });
-        if (allowMoveScrim) {
-            dimAnimator.setDuration(380);
-            dimAnimator.setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT);
-        } else {
-            dimAnimator.setDuration(150);
-        }
+        // LoogriGram: hideScrimUnder() and allowMoveScrim() variants went (profile Gifts tab).
+        dimAnimator.setDuration(150);
         dimAnimator.start();
     }
 
@@ -1644,13 +1565,12 @@ public class ItemOptions {
         private Paint blurPaint;
 
         public final float clipTop;
-        public final float clipBottom;
+        // LoogriGram: clipBottom and moveToX/moveToY went with allowMoveScrim() (profile Gifts
+        // tab); clipBottom was 0 without it.
         private final int dim;
 
         private final Path clipPath = new Path();
         private final RectF bounds = new RectF();
-
-        private float moveToX, moveToY;
 
         public float dimProgress;
         public void setProgress(float progress) {
@@ -1664,10 +1584,8 @@ public class ItemOptions {
 
             if (scrimView != null && scrimView.getParent() instanceof View) {
                 clipTop = ((View) scrimView.getParent()).getY() + scrimView.getY();
-                clipBottom = allowMoveScrim ? Math.min(dp(10+48+10), Math.max(0, ((View) scrimView.getParent()).getY() + scrimView.getY() + scrimView.getHeight())) : 0; // TODO
             } else {
                 clipTop = 0;
-                clipBottom = 0;
             }
             dim = ColorUtils.setAlphaComponent(0x00000000, dimAlpha);
 
@@ -1729,12 +1647,7 @@ public class ItemOptions {
                 if (clipTop < 1) {
                     canvas.clipRect(-viewAdditionalOffsets.left, -viewAdditionalOffsets.top + point[1] - clipTop * (blur ? 1.0f - dimProgress : 1.0f) + 1, getMeasuredWidth() + viewAdditionalOffsets.right, getMeasuredHeight() + viewAdditionalOffsets.bottom);
                 }
-                if (allowMoveScrim) {
-                    getPointOnScreen(scrimView, pointContainer, point);
-                    canvas.translate(lerp(point[0], moveToX, dimProgress), lerp(point[1], moveToY, dimProgress));
-                } else {
-                    canvas.translate(point[0], point[1]);
-                }
+                canvas.translate(point[0], point[1]);
 
                 if (scrimViewBackground != null) {
                     if (scrimViewBackground.getIntrinsicWidth() > 0 && scrimViewBackground.getIntrinsicHeight() > 0) {
@@ -1765,29 +1678,13 @@ public class ItemOptions {
                 canvas.restore();
             } else if (scrimView != null && scrimView.getParent() instanceof View) {
                 canvas.save();
-                if (clipTop < 1 || clipBottom != 0) {
-                    if (allowMoveScrim) {
-                        canvas.clipRect(-viewAdditionalOffsets.left, lerp(-viewAdditionalOffsets.top + point[1] - clipTop * (blur ? 1.0f - dimProgress : 1.0f) + 1, 0, dimProgress), getMeasuredWidth() + viewAdditionalOffsets.right, getMeasuredHeight() + viewAdditionalOffsets.bottom - clipBottom * (1f - dimProgress));
-                    } else {
-                        canvas.clipRect(-viewAdditionalOffsets.left, -viewAdditionalOffsets.top + point[1] - clipTop * (blur ? 1.0f - dimProgress : 1.0f) + 1, getMeasuredWidth() + viewAdditionalOffsets.right, getMeasuredHeight() + viewAdditionalOffsets.bottom);
-                    }
+                if (clipTop < 1) {
+                    canvas.clipRect(-viewAdditionalOffsets.left, -viewAdditionalOffsets.top + point[1] - clipTop * (blur ? 1.0f - dimProgress : 1.0f) + 1, getMeasuredWidth() + viewAdditionalOffsets.right, getMeasuredHeight() + viewAdditionalOffsets.bottom);
                 }
-                final float moveProgress = dimProgress;
-                if (allowMoveScrim) {
-                    getPointOnScreen(scrimView, pointContainer, point);
-                    canvas.translate(lerp(point[0], moveToX, moveProgress), lerp(point[1], moveToY, moveProgress));
-                } else {
-                    canvas.translate(point[0], point[1]);
-                }
+                canvas.translate(point[0], point[1]);
 
-                final float w, h;
-                if (animateToWidth != 0 && animateToHeight != 0) {
-                    w = lerp(scrimView.getWidth(), animateToWidth, moveProgress);
-                    h = lerp(scrimView.getHeight(), animateToHeight, moveProgress);
-                } else {
-                    w = scrimView.getWidth();
-                    h = scrimView.getHeight();
-                }
+                final float w = scrimView.getWidth();
+                final float h = scrimView.getHeight();
 
                 if (scrimViewBackground != null) {
                     if (scrimViewBackground.getIntrinsicWidth() > 0 && scrimViewBackground.getIntrinsicHeight() > 0) {
@@ -1844,11 +1741,7 @@ public class ItemOptions {
                         canvas.restore();
                     }
                 } else {
-                    if (allowMoveScrim) {
-                        canvas.saveLayerAlpha(0, 0, scrimView.getWidth(), scrimView.getHeight(), (int) (0xFF * dimProgress), Canvas.ALL_SAVE_FLAG);
-                    } else {
-                        canvas.save();
-                    }
+                    canvas.save();
                     if (scrimView instanceof ScrimView) {
                         ((ScrimView) scrimView).drawScrim(canvas, dimProgress);
                     } else {

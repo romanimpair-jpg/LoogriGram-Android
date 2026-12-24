@@ -185,7 +185,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
     private Activity parentActivity;
 
     private boolean darkTheme;
-    public boolean forceDarkThemeForHint;
+    // LoogriGram: forceDarkThemeForHint went - only the removed story viewer set it.
 
     private RectF rect = new RectF();
     private Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -3419,7 +3419,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
                         @Override
                         public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
                             HintDialogCell cell = (HintDialogCell) holder.itemView;
-                            if (darkTheme || forceDarkThemeForHint) {
+                            if (darkTheme) {
                                 cell.setColors(Theme.key_voipgroup_nameText, Theme.key_voipgroup_inviteMembersBackground);
                             }
 

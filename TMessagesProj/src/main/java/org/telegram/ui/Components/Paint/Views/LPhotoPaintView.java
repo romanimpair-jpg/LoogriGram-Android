@@ -64,7 +64,6 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.UserConfig;
-import org.telegram.messenger.Utilities;
 import org.telegram.messenger.VideoEditedInfo;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.ActionBar;
@@ -88,7 +87,6 @@ import org.telegram.ui.Components.Paint.ColorPickerBottomSheet;
 import org.telegram.ui.Components.Paint.PaintTypeface;
 import org.telegram.ui.Components.Paint.Painting;
 import org.telegram.ui.Components.Paint.PersistColorPalette;
-import org.telegram.ui.Components.Paint.PhotoFace;
 import org.telegram.ui.Components.Paint.RenderView;
 import org.telegram.ui.Components.Paint.Swatch;
 import org.telegram.ui.Components.Paint.UndoStore;
@@ -169,7 +167,6 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
         }
     };
 
-    private ArrayList<PhotoFace> faces;
     // LoogriGram: originalBitmapRotation deleted - stored, never read since isSidewardOrientation()
     // went.
     private BigInteger lcm;
@@ -1624,8 +1621,8 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
 
     // LoogriGram: detectFaces() deleted, with the delayed call in openStickersView() that ran it.
     // It ran Google's Mobile Vision face detector to place a mask sticker on a face; the detector
-    // needs Play Services, so since Mobile Vision went it was empty. faces stays the empty list it
-    // starts as, and masks are placed and rotated by hand.
+    // needs Play Services, so since Mobile Vision went it was empty. Masks are placed and rotated
+    // by hand (calculateStickerPosition).
 
     @Override
     public void shutdown() {
@@ -2817,17 +2814,11 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
         return new PointF(x1, y1);
     }
 
-    private StickerPosition calculateStickerPosition(TLRPC.Document document) {
-        TLRPC.TL_maskCoords maskCoords = null;
-
-        for (int a = 0; a < document.attributes.size(); a++) {
-            TLRPC.DocumentAttribute attribute = document.attributes.get(a);
-            if (attribute instanceof TLRPC.TL_documentAttributeSticker) {
-                maskCoords = attribute.mask_coords;
-                break;
-            }
-        }
-
+    // LoogriGram: a mask sticker was placed on a face that detectFaces() found, by its mask
+    // coordinates; with no face detector (Mobile Vision needed Play Services) faces was never
+    // filled, so every sticker took the default position, and the face placement, PhotoFace and
+    // the sticker argument went.
+    private StickerPosition calculateStickerPosition() {
         float rotation;
         float baseScale;
         if (currentCropState != null) {
@@ -2837,91 +2828,11 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
             rotation = 0.0f;
             baseScale = 0.75f;
         }
-        StickerPosition defaultPosition = new StickerPosition(centerPositionForEntity(), baseScale, rotation);
-        if (maskCoords == null || faces == null || faces.size() == 0) {
-            return defaultPosition;
-        } else {
-            int anchor = maskCoords.n;
-
-            PhotoFace face = getRandomFaceWithVacantAnchor(anchor, document.id, maskCoords);
-            if (face == null) {
-                return defaultPosition;
-            }
-
-            PointF referencePoint = face.getPointForAnchor(anchor);
-            float referenceWidth = face.getWidthForAnchor(anchor);
-            float angle = face.getAngle();
-            Size baseSize = baseStickerSize();
-
-            float scale = (float) (referenceWidth / baseSize.width * maskCoords.zoom);
-
-            float radAngle = (float) Math.toRadians(angle);
-            float xCompX = (float) (Math.sin(Math.PI / 2.0f - radAngle) * referenceWidth * maskCoords.x);
-            float xCompY = (float) (Math.cos(Math.PI / 2.0f - radAngle) * referenceWidth * maskCoords.x);
-
-            float yCompX = (float) (Math.cos(Math.PI / 2.0f + radAngle) * referenceWidth * maskCoords.y);
-            float yCompY = (float) (Math.sin(Math.PI / 2.0f + radAngle) * referenceWidth * maskCoords.y);
-
-            float x = referencePoint.x + xCompX + yCompX;
-            float y = referencePoint.y + xCompY + yCompY;
-
-            float x1 = x;
-            float y1 = y;
-            return new StickerPosition(new PointF(x1, y1), scale, angle);
-        }
-    }
-
-    private PhotoFace getRandomFaceWithVacantAnchor(int anchor, long documentId, TLRPC.TL_maskCoords maskCoords) {
-        if (anchor < 0 || anchor > 3 || faces.isEmpty()) {
-            return null;
-        }
-
-        int count = faces.size();
-        int randomIndex = Utilities.random.nextInt(count);
-        int remaining = count;
-
-        PhotoFace selectedFace = null;
-        for (int i = randomIndex; remaining > 0; i = (i + 1) % count, remaining--) {
-            PhotoFace face = faces.get(i);
-            if (!isFaceAnchorOccupied(face, anchor, documentId, maskCoords)) {
-                return face;
-            }
-        }
-
-        return selectedFace;
-    }
-
-    private boolean isFaceAnchorOccupied(PhotoFace face, int anchor, long documentId, TLRPC.TL_maskCoords maskCoords) {
-        PointF anchorPoint = face.getPointForAnchor(anchor);
-        if (anchorPoint == null) {
-            return true;
-        }
-
-        float minDistance = face.getWidthForAnchor(0) * 1.1f;
-
-        for (int index = 0; index < entitiesView.getChildCount(); index++) {
-            View view = entitiesView.getChildAt(index);
-            if (!(view instanceof StickerView)) {
-                continue;
-            }
-
-            StickerView stickerView = (StickerView) view;
-            if (stickerView.getAnchor() != anchor) {
-                continue;
-            }
-
-            PointF location = stickerView.getPosition();
-            float distance = (float)Math.hypot(location.x - anchorPoint.x, location.y - anchorPoint.y);
-            if ((documentId == stickerView.getSticker().id || faces.size() > 1) && distance < minDistance) {
-                return true;
-            }
-        }
-
-        return false;
+        return new StickerPosition(centerPositionForEntity(), baseScale, rotation);
     }
 
     private StickerView createSticker(Object parentObject, TLRPC.Document sticker, boolean select) {
-        StickerPosition position = calculateStickerPosition(sticker);
+        StickerPosition position = calculateStickerPosition();
         StickerView view = new StickerView(getContext(), position.position, position.angle, position.scale, baseStickerSize(), sticker, parentObject) {
             @Override
             protected void didSetAnimatedSticker(RLottieDrawable drawable) {

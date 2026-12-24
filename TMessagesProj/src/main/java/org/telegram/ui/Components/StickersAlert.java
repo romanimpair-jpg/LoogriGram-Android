@@ -179,7 +179,6 @@ public class StickersAlert extends BottomSheet implements NotificationCenter.Not
 
     private boolean clearsInputField;
 
-    private boolean showTooltipWhenToggle = true;
     private int buttonTextColorKey;
     private final StickersShaker stickersShaker = new StickersShaker();
 
@@ -1524,9 +1523,7 @@ public class StickersAlert extends BottomSheet implements NotificationCenter.Not
                         }
                         try {
                             if (error == null) {
-                                if (showTooltipWhenToggle) {
-                                    Bulletin.make(parentFragment, new StickerSetBulletinLayout(pickerBottomFrameLayout.getContext(), stickerSet, StickerSetBulletinLayout.TYPE_ADDED, null, resourcesProvider), Bulletin.DURATION_SHORT).show();
-                                }
+                                Bulletin.make(parentFragment, new StickerSetBulletinLayout(pickerBottomFrameLayout.getContext(), stickerSet, StickerSetBulletinLayout.TYPE_ADDED, null, resourcesProvider), Bulletin.DURATION_SHORT).show();
                                 if (response instanceof TLRPC.TL_messages_stickerSetInstallResultArchive) {
                                     MediaDataController.getInstance(currentAccount).processStickerSetInstallResultArchive(parentFragment, true, type, (TLRPC.TL_messages_stickerSetInstallResultArchive) response);
                                 }
@@ -1565,7 +1562,7 @@ public class StickersAlert extends BottomSheet implements NotificationCenter.Not
                             installDelegate.onStickerSetUninstalled();
                         }
                         dismiss();
-                        MediaDataController.getInstance(currentAccount).toggleStickerSet(getContext(), stickerSet, 1, parentFragment, true, showTooltipWhenToggle);
+                        MediaDataController.getInstance(currentAccount).toggleStickerSet(getContext(), stickerSet, 1, parentFragment, true, true);
                     }, text, Theme.key_text_RedBold);
                 } else {
                     setButton(v -> {
@@ -1573,7 +1570,7 @@ public class StickersAlert extends BottomSheet implements NotificationCenter.Not
                             installDelegate.onStickerSetUninstalled();
                         }
                         dismiss();
-                        MediaDataController.getInstance(currentAccount).toggleStickerSet(getContext(), stickerSet, 0, parentFragment, true, showTooltipWhenToggle);
+                        MediaDataController.getInstance(currentAccount).toggleStickerSet(getContext(), stickerSet, 0, parentFragment, true, true);
                     }, text, Theme.key_text_RedBold);
                 }
             }
@@ -2081,11 +2078,8 @@ public class StickersAlert extends BottomSheet implements NotificationCenter.Not
         containerView.requestLayout();
     }
 
-    public boolean isShowTooltipWhenToggle() {
-        return showTooltipWhenToggle;
-    }
-
-    // LoogriGram: setShowTooltipWhenToggle() deleted - unused since trending packs went.
+    // LoogriGram: setShowTooltipWhenToggle() deleted - unused since trending packs went - and
+    // with it the field (always true) and its uncalled getter isShowTooltipWhenToggle().
 
     public void updateColors() {
         updateColors(false);

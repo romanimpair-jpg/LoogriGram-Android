@@ -524,9 +524,8 @@ public class Utilities {
         public ReturnType run(Arg arg);
     }
 
-    public static interface Callback2Return<T1, T2, ReturnType> {
-        public ReturnType run(T1 arg, T2 arg2);
-    }
+    // LoogriGram: Callback2Return deleted - the slider rows, the tab long-press hook and the Stars
+    // sheets used it, all gone.
 
     public static interface Callback3Return<T1, T2, T3, ReturnType> {
         public ReturnType run(T1 arg, T2 arg2, T3 arg3);

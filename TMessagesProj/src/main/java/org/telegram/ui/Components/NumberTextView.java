@@ -36,7 +36,6 @@ public class NumberTextView extends View {
     private ObjectAnimator animator;
     private float progress = 0.0f;
     private int currentNumber = 1;
-    private boolean addNumber;
     private boolean center;
     private float textWidth;
     private float oldTextWidth;
@@ -68,7 +67,7 @@ public class NumberTextView extends View {
         return progress;
     }
 
-    // LoogriGram: setAddNumber() deleted - unused since the pinned bar went.
+    // LoogriGram: setAddNumber() and its "#N" mode deleted - unused since the pinned bar went.
 
     public void setNumber(int number, boolean animated) {
         if (currentNumber == number && animated) {
@@ -81,18 +80,9 @@ public class NumberTextView extends View {
         oldLetters.clear();
         oldLetters.addAll(letters);
         letters.clear();
-        String oldText;
-        String text;
-        boolean forwardAnimation;
-        if (addNumber) {
-            oldText = String.format(Locale.US, "#%d", currentNumber);
-            text = String.format(Locale.US, "#%d", number);
-            forwardAnimation = number < currentNumber;
-        } else {
-            oldText = String.format(Locale.US, "%d", currentNumber);
-            text = String.format(Locale.US, "%d", number);
-            forwardAnimation = number > currentNumber;
-        }
+        String oldText = String.format(Locale.US, "%d", currentNumber);
+        String text = String.format(Locale.US, "%d", number);
+        boolean forwardAnimation = number > currentNumber;
         boolean replace = false;
         textWidth = textPaint.measureText(text);
         oldTextWidth = textPaint.measureText(oldText);
@@ -120,7 +110,7 @@ public class NumberTextView extends View {
         }
         if (animated && !oldLetters.isEmpty()) {
             animator = ObjectAnimator.ofFloat(this, "progress", forwardAnimation ? -1 : 1, 0);
-            animator.setDuration(addNumber ? 180 : 150);
+            animator.setDuration(150);
             animator.addListener(new AnimatorListenerAdapter() {
                 @Override
                 public void onAnimationEnd(Animator animation) {
@@ -164,7 +154,7 @@ public class NumberTextView extends View {
             return;
         }
         float height = letters.get(0).getHeight();
-        float translationHeight = addNumber ? AndroidUtilities.dp(4) : height;
+        float translationHeight = height;
 
         float x = 0;
         float oldDx = 0;

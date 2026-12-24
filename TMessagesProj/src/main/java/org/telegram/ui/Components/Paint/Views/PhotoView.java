@@ -50,7 +50,6 @@ public class PhotoView extends EntityView {
 
     private TLObject object;
     private String path;
-    private int anchor = -1;
     private boolean mirrored = false;
     private final AnimatedFloat mirrorT;
     public Size baseSize;
@@ -227,9 +226,8 @@ public class PhotoView extends EntityView {
 //        centerImage.onAttachedToWindow();
     }
 
-    public int getAnchor() {
-        return anchor;
-    }
+    // LoogriGram: getAnchor() deleted - only the face placement of mask stickers called it - and
+    // anchor, which it returned and nothing set.
 
     public void mirror() {
         mirror(false);

@@ -62,7 +62,6 @@ public class SeekBarView extends FrameLayout {
     private AnimatedFloat animatedThumbX = new AnimatedFloat(this, 0, 60, CubicBezierInterpolator.EASE_OUT);
     private int thumbDX;
     private float progressToSet = -100;
-    private float minProgress = -1;
     private boolean pressed, pressedDelayed;
     public SeekBarViewDelegate delegate;
     private boolean reportChanges;
@@ -214,13 +213,7 @@ public class SeekBarView extends FrameLayout {
         reportChanges = value;
     }
 
-    public void setMinProgress(float progress) {
-        minProgress = progress;
-        if (getProgress() < minProgress) {
-            setProgress(minProgress, false);
-        }
-        invalidate();
-    }
+    // LoogriGram: setMinProgress() deleted - only SlideIntChooseView, deleted, called it.
 
     public void setDelegate(SeekBarViewDelegate seekBarViewDelegate) {
         delegate = seekBarViewDelegate;
@@ -334,8 +327,10 @@ public class SeekBarView extends FrameLayout {
         return false;
     }
 
+    // LoogriGram: minProgress, set only by setMinProgress() for SlideIntChooseView (both gone),
+    // was always -1: this is its formula with -1 put in, and the dimmed part below it is not drawn.
     private int minThumbX() {
-        return Math.max((int) (minProgress * (getMeasuredWidth() - selectorWidth)), 0);
+        return Math.max(selectorWidth - getMeasuredWidth(), 0);
     }
 
     public void setLineWidth(int dp) {
@@ -466,18 +461,8 @@ public class SeekBarView extends FrameLayout {
                 canvas.drawRect(thumbX + selectorWidth / 2, getMeasuredHeight() / 2 - AndroidUtilities.dp(1), getMeasuredWidth() / 2, getMeasuredHeight() / 2 + AndroidUtilities.dp(1), outerPaint1);
             }
         } else {
-            if (minProgress >= 0) {
-                rect.set(left + minProgress * (right - left), top, left + thumbX, bottom);
-                drawProgressBar(canvas, rect, outerPaint1);
-                int wasAlpha = outerPaint1.getAlpha();
-                rect.set(left, top, left + minProgress * (right - left), bottom);
-                outerPaint1.setAlpha((int) (0.50f * wasAlpha));
-                drawProgressBar(canvas, rect, outerPaint1);
-                outerPaint1.setAlpha(wasAlpha);
-            } else {
-                rect.set(left, top, left + thumbX, bottom);
-                drawProgressBar(canvas, rect, outerPaint1);
-            }
+            rect.set(left, top, left + thumbX, bottom);
+            drawProgressBar(canvas, rect, outerPaint1);
         }
 
         if (hoverDrawable != null) {

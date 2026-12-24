@@ -36,7 +36,6 @@ public class StickerView extends EntityView {
 
     private TLRPC.Document sticker;
     private Object parentObject;
-    private int anchor = -1;
     private boolean mirrored = false;
     private final AnimatedFloat mirrorT;
     private Size baseSize;
@@ -56,16 +55,6 @@ public class StickerView extends EntityView {
         this.sticker = sticker;
         this.baseSize = baseSize;
         this.parentObject = parentObject;
-
-        for (int a = 0; a < sticker.attributes.size(); a++) {
-            TLRPC.DocumentAttribute attribute = sticker.attributes.get(a);
-            if (attribute instanceof TLRPC.TL_documentAttributeSticker) {
-                if (attribute.mask_coords != null) {
-                    anchor = attribute.mask_coords.n;
-                }
-                break;
-            }
-        }
 
         containerView = new FrameLayoutDrawer(context);
         addView(containerView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
@@ -108,9 +97,8 @@ public class StickerView extends EntityView {
         centerImage.onAttachedToWindow();
     }
 
-    public int getAnchor() {
-        return anchor;
-    }
+    // LoogriGram: getAnchor() deleted - only the face placement of mask stickers called it - and
+    // anchor, the mask's face anchor it returned, read from the sticker's mask coordinates.
 
     public void mirror() {
         mirror(false);

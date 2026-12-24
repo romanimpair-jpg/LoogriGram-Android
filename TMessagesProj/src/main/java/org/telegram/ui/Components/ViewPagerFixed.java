@@ -1238,8 +1238,8 @@ public class ViewPagerFixed extends FrameLayout {
             default void applyReorder(ArrayList<Integer> ids) {};
         }
 
-        private Utilities.Callback2Return<Integer, View, Boolean> onTabLongClick;
-        // LoogriGram: setOnTabLongClick() deleted - unused since the profile's Gifts tab went.
+        // LoogriGram: setOnTabLongClick() and its field deleted - unused since the profile's Gifts
+        // tab went.
 
         private static class Tab {
             public int id;
@@ -1690,18 +1690,11 @@ public class ViewPagerFixed extends FrameLayout {
                     delegate.onSamePageSelected();
                     return;
                 }
-                if (preTabClick != null && preTabClick.run(tabView.currentTab.id, position)) {
-                    return;
-                }
                 scrollToTab(tabView.currentTab.id, position);
             });
-            listView.setOnItemLongClickListener((view, position) -> {
-                if (onTabLongClick == null) {
-                    return false;
-                }
-                TabView tabView = (TabView) view;
-                return onTabLongClick.run(tabView.currentTab.id, view);
-            });
+            // LoogriGram: preTabClick and onTabLongClick went with their setters (profile Gifts
+            // tab). The listener stays, answering false, so a long press still isn't a tap.
+            listView.setOnItemLongClickListener((view, position) -> false);
             listView.setOnScrollListener(new RecyclerView.OnScrollListener() {
                 @Override
                 public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
@@ -1719,8 +1712,8 @@ public class ViewPagerFixed extends FrameLayout {
             delegate = filterTabsViewDelegate;
         }
 
-        private Utilities.Callback2Return<Integer, Integer, Boolean> preTabClick;
-        // LoogriGram: setPreTabClick() deleted - unused since the profile's Gifts tab went.
+        // LoogriGram: setPreTabClick() and its field deleted - unused since the profile's Gifts
+        // tab went.
 
         public boolean isAnimatingIndicator() {
             return animatingIndicator;

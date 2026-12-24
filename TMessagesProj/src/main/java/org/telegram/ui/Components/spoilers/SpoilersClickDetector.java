@@ -12,8 +12,6 @@ import java.util.List;
 public class SpoilersClickDetector {
     private GestureDetectorCompat gestureDetector;
     private boolean trackingTap;
-    private int horizontalPadding;
-    private int verticalPadding;
 
     public SpoilersClickDetector(View v, List<SpoilerEffect> spoilers, OnSpoilerClickedListener clickedListener) {
         this(v, spoilers, true, clickedListener);
@@ -29,8 +27,6 @@ public class SpoilersClickDetector {
                     x -= v.getPaddingLeft();
                     y -= v.getPaddingTop();
                 }
-                x -= horizontalPadding;
-                y -= verticalPadding;
                 for (SpoilerEffect eff : spoilers) {
                     if (eff.getBounds().contains(x, y)) {
                         trackingTap = true;
@@ -52,8 +48,6 @@ public class SpoilersClickDetector {
                         x -= v.getPaddingLeft();
                         y -= v.getPaddingTop();
                     }
-                    x -= horizontalPadding;
-                    y -= verticalPadding;
                     for (SpoilerEffect eff : spoilers) {
                         if (eff.getBounds().contains(x, y)) {
                             clickedListener.onSpoilerClicked(eff, x, y);
@@ -70,7 +64,8 @@ public class SpoilersClickDetector {
         return gestureDetector.onTouchEvent(ev);
     }
 
-    // LoogriGram: setAdditionalOffsets() deleted - unused since the story viewer went.
+    // LoogriGram: setAdditionalOffsets() deleted - unused since the story viewer went - and the
+    // horizontal/vertical padding fields it set (always 0) with it.
 
     public interface OnSpoilerClickedListener {
         void onSpoilerClicked(SpoilerEffect spoiler, float x, float y);

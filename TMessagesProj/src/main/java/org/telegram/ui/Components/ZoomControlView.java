@@ -46,7 +46,7 @@ public class ZoomControlView extends View {
 
     private ZoomControlViewDelegate delegate;
 
-    public boolean enabledTouch = true;
+    // LoogriGram: enabledTouch went - only the removed story recorder cleared it; always true.
 
     public interface ZoomControlViewDelegate {
         void didSetZoom(float zoom);
@@ -108,9 +108,6 @@ public class ZoomControlView extends View {
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
-        if (!enabledTouch) {
-            return false;
-        }
         float x = event.getX();
         float y = event.getY();
         int action = event.getAction();

@@ -73,7 +73,8 @@ public class ChatInputViewsContainer extends FrameLayout {
 
 
 
-    public boolean drawInputBackground = true;
+    // LoogriGram: drawInputBackground went - only the removed article editor (RichEditor)
+    // cleared it; the input background is always drawn.
     public BlurredBackgroundDrawable blurredBackgroundDrawable;
     private BlurredBackgroundDrawable underKeyboardBackgroundDrawable;
     public void setInputIslandBubbleDrawable(BlurredBackgroundDrawable drawable) {
@@ -269,8 +270,7 @@ public class ChatInputViewsContainer extends FrameLayout {
         tmpRect.offset(0, blurTop + (int) bubbleInputTranlationY);
 
         blurredBackgroundDrawable.setBounds(tmpRect);
-        if (drawInputBackground)
-            blurredBackgroundDrawable.draw(canvas);
+        blurredBackgroundDrawable.draw(canvas);
 
         if (needDrawInAppKeyboard) {
             underKeyboardBackgroundDrawable.draw(canvas);

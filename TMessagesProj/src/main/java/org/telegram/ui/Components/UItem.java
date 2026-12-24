@@ -36,7 +36,8 @@ public class UItem extends AdapterWithDiffUtils.Item {
     public Drawable drawable;
     public CharSequence text, subtext, textValue;
     public CharSequence animatedText;
-    public String[] texts;
+    // LoogriGram: texts and intCallback went - set only by asSlideView()/asIntSlideView(),
+    // which are deleted, and read only by the slider rows that went with them.
     public boolean accent, red, transparent, locked;
     public int spanCount = MAX_SPAN_COUNT;
     // LoogriGram: parentSpanCount deleted - unused since profile stories went.
@@ -49,7 +50,6 @@ public class UItem extends AdapterWithDiffUtils.Item {
     public int intValue;
     public float floatValue;
     public long longValue;
-    public Utilities.Callback<Integer> intCallback;
 
     public View.OnClickListener clickCallback;
     public View.OnClickListener clickCallback2;

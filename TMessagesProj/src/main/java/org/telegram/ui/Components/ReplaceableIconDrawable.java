@@ -30,7 +30,8 @@ public class ReplaceableIconDrawable extends Drawable implements Animator.Animat
     private ValueAnimator animation;
     private float progress = 1f;
     ArrayList<View> parentViews = new ArrayList<>();
-    public boolean exactlyBounds;
+    // LoogriGram: exactlyBounds went - only the removed story viewers page set it; icons are
+    // always centred at their intrinsic size.
 
     public ReplaceableIconDrawable(Context context) {
         this.context = context;
@@ -105,10 +106,6 @@ public class ReplaceableIconDrawable extends Drawable implements Animator.Animat
 
     private void updateBounds(Drawable d, Rect bounds) {
         if (d == null) {
-            return;
-        }
-        if (exactlyBounds) {
-            d.setBounds(bounds);
             return;
         }
         int left;

@@ -55,7 +55,8 @@ public class PremiumButtonView extends FrameLayout implements Loadable {
     private boolean isButtonTextSet;
 
     CounterView counterView;
-    public boolean drawGradient = true;
+    // LoogriGram: drawGradient went - only the stories stealth-mode alert cleared it, and that
+    // alert is removed; the button always draws the gradient.
 
     public PremiumButtonView(@NonNull Context context, boolean createOverlayTextView, Theme.ResourcesProvider resourcesProvider) {
         this(context, AndroidUtilities.dp(8), createOverlayTextView, resourcesProvider);
@@ -257,13 +258,8 @@ public class PremiumButtonView extends FrameLayout implements Loadable {
                     inc = true;
                 }
             }
-            if (drawGradient) {
-                PremiumGradient.getInstance().updateMainGradientMatrix(0, 0, getMeasuredWidth(), getMeasuredHeight(), -getMeasuredWidth() * 0.1f * progress, 0);
-                canvas.drawRoundRect(AndroidUtilities.rectTmp, radius, radius, PremiumGradient.getInstance().getMainGradientPaint());
-            } else {
-                paintOverlayPaint.setAlpha(255);
-                canvas.drawRoundRect(AndroidUtilities.rectTmp, radius, radius, paintOverlayPaint);
-            }
+            PremiumGradient.getInstance().updateMainGradientMatrix(0, 0, getMeasuredWidth(), getMeasuredHeight(), -getMeasuredWidth() * 0.1f * progress, 0);
+            canvas.drawRoundRect(AndroidUtilities.rectTmp, radius, radius, PremiumGradient.getInstance().getMainGradientPaint());
             invalidate();
         }
 

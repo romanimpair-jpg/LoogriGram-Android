@@ -36,7 +36,6 @@ import org.telegram.ui.Cells.HeaderCell;
 import org.telegram.ui.Cells.NotificationsCheckCell;
 import org.telegram.ui.Cells.ProfileSearchCell;
 import org.telegram.ui.Cells.RadioButtonCell;
-import org.telegram.ui.Cells.SlideIntChooseView;
 import org.telegram.ui.Cells.TextCell;
 import org.telegram.ui.Cells.TextCheckCell;
 import org.telegram.ui.Cells.TextCheckCell2;
@@ -76,8 +75,9 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
     public static final int VIEW_TYPE_FILTER_CHAT = 11;
     public static final int VIEW_TYPE_FILTER_CHAT_CHECK = 12;
     public static final int VIEW_TYPE_USER_ADD = 13;
-    public static final int VIEW_TYPE_SLIDE = 14;
-    public static final int VIEW_TYPE_INTSLIDE = 15;
+    // LoogriGram: 14 and 15 were the slider rows. Only UItem.asSlideView() (Business away and
+    // greeting messages) and asIntSlideView() (affiliate programs) made them, and both went,
+    // with the never-set UItem.intCallback and UItem.texts they read.
     // LoogriGram: 16 and 17 were a Business quick reply's row, small and large.
 
     public static final int VIEW_TYPE_CHART_LINEAR = 18;
@@ -336,8 +336,6 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
             case VIEW_TYPE_FILTER_CHAT_CHECK:
             case VIEW_TYPE_USER_ADD:
             case VIEW_TYPE_RADIO_USER:
-            case VIEW_TYPE_SLIDE:
-            case VIEW_TYPE_INTSLIDE:
             case VIEW_TYPE_CHART_LINEAR:
             case VIEW_TYPE_CHART_DOUBLE_LINEAR:
             case VIEW_TYPE_CHART_STACK_BAR:
@@ -466,12 +464,6 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
                 StoryPrivacyBottomSheet.UserCell userCell3 = new StoryPrivacyBottomSheet.UserCell(context, resourcesProvider);
                 userCell3.setIsSendAs(false, false);
                 view = userCell3;
-                break;
-            case VIEW_TYPE_SLIDE:
-                view = new SlideChooseView(context, resourcesProvider);
-                break;
-            case VIEW_TYPE_INTSLIDE:
-                view = new SlideIntChooseView(context, resourcesProvider);
                 break;
             case VIEW_TYPE_CHART_LINEAR:
             case VIEW_TYPE_CHART_DOUBLE_LINEAR:
@@ -818,21 +810,6 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
                 userCell2.setQuery(item.textValue == null ? null : item.textValue.toString().toLowerCase());
                 userCell2.setAddButtonVisible(!item.checked);
                 userCell2.setCloseIcon(item.clickCallback);
-                break;
-            case VIEW_TYPE_SLIDE:
-                SlideChooseView slideView = (SlideChooseView) holder.itemView;
-                slideView.setOptions(item.intValue, item.texts);
-                slideView.setMinAllowedIndex((int) item.longValue);
-                slideView.setCallback(index -> {
-                    if (item.intCallback != null) {
-                        item.intCallback.run(index);
-                    }
-                });
-                break;
-            case VIEW_TYPE_INTSLIDE:
-                SlideIntChooseView slideIntChooseView = (SlideIntChooseView) holder.itemView;
-                slideIntChooseView.set(item.intValue, (SlideIntChooseView.Options) item.object, item.intCallback);
-                slideIntChooseView.setMinValueAllowed((int) item.longValue);
                 break;
             case VIEW_TYPE_CHART_LINEAR:
             case VIEW_TYPE_CHART_DOUBLE_LINEAR:

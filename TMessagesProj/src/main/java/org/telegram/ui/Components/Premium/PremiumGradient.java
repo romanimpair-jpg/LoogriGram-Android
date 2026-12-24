@@ -1,11 +1,8 @@
 package org.telegram.ui.Components.Premium;
 
-import android.graphics.Color;
 import android.graphics.LinearGradient;
 import android.graphics.Matrix;
 import android.graphics.Paint;
-import android.graphics.Rect;
-import android.graphics.RectF;
 import android.graphics.Shader;
 
 
@@ -69,7 +66,8 @@ public class PremiumGradient {
         final int colorKey1, colorKey2, colorKey3, colorKey4, colorKey5;
         final int colors[] = new int[5];
         public boolean exactly;
-        public boolean darkColors;
+        // LoogriGram: darkColors went - only the removed GradientHeaderActivity (Premium/boost
+        // headers) set it; colours are never darkened.
 
         public float x1 = 0f, y1 = 1f, x2 = 1.5f, y2 = 0f;
 
@@ -93,13 +91,8 @@ public class PremiumGradient {
             this.colorKey5 = colorKey5;
         }
 
-        public void gradientMatrix(Rect rect) {
-            gradientMatrix(rect.left, rect.top, rect.right, rect.bottom, 0, 0);
-        }
-
-        public void gradientMatrix(RectF rect) {
-            gradientMatrix((int) rect.left, (int) rect.top, (int) rect.right, (int) rect.bottom, 0, 0);
-        }
+        // LoogriGram: gradientMatrix() deleted - the "+N" Premium badge of AvatarsImageView,
+        // deleted, was the last to call it.
 
         public void gradientMatrix(int x, int y, int x1, int y1, float xOffset, float yOffset) {
             chekColors();
@@ -130,24 +123,12 @@ public class PremiumGradient {
             return Theme.getColor(key, resourcesProvider);
         }
 
-        private int getColor(int key) {
-            int color = getThemeColorByKey(key);
-            if (darkColors) {
-                float a = Color.alpha(color);
-                float r = Color.red(color) - 15;
-                float g = Color.green(color) - 15;
-                float b = Color.blue(color) - 15;
-                return Color.argb((int) a, (int) r, (int) g, (int) b);
-            }
-            return color;
-        }
-
         private void chekColors() {
-            int c1 = getColor(colorKey1);
-            int c2 = getColor(colorKey2);
-            int c3 = colorKey3 < 0 ? 0 : getColor(colorKey3);
-            int c4 = colorKey4 < 0 ? 0 : getColor(colorKey4);
-            int c5 = colorKey5 < 0 ? 0 : getColor(colorKey5);
+            int c1 = getThemeColorByKey(colorKey1);
+            int c2 = getThemeColorByKey(colorKey2);
+            int c3 = colorKey3 < 0 ? 0 : getThemeColorByKey(colorKey3);
+            int c4 = colorKey4 < 0 ? 0 : getThemeColorByKey(colorKey4);
+            int c5 = colorKey5 < 0 ? 0 : getThemeColorByKey(colorKey5);
             if (shader == null || colors[0] != c1 || colors[1] != c2 || colors[2] != c3 || colors[3] != c4 || colors[4] != c5) {
                 colors[0] = c1;
                 colors[1] = c2;

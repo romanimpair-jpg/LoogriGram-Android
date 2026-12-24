@@ -4481,13 +4481,10 @@ public class SharedMediaLayout extends FrameLayout implements NotificationCenter
         return mediaPages[0].listView;
     }
 
-    private boolean disableScrolling;
+    // LoogriGram: disableScrolling went with disableScroll() (profile stories); never true.
 
     @Override
     public boolean onTouchEvent(MotionEvent ev) {
-        if (disableScrolling) {
-            return false;
-        }
         if (profileActivity.getParentLayout() != null && !profileActivity.getParentLayout().checkTransitionAnimation() && !checkTabsAnimationInProgress() && !isInPinchToZoomTouchMode) {
             if (ev != null) {
                 if (velocityTracker == null) {

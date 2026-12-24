@@ -255,9 +255,9 @@ public class Text {
     private LinearGradient ellipsizeGradient;
     private Matrix ellipsizeMatrix;
     private Paint ellipsizePaint;
-    private int vertPad;
 
-    // LoogriGram: setVerticalClipPadding() deleted - unused since story hashtag search went.
+    // LoogriGram: setVerticalClipPadding() deleted - unused since story hashtag search went -
+    // and its vertPad field with it (always 0).
 
     public Text setShadow(float shadowAlpha) {
         paint.setShadowLayer(dp(1), 0, dp(.66f), Theme.multAlpha(0xFF000000, shadowAlpha));
@@ -270,7 +270,7 @@ public class Text {
             return;
         }
         if (!doNotSave && ellipsizeWidth >= 0 && width > ellipsizeWidth) {
-            canvas.saveLayerAlpha(0, -vertPad, ellipsizeWidth - 1, layout.getHeight() + vertPad, 0xFF, Canvas.ALL_SAVE_FLAG);
+            canvas.saveLayerAlpha(0, 0, ellipsizeWidth - 1, layout.getHeight(), 0xFF, Canvas.ALL_SAVE_FLAG);
         }
         canvas.save();
         canvas.translate(-left, 0);

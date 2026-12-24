@@ -119,18 +119,8 @@ public class SlideChooseView extends View {
         requestLayout();
     }
 
-    public void setMinAllowedIndex(int index) {
-        if (index != -1 && optionsStr != null) {
-            index = Math.min(index, optionsStr.length - 1);
-        }
-        if (minIndex != index) {
-            minIndex = index;
-            if (selectedIndex < index) {
-                selectedIndex = index;
-            }
-            invalidate();
-        }
-    }
+    // LoogriGram: setMinAllowedIndex() deleted - only UniversalAdapter's slider rows called it, and
+    // nothing makes those rows any more.
 
     public void setDashedFrom(int from) {
         dashedFrom = from;

@@ -221,16 +221,15 @@ public class MessageContainsEmojiButton extends FrameLayout implements Notificat
     }
 
     private int lastWidth = -1;
-    public boolean checkWidth = true;
+    // LoogriGram: checkWidth went - only the reacted-users list's "emoji from pack X" row
+    // cleared it, and that row is removed; always true.
 
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         setPadding(AndroidUtilities.dp(13), AndroidUtilities.dp(8), AndroidUtilities.dp(13), AndroidUtilities.dp(8));
         int width = MeasureSpec.getSize(widthMeasureSpec);
-        if (checkWidth) {
-            if (lastWidth > 0) {
-                width = Math.min(width, lastWidth);
-            }
+        if (lastWidth > 0) {
+            width = Math.min(width, lastWidth);
         }
         lastWidth = width;
         int contentWidth = width - getPaddingLeft() - getPaddingRight();

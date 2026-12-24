@@ -65,9 +65,6 @@ public class PremiumLockIconView extends ImageView {
 
     public void setColor(int color) {
         colorRetrieved = true;
-        if (blendColor != null) {
-            color = Theme.blendOver(color, blendColor);
-        }
         if (currentColor != color) {
             currentColor = color;
             updateGradient();
@@ -170,7 +167,7 @@ public class PremiumLockIconView extends ImageView {
 
     // LoogriGram: setWaitingImage() deleted - unused since Premium emoji and stickers went.
 
-    private Integer blendColor;
+    // LoogriGram: blendColor deleted - only setBlendWithColor(), deleted, set it.
     // LoogriGram: setBlendWithColor() deleted - unused since gift sending went.
 
     public boolean done() {

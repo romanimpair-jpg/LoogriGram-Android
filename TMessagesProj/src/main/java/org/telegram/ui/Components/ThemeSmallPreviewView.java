@@ -177,8 +177,8 @@ public class ThemeSmallPreviewView extends FrameLayout implements NotificationCe
         super.dispatchDraw(canvas);
     }
 
-    public TLRPC.WallPaper fallbackWallpaper;
-    // LoogriGram: setFallbackWallpaper() deleted - unused since channel and group Appearance went.
+    // LoogriGram: setFallbackWallpaper() deleted - unused since channel and group Appearance went -
+    // and its fallbackWallpaper field with it (always null).
 
     public int lastThemeIndex;
     // LoogriGram: a collectible's theme set in another chat drew that chat's
@@ -212,9 +212,6 @@ public class ThemeSmallPreviewView extends FrameLayout implements NotificationCe
             }
             backupImageView.setImage(ImageLocation.getForDocument(document), "50_50", thumb, null);
             TLRPC.WallPaper wallPaper = item.chatTheme.wallpaper;
-            if (wallPaper == null) {
-                wallPaper = fallbackWallpaper;
-            }
             if (wallPaper != null) {
                 if (attached && chatBackgroundDrawable != null) {
                     chatBackgroundDrawable.onDetachedFromWindow(ThemeSmallPreviewView.this);
@@ -231,7 +228,7 @@ public class ThemeSmallPreviewView extends FrameLayout implements NotificationCe
                 chatBackgroundDrawable = null;
             }
         }
-        backupImageView.setVisibility(item.chatTheme.isAnyStub() && fallbackWallpaper != null ? View.GONE : View.VISIBLE);
+        backupImageView.setVisibility(View.VISIBLE);
 
         if (itemChanged || darkModeChanged) {
             if (animated) {
@@ -642,14 +639,12 @@ public class ThemeSmallPreviewView extends FrameLayout implements NotificationCe
             rectF.set(INNER_RECT_SPACE, INNER_RECT_SPACE, getWidth() - INNER_RECT_SPACE, getHeight() - INNER_RECT_SPACE);
 
             if (chatThemeItem.chatTheme == null || (chatThemeItem.chatTheme.isAnyStub() && chatThemeItem.chatTheme.wallpaper == null)) {
-                if (fallbackWallpaper == null) {
-                    canvas.drawRoundRect(rectF, INNER_RADIUS, INNER_RADIUS, backgroundFillPaint);
-                    canvas.save();
-                    StaticLayout textLayout = getNoThemeStaticLayout();
-                    canvas.translate((getWidth() - textLayout.getWidth()) * 0.5f, AndroidUtilities.dp(18));
-                    textLayout.draw(canvas);
-                    canvas.restore();
-                }
+                canvas.drawRoundRect(rectF, INNER_RADIUS, INNER_RADIUS, backgroundFillPaint);
+                canvas.save();
+                StaticLayout textLayout = getNoThemeStaticLayout();
+                canvas.translate((getWidth() - textLayout.getWidth()) * 0.5f, AndroidUtilities.dp(18));
+                textLayout.draw(canvas);
+                canvas.restore();
             } else if (currentType != TYPE_GRID_CHANNEL) {
                 if (currentType == TYPE_QR) {
                     if (chatThemeItem.icon != null) {
