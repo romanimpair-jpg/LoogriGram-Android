@@ -387,9 +387,7 @@ public class UserCell extends FrameLayout implements NotificationCenter.Notifica
         nameTextView.setTypeface(typeface);
     }
 
-    public void setCurrentId(int id) {
-        currentId = id;
-    }
+    // LoogriGram: setCurrentId() deleted - unused since the address book went.
 
     public void setChecked(boolean checked, boolean animated) {
         if (checkBox != null) {

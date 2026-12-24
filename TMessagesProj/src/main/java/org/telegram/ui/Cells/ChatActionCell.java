@@ -2490,9 +2490,7 @@ public class ChatActionCell extends BaseCell implements DownloadController.FileD
     }
 
     private Runnable invalidateListener;
-    public void setInvalidateListener(Runnable listener) {
-        invalidateListener = listener;
-    }
+    // LoogriGram: setInvalidateListener() deleted - unused since paid reactions went.
 
     @Override
     public void invalidate() {

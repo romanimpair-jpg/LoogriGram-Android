@@ -420,11 +420,8 @@ public class ActionBarPopupWindow extends PopupWindow {
             return linearLayout.getChildCount();
         }
 
-        public int precalculateHeight() {
-            int MOST_SPEC = View.MeasureSpec.makeMeasureSpec(dp(1000), View.MeasureSpec.AT_MOST);
-            linearLayout.measure(MOST_SPEC, MOST_SPEC);
-            return linearLayout.getMeasuredHeight();
-        }
+        // LoogriGram: precalculateHeight() deleted - unused since ChatActivity's last Premium paths
+        // went.
 
         public void removeInnerViews() {
             linearLayout.removeAllViews();

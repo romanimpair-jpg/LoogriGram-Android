@@ -342,14 +342,7 @@ public class ActionBarMenu extends LinearLayout {
             }
         }
 
-        public void onView(Utilities.Callback<ActionBarMenuItem> onView) {
-            if (cell != null) {
-                onView.run(cell);
-                return;
-            }
-            if (onViews == null) onViews = new ArrayList<>();
-            onViews.add(onView);
-        }
+        // LoogriGram: onView() deleted - unused since the attach button stopped hiding.
     }
 
     public void hideAllPopupMenus() {
@@ -581,16 +574,8 @@ public class ActionBarMenu extends LinearLayout {
         return w;
     }
 
-    public int getVisibleItemsMeasuredWidthWithAlpha() {
-        float w = 0;
-        for (int i = 0, count = getChildCount(); i < count; i++) {
-            View view = getChildAt(i);
-            if (view instanceof ActionBarMenuItem && view.getVisibility() == View.VISIBLE) {
-                w += view.getMeasuredWidth() * view.getAlpha();
-            }
-        }
-        return (int) w;
-    }
+    // LoogriGram: getVisibleItemsMeasuredWidthWithAlpha() deleted - unused since the stories strip
+    // went.
 
     public boolean searchFieldVisible() {
         int count = getChildCount();

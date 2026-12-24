@@ -752,9 +752,7 @@ public abstract class BaseFragment {
     }
 
     private Runnable fullyVisibleListener;
-    public void whenFullyVisible(Runnable callback) {
-        fullyVisibleListener = callback;
-    }
+    // LoogriGram: whenFullyVisible() deleted - unused since the profile's Gifts tab went.
 
     public int getPreviewHeight() {
         return LayoutHelper.MATCH_PARENT;

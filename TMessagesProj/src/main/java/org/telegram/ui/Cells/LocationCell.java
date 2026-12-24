@@ -100,9 +100,7 @@ public class LocationCell extends FrameLayout {
     }
 
     private boolean allowTextAnimation;
-    public void setAllowTextAnimation(boolean allow) {
-        allowTextAnimation = allow;
-    }
+    // LoogriGram: setAllowTextAnimation() deleted - unused since the map's Geocoder went.
 
     public static int getColorForIndex(int index) {
         switch (index % 7) {

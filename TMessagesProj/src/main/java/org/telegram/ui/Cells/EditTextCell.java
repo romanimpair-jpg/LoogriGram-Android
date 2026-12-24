@@ -100,9 +100,8 @@ public class EditTextCell extends FrameLayout {
     }
 
 
-    public void setShowLimitOnFocus(boolean show) {
-        showLimitWhenFocused = show;
-    }
+    // LoogriGram: setShowLimitOnFocus() deleted - unused since the Business hours, location and
+    // intro editors went.
 
     public EditTextCell(Context context, String hint, boolean multiline) {
         this(context, hint, multiline, false, -1, null);

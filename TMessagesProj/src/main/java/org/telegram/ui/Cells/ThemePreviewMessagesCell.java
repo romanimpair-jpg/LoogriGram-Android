@@ -445,18 +445,8 @@ public class ThemePreviewMessagesCell extends LinearLayout {
     }
 
     private Drawable overrideDrawable;
-    public void setOverrideBackground(Drawable drawable) {
-        overrideDrawable = drawable;
-        if (overrideDrawable != null) {
-            overrideDrawable.setCallback(this);
-        }
-        if (overrideDrawable instanceof ChatBackgroundDrawable) {
-            if (isAttachedToWindow()) {
-                ((ChatBackgroundDrawable) overrideDrawable).onAttachedToWindow(this);
-            }
-        }
-        invalidate();
-    }
+    // LoogriGram: setOverrideBackground() deleted - unused since our own name and profile colour
+    // screen went.
 
     @Override
     protected void onAttachedToWindow() {

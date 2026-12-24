@@ -2882,7 +2882,7 @@ public class Theme {
     public static final int key_chat_outReactionButtonBackground = colorsCount++;
     public static final int myMessagesEndIndex = colorsCount;
 
-    public static final int myMessages2StartIndex = colorsCount;
+    // LoogriGram: myMessages2StartIndex deleted - unused since collectible chat themes went.
     public static final int key_chat_outTextSelectionHighlight = colorsCount++;
     public static final int key_chat_outTextSelectionCursor = colorsCount++;
     public static final int key_chat_outBubbleLocationPlaceholder = colorsCount++;
@@ -2890,7 +2890,7 @@ public class Theme {
     public static final int key_chat_outPsaNameText = colorsCount++;
     public static final int key_chat_outBubbleGradientAnimated = colorsCount++;
     public static final int key_chat_outBubbleGradientSelectedOverlay = colorsCount++;
-    public static final int myMessages2EndIndex = colorsCount;
+    // LoogriGram: myMessages2EndIndex deleted - unused since collectible chat themes went.
 
     public static final int key_chat_inBubbleSelected = colorsCount++;
     public static final int key_chat_messageTextIn = colorsCount++;
@@ -4659,15 +4659,7 @@ public class Theme {
         return new InsetDrawable(defaultDrawable, dp(3), dp(3), dp(3), dp(3));
     }
 
-    public static GradientDrawable createRoundRectGradientDrawable(int rad, int topColor, int bottomColor) {
-        GradientDrawable gd = new GradientDrawable(
-                GradientDrawable.Orientation.RIGHT_LEFT,
-                new int[]{ topColor, bottomColor }
-        );
-        gd.setShape(GradientDrawable.RECTANGLE);
-        gd.setCornerRadius(rad);
-        return gd;
-    }
+    // LoogriGram: createRoundRectGradientDrawable() deleted - unused since the story viewer went.
 
     public static ShapeDrawable createRoundRectDrawable(int topLeftRed, int topRightRad, int bottomRightRad, int bottomLeftRad, int defaultColor) {
         ShapeDrawable defaultDrawable = new ShapeDrawable(new RoundRectShape(new float[]{topLeftRed, topLeftRed, topRightRad, topRightRad, bottomRightRad, bottomRightRad, bottomLeftRad, bottomLeftRad}, null, null));
@@ -6066,11 +6058,7 @@ public class Theme {
         AndroidUtilities.runOnUIThread(() -> NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.didSetNewTheme, false, checkNavigationBarColor));
     }
 
-    public static boolean hasHue(int color) {
-        float[] hsvTemp3 = getTempHsv(3);
-        Color.colorToHSV(color, hsvTemp3);
-        return hsvTemp3[1] > .1f && hsvTemp3[1] < .9f;
-    }
+    // LoogriGram: hasHue() deleted - unused since decorated profile backgrounds went.
 
     public static int changeColorAccent(int themeBaseAccent, int accent, int color, boolean isDark) {
         return changeColorAccent(themeBaseAccent, accent, color, isDark, color);

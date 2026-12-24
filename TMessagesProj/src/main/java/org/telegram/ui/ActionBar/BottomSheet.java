@@ -1001,9 +1001,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
         return keyboardVisible;
     }
 
-    public int getSystemBottomInset() {
-        return lastInsets != null ? lastInsets.getSystemWindowInsetBottom() : 0;
-    }
+    // LoogriGram: getSystemBottomInset() deleted - unused since gift crafting went.
 
     public interface BottomSheetDelegateInterface {
         void onOpenAnimationStart();
@@ -2450,14 +2448,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
 
     public BaseFragment attachedFragment;
 
-    public void makeAttached(BaseFragment fragment) {
-        if (AndroidUtilities.isTablet()) return;
-        if (fragment != null && fragment.isSupportEdgeToEdge()) return;
-        this.attachedFragment = fragment;
-        if (backDrawable != null) {
-            backDrawable.bgPaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.SRC_OVER));
-        }
-    }
+    // LoogriGram: makeAttached() deleted - unused since boosts went.
 
     @Override
     public boolean onAttachedBackPressed() {

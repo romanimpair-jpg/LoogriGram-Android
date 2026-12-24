@@ -544,11 +544,7 @@ public class SimpleTextView extends View implements Drawable.Callback {
         return textWidth + (rightDrawableInside ? (rightDrawable != null ? (int) (rightDrawable.getIntrinsicWidth() * rightDrawableScale) : 0) + (rightDrawable2 != null ? (int) (rightDrawable2.getIntrinsicWidth() * rightDrawableScale) : 0) : 0);
     }
 
-    public int getRightDrawableWidth() {
-        if (rightDrawable == null)
-            return 0;
-        return (int) (drawablePadding + rightDrawable.getIntrinsicWidth() * rightDrawableScale);
-    }
+    // LoogriGram: getRightDrawableWidth() deleted - unused since the gift sheet and gift data went.
 
     public int getTextHeight() {
         return textHeight;
@@ -1157,9 +1153,8 @@ public class SimpleTextView extends View implements Drawable.Callback {
         return rightDrawableX;
     }
 
-    public int getRightDrawableY() {
-        return rightDrawableY;
-    }
+    // LoogriGram: getRightDrawableY() deleted - unused since emoji statuses and Premium stars
+    // stopped being drawn.
 
     public int getMaxTextWidth() {
         return getMeasuredWidth() - (rightDrawableOutside && rightDrawable != null ? rightDrawable.getIntrinsicWidth() + drawablePadding : 0) - (rightDrawableOutside && rightDrawable2 != null ? rightDrawable2.getIntrinsicWidth() + drawablePadding : 0);
@@ -1314,10 +1309,7 @@ public class SimpleTextView extends View implements Drawable.Callback {
         leftDrawableOutside = outside;
     }
 
-    // right drawable is ellipsized with text
-    public void setRightDrawableInside(boolean inside) {
-        rightDrawableInside = inside;
-    }
+    // LoogriGram: setRightDrawableInside() deleted - unused since the read-time trade offer went.
 
 
     public boolean getRightDrawableOutside() {

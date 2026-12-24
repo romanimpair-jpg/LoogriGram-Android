@@ -569,8 +569,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         default void didPressPollMedia(ChatMessageCell cell, ImageReceiver imageReceiver, TLRPC.PollAnswer answer, TLRPC.MessageMedia media, float x, float y, int unshuffledIndex) {
         }
 
-        default void didPressGroupImage(ChatMessageCell cell, ImageReceiver imageReceiver, TLRPC.MessageExtendedMedia media, float x, float y) {
-        }
+        // LoogriGram: didPressGroupImage() deleted - unused since paid media went.
 
         default void didPressSideButton(ChatMessageCell cell) {
         }
@@ -11080,9 +11079,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     }
 
     private Runnable invalidateListener;
-    public void setInvalidateListener(Runnable listener) {
-        invalidateListener = listener;
-    }
+    // LoogriGram: setInvalidateListener() deleted - unused since paid reactions went.
 
 
     @Override
@@ -21868,9 +21865,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         }
     }
 
-    public float getTimeX() {
-        return transitionParams.shouldAnimateTimeX ? AndroidUtilities.lerp(transitionParams.animateFromTimeX, timeX, transitionParams.animateChangeProgress) : timeX;
-    }
+    // LoogriGram: getTimeX() deleted - unused since message effects and the emoji animations went.
 
     public float getTimeY() {
         int timeYOffset;
@@ -26474,13 +26469,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         return fancyBlurFilter;
     }
 
-    public int getNameStatusX() {
-        return (int) (nameX + nameOffsetX + (viaNameWidth > 0 ? viaNameWidth - dp(4 + 28) : nameLayoutWidth) + dp(2) + dp(4 + 12 + 4) / 2);
-    }
-
-    public int getNameStatusY() {
-        return (int) (nameY + (nameLayout == null ? 0 : nameLayout.getHeight()) / 2);
-    }
+    // LoogriGram: getNameStatusX() and getNameStatusY() deleted - unused since emoji statuses and
+    // Premium stars stopped being drawn.
 
     @Override
     public void computeScroll() {

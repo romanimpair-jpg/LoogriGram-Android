@@ -111,9 +111,7 @@ public class HeaderCell extends FrameLayout {
         ViewCompat.setAccessibilityHeading(this, true);
     }
 
-    public void setOnWidthUpdateListener(Runnable listener) {
-        animatedTextView.setOnWidthUpdatedListener(listener);
-    }
+    // LoogriGram: setOnWidthUpdateListener() deleted - unused since gift auctions went.
 
     public float getAnimatedWidth() {
         return animatedTextView.getDrawable().getCurrentWidth();

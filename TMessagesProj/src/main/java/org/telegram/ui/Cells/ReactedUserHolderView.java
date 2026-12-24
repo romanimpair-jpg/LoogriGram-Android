@@ -284,9 +284,7 @@ public class ReactedUserHolderView extends FrameLayout {
         }
     }
 
-    public float getAlphaInternal() {
-        return alphaInternal;
-    }
+    // LoogriGram: getAlphaInternal() deleted - unused since the story viewer went.
 
     @Override
     protected void dispatchDraw(Canvas canvas) {

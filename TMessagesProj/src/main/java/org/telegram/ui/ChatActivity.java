@@ -35657,39 +35657,7 @@ public class ChatActivity extends BaseFragment implements
             invalidateMessagesVisiblePart();
         }
 
-        @Override
-        public void didPressGroupImage(ChatMessageCell cell, ImageReceiver imageReceiver, TLRPC.MessageExtendedMedia media, float x, float y) {
-            final MessageObject message = cell.getMessageObject();
-            // LoogriGram: a paid album's locked preview paid to unlock it here.
-            final TLRPC.Message omsg = message.messageOwner;
-            if (!(message.messageOwner.media instanceof TLRPC.TL_messageMediaPaidMedia)) return;
-            TLRPC.TL_messageMediaPaidMedia paidMedia = (TLRPC.TL_messageMediaPaidMedia) message.messageOwner.media;
-            ArrayList<MessageObject> messages = new ArrayList<>();
-            int index = -1;
-            for (int i = 0; i < paidMedia.extended_media.size(); ++i) {
-                TLRPC.MessageExtendedMedia extMedia = paidMedia.extended_media.get(i);
-                if (extMedia instanceof TLRPC.TL_messageExtendedMedia) {
-                    TLRPC.TL_messageExtendedMedia emedia = (TLRPC.TL_messageExtendedMedia) extMedia;
-                    if (emedia == media) {
-                        index = messages.size();
-                    }
-                    TLRPC.TL_message msg = copy(omsg);
-                    if (!TextUtils.isEmpty(emedia.attachPath)) {
-                        msg.attachPath = emedia.attachPath;
-                    } else if (paidMedia.extended_media.size() == 1) {
-                        msg.attachPath = omsg.attachPath;
-                    }
-                    msg.media = emedia.media;
-                    msg.noforwards = true;
-                    MessageObject msgObj = new MessageObject(message.currentAccount, msg, false, true);
-                    messages.add(msgObj);
-                }
-            }
-            if (index <= -1 || messages.isEmpty()) return;
-
-            PhotoViewer.getInstance().setParentActivity(ChatActivity.this, themeDelegate);
-            PhotoViewer.getInstance().openPhoto(messages, index, getDialogId(), 0, 0, photoViewerPaidMediaProvider);
-        }
+        // LoogriGram: didPressGroupImage() deleted - unused since paid media went.
 
         @Override
         public void didPressPollMedia(ChatMessageCell cell, ImageReceiver imageReceiver, TLRPC.PollAnswer answer, TLRPC.MessageMedia media, float x, float y, int unshuffledIndex) {

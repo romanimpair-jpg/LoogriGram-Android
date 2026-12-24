@@ -116,24 +116,8 @@ public class EmojiThemes {
         return themeItem;
     }
 
-    public static EmojiThemes createChatThemesRemoved(int currentAccount) {
-
-        EmojiThemes themeItem = new EmojiThemes(currentAccount);
-        themeItem.emoji = REMOVED_EMOJI;
-        themeItem.key = ThemeKey.ofEmoticon(REMOVED_EMOJI);
-        themeItem.chatTheme = TLRPC.ChatTheme.ofEmoticon(REMOVED_EMOJI);
-        themeItem.showAsRemovedStub = true;
-
-        ThemeItem lightTheme = new ThemeItem();
-        lightTheme.themeInfo = getDefaultThemeInfo(true);
-        themeItem.items.add(lightTheme);
-
-        ThemeItem darkTheme = new ThemeItem();
-        darkTheme.themeInfo = getDefaultThemeInfo(false);
-        themeItem.items.add(darkTheme);
-
-        return themeItem;
-    }
+    // LoogriGram: createChatThemesRemoved() deleted - unused since channel and group Appearance
+    // went.
 
     public static EmojiThemes createPreviewCustom(int currentAccount) {
         EmojiThemes themeItem = new EmojiThemes(currentAccount);

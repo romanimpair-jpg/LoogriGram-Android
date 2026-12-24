@@ -2263,38 +2263,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
 
     }
 
-    private int globalSearchPosition() {
-        if (waitingResponseCount == 3) {
-            return 0;
-        }
-        int count = 0;
-        if (!publicPosts.isEmpty()) {
-            count += publicPosts.size() + 1;
-        }
-        if (!searchResultHashtags.isEmpty()) {
-            count += searchResultHashtags.size() + 1;
-            return count;
-        }
-        if (isRecentSearchDisplayed()) {
-            count += getRecentItemsCount();
-            if (!searchWas) {
-                return count;
-            }
-        }
-        if (!searchTopics.isEmpty()) {
-            count++;
-            count += searchTopics.size();
-        }
-
-        int resultsCount = searchResult.size();
-        count += resultsCount;
-        int localServerCount = searchAdapterHelper.getLocalServerSearch().size();
-        count += localServerCount;
-        if (resultsCount + localServerCount > 0 && (getRecentItemsCount() > 0 || !searchTopics.isEmpty() || !publicPosts.isEmpty())) {
-            count++;
-        }
-        return count;
-    }
+    // LoogriGram: globalSearchPosition() deleted - unused since sponsored search results went.
 
     // LoogriGram: the advertising beacons are gone - the impression report
     // for a sponsored message, the click report, and the two for a

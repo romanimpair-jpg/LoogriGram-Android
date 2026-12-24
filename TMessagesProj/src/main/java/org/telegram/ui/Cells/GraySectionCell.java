@@ -95,10 +95,7 @@ public class GraySectionCell extends FrameLayout implements Theme.Colorable {
                 MeasureSpec.makeMeasureSpec(dp(layerHeight), MeasureSpec.EXACTLY));
     }
 
-    public void setLayerHeight(int dp){
-        layerHeight = dp;
-        requestLayout();
-    }
+    // LoogriGram: setLayerHeight() deleted - unused since boosts and giveaways went.
 
     public void setTextColor(int key) {
         int color = getThemedColor(key);

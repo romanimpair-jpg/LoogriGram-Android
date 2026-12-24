@@ -117,9 +117,7 @@ public class SharedPhotoVideoCell2 extends FrameLayout {
     CanvasButton canvasButton;
 
     private boolean check2, reorder;
-    public void setCheck2() {
-        this.check2 = true;
-    }
+    // LoogriGram: setCheck2() deleted - unused since profile stories went.
     public void setReorder(boolean value) {
         this.reorder = value;
         invalidate();
@@ -182,9 +180,7 @@ public class SharedPhotoVideoCell2 extends FrameLayout {
         setMessageObject(messageObject, parentColumnsCount, false);
     }
 
-    public void initFullSizeReceiver() {
-        setMessageObject(currentMessageObject, currentParentColumnsCount, true);
-    }
+    // LoogriGram: initFullSizeReceiver() deleted - unused since profile stories went.
 
     private void setMessageObject(MessageObject messageObject, int parentColumnsCount, boolean fullSize) {
         if (parentColumnsCount < 1) {

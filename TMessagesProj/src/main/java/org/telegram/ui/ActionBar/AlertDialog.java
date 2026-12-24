@@ -1357,11 +1357,7 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
         }
     }
 
-    public void setMessageLineSpacing(float spaceDp) {
-        if (messageTextView != null) {
-            messageTextView.setLineSpacing(dp(spaceDp), 1.0f);
-        }
-    }
+    // LoogriGram: setMessageLineSpacing() deleted - unused since boosts and giveaways went.
 
     public void showCancelAlert() {
         if (!canCacnel || cancelDialog != null) {
@@ -1747,10 +1743,7 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
             return this;
         }
 
-        public Builder addBottomView(View view) {
-            alertDialog.bottomView = view;
-            return this;
-        }
+        // LoogriGram: addBottomView() deleted - unused since boosts and giveaways went.
 
         public Builder setTitle(CharSequence title) {
             alertDialog.title = title;
@@ -1849,10 +1842,7 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
             return this;
         }
 
-        public Builder setOnBackButtonListener(final OnButtonClickListener listener) {
-            alertDialog.onBackButtonListener = listener;
-            return this;
-        }
+        // LoogriGram: setOnBackButtonListener() deleted - unused since the address book went.
 
         public Builder setOnCancelListener(OnCancelListener listener) {
             alertDialog.setOnCancelListener(listener);

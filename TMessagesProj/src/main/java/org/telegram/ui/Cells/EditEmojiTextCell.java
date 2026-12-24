@@ -102,9 +102,8 @@ public class EditEmojiTextCell extends FrameLayout {
     }
 
 
-    public void setShowLimitOnFocus(boolean show) {
-        showLimitWhenFocused = show;
-    }
+    // LoogriGram: setShowLimitOnFocus() deleted - unused since the Business hours, location and
+    // intro editors went.
 
     public EditEmojiTextCell(Context context, SizeNotifierFrameLayout parent, String hint, int style, boolean multiline) {
         this(context, parent, hint, multiline, -1, style, null);

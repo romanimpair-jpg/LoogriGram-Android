@@ -2367,12 +2367,7 @@ public class ActionBarMenuItem extends FrameLayout {
             item.viewToSwipeBack = viewToSwipeBack;
             return item;
         }
-        private static Item asText(CharSequence text, int textSizeDp) {
-            Item item = new Item(VIEW_TYPE_TEXT);
-            item.text = text;
-            item.textSizeDp = textSizeDp;
-            return item;
-        }
+        // LoogriGram: asText() deleted - only lazilyAddText() used it.
 
         private View add(ActionBarMenuItem parent) {
             parent.createPopupLayout();
@@ -2538,9 +2533,7 @@ public class ActionBarMenuItem extends FrameLayout {
     public Item lazilyAddColoredGap() {
         return putLazyItem(Item.asColoredGap());
     }
-    public Item lazilyAddText(CharSequence text, int textSizeDp) {
-        return putLazyItem(Item.asText(text, textSizeDp));
-    }
+    // LoogriGram: lazilyAddText() deleted - unused since Remove fee went.
 
     private Item putLazyItem(Item item) {
         if (item == null) {

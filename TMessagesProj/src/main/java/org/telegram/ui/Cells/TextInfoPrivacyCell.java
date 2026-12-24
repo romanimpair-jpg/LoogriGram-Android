@@ -152,9 +152,7 @@ public class TextInfoPrivacyCell extends FrameLayout {
         fixedSize = size;
     }
 
-    public int getFixedSize() {
-        return fixedSize;
-    }
+    // LoogriGram: getFixedSize() deleted - unused since paid messages' price went.
 
     public CharSequence getText() {
         return textView.getText();
