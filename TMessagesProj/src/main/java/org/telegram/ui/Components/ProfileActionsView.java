@@ -724,7 +724,8 @@ public class ProfileActionsView extends View {
         }
 
         AndroidUtilities.runOnUIThread(() -> {
-            int oldCount = activeCount;
+            // LoogriGram: no oldCount - it told when to rebuild the decorated background's
+            // gradient, and that went.
             activeCount = out.size();
 
 

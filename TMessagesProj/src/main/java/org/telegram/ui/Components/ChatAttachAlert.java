@@ -3666,7 +3666,8 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
             }
             if ((currentAttachLayout == photoLayout || currentAttachLayout == photoPreviewLayout) && currentAttachLayout.getSelectedItemsCount() == 1 && chatActivity != null && ChatObject.isMonoForum(chatActivity.getCurrentChat())) {
                 final ChatActivity finalChatActivity = chatActivity;
-                final long finalDialogId1 = dialogId;
+                // LoogriGram: no finalDialogId1 - only MessageSuggestionOfferSheet took it, for
+                // priced suggestions.
                 options.add(R.drawable.input_suggest_paid_24, getString(R.string.PostSuggestionsSendWithOffer), () -> {
                     new MessageSuggestionOfferSheet(getContext(), currentAccount,
                             finalChatActivity.messageSuggestionParams != null ? finalChatActivity.messageSuggestionParams: MessageSuggestionParams.empty(),
@@ -5948,7 +5949,8 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
                     }
                 }
             } else {
-                TLRPC.User user = baseFragment instanceof ChatActivity ? ((ChatActivity) baseFragment).getCurrentUser() : null;
+                // LoogriGram: no user local - it decided the paid-messages lock and the Business
+                // quick replies button, and both went.
                 TLRPC.Chat chat = baseFragment instanceof ChatActivity ? ((ChatActivity) baseFragment).getCurrentChat() : null;
                 galleryButton = buttonsCount++;
                 // LoogriGram: attach bots were hidden for a user who charges per

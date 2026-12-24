@@ -26,7 +26,7 @@ import org.telegram.ui.Components.AlertsCreator;
 public class BasePermissionsActivity extends FragmentActivity {
     public final static int REQUEST_CODE_GEOLOCATION = 2,
             REQUEST_CODE_EXTERNAL_STORAGE = 4,
-            REQUEST_CODE_ATTACH_CONTACT = 5,
+            // LoogriGram: REQUEST_CODE_ATTACH_CONTACT (5) deleted - unused since contacts went.
             REQUEST_CODE_CALLS = 7,
             REQUEST_CODE_OPEN_CAMERA = 20,
             REQUEST_CODE_VIDEO_MESSAGE = 150,

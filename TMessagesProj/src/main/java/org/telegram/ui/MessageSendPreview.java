@@ -738,17 +738,10 @@ public class MessageSendPreview extends Dialog {
 
                     for (int i = 0; i < drawingGroups.size(); i++) {
                         MessageObject.GroupedMessages group = drawingGroups.get(i);
-                        float x = group.transitionParams.cell.getNonAnimationTranslationX(true);
-                        float l = (group.transitionParams.left + x + group.transitionParams.offsetLeft);
-                        float t = (group.transitionParams.top + group.transitionParams.offsetTop);
-                        float r = (group.transitionParams.right + x + group.transitionParams.offsetRight);
-                        float b = (group.transitionParams.bottom + group.transitionParams.offsetBottom);
-                        if (t < -dp(20)) {
-                            t = -dp(20);
-                        }
-                        if (b > chatListView.getMeasuredHeight() + dp(20)) {
-                            b = chatListView.getMeasuredHeight() + dp(20);
-                        }
+                        // LoogriGram: the group's edges are no longer computed here - only
+                        // drawStarsPrice() drew with them, the price of paid media, which went. The
+                        // translation is still asked for: it refreshes the cell's checkbox offset.
+                        group.transitionParams.cell.getNonAnimationTranslationX(true);
                         group.transitionParams.cell = null;
                     }
                 }

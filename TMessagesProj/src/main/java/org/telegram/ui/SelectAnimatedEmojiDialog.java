@@ -3114,7 +3114,8 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
                     if (child instanceof ImageViewEmoji) {
                         ImageViewEmoji imageViewEmoji = (ImageViewEmoji) child;
                         imageViewEmoji.updatePressedProgress();
-                        final int position = imageViewEmoji.position;
+                        // LoogriGram: no position local - it flipped and turned emoji in the status
+                        // picker's animation, which went with setting an emoji status.
                         int top = smoothScrolling ? (int) child.getY() : child.getTop();
                         ArrayList<ImageViewEmoji> arrayList = viewsGroupedByLines.get(top);
                         canvas.save();

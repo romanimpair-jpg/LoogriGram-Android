@@ -61,17 +61,12 @@ public class TranslateController extends BaseController {
 
     private final LongSparseArray<Boolean> translatingDialogs = new LongSparseArray<>();
     private final Set<Long> translatableDialogs = new HashSet<>();
-    private final HashMap<Long, TranslatableDecision> translatableDialogMessages = new HashMap<>();
+    // LoogriGram: translatableDialogMessages deleted, with TranslatableDecision - only
+    // checkDialogTranslatable() filled it, from on-device language detection; it was only cleared.
     private final HashMap<Long, String> translateDialogLanguage = new HashMap<>();
     private final HashMap<Long, String> detectedDialogLanguage = new HashMap<>();
     private final HashMap<Long, HashMap<Integer, MessageObject>> keptReplyMessageObjects = new HashMap<>();
     private final Set<Long> hideTranslateDialogs = new HashSet<>();
-
-    static class TranslatableDecision {
-        Set<Integer> certainlyTranslatable = new HashSet<>();
-        Set<Integer> unknown = new HashSet<>();
-        Set<Integer> certainlyNotTranslatable = new HashSet<>();
-    }
 
     private MessagesController messagesController;
 
@@ -500,8 +495,6 @@ public class TranslateController extends BaseController {
 
     public void checkRestrictedLanguagesUpdate() {
         synchronized (this) {
-            translatableDialogMessages.clear();
-
             ArrayList<Long> toNotify = new ArrayList<>();
             for (long dialogId : translatableDialogs) {
                 String language = detectedDialogLanguage.get(dialogId);
@@ -765,7 +758,6 @@ public class TranslateController extends BaseController {
 
         translatingDialogs.clear();
         translatableDialogs.clear();
-        translatableDialogMessages.clear();
         translateDialogLanguage.clear();
         detectedDialogLanguage.clear();
         keptReplyMessageObjects.clear();
@@ -775,7 +767,6 @@ public class TranslateController extends BaseController {
     }
 
     public void reset() {
-        translatableDialogMessages.clear();
         detectedDialogLanguage.clear();
     }
 

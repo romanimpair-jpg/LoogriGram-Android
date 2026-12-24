@@ -206,7 +206,8 @@ public class TranslateButton extends FrameLayout implements Theme.Colorable {
 
         String detectedLanguage = translateController.getDialogDetectedLanguage(dialogId);
         String detectedLanguageName = TranslateAlert2.languageName(detectedLanguage);
-        String detectedLanguageNameAccusative = TranslateAlert2.languageName(detectedLanguage, accusative);
+        // LoogriGram: no detectedLanguageNameAccusative - it worded Premium's "do not translate"
+        // option, and that went.
         String currentTranslateTo = translateController.getDialogTranslateTo(dialogId);
 
         final ArrayList<TranslateController.Language> suggestedLanguages = TranslateController.getSuggestedLanguages(currentTranslateTo);

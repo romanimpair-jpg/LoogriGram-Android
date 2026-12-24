@@ -14057,7 +14057,9 @@ public class MessagesStorage extends BaseController {
         executeInStorageQueue(() -> updateDialogsWithDeletedMessagesInternal(dialogId, channelId, messages, additionalDialogsToUpdate));
     }
 
-    public ArrayList<Long> markMessagesAsDeleted(long dialogId, ArrayList<Integer> messages, boolean useQueue, boolean deleteFiles, int mode, int topicId) {
+    // LoogriGram: no topicId parameter - it only passed the Business quick reply id on to
+    // markMessagesAsDeletedInternal(), and quick replies went.
+    public ArrayList<Long> markMessagesAsDeleted(long dialogId, ArrayList<Integer> messages, boolean useQueue, boolean deleteFiles, int mode) {
         if (messages.isEmpty()) {
             return null;
         }

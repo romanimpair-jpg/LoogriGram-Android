@@ -1765,7 +1765,8 @@ public class SharedMediaLayout extends FrameLayout implements NotificationCenter
         photoVideoOptionsItem.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View view) {
-                int tab = getClosestTab();
+                // LoogriGram: no tab local - it checked for a stories or story album tab, and
+                // profile stories went.
 
                 final int currentAccount = profileActivity.getCurrentAccount();
                 final TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(dialog_id);

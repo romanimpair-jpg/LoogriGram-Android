@@ -3699,7 +3699,8 @@ public class ChatActivityEnterView extends FrameLayout implements
                 if (defPeer == null && delegate.getSendAsPeers() != null && !delegate.getSendAsPeers().peers.isEmpty()) {
                     defPeer = delegate.getSendAsPeers().peers.get(0).peer;
                 }
-                final boolean isChannel = ChatObject.isChannelAndNotMegaGroup(controller.getChat(-dialog_id));
+                // LoogriGram: no isChannel local - only SenderSelectPopup took it, for its Premium
+                // hint.
 
 
                 senderSelectPopupWindow = new SenderSelectPopup(getContext(), parentFragment, controller, defPeer, delegate.getSendAsPeers(), (recyclerView, senderView, peer) -> {
@@ -4803,7 +4804,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             if (description.hasMimeType("image/gif")) {
                 SendMessagesHelper.prepareSendingDocument(accountInstance, null, null, inputContentInfo.getContentUri(), null, "image/gif", dialog_id, replyingMessageObject, getThreadMessage(), replyingQuote, null, notify, 0, inputContentInfo, parentFragment != null ? parentFragment.getMessageChatSendParams() : null, false);
             } else {
-                SendMessagesHelper.prepareSendingPhoto(accountInstance, null, inputContentInfo.getContentUri(), dialog_id, replyingMessageObject, getThreadMessage(), replyingQuote, null, null, null, inputContentInfo, 0, null, notify, 0, parentFragment == null ? 0 : parentFragment.getChatMode(), parentFragment != null ? parentFragment.getMessageChatSendParams() : null);
+                SendMessagesHelper.prepareSendingPhoto(accountInstance, null, inputContentInfo.getContentUri(), dialog_id, replyingMessageObject, getThreadMessage(), replyingQuote, null, null, null, inputContentInfo, 0, null, notify, 0, parentFragment != null ? parentFragment.getMessageChatSendParams() : null);
             }
             if (delegate != null) {
                 delegate.onMessageSend(null, true, scheduleDate, scheduleRepeatPeriod);

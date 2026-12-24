@@ -749,7 +749,7 @@ public class PollItemMenu extends Dialog {
             int sPad = 24;
             reactionsLayout.setPadding(dp(4) + (LocaleController.isRTL ? 0 : sPad), dp(4), dp(4) + (LocaleController.isRTL ? sPad : 0), dp(pad));
 
-            ReactionsContainerLayout finalReactionsLayout = reactionsLayout;
+            // LoogriGram: no finalReactionsLayout - only selectReaction() took it (see there).
             reactionsLayout.setDelegate(new ReactionsContainerLayout.ReactionsContainerDelegate() {
                 @Override
                 public void onReactionClicked(View v, ReactionsLayoutInBubble.VisibleReaction visibleReaction, boolean longpress, boolean addToRecent) {

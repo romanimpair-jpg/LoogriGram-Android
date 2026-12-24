@@ -22,7 +22,6 @@ import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.DialogInterface;
-import android.content.SharedPreferences;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.ColorFilter;
@@ -4648,7 +4647,8 @@ public class EmojiView extends FrameLayout implements
 
         final MediaDataController mediaDataController = MediaDataController.getInstance(currentAccount);
 
-        SharedPreferences preferences = MessagesController.getEmojiSettings(currentAccount);
+        // LoogriGram: no preferences local - it held the trending packs' read state, and trending
+        // packs went.
         // LoogriGram: a Trending tab led the sticker tabs, opening Telegram's
         // trending packs; they are not fetched or offered, as on desktop.
         if (!favouriteStickers.isEmpty()) {

@@ -17,7 +17,6 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessageObject;
-import org.telegram.messenger.MessageSuggestionParams;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.TLRPC;
@@ -63,7 +62,8 @@ public class SuggestionOffer {
             return;
         }
 
-        MessageSuggestionParams suggestionOffer = MessageSuggestionParams.of(suggestedPost);
+        // LoogriGram: no suggestionOffer local - it held the offered price, and priced suggested
+        // posts went.
 
         final TextPaint paint = (TextPaint) getThemedPaint(Theme.key_paint_chatActionText3);
 
