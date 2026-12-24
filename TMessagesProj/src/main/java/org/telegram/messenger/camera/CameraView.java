@@ -258,7 +258,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
     private boolean dualCameraAppeared;
     private Matrix dualMatrix = new Matrix();
     private long toggleDualUntil;
-    private boolean closingDualCamera;
+    // LoogriGram: closingDualCamera deleted - only enableDualInternal() used it.
     private boolean initFirstCameraAfterSecond;
     public boolean toggledDualAsSave;
 
@@ -266,97 +266,9 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
         return dual;
     }
 
-    private void enableDualInternal() {
-        if (cameraSession[1] != null) {
-            if (closingDualCamera) {
-                return;
-            }
-            closingDualCamera = true;
-            cameraSession[1].destroy(false, null, () -> {
-                closingDualCamera = false;
-                enableDualInternal();
-            });
-            if (cameraSessionRecording == cameraSession[1]) {
-                cameraSessionRecording = null;
-            }
-            cameraSession[1] = null;
-            addToDualWait(400L);
-            return;
-        }
-        if (!isFrontface && "samsung".equalsIgnoreCase(Build.MANUFACTURER) && !toggledDualAsSave && cameraSession[0] != null) {
-            final Handler handler = cameraThread.getHandler();
-            if (handler != null) {
-                cameraThread.sendMessage(handler.obtainMessage(cameraThread.BLUR_CAMERA1), 0);
-            }
-            cameraSession[0].destroy(false, null, () -> {
-                initFirstCameraAfterSecond = true;
-                updateCameraInfoSize(1);
-                if (handler != null) {
-                    cameraThread.sendMessage(handler.obtainMessage(cameraThread.DO_DUAL_START, info[1].cameraId, 0, dualMatrix), 0);
-                }
-                addToDualWait(1200L);
-            });
-            cameraSession[0] = null;
-            return;
-        }
-        updateCameraInfoSize(1);
-        final Handler handler = cameraThread.getHandler();
-        if (handler != null) {
-            cameraThread.sendMessage(handler.obtainMessage(cameraThread.DO_DUAL_START, info[1].cameraId, 0, dualMatrix), 0);
-        }
-        addToDualWait(800L);
-    }
+    // LoogriGram: enableDualInternal() deleted - only toggleDual() used it.
 
-    public void toggleDual() {
-        toggleDual(false);
-    }
-
-    public void toggleDual(boolean force) {
-        if (!force && (flipping || closingDualCamera || (System.currentTimeMillis() < toggleDualUntil || dual != dualCameraAppeared) && !dual)) {
-            return;
-        }
-        addToDualWait(200L);
-        dual = !dual;
-        if (dual) {
-            if (cameraSession[0] != null) {
-                cameraSession[0].setCurrentFlashMode(Camera.Parameters.FLASH_MODE_OFF);
-            }
-            enableDualInternal();
-        } else {
-            if (cameraSession[1] == null || !cameraSession[1].isInitiated()) {
-                dual = !dual;
-                return;
-            }
-            if (cameraSession[1] != null) {
-                closingDualCamera = true;
-                if (cameraSessionRecording == cameraSession[1]) {
-                    cameraSessionRecording = null;
-                }
-                cameraSession[1].destroy(false, null, () -> {
-                    closingDualCamera = false;
-                    dualCameraAppeared = false;
-                    addToDualWait(400L);
-                    final Handler handler = cameraThread.getHandler();
-                    if (handler != null) {
-                        cameraThread.sendMessage(handler.obtainMessage(cameraThread.DO_DUAL_END), 0);
-                    }
-                });
-                cameraSession[1] = null;
-                previewSize[1] = null;
-                pictureSize[1] = null;
-                info[1] = null;
-            } else {
-                dualCameraAppeared = false;
-            }
-            if (!closingDualCamera) {
-                final Handler handler = cameraThread.getHandler();
-                if (handler != null) {
-                    cameraThread.sendMessage(handler.obtainMessage(cameraThread.DO_DUAL_END), 0);
-                }
-            }
-        }
-        toggledDualAsSave = false;
-    }
+    // LoogriGram: toggleDual() deleted - unused since the story camera and editor went.
 
     private void addToDualWait(long add) {
         final long now = System.currentTimeMillis();
@@ -367,19 +279,8 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
         }
     }
 
-    public Matrix getDualPosition() {
-        return dualMatrix;
-    }
-
-    public void updateDualPosition() {
-        if (cameraThread == null) {
-            return;
-        }
-        final Handler handler = cameraThread.getHandler();
-        if (handler != null) {
-            cameraThread.sendMessage(handler.obtainMessage(cameraThread.DO_DUAL_MOVE, dualMatrix), 0);
-        }
-    }
+    // LoogriGram: getDualPosition() and updateDualPosition() deleted - unused since the story
+    // camera and editor went.
 
     public interface CameraViewDelegate {
         void onCameraInit();
@@ -463,21 +364,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
         return who == thumbDrawable || super.verifyDrawable(who);
     }
 
-    public void setThumbDrawable(Drawable drawable) {
-        if (thumbDrawable != null) {
-            thumbDrawable.setCallback(null);
-        }
-        thumbDrawable = drawable;
-        if (thumbDrawable != null) {
-            thumbDrawable.setCallback(this);
-        }
-        if (!firstFrameRendered) {
-            blurredStubView.animate().setListener(null).cancel();
-            blurredStubView.setBackground(thumbDrawable);
-            blurredStubView.setAlpha(1f);
-            blurredStubView.setVisibility(View.VISIBLE);
-        }
-    }
+    // LoogriGram: setThumbDrawable() deleted - unused since the story camera and editor went.
 
     private int measurementsCount = 0;
     @Override
@@ -581,27 +468,8 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
     }
 
     private Integer shape;
-    public void dualToggleShape() {
-        if (flipping || !dual) {
-            return;
-        }
-        Handler handler = cameraThread.getHandler();
-        if (shape == null) {
-            shape = MessagesController.getGlobalMainSettings().getInt("dualshape", 0);
-        }
-        shape++;
-        MessagesController.getGlobalMainSettings().edit().putInt("dualshape", shape).apply();
-        if (handler != null) {
-            handler.sendMessage(handler.obtainMessage(cameraThread.DO_DUAL_TOGGLE_SHAPE));
-        }
-    }
-
-    public int getDualShape() {
-        if (shape == null) {
-            shape = MessagesController.getGlobalMainSettings().getInt("dualshape", 0);
-        }
-        return shape;
-    }
+    // LoogriGram: dualToggleShape() and getDualShape() deleted - unused since the story camera and
+    // editor went.
 
     private long lastDualSwitchTime;
 
@@ -656,26 +524,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
         isFrontface = !isFrontface;
     }
 
-    public void resetCamera() {
-        if (cameraSession[0] != null) {
-            if (cameraSessionRecording == cameraSession[0]) {
-                cameraSessionRecording = null;
-            }
-            final Handler handler = cameraThread.getHandler();
-            if (handler != null) {
-                cameraThread.sendMessage(handler.obtainMessage(cameraThread.BLUR_CAMERA1), 0);
-            }
-            cameraSession[0].destroy(false, null, () -> {
-                inited = false;
-                synchronized (layoutLock) {
-                    firstFrameRendered = false;
-                }
-                updateCameraInfoSize(0);
-                cameraThread.reinitForNewCamera();
-            });
-            cameraSession[0] = null;
-        }
-    }
+    // LoogriGram: resetCamera() deleted - unused since the story camera and editor went.
 
     public Size getPreviewSize() {
         return previewSize[0];
@@ -985,9 +834,8 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
         return cameraSession[i];
     }
 
-    public CameraSessionWrapper getCameraSessionRecording() {
-        return cameraSessionRecording;
-    }
+    // LoogriGram: getCameraSessionRecording() deleted - unused since the story camera and editor
+    // went.
 
     public void destroy(boolean async, final Runnable beforeDestroyRunnable) {
         for (int i = 0; i < 2; ++i) {
@@ -1151,12 +999,8 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
     }
 
     private final ArrayList<Runnable> invalidateListeners = new ArrayList<>();
-    public void listenDraw(Runnable listener) {
-        invalidateListeners.add(listener);
-    }
-    public void unlistenDraw(Runnable listener) {
-        invalidateListeners.remove(listener);
-    }
+    // LoogriGram: listenDraw() and unlistenDraw() deleted - unused since the story camera and
+    // editor went.
 
     @Override
     public void invalidate() {
@@ -3388,11 +3232,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
         this.fpsLimit = fpsLimit;
     }
 
-    public void pauseAsTakingPicture() {
-        if (cameraThread != null) {
-            cameraThread.pause(600);
-        }
-    }
+    // LoogriGram: pauseAsTakingPicture() deleted - unused since the story camera and editor went.
 
     @Override
     public void onError(int errorId, Camera camera, CameraSessionWrapper cameraSession) {

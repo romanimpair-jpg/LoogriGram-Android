@@ -125,8 +125,9 @@ public interface IMapsProvider {
     }
 
     interface OnCameraMoveStartedListener {
+        // LoogriGram: REASON_API_ANIMATION deleted - unused since Google's and Huawei's map and
+        // location providers went.
         int REASON_GESTURE = 1,
-            REASON_API_ANIMATION = 2,
             REASON_DEVELOPER_ANIMATION = 3;
 
         void onCameraMoveStarted(int reason);

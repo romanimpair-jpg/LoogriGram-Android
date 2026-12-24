@@ -588,10 +588,8 @@ public class ChatThemeController extends BaseController {
         return null;
     }
 
-    public static boolean isNotEmoticonWallpaper(TLRPC.WallPaper a) {
-        String emoticon = getWallpaperEmoticon(a);
-        return emoticon != null && emoticon.length() == 0;
-    }
+    // LoogriGram: isNotEmoticonWallpaper() deleted - unused since channel and group Appearance
+    // went.
 
     public void clearWallpaper(long dialogId, boolean notify) {
         clearWallpaper(dialogId, notify, false);

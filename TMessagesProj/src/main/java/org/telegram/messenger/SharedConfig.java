@@ -760,30 +760,7 @@ public class SharedConfig {
         return pendingAppUpdateBuildVersion == currentVersion;
     }
 
-    public static boolean setNewAppVersionAvailable(TLRPC.TL_help_appUpdate update) {
-        String updateVersionString = null;
-        int versionCode = 0;
-        try {
-            PackageInfo packageInfo = ApplicationLoader.applicationContext.getPackageManager().getPackageInfo(ApplicationLoader.applicationContext.getPackageName(), 0);
-            versionCode = packageInfo.versionCode;
-            updateVersionString = packageInfo.versionName;
-        } catch (Exception e) {
-            FileLog.e(e);
-        }
-        if (versionCode == 0) {
-            versionCode = buildVersion();
-        }
-        if (updateVersionString == null) {
-            updateVersionString = BuildVars.BUILD_VERSION_STRING;
-        }
-        if (update.version == null || versionBiggerOrEqual(updateVersionString, update.version)) {
-            return false;
-        }
-        pendingAppUpdate = update;
-        pendingAppUpdateBuildVersion = versionCode;
-        saveConfig();
-        return true;
-    }
+    // LoogriGram: setNewAppVersionAvailable() deleted - unused since Telegram's updater went.
 
     // returns a >= b
     public static boolean versionBiggerOrEqual(String a, String b) {

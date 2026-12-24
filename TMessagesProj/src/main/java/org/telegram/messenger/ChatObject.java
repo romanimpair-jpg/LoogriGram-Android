@@ -1694,9 +1694,7 @@ public class ChatObject {
         return getBannedRight(chat.default_banned_rights, action);
     }
 
-    public static boolean isActionBanned(TLRPC.Chat chat, int action) {
-        return chat != null && (getBannedRight(chat.banned_rights, action) || getBannedRight(chat.default_banned_rights, action));
-    }
+    // LoogriGram: isActionBanned() deleted - unused since large emoji went.
 
     public static boolean canUserDoAdminAction(TLRPC.TL_chatAdminRights admin_rights, int action) {
         if (admin_rights != null) {

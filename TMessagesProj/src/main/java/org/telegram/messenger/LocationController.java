@@ -319,22 +319,8 @@ public class LocationController extends BaseController implements NotificationCe
         });
     }
 
-    @Override
-    public void onConnectionSuspended(int i) {
-
-    }
-
-    @Override
-    public void onConnectionFailed() {
-        if (wasConnectedToPlayServices) {
-            return;
-        }
-        servicesAvailable = false;
-        if (started) {
-            started = false;
-            start();
-        }
-    }
+    // LoogriGram: onConnectionSuspended() and onConnectionFailed() deleted - unused since Google's
+    // and Huawei's map and location providers went.
 
     private boolean checkServices() {
         if (servicesAvailable == null) {

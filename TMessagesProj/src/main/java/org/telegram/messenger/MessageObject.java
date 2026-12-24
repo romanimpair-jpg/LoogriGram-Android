@@ -659,12 +659,7 @@ public class MessageObject {
         return true;
     }
 
-    public TLRPC.MessagePeerReaction getRandomUnreadReaction() {
-        if (messageOwner.reactions == null || messageOwner.reactions.recent_reactions == null || messageOwner.reactions.recent_reactions.isEmpty()) {
-            return null;
-        }
-        return messageOwner.reactions.recent_reactions.get(0);
-    }
+    // LoogriGram: getRandomUnreadReaction() deleted - unused since the reaction burst went.
 
     public void markPollVotesAsRead() {
         if (messageOwner != null && messageOwner.media instanceof TLRPC.TL_messageMediaPoll) {
@@ -1148,7 +1143,7 @@ public class MessageObject {
         public int flags;
         public float[] siblingHeights;
 
-        public int photoWidth;
+        // LoogriGram: photoWidth deleted - unused since paid media went.
         public int photoHeight;
 
         public float top; // sum of ph of media above
@@ -6812,9 +6807,7 @@ public class MessageObject {
     public boolean hasValidGroupId() {
         return getGroupId() != 0 && (photoThumbs != null && !photoThumbs.isEmpty() || type == TYPE_VIDEO || type == TYPE_PHOTO || isMusic() || isDocument());
     }
-    public boolean hasValidGroupIdFast() {
-        return getGroupId() != 0 && (photoThumbs != null && !photoThumbs.isEmpty() || type == TYPE_VIDEO || type == TYPE_PHOTO || type == TYPE_MUSIC || type == TYPE_FILE);
-    }
+    // LoogriGram: hasValidGroupIdFast() deleted - unused since sponsored messages went.
 
     public long getGroupIdForUse() {
         return localSentGroupId != 0 ? localSentGroupId : messageOwner.grouped_id;
@@ -9787,11 +9780,8 @@ public class MessageObject {
         return getApproximateHeight(false);
     }
 
-    private Integer cachedApproximateHeight;
-    public int getApproximateHeightCached() {
-        if (cachedApproximateHeight != null) return cachedApproximateHeight;
-        return cachedApproximateHeight = getApproximateHeight(true);
-    }
+    // LoogriGram: cachedApproximateHeight deleted - only getApproximateHeightCached() used it.
+    // LoogriGram: getApproximateHeightCached() deleted - unused since sponsored messages went.
     public int getApproximateHeight(boolean fast) {
         if (type == TYPE_TEXT) {
             int height = (fast ? textHeightCached() : textHeight()) + (getMedia(messageOwner) instanceof TLRPC.TL_messageMediaWebPage && getMedia(messageOwner).webpage instanceof TLRPC.TL_webPage ? dp(100) : 0);
@@ -10586,11 +10576,7 @@ public class MessageObject {
         return DialogObject.getPeerDialogId(messageOwner.fwd_from.from_id);
     }
 
-    public TLObject getForwardedFromPeerObject() {
-        final Long id = getForwardedFromId();
-        if (id == null) return null;
-        return MessagesController.getInstance(currentAccount).getUserOrChat(id);
-    }
+    // LoogriGram: getForwardedFromPeerObject() deleted - unused since paid messages' Stars went.
 
     public int getReplyMsgId() {
         return messageOwner.reply_to != null ? messageOwner.reply_to.reply_to_msg_id : 0;
@@ -10969,34 +10955,14 @@ public class MessageObject {
         return !isEditing() && isSent() && !isEphemeral() && canSetReaction();
     }
 
-    public boolean isPaidReactionChosen() {
-        if (messageOwner.reactions == null) return false;
-        for (int i = 0; i < messageOwner.reactions.results.size(); i++) {
-            if (messageOwner.reactions.results.get(i).reaction instanceof TLRPC.TL_reactionPaid) {
-                return messageOwner.reactions.results.get(i).chosen;
-            }
-        }
-        return false;
-    }
+    // LoogriGram: isPaidReactionChosen() deleted - unused since paid reactions went.
 
     // LoogriGram: addPaidReactions, getMyPaidReactionPeer (both forms) and
     // setMyPaidReactionDialogId stood here. They kept our own paid reaction and
     // the peer it was sent under in the local counts while it was in flight;
     // nothing can send one now.
 
-    public boolean doesPaidReactionExist() {
-        if (messageOwner.reactions == null) {
-            messageOwner.reactions = new TLRPC.TL_messageReactions();
-            messageOwner.reactions.reactions_as_tags = MessageObject.getDialogId(messageOwner) == UserConfig.getInstance(currentAccount).getClientUserId();
-            messageOwner.reactions.can_see_list = isFromGroup() || isFromUser();
-        }
-        for (int i = 0; i < messageOwner.reactions.results.size(); i++) {
-            if (messageOwner.reactions.results.get(i).reaction instanceof TLRPC.TL_reactionPaid) {
-                return true;
-            }
-        }
-        return false;
-    }
+    // LoogriGram: doesPaidReactionExist() deleted - unused since paid reactions went.
 
     // LoogriGram: ensurePaidReactionsExist stood here. It put a paid reaction on a
     // message before we sent one, so the count had something to grow from.
@@ -11606,9 +11572,7 @@ public class MessageObject {
         return videoQualitiesCached;
     }
 
-    public boolean isStarGiftAction() {
-        return messageOwner != null && (messageOwner.action instanceof TLRPC.TL_messageActionStarGift || messageOwner.action instanceof TLRPC.TL_messageActionStarGiftUnique);
-    }
+    // LoogriGram: isStarGiftAction() deleted - unused since the held gift messages' cards went.
 
     public boolean mediaExists() {
         if (hasVideoQualities() && highestQuality != null) {

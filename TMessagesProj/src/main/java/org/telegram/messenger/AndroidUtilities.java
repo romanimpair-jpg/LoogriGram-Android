@@ -402,7 +402,7 @@ public class AndroidUtilities {
     };
 
     public static final String STICKERS_PLACEHOLDER_PACK_NAME = "tg_placeholders_android";
-    public static final String STICKERS_PLACEHOLDER_PACK_NAME_2 = "tg_superplaceholders_android_2";
+    // LoogriGram: STICKERS_PLACEHOLDER_PACK_NAME_2 deleted - unused since the story viewer went.
 
     private static boolean containsUnsupportedCharacters(String text) {
         if (text.contains("\u202C")) {
@@ -902,70 +902,14 @@ public class AndroidUtilities {
         }
     }
 
-    public static void googleVoiceClientService_performAction(Intent intent, boolean isVerified, Bundle options) {
-        if (!isVerified) {
-            return;
-        }
-        AndroidUtilities.runOnUIThread(() -> {
-            try {
-                int currentAccount = UserConfig.selectedAccount;
-                ApplicationLoader.postInitApplication();
-                if (AndroidUtilities.needShowPasscode() || SharedConfig.isWaitingForPasscodeEnter) {
-                    return;
-                }
-                String text = intent.getStringExtra("android.intent.extra.TEXT");
-                if (!TextUtils.isEmpty(text)) {
-                    String contactUri = intent.getStringExtra("com.google.android.voicesearch.extra.RECIPIENT_CONTACT_URI");
-                    String id = intent.getStringExtra("com.google.android.voicesearch.extra.RECIPIENT_CONTACT_CHAT_ID");
-                    long uid = Long.parseLong(id);
-                    TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(uid);
-                    if (user == null) {
-                        user = MessagesStorage.getInstance(currentAccount).getUserSync(uid);
-                        if (user != null) {
-                            MessagesController.getInstance(currentAccount).putUser(user, true);
-                        }
-                    }
-                    if (user != null) {
-                        // LoogriGram: marked the address book row as last
-                        // contacted, so the phone's contacts app could sort by
-                        // it. We do not write to the address book.
-                        SendMessagesHelper.getInstance(currentAccount).sendMessage(SendMessagesHelper.SendMessageParams.of(text, user.id, null, null, null, true, null, null, null, true, 0, 0, null, false));
-                    }
-                }
-            } catch (Exception e) {
-                FileLog.e(e);
-            }
-        });
-    }
+    // LoogriGram: googleVoiceClientService_performAction() deleted - unused since Wear OS and
+    // Google Voice Search went.
 
     public static void recycleBitmap(Bitmap image) {
         recycleBitmaps(Collections.singletonList(image));
     }
 
-    public static boolean findClickableView(ViewGroup container, float x, float y) {
-        return findClickableView(container, x, y, null);
-    }
-
-    public static boolean findClickableView(ViewGroup container, float x, float y, View onlyThisView) {
-        if (container == null) {
-            return false;
-        }
-        for (int i = 0; i < container.getChildCount(); i++) {
-            View child = container.getChildAt(i);
-            // LoogriGram: a story page other than onlyThisView, and a story's
-            // media areas, were skipped here. Stories are removed, as on desktop.
-            if (child.getVisibility() != View.VISIBLE) {
-                continue;
-            }
-            child.getHitRect(AndroidUtilities.rectTmp2);
-            if (AndroidUtilities.rectTmp2.contains((int) x, (int) y) && child.isClickable()) {
-                return true;
-            } else if (child instanceof ViewGroup && findClickableView((ViewGroup) child, x - child.getX(), y - child.getY(), onlyThisView)) {
-                return true;
-            }
-        }
-        return false;
-    }
+    // LoogriGram: findClickableView() deleted - unused since the story viewer went.
 
     public static void removeFromParent(View child) {
         if (child != null && child.getParent() != null) {
@@ -1059,22 +1003,7 @@ public class AndroidUtilities {
         }
     }
 
-    public static void getViewPositionInParent(View view, ViewGroup parent, float[] pointPosition) {
-        pointPosition[0] = 0;
-        pointPosition[1] = 0;
-        if (view == null || parent == null) {
-            return;
-        }
-        View currentView = view;
-        while (currentView != parent) {
-            //fix strange offset inside view pager
-            if (!(currentView.getParent() instanceof ViewPager)) {
-                pointPosition[0] += currentView.getX();
-                pointPosition[1] += currentView.getY();
-            }
-            currentView = (View) currentView.getParent();
-        }
-    }
+    // LoogriGram: getViewPositionInParent() deleted - unused since the story viewer went.
 
     public static MotionEvent emptyMotionEvent() {
         return MotionEvent.obtain(0, 0, MotionEvent.ACTION_CANCEL, 0, 0, 0);
@@ -2398,13 +2327,8 @@ public class AndroidUtilities {
         }
     }
 
-    public static boolean isWaitingForSms() {
-        boolean value;
-        synchronized (smsLock) {
-            value = waitingForSms;
-        }
-        return value;
-    }
+    // LoogriGram: isWaitingForSms() deleted - unused since Google sign-in and the SMS Retriever
+    // went.
 
     public static void setWaitingForSms(boolean value) {
         synchronized (smsLock) {
@@ -5657,26 +5581,7 @@ public class AndroidUtilities {
         }
     }
 
-    public static void updateVisibleRow(RecyclerListView listView, int position) {
-        if (listView == null) {
-            return;
-        }
-        RecyclerView.Adapter adapter = listView.getAdapter();
-        if (adapter == null) {
-            return;
-        }
-        for (int i = 0; i < listView.getChildCount(); i++) {
-            View child = listView.getChildAt(i);
-            int p = listView.getChildAdapterPosition(child);
-            if (p >= 0) {
-                RecyclerView.ViewHolder holder = listView.getChildViewHolder(child);
-                if (holder == null || holder.shouldIgnore() || holder.getAdapterPosition() != position) {
-                    continue;
-                }
-                adapter.onBindViewHolder(holder, p);
-            }
-        }
-    }
+    // LoogriGram: updateVisibleRow() deleted - unused since paid messages' price went.
 
     public static void updateImageViewImageAnimated(ImageView imageView, int newIcon) {
         updateImageViewImageAnimated(imageView, ContextCompat.getDrawable(imageView.getContext(), newIcon));
@@ -5900,14 +5805,7 @@ public class AndroidUtilities {
         return Character.isWhitespace(c) || c == '\u2800' || c == '\u3164' || c == '\uffa0';
     }
 
-    public static CharSequence superTrim(CharSequence text) {
-        if (text == null) return null;
-        int len = text.length();
-        int st = 0;
-        while (st < len && isWhitespace(text.charAt(st))) st++;
-        while (st < len && isWhitespace(text.charAt(len - 1))) len--;
-        return (st > 0 || len < text.length()) ? text.subSequence(st, len) : text;
-    }
+    // LoogriGram: superTrim() deleted - unused since the story viewer went.
 
     public static CharSequence trim(CharSequence text, int[] newStart) {
         if (text == null) {
@@ -6468,29 +6366,7 @@ public class AndroidUtilities {
         return isHonor;
     }
 
-    public static CharSequence withLearnMore(CharSequence text, Runnable onClick) {
-        SpannableString link = new SpannableString(getString(R.string.LearnMoreArrow));
-        link.setSpan(new ClickableSpan() {
-            @Override
-            public void onClick(@NonNull View widget) {
-                if (onClick != null) {
-                    onClick.run();
-                }
-            }
-
-            @Override
-            public void updateDrawState(@NonNull TextPaint ds) {
-                ds.setUnderlineText(false);
-                ds.setColor(ds.linkColor);
-            }
-        }, 0, link.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-
-        SpannableStringBuilder result = new SpannableStringBuilder(text);
-        result.append(" ");
-        result.append(link);
-
-        return replaceArrows(result, true);
-    }
+    // LoogriGram: withLearnMore() deleted - unused since Fragment collectibles went.
 
     public static View findChildViewUnder(ViewGroup parent, float x, float y) {
         if (parent == null) return null;
@@ -6753,11 +6629,7 @@ public class AndroidUtilities {
         printStackTrace("FLAG_SECURE");
     }
 
-    @Nullable
-    public static <T> T randomOf(ArrayList<T> array) {
-        if (array.isEmpty()) return null;
-        return array.get(Math.abs(Utilities.fastRandom.nextInt() % array.size()));
-    }
+    // LoogriGram: randomOf() deleted - unused since the gift sheet and gift data went.
 
     public static float getNavigationBarThirdButtonsFactor(int height) {
         return Utilities.clamp01(((float) height - dp(32)) / dp(16));

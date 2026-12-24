@@ -11,7 +11,6 @@ import org.telegram.tgnet.TLObject;
 import org.telegram.messenger.MediaDataController;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_ephemeral;
-import org.telegram.tgnet.tl.TL_stars;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -130,19 +129,7 @@ public class TlUtils {
     }
 
 
-    public static <T> ArrayList<T> findAllInstances(List<?> list, Class<T> tClass) {
-        final ArrayList<T> result = new ArrayList<>();
-        if (list == null || tClass == null) {
-            return result;
-        }
-
-        for (Object entry : list) {
-            if (tClass.isInstance(entry)) {
-                result.add(tClass.cast(entry));
-            }
-        }
-        return result;
-    }
+    // LoogriGram: findAllInstances() deleted - unused since gift crafting went.
 
     public static long getOrCalculateRandomIdFromSendMessageRequest(TLObject request) {
         if (request instanceof TLRPC.TL_messages_sendMessage) {
@@ -183,18 +170,7 @@ public class TlUtils {
         return false;
     }
 
-    public static TLRPC.Document getGiftDocument(TL_stars.StarGift gift) {
-        TLRPC.Document document = gift.sticker;
-        if (gift.attributes != null && document == null)  {
-            for (TL_stars.StarGiftAttribute attribute : gift.attributes) {
-                if (attribute instanceof TL_stars.starGiftAttributeModel) {
-                    document = ((TL_stars.starGiftAttributeModel) attribute).document;
-                    break;
-                }
-            }
-        }
-        return document;
-    }
+    // LoogriGram: getGiftDocument() deleted - unused since collectible chat themes went.
 
     // LoogriGram: this also named a collectible gift's theme by the gift's
     // title. Those are not applied and their change message is held.

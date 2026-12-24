@@ -3051,13 +3051,7 @@ public class NotificationsController extends BaseController implements Notificat
         }
     }
 
-    public ArrayList<MessageObject> getPushMessagesSnapshot() {
-        ArrayList<MessageObject> copy;
-        synchronized (this) {
-            copy = new ArrayList<>(pushMessages);
-        }
-        return copy;
-    }
+    // LoogriGram: getPushMessagesSnapshot() deleted - unused since Android Auto went.
 
     @Override
     public void didReceivedNotification(int id, int account, Object... args) {

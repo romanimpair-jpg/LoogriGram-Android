@@ -533,9 +533,8 @@ public class EmojiData {
         return "⚰".equals(emoji);
     }
 
-    public static boolean hasEmojiSupportVibration(String emoji) {
-        return isHeartEmoji(emoji) || isPeachEmoji(emoji) || isCofinEmoji(emoji);
-    }
+    // LoogriGram: hasEmojiSupportVibration() deleted - unused since message effects and the emoji
+    // animations went.
 
     static {
         for (int a = 0; a < emojiToFE0F.length; a++) {

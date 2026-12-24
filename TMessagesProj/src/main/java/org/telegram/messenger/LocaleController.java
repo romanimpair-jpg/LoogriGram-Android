@@ -47,12 +47,10 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
-import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Collection;
-import java.util.Currency;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -1715,9 +1713,7 @@ public class LocaleController {
         return formatSpannable(param, key + "_other", resourceId, fallbackResourceId, argsWithPlural);
     }
 
-    public static String getStringParamForNumber(int number) {
-        return getInstance().stringForQuantity(getInstance().currentPluralRules.quantityForNumber(number));
-    }
+    // LoogriGram: getStringParamForNumber() deleted - unused since boosts and giveaways went.
 
     public static String formatPluralStringComma(String key, int plural) {
         return formatPluralStringComma(key, plural, ',');
@@ -1959,256 +1955,12 @@ public class LocaleController {
         }
     }
 
-    private static char[] defaultNumbers = new char[]{'0', '1', '2', '3', '4', '5', '6', '7', '8', '9'};
-    private static char[][] otherNumbers = new char[][]{
-            {'٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'},
-            {'۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'},
-            {'०', '१', '२', '३', '४', '५', '६', '७', '८', '९'},
-            {'૦', '૧', '૨', '૩', '૪', '૫', '૬', '૭', '૮', '૯'},
-            {'੦', '੧', '੨', '੩', '੪', '੫', '੬', '੭', '੮', '੯'},
-            {'০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'},
-            {'೦', '೧', '೨', '೩', '೪', '೫', '೬', '೭', '೮', '೯'},
-            {'୦', '୧', '୨', '୩', '୪', '୫', '୬', '୭', '୮', '୯'},
-            {'൦', '൧', '൨', '൩', '൪', '൫', '൬', '൭', '൮', '൯'},
-            {'௦', '௧', '௨', '௩', '௪', '௫', '௬', '௭', '௮', '௯'},
-            {'౦', '౧', '౨', '౩', '౪', '౫', '౬', '౭', '౮', '౯'},
-            {'၀', '၁', '၂', '၃', '၄', '၅', '၆', '၇', '၈', '၉'},
-            {'༠', '༡', '༢', '༣', '༤', '༥', '༦', '༧', '༨', '༩'},
-            {'᠐', '᠑', '᠒', '᠓', '᠔', '᠕', '᠖', '᠗', '᠘', '᠙'},
-            {'០', '១', '២', '៣', '៤', '៥', '៦', '៧', '៨', '៩'},
-            {'๐', '๑', '๒', '๓', '๔', '๕', '๖', '๗', '๘', '๙'},
-            {'໐', '໑', '໒', '໓', '໔', '໕', '໖', '໗', '໘', '໙'},
-            {'꧐', '꧑', '꧒', '꧓', '꧔', '꧕', '꧖', '꧗', '꧘', '꧙'}
-    };
+    // LoogriGram: defaultNumbers and otherNumbers deleted - only fixNumbers() used them.
 
-    public static String fixNumbers(CharSequence numbers) {
-        StringBuilder builder = new StringBuilder(numbers);
-        for (int c = 0, N = builder.length(); c < N; c++) {
-            char ch = builder.charAt(c);
-            if (ch >= '0' && ch <= '9' || ch == '.' || ch == ',') {
-                continue;
-            }
-            for (int a = 0; a < otherNumbers.length; a++) {
-                for (int b = 0; b < otherNumbers[a].length; b++) {
-                    if (ch == otherNumbers[a][b]) {
-                        builder.setCharAt(c, defaultNumbers[b]);
-                        a = otherNumbers.length;
-                        break;
-                    }
-                }
-            }
-        }
-        return builder.toString();
-    }
-
-    public String formatCurrencyString(long amount, String type) {
-        return formatCurrencyString(amount, true, true, false, type);
-    }
-
-    public String formatCurrencyString(long amount, boolean fixAnything, boolean withExp, boolean editText, String type) {
-        type = type.toUpperCase();
-        String customFormat;
-        double doubleAmount;
-        boolean discount = amount < 0;
-        amount = Math.abs(amount);
-        Currency currency = Currency.getInstance(type);
-        switch (type) {
-            case StarsFormat.currency:
-                customFormat = " %.0f";
-                doubleAmount = amount;
-                break;
-
-            case "CLF":
-                customFormat = " %.4f";
-                doubleAmount = amount / 10000.0;
-                break;
-
-            case "IRR":
-                doubleAmount = amount / 100.0f;
-                if (fixAnything && amount % 100 == 0) {
-                    customFormat = " %.0f";
-                } else {
-                    customFormat = " %.2f";
-                }
-                break;
-
-            case "BHD":
-            case "IQD":
-            case "JOD":
-            case "KWD":
-            case "LYD":
-            case "OMR":
-            case "TND":
-                customFormat = " %.3f";
-                doubleAmount = amount / 1000.0;
-                break;
-
-            case "BIF":
-            case "BYR":
-            case "CLP":
-            case "CVE":
-            case "DJF":
-            case "GNF":
-            case "ISK":
-            case "JPY":
-            case "KMF":
-            case "KRW":
-            case "MGA":
-            case "PYG":
-            case "RWF":
-            case "UGX":
-            case "UYI":
-            case "VND":
-            case "VUV":
-            case "XAF":
-            case "XOF":
-            case "XPF":
-                customFormat = " %.0f";
-                doubleAmount = amount;
-                break;
-
-            case "MRO":
-                customFormat = " %.1f";
-                doubleAmount = amount / 10.0;
-                break;
-
-            default:
-                customFormat = " %.2f";
-                doubleAmount = amount / 100.0;
-                break;
-        }
-        if (!withExp) {
-            customFormat = " %.0f";
-        }
-        if (currency != null) {
-            NumberFormat format = NumberFormat.getCurrencyInstance(currentLocale != null ? currentLocale : systemDefaultLocale);
-            format.setCurrency(currency);
-            if (editText) {
-                format.setGroupingUsed(false);
-            }
-            if (!withExp || fixAnything && type.equals("IRR")) {
-                format.setMaximumFractionDigits(0);
-            }
-            String result = (discount ? "-" : "") + format.format(doubleAmount);
-            int idx = result.indexOf(type);
-            if (idx >= 0) {
-                idx += type.length();
-                if (idx < result.length() && result.charAt(idx) != ' ') {
-                    result = result.substring(0, idx) + " " + result.substring(idx);
-                }
-            }
-            return result;
-        }
-        return (discount ? "-" : "") + String.format(Locale.US, type + customFormat, doubleAmount);
-    }
-
-    public static int getCurrencyExpDivider(String type) {
-        switch (type) {
-            case "CLF":
-                return 10000;
-            case "BHD":
-            case "IQD":
-            case "JOD":
-            case "KWD":
-            case "LYD":
-            case "OMR":
-            case "TND":
-                return 1000;
-            case "BIF":
-            case "BYR":
-            case "CLP":
-            case "CVE":
-            case "DJF":
-            case "GNF":
-            case "ISK":
-            case "JPY":
-            case "KMF":
-            case "KRW":
-            case "MGA":
-            case "PYG":
-            case "RWF":
-            case "UGX":
-            case "UYI":
-            case "VND":
-            case "VUV":
-            case "XAF":
-            case "XOF":
-            case "XPF":
-                return 1;
-            case "MRO":
-                return 10;
-            default:
-                return 100;
-        }
-    }
-
-    public String formatCurrencyDecimalString(long amount, String type, boolean inludeType) {
-        type = type.toUpperCase();
-        String customFormat;
-        double doubleAmount;
-        amount = Math.abs(amount);
-        switch (type) {
-            case "CLF":
-                customFormat = " %.4f";
-                doubleAmount = amount / 10000.0;
-                break;
-
-            case "IRR":
-                doubleAmount = amount / 100.0f;
-                if (amount % 100 == 0) {
-                    customFormat = " %.0f";
-                } else {
-                    customFormat = " %.2f";
-                }
-                break;
-
-            case "BHD":
-            case "IQD":
-            case "JOD":
-            case "KWD":
-            case "LYD":
-            case "OMR":
-            case "TND":
-                customFormat = " %.3f";
-                doubleAmount = amount / 1000.0;
-                break;
-
-            case "BIF":
-            case "BYR":
-            case "CLP":
-            case "CVE":
-            case "DJF":
-            case "GNF":
-            case "ISK":
-            case "JPY":
-            case "KMF":
-            case "KRW":
-            case "MGA":
-            case "PYG":
-            case "RWF":
-            case "UGX":
-            case "UYI":
-            case "VND":
-            case "VUV":
-            case "XAF":
-            case "XOF":
-            case "XPF":
-                customFormat = " %.0f";
-                doubleAmount = amount;
-                break;
-
-            case "MRO":
-                customFormat = " %.1f";
-                doubleAmount = amount / 10.0;
-                break;
-
-            default:
-                customFormat = " %.2f";
-                doubleAmount = amount / 100.0;
-                break;
-        }
-        return String.format(Locale.US, inludeType ? type : "" + customFormat, doubleAmount).trim();
-    }
+    // LoogriGram: fixNumbers(), getCurrencyExpDivider() and formatCurrencyDecimalString() deleted -
+    // unused since the Stars and TON wallet went.
+    // LoogriGram: formatCurrencyString() deleted - unused since held money messages stopped
+    // building text.
 
     public static String formatStringSimple(String string, Object... args) {
         try {
@@ -2582,52 +2334,8 @@ public class LocaleController {
         return formatString(resultsHidden ? R.string.PollResultsIn : R.string.PollEndsIn, s);
     }
 
-    public static String formatShortDuration2(int time) {
-        final int minutes = time / 60;
-        final int hours = time / 3600;
-
-        if (hours > 0) {
-            return LocaleController.formatPluralString("ShortHoursAgo", hours) + " " + LocaleController.formatPluralString("ShortMinutesAgo", minutes % 60);
-        }
-
-        return LocaleController.formatPluralString("ShortMinutesAgo", minutes);
-    }
-
-    public static String formatShortDate(long date) {
-        try {
-            date *= 1000;
-            Calendar rightNow = Calendar.getInstance();
-            int day = rightNow.get(Calendar.DAY_OF_YEAR);
-            int year = rightNow.get(Calendar.YEAR);
-            long timeInMillis = rightNow.getTimeInMillis();
-            rightNow.setTimeInMillis(date);
-            int dateDay = rightNow.get(Calendar.DAY_OF_YEAR);
-            int dateYear = rightNow.get(Calendar.YEAR);
-
-            if (timeInMillis - date < 1000 * 60) {
-                return LocaleController.getString(R.string.ShortNow);
-            } else if (timeInMillis - date < 1000 * 60 * 60) {
-                int minutesAgo = (int) ((timeInMillis - date) / (1000 * 60));
-                return LocaleController.formatPluralString("ShortMinutesAgo", minutesAgo);
-            } else if (dateDay == day && year == dateYear) {
-                if (timeInMillis - date < 12 * 1000 * 60 * 60) {
-                    int hoursAgo = (int) ((timeInMillis - date) / (1000 * 60 * 60));
-                    return LocaleController.formatPluralString("ShortHoursAgo", hoursAgo);
-                } else {
-                    return LocaleController.getString(R.string.ShortToday);
-                }
-            } else if (dateDay + 1 == day && year == dateYear) {
-                return LocaleController.getString(R.string.ShortYesterday);
-            } else if (Math.abs(System.currentTimeMillis() - date) < 31536000000L) {
-                return getInstance().getFormatterDayMonth().format(new Date(date));
-            } else {
-                return LocaleController.formatString(R.string.formatDateAtTime, getInstance().getFormatterYear().format(new Date(date)), getInstance().getFormatterDay().format(new Date(date)));
-            }
-        } catch (Exception e) {
-            FileLog.e(e);
-        }
-        return "LOC_ERR";
-    }
+    // LoogriGram: formatShortDuration2() deleted - unused since the held gift messages' cards went.
+    // LoogriGram: formatShortDate() deleted - unused since the story viewer went.
 
     // LoogriGram: no formatRelativeDate - only a new user's "changed name /
     // photo N ago" lines used it; every user is new here since contacts went

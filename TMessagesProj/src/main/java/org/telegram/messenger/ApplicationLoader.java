@@ -641,9 +641,7 @@ public class ApplicationLoader extends Application {
 
     }
 
-    public static void logDualCamera(boolean success, boolean vendor) {
-        applicationLoaderInstance.logDualCameraInternal(success, vendor);
-    }
+    // LoogriGram: logDualCamera() deleted - unused since the story camera and editor went.
 
     protected void logDualCameraInternal(boolean success, boolean vendor) {
 
@@ -654,13 +652,8 @@ public class ApplicationLoader extends Application {
     // their last caller, the blocking update screen (BlockingUpdateView,
     // 2026-12-23). Our own updater installs through LoogriGramUpdate.install.
 
-    public boolean showUpdateAppPopup(Context context, TLRPC.TL_help_appUpdate update, int account) {
-        return false;
-    }
-
-    public boolean showCustomUpdateAppPopup(Context context, BetaUpdate update, int account) {
-        return false;
-    }
+    // LoogriGram: showUpdateAppPopup() and showCustomUpdateAppPopup() deleted - unused since
+    // Telegram's updater went.
 
     public IUpdateLayout takeUpdateLayout(Activity activity, ViewGroup sideMenuContainer) {
         return null;
@@ -706,22 +699,15 @@ public class ApplicationLoader extends Application {
         return null;
     }
 
-    public boolean isCustomUpdate() {
-        return false;
-    }
+    // LoogriGram: isCustomUpdate() deleted - unused since Telegram's updater went.
     public void downloadUpdate() {}
-    public void cancelDownloadingUpdate() {}
-    public boolean isDownloadingUpdate() {
-        return false;
-    }
-    public float getDownloadingUpdateProgress() {
-        return 0.0f;
-    }
+    // LoogriGram: cancelDownloadingUpdate() and getDownloadingUpdateProgress() deleted - unused
+    // since the store-specific app modules went.
+    // LoogriGram: isDownloadingUpdate() deleted - unused since Telegram's updater went.
     public void checkUpdate(boolean force, Runnable whenDone) {}
     public BetaUpdate getUpdate() {
         return null;
     }
-    public File getDownloadedUpdateFile() {
-        return null;
-    }
+    // LoogriGram: getDownloadedUpdateFile() deleted - unused since the store-specific app modules
+    // went.
 }

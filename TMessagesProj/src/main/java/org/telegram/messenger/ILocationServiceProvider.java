@@ -9,10 +9,9 @@ import androidx.core.util.Consumer;
 
 @Keep
 public interface ILocationServiceProvider {
-    int PRIORITY_HIGH_ACCURACY = 0,
-            PRIORITY_BALANCED_POWER_ACCURACY = 1,
-            PRIORITY_LOW_POWER = 2,
-            PRIORITY_NO_POWER = 3;
+    // LoogriGram: PRIORITY_BALANCED_POWER_ACCURACY, PRIORITY_LOW_POWER and PRIORITY_NO_POWER
+    // deleted - unused since Google's and Huawei's map and location providers went.
+    int PRIORITY_HIGH_ACCURACY = 0;
 
     int STATUS_SUCCESS = 0,
         STATUS_RESOLUTION_REQUIRED = 1,
@@ -40,11 +39,13 @@ public interface ILocationServiceProvider {
 
     interface IAPIConnectionCallbacks {
         void onConnected(Bundle bundle);
-        void onConnectionSuspended(int i);
+        // LoogriGram: onConnectionSuspended() deleted - unused since Google's and Huawei's map and
+        // location providers went.
     }
 
     interface IAPIOnConnectionFailedListener {
-        void onConnectionFailed();
+        // LoogriGram: onConnectionFailed() deleted - unused since Google's and Huawei's map and
+        // location providers went.
     }
 
     interface ILocationListener {

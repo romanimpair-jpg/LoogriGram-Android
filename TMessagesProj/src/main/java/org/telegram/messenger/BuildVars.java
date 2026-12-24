@@ -20,9 +20,7 @@ public class BuildVars {
     public static boolean LOGS_ENABLED = BuildConfig.DEBUG_VERSION;
     public static boolean DEBUG_PRIVATE_VERSION = BuildConfig.DEBUG_PRIVATE_VERSION;
     public static boolean USE_CLOUD_STRINGS = true;
-    // LoogriGram: no auto-updates. See LaunchActivity.checkAppUpdate, which is
-    // also guarded outright - this flag is bypassed on the force path.
-    public static boolean CHECK_UPDATES = false;
+    // LoogriGram: CHECK_UPDATES deleted - unused since Telegram's updater went.
     public static boolean NO_SCOPED_STORAGE = Build.VERSION.SDK_INT <= 29;
     public static String BUILD_VERSION_STRING = BuildConfig.BUILD_VERSION_STRING;
 
@@ -45,7 +43,7 @@ public class BuildVars {
     // went with their last readers (2026-12-23), as did isHuaweiStoreApp()
     // below, which only chose between them.
 
-    public static String HUAWEI_APP_ID = "101184875";
+    // LoogriGram: HUAWEI_APP_ID deleted - unused since the store-specific app modules went.
 
     // LoogriGram: IS_BILLING_UNAVAILABLE, upstream's "disable Google Play
     // Billing" fork flag, stood here, always true. Its last reader was the

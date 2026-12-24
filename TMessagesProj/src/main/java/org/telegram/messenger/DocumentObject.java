@@ -83,25 +83,7 @@ public class DocumentObject {
         return null;
     }
 
-    public static SvgHelper.SvgDrawable getCircleThumb(float radius, int colorKey, float alpha) {
-        return getCircleThumb(radius, colorKey, null, alpha);
-    }
-
-    public static SvgHelper.SvgDrawable getCircleThumb(float radius, int colorKey, Theme.ResourcesProvider resourcesProvider, float alpha) {
-        try {
-            SvgHelper.SvgDrawable drawable = new SvgHelper.SvgDrawable();
-            SvgHelper.Circle circle = new SvgHelper.Circle(256, 256, radius * 512);
-            drawable.commands.add(circle);
-            drawable.paints.put(circle, new Paint(Paint.ANTI_ALIAS_FLAG));
-            drawable.width = 512;
-            drawable.height = 512;
-            drawable.setupGradient(colorKey, alpha, false);
-            return drawable;
-        } catch (Exception e) {
-            FileLog.e(e);
-            return null;
-        }
-    }
+    // LoogriGram: getCircleThumb() deleted - unused since single emoji as animated stickers went.
 
     public static SvgHelper.SvgDrawable getSvgThumb(TLRPC.Document document, int colorKey, float alpha) {
         return getSvgThumb(document, colorKey, alpha, 1.0f, null);

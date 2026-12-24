@@ -16,8 +16,6 @@ public class BetaUpdate {
         this.changelog = changelog;
     }
 
-    public boolean higherThan(BetaUpdate update) {
-        return update == null || SharedConfig.versionBiggerOrEqual(version, update.version) && versionCode > update.versionCode;
-    }
+    // LoogriGram: higherThan() deleted - unused since Telegram's updater went.
 
 }

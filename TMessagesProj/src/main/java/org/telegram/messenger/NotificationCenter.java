@@ -50,13 +50,11 @@ public class NotificationCenter {
     public static final int messageReceivedByServer2 = totalEvents++;
     public static final int messageSendError = totalEvents++;
     // LoogriGram: forceImportContactsStart, hasNewContactsToImport and
-    // contactsPermissionBadgeCheck all belonged to the address book import.
-    // Their ids are kept so the numbering of every event after them is
-    // unchanged - these are array indices into observer lists.
-    public static final int removedForceImportContactsStart = totalEvents++;
-    // LoogriGram: contactsDidLoad and contactsImported went with the contact
-    // list (2026-12-06).
-    public static final int removedHasNewContactsToImport = totalEvents++;
+    // contactsPermissionBadgeCheck belonged to the address book import, and
+    // contactsDidLoad and contactsImported went with the contact list
+    // (2026-12-06). The first three's placeholders went in the leftovers
+    // sweep: an id is a constant counted when the class loads and never
+    // stored, so the events after them renumber harmlessly.
     public static final int chatDidCreated = totalEvents++;
     public static final int chatDidFailCreate = totalEvents++;
     public static final int chatInfoDidLoad = totalEvents++;
@@ -212,7 +210,7 @@ public class NotificationCenter {
     public static final int savedMessagesDialogsUpdate = totalEvents++;
     public static final int userIsPremiumBlockedUpadted = totalEvents++;
     public static final int emojiKeywordsLoaded = totalEvents++;
-    public static final int smsJobStatusUpdate = totalEvents++;
+    // LoogriGram: smsJobStatusUpdate deleted - unused since the store-specific app modules went.
     public static final int timezonesUpdated = totalEvents++;
     public static final int customStickerCreated = totalEvents++;
     public static final int starBalanceUpdated = totalEvents++;
@@ -311,7 +309,7 @@ public class NotificationCenter {
     public static final int tlSchemeParseException = totalEvents++;
     public static final int memoryLeakFoundException = totalEvents++;
     public static final int callTabsVisibleToggled = totalEvents++;
-    public static final int removedContactsPermissionBadgeCheck = totalEvents++;
+    // LoogriGram: contactsPermissionBadgeCheck's placeholder deleted (see forceImportContactsStart).
     public static final int guardBotDecisionResult = totalEvents++;
     public static final int webBrowserSettingsUpdate = totalEvents++;
     public static final int communityPendingRequestsUpdate = totalEvents++;

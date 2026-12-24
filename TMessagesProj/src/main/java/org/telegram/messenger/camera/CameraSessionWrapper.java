@@ -108,15 +108,7 @@ public class CameraSessionWrapper {
         return null;
     }
 
-    public boolean hasFlashModes() {
-        if (camera2Session != null) {
-            // TODO
-            return false;
-        } else if (camera1Session != null) {
-            return !camera1Session.availableFlashModes.isEmpty();
-        }
-        return false;
-    }
+    // LoogriGram: hasFlashModes() deleted - unused since the story camera and editor went.
 
     public void setFlipFront(boolean flip) {
         if (camera2Session != null) {

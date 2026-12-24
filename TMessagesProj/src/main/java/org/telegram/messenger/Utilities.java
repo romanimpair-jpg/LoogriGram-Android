@@ -25,7 +25,6 @@ import java.math.BigInteger;
 import java.nio.ByteBuffer;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
@@ -607,9 +606,7 @@ public class Utilities {
         return videoPlayerQueue;
     }
 
-    public static boolean isNullOrEmpty(final Collection<?> list) {
-        return list == null || list.isEmpty();
-    }
+    // LoogriGram: isNullOrEmpty() deleted - unused since story posting went.
 
     public static Uri uriParseSafe(String link) {
         try {
@@ -633,9 +630,7 @@ public class Utilities {
         }
     }
 
-    public static int divCeil(int a, int b) {
-        return (a + b - 1) / b;
-    }
+    // LoogriGram: divCeil() deleted - unused since staked dice went.
 
 
 

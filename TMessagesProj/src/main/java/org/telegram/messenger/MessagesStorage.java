@@ -7532,9 +7532,7 @@ public class MessagesStorage extends BaseController {
         return result[0];
     }
 
-    public TLRPC.ChatFull loadChatInfoInQueue(long chatId, boolean isChannel, boolean force, boolean byChannelUsers, int fromMessageId) {
-        return loadChatInfoInternal(chatId, isChannel, force, byChannelUsers, fromMessageId);
-    }
+    // LoogriGram: loadChatInfoInQueue() deleted - unused since the story camera and editor went.
 
 
     public void processPendingRead(long dialogId, int maxPositiveId, int maxNegativeId, int scheduledCount) {

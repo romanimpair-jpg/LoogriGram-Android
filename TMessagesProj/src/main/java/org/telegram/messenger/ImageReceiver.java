@@ -73,9 +73,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
         return false;
     }
 
-    public void setPreloadingReceivers(List<ImageReceiver> preloadReceivers) {
-        this.preloadReceivers = preloadReceivers;
-    }
+    // LoogriGram: setPreloadingReceivers() deleted - unused since the story viewer went.
 
     public Drawable getImageDrawable() {
         return currentImageDrawable;
@@ -85,15 +83,9 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
         return currentMediaDrawable;
     }
 
-    public void updateStaticDrawableThump(Bitmap bitmap) {
-        staticThumbShader = null;
-        roundPaint.setShader(null);
-        setStaticDrawable(new BitmapDrawable(bitmap));
-    }
-
-    public void setAllowDrawWhileCacheGenerating(boolean allow) {
-        allowDrawWhileCacheGenerating = allow;
-    }
+    // LoogriGram: updateStaticDrawableThump() deleted - unused since the story viewer went.
+    // LoogriGram: setAllowDrawWhileCacheGenerating() deleted - unused since message effects and the
+    // emoji animations went.
 
     public interface ImageReceiverDelegate {
         void didSetImage(ImageReceiver imageReceiver, boolean set, boolean thumb, boolean memCache);
@@ -790,9 +782,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
         isPressed = value;
     }
 
-    public boolean getPressed() {
-        return isPressed != 0;
-    }
+    // LoogriGram: getPressed() deleted - unused since sticker suggestions went.
 
     public void setOrientation(int angle, boolean center) {
         setOrientation(angle, 0, center);
@@ -2246,9 +2236,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
     }
 
     private Runnable visibleInvalidate;
-    public void setVisibleInvalidate(Runnable invalidate) {
-        visibleInvalidate = invalidate;
-    }
+    // LoogriGram: setVisibleInvalidate() deleted - unused since profile stories went.
 
     public final Runnable invalidateRunnable = this::invalidate;
     public void invalidate() {
@@ -2405,9 +2393,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
         return imageH;
     }
 
-    public float getImageAspectRatio() {
-        return imageOrientation % 180 != 0 ? drawRegion.height() / drawRegion.width() : drawRegion.width() / drawRegion.height();
-    }
+    // LoogriGram: getImageAspectRatio() deleted - unused since the story camera and editor went.
 
     public String getExt() {
         return currentExt;
@@ -2712,10 +2698,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
         return animation != null && animation.isRunning();
     }
 
-    public boolean isLottieRunning() {
-        RLottieDrawable animation = getLottieAnimation();
-        return animation != null && animation.isRunning();
-    }
+    // LoogriGram: isLottieRunning() deleted - unused since gift sending went.
 
     public AnimatedEmojiDrawable getAnimatedEmojiDrawable() {
         if (currentMediaDrawable instanceof AnimatedEmojiDrawable) {
@@ -3227,9 +3210,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
         }
     }
 
-    public void bumpPriority() {
-        ImageLoader.getInstance().changeFileLoadingPriorityForImageReceiver(this);
-    }
+    // LoogriGram: bumpPriority() deleted - unused since the story viewer went.
 
     public int getFileLoadingPriority() {
         return fileLoadingPriority;
@@ -3279,15 +3260,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
             decorators.clear();
         }
     }
-    public void addDecorator(Decorator decorator) {
-        if (decorators == null) {
-            decorators = new ArrayList<>();
-        }
-        decorators.add(decorator);
-        if (attachedToWindow) {
-            decorator.onAttachedToWindow(this);
-        }
-    }
+    // LoogriGram: addDecorator() deleted - unused since the story viewer went.
 
     public static class BackgroundThreadDrawHolder {
         public boolean animationNotReady;

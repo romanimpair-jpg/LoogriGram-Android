@@ -122,9 +122,7 @@ public class TranslateController extends BaseController {
         messagesController.getMainSettings().edit().putBoolean("translate_button", contextTranslateEnabled = enable).apply();
     }
 
-    public void setChatTranslateEnabled(boolean enable) {
-        messagesController.getMainSettings().edit().putBoolean("translate_chat_button", chatTranslateEnabled = enable).apply();
-    }
+    // LoogriGram: setChatTranslateEnabled() deleted - unused since Premium's settings rows went.
 
     public static boolean isTranslatable(MessageObject messageObject) {
         return (

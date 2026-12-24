@@ -52,7 +52,7 @@ public abstract class AudioInfo {
 	protected Bitmap cover;			// cover image data
     protected Bitmap smallCover;	// cover image data
 
-	private File coverFile;
+	// LoogriGram: coverFile deleted - only getCoverFile() and setCoverFile() used it.
 
 	public String getBrand() {
 		return brand;
@@ -134,13 +134,7 @@ public abstract class AudioInfo {
 		return cover;
 	}
 
-	public File getCoverFile() {
-		return coverFile;
-	}
-
-	public void setCoverFile(File file) {
-		coverFile = file;
-	}
+	// LoogriGram: getCoverFile() and setCoverFile() deleted - unused since Chromecast went.
 
     public Bitmap getSmallCover() {
         return smallCover;

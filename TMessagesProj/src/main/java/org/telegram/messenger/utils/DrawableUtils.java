@@ -34,29 +34,8 @@ public class DrawableUtils {
         }
     }
 
-    public static void setBoundsIncreasePadding(Drawable drawable, Rect bounds) {
-        if (drawable.getPadding(tmpRect)) {
-            drawable.setBounds(
-                bounds.left - tmpRect.left,
-                bounds.top - tmpRect.top,
-                bounds.right + tmpRect.right,
-                bounds.bottom + tmpRect.bottom);
-        } else {
-            drawable.setBounds(bounds);
-        }
-    }
-
-    public static void setBoundsIncreasePadding(Drawable drawable, int left, int top, int right, int bottom) {
-        if (drawable.getPadding(tmpRect)) {
-            drawable.setBounds(
-                    left - tmpRect.left,
-                    top - tmpRect.top,
-                    right + tmpRect.right,
-                    bottom + tmpRect.bottom);
-        } else {
-            drawable.setBounds(left, top, right, bottom);
-        }
-    }
+    // LoogriGram: setBoundsIncreasePadding() deleted - unused since the gift sheet and gift data
+    // went.
 
     public static int getCommunityCardDrawableRadius(int size) {
         return size * 20 / 72;

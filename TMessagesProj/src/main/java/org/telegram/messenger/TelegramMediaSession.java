@@ -146,24 +146,7 @@ public class TelegramMediaSession {
         return currentAccount;
     }
 
-    public ArrayList<Long> getMusicDialogsSortedByVisibleOrder() {
-        ArrayList<Long> sorted = new ArrayList<>(dialogs);
-        ArrayList<TLRPC.Dialog> all = MessagesController.getInstance(currentAccount).getAllDialogs();
-        final java.util.HashMap<Long, Integer> rank = new java.util.HashMap<>();
-        for (int i = 0; i < all.size(); i++) {
-            TLRPC.Dialog d = all.get(i);
-            if (d != null) rank.put(d.id, i);
-        }
-        java.util.Collections.sort(sorted, (a, b) -> {
-            Integer ra = rank.get(a);
-            Integer rb = rank.get(b);
-            if (ra == null && rb == null) return Long.compare(a, b);
-            if (ra == null) return 1;
-            if (rb == null) return -1;
-            return Integer.compare(ra, rb);
-        });
-        return sorted;
-    }
+    // LoogriGram: getMusicDialogsSortedByVisibleOrder() deleted - unused since Android Auto went.
 
     public MediaSessionCompat getSession() {
         return session;
@@ -204,39 +187,20 @@ public class TelegramMediaSession {
         void onResult(List<MediaBrowser.MediaItem> items);
     }
 
-    public boolean isChatsLoaded() {
-        return chatsLoaded;
-    }
+    // LoogriGram: isChatsLoaded() deleted - unused since Android Auto went.
 
     public ArrayList<Long> getMusicDialogs() {
         return dialogs;
     }
 
-    public TLRPC.User getMusicUser(long userId) {
-        return users.get(userId);
-    }
-
-    public TLRPC.Chat getMusicChat(long chatId) {
-        return chats.get(chatId);
-    }
-
-    public ArrayList<MessageObject> getMusicMessages(long dialogId) {
-        return musicObjects.get(dialogId);
-    }
+    // LoogriGram: getMusicUser(), getMusicChat() and getMusicMessages() deleted - unused since
+    // Android Auto went.
 
     public Bitmap getRoundedAvatar(File path) {
         return createRoundBitmap(path);
     }
 
-    public void ensureLoaded(Runnable onLoaded) {
-        if (chatsLoaded) {
-            if (onLoaded != null) AndroidUtilities.runOnUIThread(onLoaded);
-            return;
-        }
-        loadBrowseChildren(MEDIA_ID_ROOT, items -> {
-            if (onLoaded != null) onLoaded.run();
-        });
-    }
+    // LoogriGram: ensureLoaded() deleted - unused since Business quick replies went.
 
     public void loadBrowseChildren(String parentMediaId, BrowseChildrenCallback callback) {
         if (chatsLoaded) {

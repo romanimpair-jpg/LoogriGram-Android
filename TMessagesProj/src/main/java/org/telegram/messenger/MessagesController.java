@@ -786,16 +786,8 @@ public class MessagesController extends BaseController implements NotificationCe
         return reactionsUniqMax;
     }
 
-    public void putLastGiftAuctionUpdate() {
-        if (mainPreferences != null) {
-            mainPreferences.edit().putLong("lastGiftAuctionTimeUpdate", System.currentTimeMillis()).apply();
-        }
-    }
-
-    public boolean giftAuctionUpdateWasRecently() {
-        final long t = mainPreferences != null ? mainPreferences.getLong("lastGiftAuctionTimeUpdate", 0) : 0;
-        return System.currentTimeMillis() - t < 86400 * 1000;
-    }
+    // LoogriGram: putLastGiftAuctionUpdate() and giftAuctionUpdateWasRecently() deleted - unused
+    // since gift crafting went.
 
 
     public ArrayList<TLRPC.TL_messages_stickerSet> filterPremiumStickers(ArrayList<TLRPC.TL_messages_stickerSet> stickerSets) {
@@ -3576,16 +3568,7 @@ public class MessagesController extends BaseController implements NotificationCe
             return noLevels || type == TYPE_NAME && !hasStandardColors;
         }
 
-        public int colorsAvailable(int lvl, boolean isGroup) {
-            int count = 0;
-            for (int i = 0; i < colors.size(); ++i) {
-                MessagesController.PeerColor peerColor = colors.get(i);
-                if (!peerColor.hidden && lvl >= peerColor.getLvl(isGroup)) {
-                    count++;
-                }
-            }
-            return count;
-        }
+        // LoogriGram: colorsAvailable() deleted - unused since boosts and giveaways went.
 
         public int maxLevel() {
             return maxLevel(false);
@@ -4451,17 +4434,8 @@ public class MessagesController extends BaseController implements NotificationCe
         return inputPeer;
     }
 
-    public TLRPC.InputDocument getInputDocument(TLRPC.Document document) {
-        if (document == null) return null;
-        TLRPC.TL_inputDocument id = new TLRPC.TL_inputDocument();
-        id.id = document.id;
-        id.access_hash = document.access_hash;
-        id.file_reference = document.file_reference;
-        if (id.file_reference == null) {
-            id.file_reference = new byte[0];
-        }
-        return id;
-    }
+    // LoogriGram: getInputDocument() deleted - unused since the Business hours, location and intro
+    // editors went.
 
 
     public String getPeerName(long dialogId) {
@@ -5320,24 +5294,7 @@ public class MessagesController extends BaseController implements NotificationCe
         return false;
     }
 
-    public void reloadUser(long userId) {
-        TLRPC.TL_users_getUsers req = new TLRPC.TL_users_getUsers();
-        TLRPC.InputUser inputPeer = getInputUser(userId);
-        if (inputPeer == null) return;
-        req.id.add(inputPeer);
-        ConnectionsManager.getInstance(currentAccount).sendRequest(req, (res, err) -> {
-            if (res instanceof Vector) {
-                ArrayList<Object> objects = ((Vector) res).objects;
-                ArrayList<TLRPC.User> users = new ArrayList<>();
-                for (int i = 0; i < objects.size(); ++i) {
-                    if (objects.get(i) instanceof TLRPC.User) {
-                        users.add((TLRPC.User) objects.get(i));
-                    }
-                }
-                getMessagesController().putUsers(users, false);
-            }
-        });
-    }
+    // LoogriGram: reloadUser() deleted - unused since the read-time trade offer went.
     public void putUsers(ArrayList<TLRPC.User> users, boolean fromCache) {
         if (users == null || users.isEmpty()) {
             return;
@@ -5696,10 +5653,7 @@ public class MessagesController extends BaseController implements NotificationCe
         loadingFullChats.remove(chatId);
     }
 
-    public void clearFullUsers() {
-        loadedFullUsers.clear();
-        loadedFullChats.clear();
-    }
+    // LoogriGram: clearFullUsers() deleted - unused since contacts went.
 
     private final LongSparseArray<Long> peerDialogsRequested = new LongSparseArray<Long>();
     private final long peerDialogRequestTimeout = 1000 * 60 * 4;
@@ -8101,16 +8055,7 @@ public class MessagesController extends BaseController implements NotificationCe
         return dialogs;
     }
 
-    public int getAllFoldersDialogsCount() {
-        int count = 0;
-        for (int i = 0; i < dialogsByFolder.size(); i++) {
-            List<TLRPC.Dialog> dialogs = dialogsByFolder.get(dialogsByFolder.keyAt(i));
-            if (dialogs != null) {
-                count += dialogs.size();
-            }
-        }
-        return count;
-    }
+    // LoogriGram: getAllFoldersDialogsCount() deleted - unused since contacts went.
 
     public int getTotalDialogsCount() {
         int count = 0;
@@ -21007,67 +20952,8 @@ public class MessagesController extends BaseController implements NotificationCe
         });
     }
 
-    public void setCustomChatReactions(long chatId, int type, List<TLRPC.Reaction> reactions, int reactionsCount, Boolean allow_paid, Utilities.Callback<TLRPC.TL_error> onError, Runnable onSuccess) {
-        TLRPC.TL_messages_setChatAvailableReactions req = new TLRPC.TL_messages_setChatAvailableReactions();
-        req.peer = getInputPeer(-chatId);
-        if (type == ChatReactionsEditActivity.SELECT_TYPE_NONE || reactions.isEmpty()) {
-            req.available_reactions = new TLRPC.TL_chatReactionsNone();
-        } else if (type == ChatReactionsEditActivity.SELECT_TYPE_ALL) {
-            req.available_reactions = new TLRPC.TL_chatReactionsAll();
-        } else {
-            TLRPC.TL_chatReactionsSome someReactions = new TLRPC.TL_chatReactionsSome();
-            req.available_reactions = someReactions;
-            someReactions.reactions.addAll(reactions);
-        }
-        if (allow_paid != null) {
-            req.flags |= 2;
-            req.paid_enabled = allow_paid;
-        }
-        req.flags |= 1;
-        req.reactions_limit = reactionsCount;
-        getConnectionsManager().sendRequest(req, (response, error) -> {
-            if (response != null) {
-                processUpdates((TLRPC.Updates) response, false);
-                TLRPC.ChatFull full = getChatFull(chatId);
-                if (full != null) {
-                    if (full instanceof TLRPC.TL_chatFull) {
-                        full.flags |= 262144;
-                    }
-                    if (full instanceof TLRPC.TL_channelFull) {
-                        full.flags |= 1073741824;
-                    }
-                    full.available_reactions = req.available_reactions;
-                    getMessagesStorage().updateChatInfo(full, false);
-                }
-                AndroidUtilities.runOnUIThread(() -> {
-                    if (onSuccess != null) {
-                        onSuccess.run();
-                    }
-                    getNotificationCenter().postNotificationName(NotificationCenter.chatAvailableReactionsUpdated, chatId, 0L);
-                });
-            } else {
-                AndroidUtilities.runOnUIThread(() -> {
-                    if (onError != null) {
-                        onError.run(error);
-                    }
-                });
-            }
-        });
-
-        TLRPC.ChatFull chatFull = getChatFull(chatId);
-        if (chatFull != null) {
-            if (chatFull instanceof TLRPC.TL_channelFull) {
-                chatFull.flags2 |= 8192;
-            } else {
-                chatFull.flags |= 1048576;
-            }
-            chatFull.reactions_limit = reactionsCount;
-            if (allow_paid != null) {
-                chatFull.paid_reactions_available = allow_paid;
-            }
-            getMessagesStorage().updateChatInfo(chatFull, false);
-        }
-    }
+    // LoogriGram: setCustomChatReactions() deleted - unused since the channel's own reactions
+    // editor went.
 
     public void setChatReactions(long chatId, int type, List<String> reactions) {
         TLRPC.TL_messages_setChatAvailableReactions req = new TLRPC.TL_messages_setChatAvailableReactions();
@@ -21773,32 +21659,8 @@ public class MessagesController extends BaseController implements NotificationCe
         return false;
     }
 
-    public static TLRPC.InputDocument toInputDocument(TLRPC.Document document) {
-        TLRPC.TL_inputDocument id = new TLRPC.TL_inputDocument();
-        id.id = document.id;
-        id.access_hash = document.access_hash;
-        id.file_reference = document.file_reference;
-        return id;
-    }
-
-    public static TLRPC.InputMedia toInputMedia(TLRPC.MessageMedia media) {
-        if (media instanceof TLRPC.TL_messageMediaDocument) {
-            TLRPC.TL_inputMediaDocument input = new TLRPC.TL_inputMediaDocument();
-            input.id = new TLRPC.TL_inputDocument();
-            input.id.id = media.document.id;
-            input.id.access_hash = media.document.access_hash;
-            input.id.file_reference = media.document.file_reference;
-            return input;
-        } else if (media instanceof TLRPC.TL_messageMediaPhoto) {
-            TLRPC.TL_inputMediaPhoto input = new TLRPC.TL_inputMediaPhoto();
-            input.id = new TLRPC.TL_inputPhoto();
-            input.id.id = media.photo.id;
-            input.id.access_hash = media.photo.access_hash;
-            input.id.file_reference = media.photo.file_reference;
-            return input;
-        }
-        return null;
-    }
+    // LoogriGram: toInputDocument() deleted - unused since story posting went.
+    // LoogriGram: toInputMedia() deleted - unused since the story viewer went.
 
     public void openApp(TLRPC.User bot, int classGuid) {
         openApp(null, bot, null, classGuid, null);

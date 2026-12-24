@@ -66,7 +66,8 @@ public class AppGlobalConfig {
 
     public final ConfigInt ephemeralWelcomeMessagesMax = ofInt("ephemeral_welcome_messages_max", 5);
 
-    public final ConfigBoolean starsSpendTopUpInvoiceDisabled = ofBoolean("stars_spend_topup_invoice_disabled", false);
+    // LoogriGram: starsSpendTopUpInvoiceDisabled deleted - unused since the Stars and TON wallet
+    // went.
 
     /* * */
 

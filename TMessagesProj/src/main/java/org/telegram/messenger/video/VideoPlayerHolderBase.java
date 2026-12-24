@@ -272,9 +272,7 @@ public class VideoPlayerHolderBase {
     }
 
     private Runnable onReadyListener;
-    public void setOnReadyListener(Runnable listener) {
-        onReadyListener = listener;
-    }
+    // LoogriGram: setOnReadyListener() deleted - unused since the story recorder went.
     private Runnable onErrorListener;
     public void setOnErrorListener(Runnable listener) {
         onErrorListener = listener;
@@ -459,39 +457,8 @@ public class VideoPlayerHolderBase {
         });
     }
 
-    public float getPlaybackProgress(long totalDuration) {
-        if (lastState == ExoPlayer.STATE_ENDED) {
-            progress = 1f;
-        } else {
-            float localProgress;
-            if (totalDuration != 0) {
-                localProgress = currentPosition / (float) totalDuration;
-            } else {
-                localProgress = currentPosition / (float) playerDuration;
-            }
-//            if (localProgress < progress) {
-//                return progress;
-//            }
-            progress = localProgress;
-            if (!seeking) {
-                currentSeek = progress;
-                lastSeek = currentPosition;
-            }
-        }
-        return progress;
-    }
-
-    public void loopBack() {
-        progress = 0;
-        lastState = ExoPlayer.STATE_IDLE;
-        dispatchQueue.postRunnable(() -> {
-            if (videoPlayer != null) {
-                videoPlayer.seekTo(0);
-            }
-            progress = 0;
-            currentPosition = 0;
-        });
-    }
+    // LoogriGram: getPlaybackProgress() and loopBack() deleted - unused since the story viewer
+    // went.
 
     public void setVolume(float v) {
         dispatchQueue.postRunnable(() -> {
@@ -553,10 +520,8 @@ public class VideoPlayerHolderBase {
         return contentUri;
     }
 
-    private Runnable onSeekUpdate;
-    public void setOnSeekUpdate(Runnable onSeekUpdate) {
-        this.onSeekUpdate = onSeekUpdate;
-    }
+    // LoogriGram: onSeekUpdate deleted - only setOnSeekUpdate() used it.
+    // LoogriGram: setOnSeekUpdate() deleted - unused since the story viewer went.
 
 
     private volatile boolean firstSeek = true;
@@ -589,16 +554,8 @@ public class VideoPlayerHolderBase {
         }
     };
 
-    private volatile boolean seeking;
-    public void setSeeking(boolean seeking) {
-        if (seeking && !this.seeking) {
-            firstSeek = true;
-        }
-        this.seeking = seeking;
-        if (!seeking) {
-            dispatchQueue.cancelRunnable(betterSeek);
-        }
-    }
+    // LoogriGram: seeking deleted - only setSeeking() used it.
+    // LoogriGram: setSeeking() deleted - unused since the story viewer went.
 
     public float seek(float delta, final long duration) {
         if (videoPlayer == null) {

@@ -2432,33 +2432,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
         return true;
     }
 
-    public boolean seekToProgressMs(MessageObject messageObject, long progressMs) {
-        final MessageObject playingMessageObject = this.playingMessageObject;
-        if (audioPlayer == null && videoPlayer == null || messageObject == null || playingMessageObject == null || !isSamePlayingMessage(messageObject)) {
-            return false;
-        }
-        long duration = 1;
-        try {
-            if (audioPlayer != null) {
-                duration = audioPlayer.getDuration();
-                if (duration != C.TIME_UNSET) {
-                    playingMessageObject.audioProgress = Utilities.clamp01((float) progressMs / duration);
-                }
-                audioPlayer.seekTo(progressMs);
-                lastProgress = progressMs;
-            } else if (videoPlayer != null) {
-                duration = videoPlayer.getDuration();
-                videoPlayer.seekTo(progressMs);
-            }
-        } catch (Exception e) {
-            FileLog.e(e);
-            return false;
-        }
-        if (duration != 0) {
-            NotificationCenter.getInstance(messageObject.currentAccount).postNotificationName(NotificationCenter.messagePlayingDidSeek, playingMessageObject.getId(), Utilities.clamp01((float) progressMs / duration));
-        }
-        return true;
-    }
+    // LoogriGram: seekToProgressMs() deleted - unused since Chromecast went.
 
     public long getProgressMs(MessageObject messageObject) {
         final MessageObject playingMessageObject = this.playingMessageObject;

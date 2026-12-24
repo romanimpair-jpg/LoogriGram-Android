@@ -4,9 +4,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.math.MathUtils;
 
-import org.telegram.messenger.BuildConfig;
-import org.telegram.messenger.LocaleController;
-import org.telegram.messenger.R;
 import org.telegram.tgnet.tl.TL_stars;
 
 import java.math.BigDecimal;
@@ -44,34 +41,8 @@ public class AmountUtils {
                 .toPlainString();
         }
 
-        public String asFormatString() {
-            return asFormatString(',');
-        }
-
-        public String asFormatString(char thousandsSeparator) {
-            StringBuilder sb = new StringBuilder(LocaleController.formatNumber(asDecimal(), thousandsSeparator));
-
-            final long part = nanos % getDecimals(currency);
-            if (part == 0) {
-                return sb.toString();
-            }
-
-            sb.append('.');
-            String part2 = Long.toString(part);
-
-            final int zerosCount = getTenPow(currency) - part2.length();
-            for (int a = 0; a < zerosCount; a++) {
-                sb.append('0');
-            }
-
-            int end = part2.length();
-            while (end > 0 && part2.charAt(end - 1) == '0') {
-                end--;
-            }
-
-            sb.append(part2, 0, end);
-            return sb.toString();
-        }
+        // LoogriGram: asFormatString() deleted - unused since held money messages stopped building
+        // text.
 
         public boolean isZero() {
             return nanos == 0;
@@ -81,25 +52,7 @@ public class AmountUtils {
             return nanos % getDecimals(currency) == 0;
         }
 
-        public String formatAsDecimalSpaced() {
-            if (isRound()) {
-                switch (currency) {
-                    case STARS:
-                        return LocaleController.formatPluralStringSpaced("StarsCount", (int) asDecimal());
-                    case TON:
-                        return LocaleController.formatPluralStringSpaced("TonCount", (int) asDecimal());
-                }
-            } else {
-                switch (currency) {
-                    case STARS:
-                        return LocaleController.formatString(R.string.StarsCountX, asDecimalString());
-                    case TON:
-                        return LocaleController.formatString(R.string.TonCountX, asDecimalString());
-                }
-            }
-
-            return "";
-        }
+        // LoogriGram: formatAsDecimalSpaced() deleted - unused since priced suggested posts went.
 
 
 
@@ -113,9 +66,7 @@ public class AmountUtils {
             return false;
         }
 
-        public Amount applyPerMille(int perMille) {
-            return fromNano(this.nanos * perMille / 1000, this.currency);
-        }
+        // LoogriGram: applyPerMille() deleted - unused since gift sales went.
 
         public Amount round(int decimals) {
             final long nano = asNano();
@@ -201,11 +152,7 @@ public class AmountUtils {
             return null;
         }
 
-        @NonNull
-        public static Amount ofSafe(TL_stars.StarsAmount amount) {
-            Amount a = of(amount);
-            return a != null ? a : Amount.fromNano(0, Currency.STARS);
-        }
+        // LoogriGram: ofSafe() deleted - unused since held money messages stopped building text.
 
         public static boolean equals(TL_stars.StarsAmount a, TL_stars.StarsAmount b) {
             return equals(Amount.of(a), Amount.of(b));
@@ -244,54 +191,5 @@ public class AmountUtils {
         }
     }
 
-    public static class AmountLimits {
-        public static final int OK = 0;
-        public static final int TOO_SMALL = -1;
-        public static final int TOO_BIG = 1;
-
-        private final AmountLimit[] limits = new AmountLimit[Currency.values().length];
-
-        public void set(Amount min, Amount max) {
-            if (min.currency != max.currency) {
-                if (BuildConfig.DEBUG_PRIVATE_VERSION) {
-                    throw new IllegalArgumentException();
-                }
-                return;
-            }
-
-            limits[min.currency.ordinal()] = new AmountLimit(min, max);
-        }
-
-        public void setAsNano(Currency currency, long nanoMin, long nanoMax) {
-            set(Amount.fromNano(nanoMin, currency), Amount.fromNano(nanoMax, currency));
-        }
-
-        public void setAsDecimal(Currency currency, long decimalMin, long decimalMax) {
-            set(Amount.fromDecimal(decimalMin, currency), Amount.fromDecimal(decimalMax, currency));
-        }
-
-        public Amount getMin(Currency currency) {
-            return limits[currency.ordinal()].min;
-        }
-
-        public Amount getMax(Currency currency) {
-            return limits[currency.ordinal()].max;
-        }
-
-        public int check(Amount amount) {
-            final AmountLimit limit = limits[amount.currency.ordinal()];
-            if (limit == null) {
-                return OK;
-            }
-
-            final long nanos = amount.asNano();
-            if (nanos > limit.max.asNano()) {
-                return TOO_BIG;
-            }
-            if (nanos < limit.min.asNano()) {
-                return TOO_SMALL;
-            }
-            return OK;
-        }
-    }
+    // LoogriGram: AmountLimits deleted - unused since gift offers went.
 }

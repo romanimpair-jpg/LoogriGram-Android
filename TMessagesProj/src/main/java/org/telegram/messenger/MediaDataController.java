@@ -3103,20 +3103,13 @@ public class MediaDataController extends BaseController {
         getNotificationCenter().postNotificationName(NotificationCenter.chatSearchResultsAvailable, guid, messageObject.getId(), getMask(), messageObject.getDialogId(), lastReturnedNum, getSearchCount(), true);
     }
 
-    public int getSearchPosition() {
-        return lastReturnedNum;
-    }
+    // LoogriGram: getSearchPosition() deleted - unused since Saved Messages tags went.
 
     public int getSearchCount() {
         return Math.max(messagesSearchCount[0] + messagesSearchCount[1], searchServerResultMessages.size());
     }
 
-    public void setSearchedPosition(int index) {
-        if (index < 0 || index >= searchResultMessages.size()) {
-            return;
-        }
-        lastReturnedNum = index;
-    }
+    // LoogriGram: setSearchedPosition() deleted - unused since Saved Messages tags went.
 
     public boolean searchEndReached() {
         return messagesSearchEndReached[0] && lastMergeDialogId == 0 && messagesSearchEndReached[1];
@@ -3133,9 +3126,7 @@ public class MediaDataController extends BaseController {
         lastReturnedNum = temp;
     }
 
-    public boolean isSearchLoading() {
-        return reqId != 0;
-    }
+    // LoogriGram: isSearchLoading() deleted - unused since Saved Messages tags went.
 
     public void searchMessagesInChat(String query, long dialogId, long mergeDialogId, int guid, int direction, long replyMessageId, boolean internal, TLRPC.User user, TLRPC.Chat chat, boolean jumpToMessage) {
         int max_id = 0;
@@ -4722,14 +4713,7 @@ public class MediaDataController extends BaseController {
         }
     }
 
-    public boolean containsTopPeer(long uid) {
-        for (int a = 0; a < hints.size(); a++) {
-            if (DialogObject.getPeerDialogId(hints.get(a).peer) == uid) {
-                return true;
-            }
-        }
-        return false;
-    }
+    // LoogriGram: containsTopPeer() deleted - unused since the story viewer went.
 
     public void removePeer(long uid) {
         for (int a = 0; a < hints.size(); a++) {
@@ -6831,16 +6815,7 @@ public class MediaDataController extends BaseController {
         return true;
     }
 
-    public static boolean stringsEqual(CharSequence a, CharSequence b) {
-        if (a == null && b == null) return true;
-        if (a == null || b == null) return false;
-        if (!TextUtils.equals(a, b)) return false;
-        CharSequence[] A = new CharSequence[] { new SpannableStringBuilder(a) };
-        CharSequence[] B = new CharSequence[] { new SpannableStringBuilder(b) };
-        ArrayList<TLRPC.MessageEntity> ae = getInstance(UserConfig.selectedAccount).getEntities(A, true);
-        ArrayList<TLRPC.MessageEntity> be = getInstance(UserConfig.selectedAccount).getEntities(B, true);
-        return entitiesEqual(ae, be);
-    }
+    // LoogriGram: stringsEqual() deleted - unused since the story viewer went.
 
     public static boolean entitiesEqual(ArrayList<TLRPC.MessageEntity> entities1, ArrayList<TLRPC.MessageEntity> entities2) {
         if (entities1.size() != entities2.size()) {
@@ -8716,42 +8691,8 @@ public class MediaDataController extends BaseController {
     }
 
     public TLRPC.TL_emojiList replyIconsDefault;
-    public void loadReplyIcons() {
-        SharedPreferences preferences = ApplicationLoader.applicationContext.getSharedPreferences("replyicons_" + currentAccount, Context.MODE_PRIVATE);
-
-        String value = preferences.getString("replyicons", null);
-        long lastCheckTime = preferences.getLong("replyicons_last_check", 0);
-
-        TLRPC.TL_emojiList emojiList = null;
-        if (value != null) {
-            SerializedData serializedData = new SerializedData(Utilities.hexToBytes(value));
-            try {
-                emojiList = (TLRPC.TL_emojiList) TLRPC.TL_emojiList.TLdeserialize(serializedData, serializedData.readInt32(true), true);
-                replyIconsDefault = emojiList;
-            } catch (Throwable e) {
-                FileLog.e(e);
-            }
-        }
-
-        if (emojiList == null || (System.currentTimeMillis() - lastCheckTime) > 24 * 60 * 60 * 1000 || BuildVars.DEBUG_PRIVATE_VERSION) {
-            TL_account.getDefaultBackgroundEmojis req = new TL_account.getDefaultBackgroundEmojis();
-            if (emojiList != null) {
-                req.hash = emojiList.hash;
-            }
-            getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
-                if (response instanceof TLRPC.TL_emojiList) {
-                    SerializedData data = new SerializedData(response.getObjectSize());
-                    response.serializeToStream(data);
-                    SharedPreferences.Editor editor = preferences.edit();
-                    replyIconsDefault = (TLRPC.TL_emojiList) response;
-                    editor.putString("replyicons",  Utilities.bytesToHex(data.toByteArray()));
-                    editor.putLong("replyicons_last_check", System.currentTimeMillis());
-
-                    editor.apply();
-                }
-            }));
-        }
-    }
+    // LoogriGram: loadReplyIcons() deleted - unused since our own name and profile colour screen
+    // went.
 
     private boolean draftVoicesLoaded = false;
     public LongSparseArray<DraftVoice> draftVoices = new LongSparseArray<>();
@@ -8966,13 +8907,7 @@ public class MediaDataController extends BaseController {
         }
         return key;
     }
-    public void cancelSearchStickers(SearchStickersKey key) {
-        if (key == null) return;
-        final Integer reqId = loadingSearchStickersKeys.remove(key);
-        if (reqId != null && reqId != 0) {
-            getConnectionsManager().cancelRequest(reqId, true);
-        }
-    }
+    // LoogriGram: cancelSearchStickers() deleted - unused since emoji suggestions went.
 
     public void searchStickerSets(boolean emojis, String query, Utilities.Callback<ArrayList<TLRPC.StickerSetCovered>> callback) {
         TLMethod<TLRPC.messages_FoundStickerSets> r;
