@@ -10839,7 +10839,14 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
             }
             fileDrawable.recycle();
             if (bitmap == null) {
-                return createVideoThumbnailAtTime(filePath, time, orientation, false);
+                // LoogriGram: the precise time is in milliseconds and the retriever's in
+                // microseconds, so upstream's fallback took a frame 1000 times earlier -
+                // near the start, not the chosen one. And the retriever's frame comes
+                // rotated, so the decoder's orientation must not be applied to it again.
+                if (orientation != null) {
+                    orientation[0] = 0;
+                }
+                return createVideoThumbnailAtTime(filePath, time * 1000, orientation, false);
             }
         } else {
             MediaMetadataRetriever retriever = new MediaMetadataRetriever();
