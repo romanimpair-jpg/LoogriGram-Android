@@ -56,7 +56,6 @@ import org.telegram.ui.Components.Text;
 import org.telegram.ui.LaunchActivity;
 import org.telegram.ui.bots.BotButtons;
 import org.telegram.ui.bots.BotSensors;
-import org.telegram.ui.bots.BotWebViewAttachedSheet;
 import org.telegram.ui.web.BotWebViewContainer;
 import org.telegram.ui.bots.BotWebViewSheet;
 import org.telegram.ui.bots.WebViewRequestProps;
@@ -964,7 +963,6 @@ public class BottomSheetTabs extends FrameLayout {
         public boolean ready;
         public boolean backButton;
         public boolean settings;
-        public BotWebViewAttachedSheet.MainButtonSettings main;
         public BotButtons.ButtonsState buttons;
         public String lastUrl;
         public boolean confirmDismiss;

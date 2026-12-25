@@ -18,7 +18,7 @@ public class WebViewRequestProps {
     public long queryId;
     public String buttonText;
     public String buttonUrl;
-    public @BotWebViewAttachedSheet.WebViewType int type;
+    public @BotWebViewSheet.WebViewType int type;
     public int replyToMsgId;
     public long monoforumTopicId;
     public boolean silent;
@@ -40,7 +40,7 @@ public class WebViewRequestProps {
         long botId,
         String buttonText,
         String buttonUrl,
-        @BotWebViewAttachedSheet.WebViewType int type,
+        @BotWebViewSheet.WebViewType int type,
         int replyToMsgId,
         long monoforumTopicId,
         boolean silent,

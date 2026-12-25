@@ -7,7 +7,6 @@ import org.telegram.ui.ActionBar.BottomSheetTabs;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.AlertsCreator;
 import org.telegram.ui.LaunchActivity;
-import org.telegram.ui.bots.BotWebViewAttachedSheet;
 import org.telegram.ui.bots.BotWebViewSheet;
 import org.telegram.ui.bots.WebViewRequestProps;
 
@@ -51,7 +50,7 @@ public class BotGuardHelper extends BaseController {
         final Theme.ResourcesProvider resourcesProvider = null;
 
         final WebViewRequestProps props = WebViewRequestProps.of(currentAccount, dialogId, guardBotId,
-            null, null, BotWebViewAttachedSheet.TYPE_WEB_VIEW_GUARD, 0, 0,
+            null, null, BotWebViewSheet.TYPE_WEB_VIEW_GUARD, 0, 0,
             false, null, false, null, null, 0, false, false);
         props.queryId = queryId;
 
@@ -78,7 +77,7 @@ public class BotGuardHelper extends BaseController {
 
         /*final ArrayList<BottomSheetTabs.WebTabData> tabs = bottomSheetTabs.getTabs(currentAccount);
         for (BottomSheetTabs.WebTabData tab : tabs) {
-            if (tab.props != null && tab.props.type == BotWebViewAttachedSheet.TYPE_WEB_VIEW_GUARD && tab.props.peerId == dialogId) {
+            if (tab.props != null && tab.props.type == BotWebViewSheet.TYPE_WEB_VIEW_GUARD && tab.props.peerId == dialogId) {
                 if (tab.props.response instanceof TLRPC.TL_webViewResultUrl) {
                     final long bQueryId = ((TLRPC.TL_webViewResultUrl) tab.props.response).query_id;
                 }

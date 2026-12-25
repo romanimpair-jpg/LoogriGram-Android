@@ -62,7 +62,6 @@ import org.telegram.ui.Components.Bulletin;
 import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.LaunchActivity;
-import org.telegram.ui.bots.BotWebViewAttachedSheet;
 
 import java.util.ArrayList;
 
@@ -90,7 +89,6 @@ public abstract class BaseFragment {
     private PreviewDelegate previewDelegate;
     protected Theme.ResourcesProvider resourceProvider;
     private boolean isFullyVisible;
-//    public ArrayList<BotWebViewAttachedSheet> botsStack;
 //
     public ArrayList<AttachedSheet> sheetsStack;
 
@@ -1208,18 +1206,6 @@ public abstract class BaseFragment {
                 }
             }
         }
-    }
-
-    public boolean isBotView(View child) {
-        if (sheetsStack != null) {
-            for (int i = 0; i < sheetsStack.size(); ++i) {
-                AttachedSheet sheet = sheetsStack.get(i);
-                if (sheet instanceof BotWebViewAttachedSheet && child == sheet.getWindowView()) {
-                    return true;
-                }
-            }
-        }
-        return false;
     }
 
     public interface PreviewDelegate {

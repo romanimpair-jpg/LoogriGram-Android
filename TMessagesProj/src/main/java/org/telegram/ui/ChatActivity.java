@@ -10682,21 +10682,12 @@ public class ChatActivity extends BaseFragment implements
                 MessagesController.getInstance(currentAccount).showCantOpenAlert(this, restriction_reason);
                 return;
             }
-//            if (AndroidUtilities.isTablet() || true) {
-                BotWebViewSheet webViewSheet = new BotWebViewSheet(getContext(), getResourceProvider());
-                webViewSheet.setDefaultFullsize(false);
-                webViewSheet.setNeedsContext(true);
-                webViewSheet.setParentActivity(getParentActivity());
-                webViewSheet.requestWebView(ChatActivity.this, props);
-                webViewSheet.show();
-//            } else {
-//                BotWebViewAttachedSheet webViewSheet = createBotViewer();
-//                webViewSheet.setDefaultFullsize(false);
-//                webViewSheet.setNeedsContext(true);
-//                webViewSheet.setParentActivity(getParentActivity());
-//                webViewSheet.requestWebView(ChatActivity.this, props);
-//                webViewSheet.show();
-//            }
+            BotWebViewSheet webViewSheet = new BotWebViewSheet(getContext(), getResourceProvider());
+            webViewSheet.setDefaultFullsize(false);
+            webViewSheet.setNeedsContext(true);
+            webViewSheet.setParentActivity(getParentActivity());
+            webViewSheet.requestWebView(ChatActivity.this, props);
+            webViewSheet.show();
 
         };
         if (approved) {

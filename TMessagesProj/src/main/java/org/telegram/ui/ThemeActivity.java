@@ -103,7 +103,6 @@ import org.telegram.ui.Components.SwipeGestureSettingsView;
 import org.telegram.ui.Components.TextHelper;
 import org.telegram.ui.Components.ThemeEditorView;
 import org.telegram.ui.Stories.recorder.ButtonWithCounterView;
-import org.telegram.ui.bots.BotWebViewAttachedSheet;
 import org.telegram.ui.bots.BotWebViewSheet;
 import org.telegram.ui.bots.WebViewRequestProps;
 import org.telegram.ui.web.SearchEngine;
@@ -1631,7 +1630,7 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
                             return;
                         }
 
-                        final WebViewRequestProps props = WebViewRequestProps.of(currentAccount, userId, userId, null, null, BotWebViewAttachedSheet.TYPE_WEB_VIEW_BOT_MAIN, 0, 0L, false, null, false, null, bot, 0, false, false);
+                        final WebViewRequestProps props = WebViewRequestProps.of(currentAccount, userId, userId, null, null, BotWebViewSheet.TYPE_WEB_VIEW_BOT_MAIN, 0, 0L, false, null, false, null, bot, 0, false, false);
                         final BotWebViewSheet webViewSheet = new BotWebViewSheet(context, resourcesProvider);
                         webViewSheet.setOnVerifiedAge((localPassed, age, gender, genderProbability) -> {
                             final boolean passed = age != null ? age >= minAge : localPassed;

@@ -52,6 +52,7 @@ import androidx.dynamicanimation.animation.SpringForce;
 import org.json.JSONObject;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.AnimationNotificationsLocker;
+import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.BotFullscreenButtons;
 import org.telegram.messenger.ContactsController;
 import org.telegram.messenger.DialogObject;
@@ -159,7 +160,8 @@ public class BotWebViewSheet extends Dialog implements NotificationCenter.Notifi
             TYPE_SIMPLE_WEB_VIEW_BUTTON,
             TYPE_BOT_MENU_BUTTON,
             TYPE_WEB_VIEW_BOT_APP,
-            TYPE_WEB_VIEW_BOT_MAIN
+            TYPE_WEB_VIEW_BOT_MAIN,
+            TYPE_WEB_VIEW_GUARD
     })
     public @interface WebViewType {}
 
@@ -938,7 +940,7 @@ public class BotWebViewSheet extends Dialog implements NotificationCenter.Notifi
     }
 
     public boolean isGuardBotTab(long peerId, long queryId) {
-        if (requestProps != null && requestProps.type == BotWebViewAttachedSheet.TYPE_WEB_VIEW_GUARD && (requestProps.peerId == peerId || requestProps.peerId == 0)) {
+        if (requestProps != null && requestProps.type == TYPE_WEB_VIEW_GUARD && (requestProps.peerId == peerId || requestProps.peerId == 0)) {
             if (requestProps.response instanceof TLRPC.TL_webViewResultUrl) {
                 final long bQueryId = ((TLRPC.TL_webViewResultUrl) requestProps.response).query_id;
                 return bQueryId == queryId;
@@ -1869,6 +1871,43 @@ public class BotWebViewSheet extends Dialog implements NotificationCenter.Notifi
                 })
                 .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
                 .show();
+    }
+
+    // LoogriGram: from BotWebViewAttachedSheet (deleted - never created, upstream
+    // too); the bot profile's Privacy Policy item opens it.
+    public static boolean openPrivacy(int currentAccount, long botId) {
+        TLRPC.UserFull userFull = MessagesController.getInstance(currentAccount).getUserFull(botId);
+        if (userFull == null) return false;
+        if (userFull.bot_info == null) return false;
+        String url = userFull.bot_info.privacy_policy_url;
+        if (url == null && !hasPrivacyCommand(userFull)) {
+            url = LocaleController.getString(R.string.BotDefaultPrivacyPolicy);
+        }
+        if (url != null) {
+            Browser.openUrl(ApplicationLoader.applicationContext, url);
+            return false;
+        }
+        BaseFragment lastFragment = LaunchActivity.getSafeLastFragment();
+        if (lastFragment == null) return false;
+        if (!(lastFragment instanceof ChatActivity && ((ChatActivity) lastFragment).getDialogId() == botId)) {
+            lastFragment.presentFragment(ChatActivity.of(botId));
+        }
+        AndroidUtilities.runOnUIThread(() -> {
+            SendMessagesHelper.getInstance(currentAccount).sendMessage(SendMessagesHelper.SendMessageParams.of("/privacy", botId, null, null, null, false, null, null, null, true, 0, 0, null, false));
+        }, 150);
+        return true;
+    }
+
+    private static boolean hasPrivacyCommand(TLRPC.UserFull userFull) {
+        if (userFull == null) return false;
+        if (userFull.bot_info == null) return false;
+        if (userFull.bot_info.privacy_policy_url != null) return true;
+        for (TLRPC.BotCommand command : userFull.bot_info.commands) {
+            if ("privacy".equals(command.command)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private int getColor(int key) {

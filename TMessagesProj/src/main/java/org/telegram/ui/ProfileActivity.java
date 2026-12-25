@@ -250,7 +250,7 @@ import org.telegram.ui.Components.voip.VoIPHelper;
 import org.telegram.ui.Stories.recorder.ButtonWithCounterView;
 import org.telegram.ui.bots.BotBiometry;
 import org.telegram.ui.bots.BotDownloads;
-import org.telegram.ui.bots.BotWebViewAttachedSheet;
+import org.telegram.ui.bots.BotWebViewSheet;
 import org.telegram.ui.community.CommunitySheet;
 
 import java.io.BufferedInputStream;
@@ -2408,7 +2408,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
                     showDialog(builder.create());
                 } else if (id == bot_privacy) {
-                    BotWebViewAttachedSheet.openPrivacy(currentAccount, userId);
+                    BotWebViewSheet.openPrivacy(currentAccount, userId);
                 } else if (id == gallery_menu_save) {
                     if (getParentActivity() == null) {
                         return;

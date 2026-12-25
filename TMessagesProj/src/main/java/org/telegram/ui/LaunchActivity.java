@@ -188,7 +188,6 @@ import org.telegram.ui.Components.poll.PollAttachedMediaPack;
 import org.telegram.ui.Components.spoilers.SpoilerEffect2;
 import org.telegram.ui.Components.voip.RTMPStreamPipOverlay;
 import org.telegram.ui.Components.voip.VoIPHelper;
-import org.telegram.ui.bots.BotWebViewAttachedSheet;
 import org.telegram.ui.bots.BotWebViewSheet;
 import org.telegram.ui.bots.WebViewRequestProps;
 import org.webrtc.voiceengine.WebRtcAudioTrack;
@@ -823,7 +822,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     public static void showAttachMenuBot(LaunchActivity launchActivity, int currentAccount, TLRPC.TL_attachMenuBot attachMenuBot, String startApp, boolean sidemenu) {
         BaseFragment lastFragment = getLastFragment();
         if (lastFragment == null) return;
-        WebViewRequestProps props = WebViewRequestProps.of(currentAccount, attachMenuBot.bot_id, attachMenuBot.bot_id, attachMenuBot.short_name, null, BotWebViewAttachedSheet.TYPE_SIMPLE_WEB_VIEW_BUTTON, 0, 0L, false, null, false, startApp, null, BotWebViewSheet.FLAG_FROM_SIDE_MENU, false, false);
+        WebViewRequestProps props = WebViewRequestProps.of(currentAccount, attachMenuBot.bot_id, attachMenuBot.bot_id, attachMenuBot.short_name, null, BotWebViewSheet.TYPE_SIMPLE_WEB_VIEW_BUTTON, 0, 0L, false, null, false, startApp, null, BotWebViewSheet.FLAG_FROM_SIDE_MENU, false, false);
         if (launchActivity.getBottomSheetTabs() != null && launchActivity.getBottomSheetTabs().tryReopenTab(props) != null) {
             return;
         }
@@ -4961,41 +4960,24 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                     BaseFragment lastFragment = mainFragmentsStack == null || mainFragmentsStack.isEmpty() ? null : mainFragmentsStack.get(mainFragmentsStack.size() - 1);
                     Runnable loadBotSheet = () -> {
                         if (lastFragment == null || !isActive || isFinishing() || isDestroyed()) return;
-                        WebViewRequestProps props = WebViewRequestProps.of(intentAccount, user.id, user.id, null, null, BotWebViewAttachedSheet.TYPE_WEB_VIEW_BOT_APP, 0, 0L, false, botApp.app, allowWrite.get(), botAppStartParam, user, 0, botCompact, botFullscreen);
+                        WebViewRequestProps props = WebViewRequestProps.of(intentAccount, user.id, user.id, null, null, BotWebViewSheet.TYPE_WEB_VIEW_BOT_APP, 0, 0L, false, botApp.app, allowWrite.get(), botAppStartParam, user, 0, botCompact, botFullscreen);
                         if (getBottomSheetTabs() != null && getBottomSheetTabs().tryReopenTab(props) != null) {
                             return;
                         }
                         SharedPrefsHelper.setWebViewConfirmShown(currentAccount, user.id, true);
-//                        if (AndroidUtilities.isTablet() || true) {
-                            BotWebViewSheet sheet = new BotWebViewSheet(LaunchActivity.this, lastFragment != null ? lastFragment.getResourceProvider() : null);
-                            sheet.setWasOpenedByLinkIntent(openedTelegram);
-                            sheet.setDefaultFullsize(!botCompact);
-                            if (botFullscreen) {
-                                sheet.setFullscreen(true, false);
-                            }
-                            sheet.setNeedsContext(false);
-                            sheet.setParentActivity(LaunchActivity.this);
-                            sheet.requestWebView(lastFragment, props);
-                            sheet.show();
-                            if (botApp.inactive || forceNotInternalForApps) {
-                                sheet.showJustAddedBulletin();
-                            }
-//                        } else {
-//                            BaseFragment fragment = lastFragment;
-//                            if (fragment.getParentLayout() instanceof ActionBarLayout) {
-//                                fragment = ((ActionBarLayout) fragment.getParentLayout()).getSheetFragment();
-//                            }
-//                            BotWebViewAttachedSheet sheet = fragment.createBotViewer();
-//                            sheet.setWasOpenedByLinkIntent(openedTelegram);
-//                            sheet.setDefaultFullsize(!botCompact);
-//                            sheet.setNeedsContext(false);
-//                            sheet.setParentActivity(LaunchActivity.this);
-//                            sheet.requestWebView(fragment, props);
-//                            sheet.show();
-//                            if (botApp.inactive || forceNotInternalForApps) {
-//                                sheet.showJustAddedBulletin();
-//                            }
-//                        }
+                        BotWebViewSheet sheet = new BotWebViewSheet(LaunchActivity.this, lastFragment != null ? lastFragment.getResourceProvider() : null);
+                        sheet.setWasOpenedByLinkIntent(openedTelegram);
+                        sheet.setDefaultFullsize(!botCompact);
+                        if (botFullscreen) {
+                            sheet.setFullscreen(true, false);
+                        }
+                        sheet.setNeedsContext(false);
+                        sheet.setParentActivity(LaunchActivity.this);
+                        sheet.requestWebView(lastFragment, props);
+                        sheet.show();
+                        if (botApp.inactive || forceNotInternalForApps) {
+                            sheet.showJustAddedBulletin();
+                        }
                     };
 
                     if (ignoreInactive) {
@@ -5024,22 +5006,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                 }
             }
         }
-        BaseFragment fragment = getSafeLastFragment();
-        if (fragment != null && fragment.sheetsStack != null) {
-            for (int i = 0; i < fragment.sheetsStack.size(); ++i) {
-                if (fragment.sheetsStack.get(i).isShown() && fragment.sheetsStack.get(i) instanceof BotWebViewAttachedSheet && ((BotWebViewAttachedSheet) fragment.sheetsStack.get(i)).getBotId() == botId) {
-                    return;
-                }
-            }
-        }
-        fragment = actionBarLayout.getSheetFragment(false);
-        if (fragment != null && fragment.sheetsStack != null) {
-            for (int i = 0; i < fragment.sheetsStack.size(); ++i) {
-                if (fragment.sheetsStack.get(i).isShown() && fragment.sheetsStack.get(i) instanceof BotWebViewAttachedSheet && ((BotWebViewAttachedSheet) fragment.sheetsStack.get(i)).getBotId() == botId) {
-                    return;
-                }
-            }
-        }
+        // LoogriGram: no search of the fragments' sheet stacks - a Mini App there was a
+        // BotWebViewAttachedSheet, which nothing creates (upstream too); deleted.
         Utilities.Callback<TLRPC.User> open = user -> {
             MessagesController.getInstance(currentAccount).openApp(user, 0);
         };

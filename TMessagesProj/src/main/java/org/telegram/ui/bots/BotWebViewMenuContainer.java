@@ -190,7 +190,7 @@ public class BotWebViewMenuContainer extends FrameLayout implements Notification
         tab.props.botId = botId;
         tab.props.peerId = botId;
         tab.props.buttonUrl = botUrl;
-        tab.props.type = BotWebViewAttachedSheet.TYPE_BOT_MENU_BUTTON;
+        tab.props.type = BotWebViewSheet.TYPE_BOT_MENU_BUTTON;
         tab.props.response = loadedResponse;
         tab.props.responseTime = loadedResponseTime;
         tab.ready = webViewContainer != null && webViewContainer.isPageLoaded();
@@ -201,7 +201,6 @@ public class BotWebViewMenuContainer extends FrameLayout implements Notification
         tab.trustedOrigin = webViewContainer != null ? webViewContainer.getTrustedOrigin() : null;
         tab.themeIsDark = Theme.isCurrentThemeDark();
         tab.settings = settingsItem != null && settingsItem.getVisibility() == View.VISIBLE;
-        tab.main = mainButtonSettings;
         tab.confirmDismiss = needCloseConfirmation;
         tab.expanded = swipeContainer != null && ((1f - Math.min(swipeContainer.getTopActionBarOffsetY(), swipeContainer.getTranslationY() - swipeContainer.getTopActionBarOffsetY()) / swipeContainer.getTopActionBarOffsetY()) > .5f);
         tab.expandedOffset = swipeContainer != null ? swipeContainer.getOffsetY() : Float.MAX_VALUE;
@@ -406,7 +405,7 @@ public class BotWebViewMenuContainer extends FrameLayout implements Notification
 
             @Override
             public void onSetupMainButton(boolean isVisible, boolean isActive, String text, long emojiId, int color, int textColor, boolean isProgressVisible, boolean hasShineEffect) {
-                setMainButton(BotWebViewAttachedSheet.MainButtonSettings.of(isVisible, isActive, text, color, textColor, isProgressVisible));
+                setMainButton(isVisible, isActive, text, color, textColor, isProgressVisible);
             }
 
             @Override
@@ -1098,7 +1097,6 @@ public class BotWebViewMenuContainer extends FrameLayout implements Notification
             botWebViewButtonWasVisible = false;
             animateBotButton(false);
         }
-        mainButtonSettings = null;
 
         AndroidUtilities.runOnUIThread(()->{
             if (savedEditText != null && parentEnterView.getEditField() != null) {
@@ -1269,16 +1267,14 @@ public class BotWebViewMenuContainer extends FrameLayout implements Notification
         return r;
     }
 
-    private BotWebViewAttachedSheet.MainButtonSettings mainButtonSettings;
-
-    public void setMainButton(BotWebViewAttachedSheet.MainButtonSettings s) {
-        mainButtonSettings = s;
-
+    // LoogriGram: takes the button's state itself; BotWebViewAttachedSheet's
+    // MainButtonSettings carried it, and the copy saved in the tab was never read.
+    public void setMainButton(boolean isVisible, boolean isActive, String text, int color, int textColor, boolean isProgressVisible) {
         ChatActivityBotWebViewButton botWebViewButton = parentEnterView.getBotWebViewButton();
-        botWebViewButton.setupButtonParams(s.isActive, s.text, s.color, s.textColor, s.isProgressVisible);
+        botWebViewButton.setupButtonParams(isActive, text, color, textColor, isProgressVisible);
         botWebViewButton.setOnClickListener(v -> webViewContainer.onMainButtonPressed());
-        if (s.isVisible != botWebViewButtonWasVisible) {
-            animateBotButton(s.isVisible);
+        if (isVisible != botWebViewButtonWasVisible) {
+            animateBotButton(isVisible);
         }
     }
 
