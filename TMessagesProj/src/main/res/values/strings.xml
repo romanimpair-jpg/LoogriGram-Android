@@ -6427,9 +6427,6 @@
     <string name="ResellGiftInfoMin_one">Minimum price is %d Star.</string>
     <string name="ResellGiftInfoMin_other">Minimum price is **%d** Stars.</string>
 
-    <string name="StoriesCreate_one">Create %d Story</string>
-    <string name="StoriesCreate_other">Create %d Stories</string>
-    <string name="StoriesCollage">Combine into Collage</string>
     <string name="WebsiteSays">%s says</string>
     <string name="SuggestedMessageDecline">Decline</string>
     <string name="SuggestedMessageDeclineInfo">Do you want to decline publishing this post from **%1$s**?</string>

@@ -32,14 +32,13 @@ public class GallerySheet extends BottomSheet {
         super(context, false, resourcesProvider);
 
         fixNavigationBar(0xff1f1f1f);
-        listView = new GalleryListView(UserConfig.selectedAccount, context, new DarkThemeResourceProvider(), null, onlyPhotos, aspectRatio, false, false) {
+        listView = new GalleryListView(UserConfig.selectedAccount, context, new DarkThemeResourceProvider(), null, onlyPhotos, aspectRatio) {
             @Override
             public String getTitle() {
                 return title;
             }
         };
         listView.allowSearch(false);
-        listView.setMultipleOnClick(false);
         listView.setOnBackClickListener(() -> {
             dismiss();
         });

@@ -28,8 +28,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.text.Layout;
-import android.text.SpannableStringBuilder;
-import android.text.Spanned;
 import android.text.StaticLayout;
 import android.text.TextPaint;
 import android.text.TextUtils;
@@ -44,17 +42,14 @@ import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.GridLayoutManager;
 import org.telegram.ui.recyclerview.LinearSmoothScrollerCustom;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.telegram.messenger.AndroidUtilities;
-import org.telegram.messenger.BotWebViewVibrationEffect;
 import org.telegram.messenger.DispatchQueue;
 import org.telegram.messenger.FileLoader;
 import org.telegram.messenger.ImageLocation;
@@ -75,14 +70,11 @@ import org.telegram.ui.ActionBar.AdjustPanLayoutHelper;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.AnimatedFloat;
 import org.telegram.ui.Components.BackupImageView;
-import org.telegram.ui.Components.CheckBox2;
-import org.telegram.ui.Components.ColoredImageSpan;
 import org.telegram.ui.Components.CubicBezierInterpolator;
 import org.telegram.ui.Components.EditTextBoldCursor;
 import org.telegram.ui.Components.FlickerLoadingView;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.RecyclerListView;
-import org.telegram.ui.Components.ScaleStateListAnimator;
 import org.telegram.ui.Components.StickerEmptyView;
 
 import java.util.ArrayList;
@@ -114,24 +106,16 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
     private final ActionBarMenuItem dropDownContainer;
     private final ActionBarMenuItem searchItem;
 
-    @Nullable
-    private final ImageView selectButton;
-
-    @Nullable
-    private final LinearLayout buttonsLayout;
-    @Nullable
-    private final ButtonWithCounterView button1View;
-    @Nullable
-    private final ButtonWithCounterView button2View;
+    // LoogriGram: the multi-select is deleted - selectedPhotos, isMultiple(), setMultipleOnClick(),
+    // the cells' check boxes, the floating check button, the collage parameters (collaging,
+    // onlyCollaging) and their two buttons ("Create N Stories", "Combine into Collage").
+    // Only the story recorder could select (setMaxCount, gone); the cover picker, the one
+    // user left, passed maxCount 0, so a long press or a check box only shook the cell.
 
     public boolean ignoreScroll;
     public final boolean onlyPhotos;
-    public final boolean collaging;
-    private int shiftDp = -2;
 
     private final float ASPECT_RATIO;
-    // LoogriGram: onlyCollaging deleted - stored, never read since the story camera and editor
-    // went; the constructor still uses its parameter.
 
     public GalleryListView(
         int currentAccount,
@@ -139,9 +123,7 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
         Theme.ResourcesProvider resourcesProvider,
         MediaController.AlbumEntry startAlbum,
         boolean onlyPhotos,
-        float aspectRatio,
-        boolean collaging,
-        boolean onlyCollaging
+        float aspectRatio
     ) {
         super(context);
 
@@ -149,7 +131,6 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
         this.currentAccount = currentAccount;
         this.resourcesProvider = resourcesProvider;
         this.onlyPhotos = onlyPhotos;
-        this.collaging = collaging;
 
         backgroundPaint.setColor(0xff1f1f1f);
         backgroundPaint.setShadowLayer(dp(2.33f), 0, dp(-.4f), 0x08000000);
@@ -212,48 +193,11 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
 
             if (index >= 0 && index < photos.size()) {
                 MediaController.PhotoEntry entry = photos.get(index);
-                if (isMultiple()) {
-                    if (selectedPhotos.contains(entry)) {
-                        selectedPhotos.remove(entry);
-                    } else {
-                        // LoogriGram: maxCount, set only by the story recorder (setMaxCount, gone), is 0,
-                        // so nothing can be selected: the pick is refused.
-                        AndroidUtilities.shakeViewSpring(cell, shiftDp = -shiftDp);
-                        BotWebViewVibrationEffect.APP_ERROR.vibrate();
-                        return;
-                    }
-                    AndroidUtilities.updateVisibleRows(listView);
-                    updateSelectButtonVisible();
-                } else {
-                    onSelectListener.run(entry, entry.isVideo && !entry.isLivePhoto() ? prepareBlurredThumb(cell) : null);
-                }
+                onSelectListener.run(entry, entry.isVideo && !entry.isLivePhoto() ? prepareBlurredThumb(cell) : null);
             }
         });
-        listView.setOnItemLongClickListener((view, position) -> {
-            if (position < 2 || onSelectListener == null || !(view instanceof Cell)) {
-                return false;
-            }
-            int index = position - 2;
-
-            if (index >= 0 && index < photos.size()) {
-                MediaController.PhotoEntry entry = photos.get(index);
-                if (selectedPhotos.isEmpty() && !multipleOnClick) {
-                    if (selectedPhotos.contains(entry)) {
-                        selectedPhotos.remove(entry);
-                    } else {
-                        // LoogriGram: maxCount, set only by the story recorder (setMaxCount, gone), is 0,
-                        // so nothing can be selected: the pick is refused.
-                        AndroidUtilities.shakeViewSpring(view, shiftDp = -shiftDp);
-                        BotWebViewVibrationEffect.APP_ERROR.vibrate();
-                        return true;
-                    }
-                    AndroidUtilities.updateVisibleRows(listView);
-                    updateSelectButtonVisible();
-                    return true;
-                }
-            }
-            return false;
-        });
+        // LoogriGram: no long-click listener - it started the multi-select (deleted, above). Without
+        // one RecyclerListView turns long presses off, so a long press picks like a tap.
         listView.setOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
@@ -495,52 +439,6 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
             }
         });
 
-        if (collaging) {
-            selectButton = null;
-
-            buttonsLayout = new LinearLayout(context);
-            buttonsLayout.setOrientation(LinearLayout.VERTICAL);
-            buttonsLayout.setBackgroundColor(Theme.getColor(Theme.key_dialogBackground, resourcesProvider));
-            buttonsLayout.setPadding(dp(10), dp(10), dp(10), dp(AndroidUtilities.navigationBarHeight > 0 ? 0 : 10) + AndroidUtilities.navigationBarHeight);
-            addView(buttonsLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM | Gravity.FILL_HORIZONTAL, 0, 0, 0, 0));
-            buttonsLayout.setAlpha(0.0f);
-            buttonsLayout.setTranslationY(dp(32));
-            buttonsLayout.setVisibility(View.GONE);
-
-            button1View = new ButtonWithCounterView(context, true, resourcesProvider).setRound();
-            button1View.setText(LocaleController.formatPluralStringComma("StoriesCreate", 1), false);
-            // LoogriGram: onSelectMultipleListener was set only by the removed story camera, so
-            // selectMultiple() (and findCell()) went; these buttons and selectButton have no
-            // click action left.
-            if (!onlyCollaging) {
-                buttonsLayout.addView(button1View, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48, 0, 0, 0, 8));
-            }
-
-            button2View = new ButtonWithCounterView(context, onlyCollaging, resourcesProvider).setRound();
-            final SpannableStringBuilder sb = new SpannableStringBuilder("v");
-            final ColoredImageSpan span = new ColoredImageSpan(R.drawable.mini_collage);
-            span.translate(-dp(1.33f), dp(.66f));
-            sb.setSpan(span, 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            sb.append(" ").append(getString(R.string.StoriesCollage));
-            button2View.setText(sb, false);
-            buttonsLayout.addView(button2View, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48, 0, 0, 0, 0));
-
-        } else {
-            buttonsLayout = null;
-            button1View = null;
-            button2View = null;
-
-            selectButton = new ImageView(context);
-            selectButton.setScaleType(ImageView.ScaleType.CENTER);
-            selectButton.setImageResource(R.drawable.floating_check);
-            selectButton.setBackground(Theme.createCircleDrawable(dp(56), Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider)));
-            ScaleStateListAnimator.apply(selectButton, 0.1f, 1.5f);
-            addView(selectButton, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM | Gravity.RIGHT, 0, 0, 14, 14));
-            selectButton.setAlpha(0.0f);
-            selectButton.setScaleX(0.7f);
-            selectButton.setScaleY(0.7f);
-        }
-
         updateAlbumsDropDown();
         if (startAlbum != null) {
             selectedAlbum = startAlbum;
@@ -557,18 +455,6 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
         } else {
             dropDown.setText(selectedAlbum.bucketName);
         }
-    }
-
-    private boolean multipleOnClick;
-    public void setMultipleOnClick(boolean multiple) {
-        if (this.multipleOnClick != multiple) {
-            this.multipleOnClick = multiple;
-            AndroidUtilities.updateVisibleRows(listView);
-        }
-    }
-    // LoogriGram: setMaxCount() deleted - unused since the story camera and editor went.
-    public boolean isMultiple() {
-        return !selectedPhotos.isEmpty() || multipleOnClick;
     }
 
     public void allowSearch(boolean allow) {
@@ -641,13 +527,7 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         listView.setPinnedSectionOffsetY(AndroidUtilities.statusBarHeight + ActionBar.getCurrentActionBarHeight());
-        listView.setPadding(dp(6), AndroidUtilities.statusBarHeight + ActionBar.getCurrentActionBarHeight(), dp(1), (buttonsLayout == null ? 0 : dp(48 + 8 + 48 + 10 + (AndroidUtilities.navigationBarHeight > 0 ? 0 : 10))) + AndroidUtilities.navigationBarHeight);
-        if (selectButton != null) {
-            selectButton.setTranslationY(-AndroidUtilities.navigationBarHeight);
-        }
-        if (buttonsLayout != null) {
-            buttonsLayout.setPadding(dp(10), dp(10), dp(10), dp(AndroidUtilities.navigationBarHeight > 0 ? 0 : 10) + AndroidUtilities.navigationBarHeight);
-        }
+        listView.setPadding(dp(6), AndroidUtilities.statusBarHeight + ActionBar.getCurrentActionBarHeight(), dp(1), AndroidUtilities.navigationBarHeight);
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) searchContainer.getLayoutParams();
         lp.leftMargin = 0;
         lp.topMargin = AndroidUtilities.statusBarHeight + ActionBar.getCurrentActionBarHeight();
@@ -656,46 +536,6 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
         dropDown.setPadding(0, AndroidUtilities.statusBarHeight, AndroidUtilities.dp(10), 0);
         dropDown.setTextSize(!AndroidUtilities.isTablet() && AndroidUtilities.displaySize.x > AndroidUtilities.displaySize.y ? 18 : 20);
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
-    }
-
-    private boolean buttonsLayoutVisible;
-    public void updateSelectButtonVisible() {
-        final boolean visible = !selectedPhotos.isEmpty();
-        if (selectButton != null) {
-            selectButton.animate()
-                .alpha(visible ? 1.0f : 0.0f)
-                .scaleX(visible ? 1.0f : 0.7f)
-                .scaleY(visible ? 1.0f : 0.7f)
-                .translationY(visible ? -AndroidUtilities.navigationBarHeight : +dp(8))
-                .setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT)
-                .setDuration(320)
-                .start();
-        }
-        if (buttonsLayout != null) {
-            if (button1View != null) {
-                button1View.setText(LocaleController.formatPluralStringComma("StoriesCreate", Math.max(1, selectedPhotos.size())), true);
-            }
-
-            buttonsLayout.setPadding(dp(10), dp(10), dp(10), dp(AndroidUtilities.navigationBarHeight > 0 ? 0 : 10) + AndroidUtilities.navigationBarHeight);
-            if (buttonsLayoutVisible != visible) {
-                buttonsLayoutVisible = visible;
-                buttonsLayout.setVisibility(View.VISIBLE);
-                buttonsLayout.animate()
-                    .alpha(visible ? 1.0f : 0.0f)
-                    .translationY(visible ? 0 : dp(32))
-                    .setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT)
-                    .setDuration(320)
-                    .setListener(new AnimatorListenerAdapter() {
-                        @Override
-                        public void onAnimationEnd(Animator animation) {
-                            if (!visible) {
-                                buttonsLayout.setVisibility(View.GONE);
-                            }
-                        }
-                    })
-                    .start();
-            }
-        }
     }
 
     private Bitmap prepareBlurredThumb(Cell cell) {
@@ -730,8 +570,6 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
     public MediaController.AlbumEntry selectedAlbum;
     public ArrayList<MediaController.PhotoEntry> photos;
     private ArrayList<MediaController.AlbumEntry> dropDownAlbums;
-
-    public final ArrayList<MediaController.PhotoEntry> selectedPhotos = new ArrayList<>();
 
     private void updateAlbumsDropDown() {
         dropDownContainer.removeAllSubItems();
@@ -776,7 +614,6 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
     private void selectAlbum(MediaController.AlbumEntry album, boolean scrollAnimated) {
         selectedAlbum = album;
         photos = getPhotoEntries(selectedAlbum);
-        selectedPhotos.clear();
         if (selectedAlbum == MediaController.allMediaAlbumEntry) {
             dropDown.setText(getString(R.string.ChatGallery));
         } else {
@@ -815,20 +652,14 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
         private StaticLayout durationLayout;
         private float durationLayoutWidth, durationLayoutLeft;
 
-
-        public FrameLayout checkBoxContainer;
-        public CheckBox2 checkBox;
         private float aspectRatio;
-        private final boolean alwaysShowCheckbox;
 
         public Runnable accessibilityClick;
-        public Runnable accessibilityLongClick;
         private CharSequence accessibilityText;
 
-        public Cell(Context context, Theme.ResourcesProvider resourcesProvider, float ratio, boolean alwaysShowCheckbox) {
+        public Cell(Context context, float ratio) {
             super(context);
             aspectRatio = ratio;
-            this.alwaysShowCheckbox = alwaysShowCheckbox;
 
             bgPaint.setColor(0x10ffffff);
 
@@ -838,26 +669,7 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
             durationTextPaint.setColor(0xffffffff);
             durationPlayDrawable = context.getResources().getDrawable(R.drawable.play_mini_video).mutate();
 
-            checkBox = new CheckBox2(context, 24, resourcesProvider) {
-                @Override
-                public void invalidate() {
-                    super.invalidate();
-                    Cell.this.invalidate();
-                }
-            };
-            if (!alwaysShowCheckbox) {
-                checkBox.setDrawBackgroundAsArc(6);
-            } else {
-                checkBox.setDrawBackgroundAsArc(7);
-            }
-            checkBox.setColor(Theme.key_chat_attachCheckBoxBackground, Theme.key_chat_attachPhotoBackground, Theme.key_chat_attachCheckBoxCheck);
-            checkBox.getCheckBoxBase().setStrokeBackgroundColor(Theme.key_windowBackgroundWhiteBlackText);
-            checkBoxContainer = new FrameLayout(context);
-            checkBoxContainer.addView(checkBox, LayoutHelper.createFrame(26, 26, Gravity.CENTER));
-            addView(checkBoxContainer, LayoutHelper.createFrame(5 + 26 + 5, 5 + 26 + 5, Gravity.RIGHT | Gravity.TOP, 0, 0, 0, 0));
-            checkBoxContainer.setVisibility(VISIBLE);
-            checkBoxContainer.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
-            checkBox.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+            // LoogriGram: the multi-select's check box is deleted (see GalleryListView's fields).
 
             setWillNotDraw(false);
         }
@@ -896,21 +708,10 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
         @Override
         public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info) {
             super.onInitializeAccessibilityNodeInfo(info);
-            final boolean checkable = checkBoxContainer != null && checkBoxContainer.getVisibility() == VISIBLE;
-            if (checkable) {
-                info.setClassName("android.widget.CheckBox");
-                info.setCheckable(true);
-                info.setChecked(checkBox != null && checkBox.isChecked());
-            } else {
-                info.setClassName("android.widget.ImageView");
-            }
+            info.setClassName("android.widget.ImageView");
             info.setClickable(true);
             info.setEnabled(true);
             info.addAction(AccessibilityNodeInfo.ACTION_CLICK);
-            if (accessibilityLongClick != null) {
-                info.setLongClickable(true);
-                info.addAction(AccessibilityNodeInfo.ACTION_LONG_CLICK);
-            }
             if (accessibilityText != null) {
                 info.setContentDescription(accessibilityText);
             }
@@ -922,41 +723,7 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
                 accessibilityClick.run();
                 return true;
             }
-            if (action == AccessibilityNodeInfo.ACTION_LONG_CLICK && accessibilityLongClick != null) {
-                accessibilityLongClick.run();
-                return true;
-            }
             return super.performAccessibilityAction(action, arguments);
-        }
-
-        public void setCheckbox(boolean visible, int checked, boolean animated) {
-            if (alwaysShowCheckbox) {
-                visible = true;
-            }
-            if (!animated) {
-                checkBoxContainer.setVisibility(visible ? VISIBLE : GONE);
-            } else {
-                final boolean finalVisible = visible;
-                checkBoxContainer.setVisibility(VISIBLE);
-                checkBox.animate()
-                    .alpha(visible ? 1.0f : 0.0f)
-                    .scaleX(visible ? 1.0f : 0.7f)
-                    .scaleY(visible ? 1.0f : 0.7f)
-                    .withEndAction(() -> {
-                        if (!finalVisible) {
-                            checkBoxContainer.setVisibility(GONE);
-                        }
-                    })
-                    .setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT)
-                    .setDuration(320)
-                    .start();
-            }
-            if (checked >= 0) {
-                checkBox.setChecked(true, animated);
-                checkBox.setNum(checked);
-            } else {
-                checkBox.setChecked(false, animated);
-            }
         }
 
         private DispatchQueue myQueue;
@@ -1232,8 +999,6 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
         private final Path clipPath = new Path();
         private final float[] radii = new float[8];
 
-        private final Paint paintUnderCheck = new Paint(Paint.ANTI_ALIAS_FLAG);
-
         @Override
         public void draw(Canvas canvas) {
 
@@ -1247,18 +1012,6 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
                 clipPath.addRoundRect(AndroidUtilities.rectTmp, radii, Path.Direction.CW);
                 canvas.clipPath(clipPath);
                 restore = true;
-            }
-
-            final float pad = checkBox.getProgress() * dp(12.66f);
-            if (pad > 0) {
-                if (!restore) canvas.save();
-                restore = true;
-
-                final float s = (getWidth() - 2 * pad) / getWidth();
-                paintUnderCheck.setColor(0x0CFFFFFF);
-                canvas.drawRect(0, 0, getWidth(), getHeight(), paintUnderCheck);
-                canvas.scale(s, s, getWidth() / 2.0f, getHeight() / 2.0f);
-                canvas.clipRect(0, 0, getWidth(), getHeight());
             }
 
             canvas.drawRect(0, 0, getWidth(), getHeight(), bgPaint);
@@ -1402,7 +1155,7 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
             } else if (viewType == VIEW_TYPE_HEADER) {
                 view = headerView = new HeaderView(getContext(), onlyPhotos);
             } else {
-                view = new Cell(getContext(), resourcesProvider, ASPECT_RATIO, collaging);
+                view = new Cell(getContext(), ASPECT_RATIO);
             }
             return new RecyclerListView.Holder(view);
         }
@@ -1422,51 +1175,13 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
                         listView.clickItem(cell, p);
                     }
                 };
-                cell.accessibilityLongClick = () -> {
-                    int p = listView.getChildAdapterPosition(cell);
-                    if (p != RecyclerView.NO_POSITION) {
-                        listView.longClickItem(cell, p);
-                    }
-                };
 
                 int index = position - 2;
 
                 if (photos == null || index < 0 || index >= photos.size()) {
                     return;
                 }
-                final MediaController.PhotoEntry photo = photos.get(index);
-                cell.setCheckbox(isMultiple(), selectedPhotos.indexOf(photo), cell.currentObject == photo);
-                cell.set(photo);
-
-                if (collaging) {
-                    cell.checkBoxContainer.setOnClickListener(v -> {
-                        if (selectedPhotos.contains(photo)) {
-                            selectedPhotos.remove(photo);
-                        } else {
-                            // LoogriGram: maxCount, set only by the story recorder (setMaxCount, gone), is 0,
-                            // so nothing can be selected: the pick is refused.
-                            AndroidUtilities.shakeViewSpring(cell, shiftDp = -shiftDp);
-                            BotWebViewVibrationEffect.APP_ERROR.vibrate();
-                            return;
-                        }
-                        AndroidUtilities.updateVisibleRows(listView);
-                        updateSelectButtonVisible();
-                    });
-                }
-            }
-        }
-
-        @Override
-        public void onViewAttachedToWindow(@NonNull RecyclerView.ViewHolder holder) {
-            super.onViewAttachedToWindow(holder);
-            if (holder.getItemViewType() == VIEW_TYPE_ENTRY) {
-                Cell cell = (Cell) holder.itemView;
-                if (cell.currentObject instanceof MediaController.PhotoEntry) {
-                    final MediaController.PhotoEntry photo = (MediaController.PhotoEntry) cell.currentObject;
-                    cell.setCheckbox(isMultiple(), selectedPhotos.indexOf(photo), false);
-                } else {
-                    cell.setCheckbox(false, -1, false);
-                }
+                cell.set(photos.get(index));
             }
         }
 
@@ -1598,7 +1313,6 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
                 }
             }
             photos = getPhotoEntries(selectedAlbum);
-            selectedPhotos.clear();
             if (adapter != null) {
                 adapter.notifyDataSetChanged();
             }
