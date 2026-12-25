@@ -87,6 +87,8 @@ Security fixes from newer Telegram releases, and from the desktop app's, are car
 - Nothing else opens above the passcode lock either: a dialog, sheet, menu or notice that arrives while the app is locked, such as the result of something you started before locking, is closed at once. It used to open above the lock screen, usable.
 - An album sent as a private reply to a bot's message in a group goes to the bot privately, one item at a time. It used to be posted to the whole group.
 - A trimmed video's thumbnail, the picture others see before playing, always comes from the part you kept, or there is none.
+- With "Use proxy for calls" on, a call no longer connects straight to the other person, who could then see your IP address; it goes through your proxy to Telegram's relays.
+- With peer-to-peer calls off, the other side of a call can no longer make your phone look up an address of its choosing.
 - A location you pick as a private reply to a bot's message in a group isn't sent at all if the bot deletes that message before you've chosen. It used to go to the whole group.
 
 ## Installing and updating
