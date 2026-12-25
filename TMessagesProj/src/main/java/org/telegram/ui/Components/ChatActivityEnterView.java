@@ -190,7 +190,6 @@ import org.telegram.ui.bots.BotCommandsMenuContainer;
 import org.telegram.ui.bots.BotCommandsMenuView;
 import org.telegram.ui.bots.BotKeyboardView;
 import org.telegram.ui.bots.BotWebViewSheet;
-import org.telegram.ui.bots.ChatActivityBotWebViewButton;
 import org.telegram.ui.bots.WebViewRequestProps;
 
 import java.io.File;
@@ -400,8 +399,6 @@ public class ChatActivityEnterView extends FrameLayout implements
     private BotMenuButtonType botMenuButtonType = BotMenuButtonType.NO_BUTTON;
     private String botMenuWebViewTitle;
     private String botMenuWebViewUrl;
-
-    private ChatActivityBotWebViewButton botWebViewButton;
 
     @Nullable
     private BotCommandsMenuView botCommandsMenuButton;
@@ -2480,15 +2477,9 @@ public class ChatActivityEnterView extends FrameLayout implements
         SharedPreferences preferences = MessagesController.getGlobalMainSettings();
         sendByEnter = preferences.getBoolean("send_by_enter", false);
 
-        textFieldContainer = new FrameLayout(context) {
-            @Override
-            public boolean dispatchTouchEvent(MotionEvent ev) {
-                if (botWebViewButton != null && botWebViewButton.getVisibility() == VISIBLE) {
-                    return botWebViewButton.dispatchTouchEvent(ev);
-                }
-                return super.dispatchTouchEvent(ev);
-            }
-        };
+        // LoogriGram: no touch redirect to the Mini App's main button in the field -
+        // that button only ever appeared for BotWebViewMenuContainer, never created.
+        textFieldContainer = new FrameLayout(context);
         textFieldContainer.setClipChildren(false);
         textFieldContainer.setClipToPadding(false);
         textFieldContainer.setPadding(0, dp(1), 0, 0);
@@ -3424,10 +3415,6 @@ public class ChatActivityEnterView extends FrameLayout implements
         AndroidUtilities.updateViewVisibilityAnimated(botButton, false, 0.1f, false);
         attachLayout.addView(botButton, 0, LayoutHelper.createLinear(DEFAULT_HEIGHT, DEFAULT_HEIGHT));
         botButton.setOnClickListener(v -> {
-//            if (hasBotWebView() && botCommandsMenuIsShowing()) {
-//                botWebViewMenuContainer.dismiss(v::callOnClick);
-//                return;
-//            }
             if (searchingType != 0) {
                 setSearchingTypeInternal(0, false);
                 emojiView.closeSearch(false);
@@ -3975,9 +3962,6 @@ public class ChatActivityEnterView extends FrameLayout implements
 
                     openWebViewMenu();
                 }
-//                else if (botWebViewMenuContainer != null) {
-//                    botWebViewMenuContainer.dismiss();
-//                }
                 return;
             }
 
@@ -3991,17 +3975,6 @@ public class ChatActivityEnterView extends FrameLayout implements
         messageEditTextContainer.addView(botCommandsMenuButton, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 32, Gravity.BOTTOM | Gravity.LEFT, 8, 6, 8, 6));
         AndroidUtilities.updateViewVisibilityAnimated(botCommandsMenuButton, false, 1f, false);
         botCommandsMenuButton.setExpanded(true, false);
-    }
-
-    private void createBotWebViewButton() {
-        if (botWebViewButton != null) {
-            return;
-        }
-        botWebViewButton = new ChatActivityBotWebViewButton(getContext());
-        botWebViewButton.setVisibility(GONE);
-        createBotCommandsMenuButton();
-        botWebViewButton.setBotMenuButton(botCommandsMenuButton);
-        messageEditTextContainer.addView(botWebViewButton, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.BOTTOM));
     }
 
     private void createRecordCircle() {
@@ -4035,7 +4008,6 @@ public class ChatActivityEnterView extends FrameLayout implements
     }
 
     private void openWebViewMenu() {
-        createBotWebViewMenuContainer();
         Runnable onRequestWebView = () -> {
             AndroidUtilities.hideKeyboard(this);
             WebViewRequestProps props = WebViewRequestProps.of(currentAccount, dialog_id, dialog_id, botMenuWebViewTitle, botMenuWebViewUrl, BotWebViewSheet.TYPE_BOT_MENU_BUTTON, 0, parentFragment == null ? 0L : parentFragment.getSendMonoForumPeerId(), false, null, false, null, null, 0, false, false);
@@ -4087,29 +4059,6 @@ public class ChatActivityEnterView extends FrameLayout implements
                 }
             });
         }
-    }
-
-    // LoogriGram: the attach button moves with the emoji button.
-    public void setBotWebViewButtonOffsetX(float offset) {
-        emojiButton.setTranslationX(offset);
-        if (messageEditText != null) {
-            messageTextTranslationX = offset;
-            updateMessageTextParams();
-        }
-        audioVideoSendButton.setTranslationX(offset);
-        if (botButton != null) {
-            botButton.setTranslationX(offset);
-        }
-    }
-
-    public void setComposeShadowAlpha(float alpha) {
-        composeShadowAlpha = alpha;
-        invalidate();
-    }
-
-    public ChatActivityBotWebViewButton getBotWebViewButton() {
-        createBotWebViewButton();
-        return botWebViewButton;
     }
 
     public ChatActivity getParentFragment() {
@@ -4195,7 +4144,6 @@ public class ChatActivityEnterView extends FrameLayout implements
     public boolean shouldDrawBackground = true;
 
     Paint backgroundPaint = new Paint();
-    private float composeShadowAlpha = 1f;
     private Rect blurBounds = new Rect();
     @Override
     protected void onDraw(Canvas canvas) {
@@ -4207,14 +4155,15 @@ public class ChatActivityEnterView extends FrameLayout implements
             return;
         }
         int top = animatedTop;
-        top += Theme.chat_composeShadowDrawable.getIntrinsicHeight() * (1f - composeShadowAlpha);
         if (topView != null && topView.getVisibility() == View.VISIBLE) {
             top += (1f - getTopViewEnterProgress()) * topView.getLayoutParams().height;
         }
         int bottom = top + Theme.chat_composeShadowDrawable.getIntrinsicHeight();
 
         if (withComposeShadowDrawable) {
-            Theme.chat_composeShadowDrawable.setAlpha((int) (composeShadowAlpha * 0xFF));
+            // LoogriGram: always opaque - only BotWebViewMenuContainer (never
+            // created, deleted) faded the shadow.
+            Theme.chat_composeShadowDrawable.setAlpha(0xFF);
             Theme.chat_composeShadowDrawable.setBounds(0, top, getMeasuredWidth(), bottom);
             Theme.chat_composeShadowDrawable.draw(canvas);
         }
@@ -4731,28 +4680,6 @@ public class ChatActivityEnterView extends FrameLayout implements
             }
             botCommandsMenuContainer.listView.setPadding(0, padding, 0, dp(8));
         }
-    }
-
-    private void createBotWebViewMenuContainer() {
-//        if (botWebViewMenuContainer != null) {
-//            return;
-//        }
-//        botWebViewMenuContainer = new BotWebViewMenuContainer(getContext(), this) {
-//            @Override
-//            public void onDismiss() {
-//                super.onDismiss();
-//                if (botCommandsMenuButton != null) {
-//                    botCommandsMenuButton.setOpened(false);
-//                }
-//            }
-//        };
-//        sizeNotifierLayout.addView(botWebViewMenuContainer, 15, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.BOTTOM));
-//        botWebViewMenuContainer.setVisibility(GONE);
-//        botWebViewMenuContainer.setOnDismissGlobalListener(()->{
-//            if (botButtonsMessageObject != null && (messageEditText == null || TextUtils.isEmpty(messageEditText.getTextToUse())) && !botWebViewMenuContainer.hasSavedText()) {
-//                showPopup(1, POPUP_CONTENT_BOT_KEYBOARD);
-//            }
-//        });
     }
 
     private ArrayList<TextWatcher> messageEditTextWatchers;
@@ -5704,16 +5631,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         return getTopViewEnterProgress();
     }
 
-    public void onAdjustPanTransitionUpdate(float y, float progress, boolean keyboardVisible) {
-//        if (botWebViewMenuContainer != null) {
-//            botWebViewMenuContainer.setTranslationY(y);
-//        }
-    }
-
     public void onAdjustPanTransitionEnd() {
-//        if (botWebViewMenuContainer != null) {
-//            botWebViewMenuContainer.onPanTransitionEnd();
-//        }
         if (onKeyboardClosed != null) {
             onKeyboardClosed.run();
             onKeyboardClosed = null;
@@ -5721,9 +5639,6 @@ public class ChatActivityEnterView extends FrameLayout implements
     }
 
     public void onAdjustPanTransitionStart(boolean keyboardVisible, int contentHeight) {
-//        if (botWebViewMenuContainer != null) {
-//            botWebViewMenuContainer.onPanTransitionStart(keyboardVisible, contentHeight);
-//        }
         if (keyboardVisible && showTopViewRunnable != null) {
             AndroidUtilities.cancelRunOnUIThread(showTopViewRunnable);
             showTopViewRunnable.run();
@@ -5733,10 +5648,6 @@ public class ChatActivityEnterView extends FrameLayout implements
             AndroidUtilities.cancelRunOnUIThread(setTextFieldRunnable);
             setTextFieldRunnable.run();
         }
-
-//        if (keyboardVisible && messageEditText != null && messageEditText.hasFocus() && hasBotWebView() && botCommandsMenuIsShowing() && botWebViewMenuContainer != null) {
-//            botWebViewMenuContainer.dismiss();
-//        }
     }
 
     private void onWindowSizeChanged() {
@@ -9394,7 +9305,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             focus = false;
         }
         if (focus) {
-            if (searchingType == 0 && !messageEditText.isFocused()/* && (botWebViewMenuContainer == null || botWebViewMenuContainer.getVisibility() == View.GONE)*/) {
+            if (searchingType == 0 && !messageEditText.isFocused()) {
                 AndroidUtilities.runOnUIThread(focusRunnable = () -> {
                     focusRunnable = null;
                     boolean allowFocus;
@@ -9734,10 +9645,6 @@ public class ChatActivityEnterView extends FrameLayout implements
                 senderSelectView.setTag(null);
             }
         }
-    }
-
-    public boolean onBotWebViewBackPressed() {
-        return false;
     }
 
     public boolean hasBotWebView() {
@@ -10243,10 +10150,6 @@ public class ChatActivityEnterView extends FrameLayout implements
 
     public boolean isRecordCircle(View view) {
         return view == recordCircle;
-    }
-
-    public SizeNotifierFrameLayout getSizeNotifierLayout() {
-        return sizeNotifierLayout;
     }
 
     private EditTextBoldCursor mOverrideEditTextView;
@@ -12852,19 +12755,6 @@ public class ChatActivityEnterView extends FrameLayout implements
         updateBotCommandsMenuContainerTopPadding();
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
 
-        if (botWebViewButton != null) {
-            if (botCommandsMenuButton != null) {
-                botWebViewButton.setMeasuredButtonWidth(botCommandsMenuButton.getMeasuredWidth());
-            }
-            botWebViewButton.getLayoutParams().height = getMeasuredHeight() - dp(2);
-            measureChild(botWebViewButton, widthMeasureSpec, heightMeasureSpec);
-        }
-//        if (botWebViewMenuContainer != null) {
-//            MarginLayoutParams params = (MarginLayoutParams) botWebViewMenuContainer.getLayoutParams();
-//            params.bottomMargin = messageEditText == null ? 0 : messageEditText.getMeasuredHeight();
-//            measureChild(botWebViewMenuContainer, widthMeasureSpec, heightMeasureSpec);
-//        }
-
         checkUi_IslandTotalHeight();
         checkUi_TopViewVisibility();
     }
@@ -12935,14 +12825,10 @@ public class ChatActivityEnterView extends FrameLayout implements
             botCommandsMenuButton.setOpened(false);
         }
 
-        if (hasBotWebView()) {
-//            if (botWebViewMenuContainer != null) {
-//                botWebViewMenuContainer.dismiss();
-//            }
-        } else {
-            if (botCommandsMenuContainer != null) {
-                botCommandsMenuContainer.dismiss();
-            }
+        // LoogriGram: a web view menu button opens BotWebViewSheet, which closes
+        // itself; only the commands menu is ours to dismiss.
+        if (!hasBotWebView() && botCommandsMenuContainer != null) {
+            botCommandsMenuContainer.dismiss();
         }
     }
 

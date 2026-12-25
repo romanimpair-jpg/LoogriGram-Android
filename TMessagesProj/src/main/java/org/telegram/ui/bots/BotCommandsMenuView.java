@@ -69,7 +69,6 @@ public class BotCommandsMenuView extends View {
     boolean isWebViewOpened;
 
     Drawable backgroundDrawable;
-    boolean drawBackgroundDrawable = true;
 
     public BotCommandsMenuView(Context context) {
         super(context);
@@ -85,11 +84,6 @@ public class BotCommandsMenuView extends View {
         webViewAnimation.setCallback(this);
         webViewAnimation.setMasterParent(this);
         setContentDescription(getString("AccDescrBotMenu", R.string.AccDescrBotMenu));
-    }
-
-    public void setDrawBackgroundDrawable(boolean drawBackgroundDrawable) {
-        this.drawBackgroundDrawable = drawBackgroundDrawable;
-        invalidate();
     }
 
     public void setWebView(boolean webView) {
@@ -158,12 +152,12 @@ public class BotCommandsMenuView extends View {
                 textPaint.setAlpha((int) (255 * expandProgress));
             }
 
-            if (drawBackgroundDrawable) {
-                rectTmp.set(0, 0, AndroidUtilities.dp(40) + (menuTextWidth + AndroidUtilities.dp(4)) * expandProgress, getMeasuredHeight());
-                canvas.drawRoundRect(rectTmp, AndroidUtilities.dp(16), AndroidUtilities.dp(16), paint);
-                backgroundDrawable.setBounds((int) rectTmp.left, (int) rectTmp.top, (int) rectTmp.right, (int) rectTmp.bottom);
-                backgroundDrawable.draw(canvas);
-            }
+            // LoogriGram: always drawn - only ChatActivityBotWebViewButton (deleted with
+            // BotWebViewMenuContainer, never created) drew this view without it.
+            rectTmp.set(0, 0, AndroidUtilities.dp(40) + (menuTextWidth + AndroidUtilities.dp(4)) * expandProgress, getMeasuredHeight());
+            canvas.drawRoundRect(rectTmp, AndroidUtilities.dp(16), AndroidUtilities.dp(16), paint);
+            backgroundDrawable.setBounds((int) rectTmp.left, (int) rectTmp.top, (int) rectTmp.right, (int) rectTmp.bottom);
+            backgroundDrawable.draw(canvas);
 
             if (isWebView) {
                 canvas.save();

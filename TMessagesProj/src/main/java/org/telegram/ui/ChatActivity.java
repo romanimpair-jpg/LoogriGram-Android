@@ -449,7 +449,6 @@ public class ChatActivity extends BaseFragment implements
     private int reactionsMentionCount;
     private int pollVotesMentionCount;
     public Bulletin messageSeenPrivacyBulletin;
-    TextView webBotTitle;
     public ChatSearchTabs hashtagSearchTabs;
     private ViewPagerFixed searchViewPager;
     private int defaultSearchPage;
@@ -1269,16 +1268,6 @@ public class ChatActivity extends BaseFragment implements
         });
     }
 
-    public void showHeaderItem(boolean show) {
-        // LoogriGram: text no longer swaps the ⋮ for an attach item.
-        if (headerItem != null) {
-            headerItem.setVisibility(show ? View.VISIBLE : View.GONE);
-        }
-        if (avatarContainer != null) {
-            avatarContainer.ignoreTouches = !show;
-        }
-    }
-
     public long getTopicId() {
         return isTopic || chatMode == MODE_SAVED || chatMode == MODE_SUGGESTIONS ? threadMessageId : 0L;
     }
@@ -1406,19 +1395,6 @@ public class ChatActivity extends BaseFragment implements
         for (int i = 0; i < messageObjects.size(); i++) {
             chatAdapter.updateRowWithMessageObject(messageObjects.get(i), false, replace);
         }
-    }
-
-    public TextView getOrCreateWebBotTitleView() {
-        if (webBotTitle == null) {
-            webBotTitle = new TextView(getContext());
-            webBotTitle.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
-            webBotTitle.setTypeface(AndroidUtilities.bold());
-            webBotTitle.setGravity(Gravity.CENTER_VERTICAL);
-            webBotTitle.setSingleLine(true);
-            webBotTitle.setEllipsize(TextUtils.TruncateAt.END);
-            actionBar.addView(webBotTitle, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, 0,  72, 0, 72 + 34, 0));
-        }
-        return webBotTitle;
     }
 
     private interface ChatActivityDelegate {
@@ -15113,9 +15089,6 @@ public class ChatActivity extends BaseFragment implements
                     }
                     chatListView.invalidate();
                     updateBulletinLayout();
-                    if (chatActivityEnterView != null) {
-                        chatActivityEnterView.onAdjustPanTransitionUpdate(y, progress, keyboardVisible);
-                    }
                     if (mentionContainer != null) {
                         // mentionContainer.onPanTransitionUpdate(y);
                     }
@@ -16114,10 +16087,6 @@ public class ChatActivity extends BaseFragment implements
             setMeasuredDimension(allWidth, heightSize);
             heightSize -= getPaddingTop();
 
-            if (webBotTitle != null) {
-                ((LayoutParams) webBotTitle.getLayoutParams()).topMargin = AndroidUtilities.statusBarHeight;
-                webBotTitle.setTextSize(!AndroidUtilities.isTablet() && getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE ? 18 : 20);
-            }
             measureChildWithMargins(actionBar, widthMeasureSpec, 0, heightMeasureSpec, 0);
             int actionBarHeight = actionBar.getMeasuredHeight();
             if (actionBar.getVisibility() == VISIBLE) {
@@ -29956,8 +29925,6 @@ public class ChatActivity extends BaseFragment implements
         } else if (chatActivityEnterView != null && chatActivityEnterView.isPopupShowing()) {
             if (invoked) chatActivityEnterView.hidePopup(true);
             return false;
-//        } else if (chatActivityEnterView != null && chatActivityEnterView.hasBotWebView() && chatActivityEnterView.botCommandsMenuIsShowing() && chatActivityEnterView.onBotWebViewBackPressed()) {
-//            return false;
         } else if (chatActivityEnterView != null && chatActivityEnterView.botCommandsMenuIsShowing()) {
             if (invoked) chatActivityEnterView.hideBotCommands();
             return false;

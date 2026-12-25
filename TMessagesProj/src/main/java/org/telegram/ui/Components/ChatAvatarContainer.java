@@ -389,13 +389,6 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
         return super.drawChild(canvas, child, drawingTime);
     }
 
-    public boolean ignoreTouches;
-    @Override
-    public boolean dispatchTouchEvent(MotionEvent ev) {
-        if (ignoreTouches) return false;
-        return super.dispatchTouchEvent(ev);
-    }
-
     protected boolean canSearch() {
         return false;
     }

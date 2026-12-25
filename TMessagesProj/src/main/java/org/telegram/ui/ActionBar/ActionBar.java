@@ -281,10 +281,6 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
         backButtonImageView.setContentDescription(LocaleController.getString(R.string.AccDescrGoBack));
     }
 
-    public Drawable getBackButtonDrawable() {
-        return backButtonDrawable;
-    }
-
     public void setBackButtonDrawable(Drawable drawable) {
         if (backButtonImageView == null) {
             createBackButtonImage();

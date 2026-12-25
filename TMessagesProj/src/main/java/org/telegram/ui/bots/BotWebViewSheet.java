@@ -2340,7 +2340,7 @@ public class BotWebViewSheet extends Dialog implements NotificationCenter.Notifi
         int to = color;
         int navBarTo = navigationBarColor(color);
 
-        BotWebViewMenuContainer.ActionBarColorsAnimating actionBarColorsAnimating = new BotWebViewMenuContainer.ActionBarColorsAnimating();
+        ActionBarColorsAnimating actionBarColorsAnimating = new ActionBarColorsAnimating();
         actionBarColorsAnimating.setFrom(overrideActionBarColor ? actionBarColor : 0, resourcesProvider);
         overrideActionBarColor = isOverride;
         actionBarIsLight = ColorUtils.calculateLuminance(color) < 0.721f;

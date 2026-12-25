@@ -162,7 +162,7 @@ import org.telegram.ui.Stories.recorder.HintView2;
 import org.telegram.ui.Stories.recorder.StoryEntry;
 import org.telegram.ui.WebAppDisclaimerAlert;
 import org.telegram.ui.web.BotWebViewContainer;
-import org.telegram.ui.bots.BotWebViewMenuContainer;
+import org.telegram.ui.bots.ActionBarColorsAnimating;
 import org.telegram.ui.bots.ChatAttachAlertBotWebViewLayout;
 
 import java.io.File;
@@ -312,7 +312,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
                         int from = iBlur3SourceColor.getColor();
                         int to = color;
 
-                        BotWebViewMenuContainer.ActionBarColorsAnimating actionBarColorsAnimating = new BotWebViewMenuContainer.ActionBarColorsAnimating();
+                        ActionBarColorsAnimating actionBarColorsAnimating = new ActionBarColorsAnimating();
                         actionBarColorsAnimating.setFrom(overrideBackgroundColor ? from : 0, resourcesProvider);
                         overrideBackgroundColor = isOverrideColor;
                        // actionBarIsLight = ColorUtils.calculateLuminance(color) < 0.5f;
