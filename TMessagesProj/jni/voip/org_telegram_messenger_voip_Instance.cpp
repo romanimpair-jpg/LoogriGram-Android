@@ -789,7 +789,8 @@ JNIEXPORT jlong JNICALL Java_org_telegram_messenger_voip_NativeInstance_makeNati
                     .enableAGC = configObject.getBooleanField("enableAgc") == JNI_TRUE,
                     .enableVolumeControl = true,
                     .logPath = {tgvoip::jni::JavaStringToStdString(env, configObject.getStringField("logPath"))},
-                    .statsLogPath = {tgvoip::jni::JavaStringToStdString(env, configObject.getStringField("statsLogPath"))},
+                    // LoogriGram: no statsLogPath (Instance.Config has none): only the
+                    // uploads to Telegram read the stats log, so none is written.
                     .maxApiLayer = configObject.getIntField("maxApiLayer"),
                     .enableHighBitrateVideo = true,
                     .preferredVideoCodecs = {cricket::kVp9CodecName},

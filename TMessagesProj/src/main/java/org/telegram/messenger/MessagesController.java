@@ -54,7 +54,6 @@ import org.telegram.messenger.support.LongSparseIntArray;
 import org.telegram.messenger.support.LongSparseLongArray;
 import org.telegram.messenger.utils.EphemeralMessagesHelper;
 import org.telegram.messenger.voip.GroupCallMessagesController;
-import org.telegram.messenger.voip.VoIPDebugToSend;
 import org.telegram.messenger.voip.VoIPPreNotificationService;
 import org.telegram.messenger.voip.VoIPService;
 import org.telegram.tgnet.ConnectionsManager;
@@ -268,7 +267,6 @@ public class MessagesController extends BaseController implements NotificationCe
     private final LongSparseArray<TLRPC.ChatFull> fullChats = new LongSparseArray<>();
     private final LongSparseArray<ChatObject.Call> groupCalls = new LongSparseArray<>();
     private final LongSparseArray<ChatObject.Call> groupCallsByChatId = new LongSparseArray<>();
-    public VoIPDebugToSend voipDebug;
     private HashSet<Long> loadingFullUsers = new HashSet<>();
     private LongSparseLongArray loadedFullUsers = new LongSparseLongArray();
     private HashSet<Long> loadingFullChats = new HashSet<>();
@@ -18322,10 +18320,11 @@ public class MessagesController extends BaseController implements NotificationCe
                             FileLog.d("Received call in update: " + call);
                             FileLog.d("call id " + call.id);
                         }
-                        if (voipDebug != null && call instanceof TL_phone.TL_phoneCallDiscarded) {
-                            TL_phone.TL_phoneCallDiscarded p = (TL_phone.TL_phoneCallDiscarded) call;
-                            voipDebug.done(p.id, p.need_debug);
-                        }
+                        // LoogriGram: a discarded call's need_debug is ignored. Upstream answered it
+                        // with phone.saveCallDebug (the call's debug statistics as JSON) and, when
+                        // the server declined those, phone.saveCallLog (the whole call log, gzipped
+                        // and uploaded): diagnostics for Telegram, nothing for the user (the user,
+                        // 2026-12-25; desktop ffaf4b2cb0). The rating need_rating asks for stays.
                         if (call instanceof TL_phone.phoneCallRequested) {
                             if (call.date + callRingTimeout / 1000 < getConnectionsManager().getCurrentTime()) {
                                 if (BuildVars.LOGS_ENABLED) {

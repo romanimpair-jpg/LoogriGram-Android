@@ -188,8 +188,6 @@ import org.telegram.ui.Stories.recorder.ButtonWithCounterView;
 import org.telegram.ui.ThemePreviewActivity;
 import org.telegram.ui.WallpapersListActivity;
 
-import java.io.BufferedInputStream;
-import java.io.BufferedOutputStream;
 import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -234,7 +232,6 @@ import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.zip.GZIPOutputStream;
 
 import me.vkryl.core.BitwiseUtils;
 
@@ -6515,25 +6512,6 @@ public class AndroidUtilities {
         } catch (Exception ignore) {
             return false;
         }
-    }
-
-    public static boolean gzip(File input, File output) {
-        try (
-            BufferedInputStream in = new BufferedInputStream(new FileInputStream(input));
-            GZIPOutputStream out = new GZIPOutputStream(new BufferedOutputStream(new FileOutputStream(output)))
-        ) {
-            byte[] buffer = new byte[8 * 1024];
-            int n;
-            while ((n = in.read(buffer)) != -1) {
-                out.write(buffer, 0, n);
-            }
-            return true;
-        } catch (FileNotFoundException e) {
-            FileLog.e(e);
-        } catch (IOException e) {
-            FileLog.e(e);
-        }
-        return false;
     }
 
     public static String getHelloWorld() {

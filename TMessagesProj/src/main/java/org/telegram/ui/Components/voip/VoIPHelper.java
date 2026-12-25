@@ -792,7 +792,9 @@ public class VoIPHelper {
 				c.get(Calendar.MINUTE), c.get(Calendar.SECOND), name)).getAbsolutePath();
 	}
 
-	public static String getLogFilePath(String callId, boolean stats) {
+	// LoogriGram: no stats log beside it (was getLogFilePath(callId, stats)) -
+	// only the uploads to Telegram read that.
+	public static String getCallLogFilePath(String callId) {
 		final File logsDir = getLogsDir();
 		if (!BuildVars.DEBUG_VERSION) {
 			final File[] _logs = logsDir.listFiles();
@@ -810,11 +812,7 @@ public class VoIPHelper {
 				}
 			}
 		}
-		if (stats) {
-			return new File(logsDir, callId + "_stats.log").getAbsolutePath();
-		} else {
-			return new File(logsDir, callId + ".log").getAbsolutePath();
-		}
+		return new File(logsDir, callId + ".log").getAbsolutePath();
 	}
 
     public static void showGroupCallAlert(BaseFragment fragment, TLRPC.Chat currentChat, TLRPC.InputPeer peer, boolean recreate, AccountInstance accountInstance) {

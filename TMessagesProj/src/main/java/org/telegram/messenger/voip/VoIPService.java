@@ -145,13 +145,9 @@ import org.webrtc.VideoFrame;
 import org.webrtc.VideoSink;
 import org.webrtc.voiceengine.WebRtcAudioTrack;
 
-import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.math.BigInteger;
@@ -365,9 +361,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 
 	public static NativeInstance.AudioLevelsCallback audioLevelsCallback;
 
-	private boolean needSendDebugLog;
 	private boolean needRateCall;
-	private String lastLogFilePath;
 	private long lastTypingTimeSend;
 
 	private boolean endCallAfterRequest;
@@ -1690,14 +1684,12 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 		final long key_fingerprint = privateCall.key_fingerprint;
 		privateCall = phoneCall;
 		if (phoneCall instanceof TL_phone.TL_phoneCallDiscarded) {
-			needSendDebugLog = phoneCall.need_debug;
+			// LoogriGram: need_debug is ignored - see MessagesController's
+			// updatePhoneCall: nothing about the call is sent to Telegram for its
+			// diagnostics. need_rating stays; the rating is only what the user gives.
 			needRateCall = phoneCall.need_rating;
 			if (BuildVars.LOGS_ENABLED) {
 				FileLog.d("call discarded, stopping service");
-			}
-			final MessagesController messagesController = MessagesController.getInstance(currentAccount);
-			if (messagesController.voipDebug != null) {
-				messagesController.voipDebug.done(phoneCall.id, phoneCall.need_debug);
 			}
 			if (phoneCall.reason instanceof TLRPC.TL_phoneCallDiscardReasonMigrateConferenceCall) {
 				final TLRPC.TL_phoneCallDiscardReasonMigrateConferenceCall reason = (TLRPC.TL_phoneCallDiscardReasonMigrateConferenceCall) phoneCall.reason;
@@ -2644,10 +2636,8 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 		FileLog.e("destroyConverting!!", new Exception());
 		callStartTime = 0;
 		StatsController.getInstance(currentAccount).incrementTotalCallsTime(getStatsNetworkType(), (int) (getCallDuration() / 1000) % 5);
-		onTgVoipPreStop();
 		Instance.FinalState state = convertingVoip.stop();
 		updateTrafficStats(convertingVoip, state.trafficStats);
-		onTgVoipStop(state);
 		Instance.destroyInstance();
 		convertingVoip = null;
 		for (int a = 0; a < stateListeners.size(); a++) {
@@ -2916,7 +2906,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 				logId = "0";
 			}
 			final boolean[] first = new boolean[] { isFirst };
-			final String logFilePath = BuildVars.DEBUG_VERSION ? VoIPHelper.getLogFilePath("voip_" + type + "_" + logId) : VoIPHelper.getLogFilePath(logId, false);
+			final String logFilePath = BuildVars.DEBUG_VERSION ? VoIPHelper.getLogFilePath("voip_" + type + "_" + logId) : VoIPHelper.getCallLogFilePath(logId);
 			tgVoip[type] = NativeInstance.makeGroup(logFilePath, captureDevice[type], type == CAPTURE_DEVICE_SCREEN, type == CAPTURE_DEVICE_CAMERA && SharedConfig.noiseSupression, (ssrc, json) -> {
 				if (type == CAPTURE_DEVICE_CAMERA) {
 					if (conference != null) {
@@ -3415,10 +3405,11 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 			final Instance.ServerConfig serverConfig = Instance.getGlobalServerConfig();
 			final boolean enableAec = !(sysAecAvailable && serverConfig.useSystemAec);
 			final boolean enableNs = !(sysNsAvailable && serverConfig.useSystemNs);
-			final String logFilePath = BuildVars.DEBUG_VERSION ? VoIPHelper.getLogFilePath("voip" + privateCall.id) : VoIPHelper.getLogFilePath("" + privateCall.id, false);
-			final String statsLogFilePath = VoIPHelper.getLogFilePath("" + privateCall.id, true);
-			final Instance.Config config = new Instance.Config(initializationTimeout, receiveTimeout, voipDataSaving, privateCall.p2p_allowed, enableAec, enableNs, true, false, serverConfig.enableStunMarking, logFilePath, statsLogFilePath, privateCall.protocol.max_layer, privateCall.custom_parameters == null ? "" : privateCall.custom_parameters.data);
-			lastLogFilePath = logFilePath;
+			// LoogriGram: the call's log stays, local, for the rating dialog's "Send log"
+			// (logs on), which shares it to a chat the user picks. No stats log: only
+			// the uploads to Telegram read it (see MessagesController's updatePhoneCall).
+			final String logFilePath = BuildVars.DEBUG_VERSION ? VoIPHelper.getLogFilePath("voip" + privateCall.id) : VoIPHelper.getCallLogFilePath("" + privateCall.id);
+			final Instance.Config config = new Instance.Config(initializationTimeout, receiveTimeout, voipDataSaving, privateCall.p2p_allowed, enableAec, enableNs, true, false, serverConfig.enableStunMarking, logFilePath, privateCall.protocol.max_layer, privateCall.custom_parameters == null ? "" : privateCall.custom_parameters.data);
 
 			// persistent state
 			final String persistentStateFilePath = new File(ApplicationLoader.applicationContext.getCacheDir(), "voip_persistent_state.json").getAbsolutePath();
@@ -4179,7 +4170,6 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 		AndroidUtilities.runOnUIThread(() -> NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.didEndCall));
 		if (tgVoip[CAPTURE_DEVICE_CAMERA] != null) {
 			StatsController.getInstance(currentAccount).incrementTotalCallsTime(getStatsNetworkType(), (int) (getCallDuration() / 1000) % 5);
-			onTgVoipPreStop();
 			if (tgVoip[CAPTURE_DEVICE_CAMERA].isGroup()) {
 				NativeInstance instance = tgVoip[CAPTURE_DEVICE_CAMERA];
 				Utilities.globalQueue.postRunnable(instance::stopGroup);
@@ -4190,7 +4180,6 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 			} else {
 				Instance.FinalState state = tgVoip[CAPTURE_DEVICE_CAMERA].stop();
 				updateTrafficStats(tgVoip[CAPTURE_DEVICE_CAMERA], state.trafficStats);
-				onTgVoipStop(state);
 			}
 			prevTrafficStats = null;
 			callStartTime = 0;
@@ -4554,71 +4543,8 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 		}
 	}
 
-	private void onTgVoipPreStop() {
-		/*if(BuildConfig.DEBUG){
-			String debugLog=controller.getDebugLog();
-			TLRPC.TL_phone_saveCallDebug req=new TLRPC.TL_phone_saveCallDebug();
-			req.debug=new TLRPC.TL_dataJSON();
-			req.debug.data=debugLog;
-			req.peer=new TLRPC.TL_inputPhoneCall();
-			req.peer.access_hash=call.access_hash;
-			req.peer.id=call.id;
-			ConnectionsManager.getInstance(currentAccount).sendRequest(req, new RequestDelegate(){
-				@Override
-				public void run(TLObject response, TLRPC.TL_error error){
-                    if (BuildVars.LOGS_ENABLED) {
-                        FileLog.d("Sent debug logs, response=" + response);
-                    }
-				}
-			});
-		}*/
-	}
-
-	public static String convertStreamToString(InputStream is) throws Exception {
-		BufferedReader reader = new BufferedReader(new InputStreamReader(is));
-		StringBuilder sb = new StringBuilder();
-		String line = null;
-		while ((line = reader.readLine()) != null) {
-			sb.append(line).append("\n");
-		}
-		reader.close();
-		return sb.toString();
-	}
-
-	public static String getStringFromFile(String filePath) throws Exception {
-		File fl = new File(filePath);
-		FileInputStream fin = new FileInputStream(fl);
-		String ret = convertStreamToString(fin);
-		fin.close();
-		return ret;
-	}
-
 	public boolean hasRate() {
 		return needRateCall || forceRating;
-	}
-
-	private void onTgVoipStop(Instance.FinalState finalState) {
-		if (user == null || privateCall == null || finalState == null) {
-			return;
-		}
-		if (TextUtils.isEmpty(finalState.debugLog)) {
-			try {
-				finalState.debugLog = getStringFromFile(VoIPHelper.getLogFilePath("" + privateCall.id, true));
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
-		}
-		final MessagesController messagesController = MessagesController.getInstance(currentAccount);
-		if (messagesController.voipDebug == null) {
-			messagesController.voipDebug = new VoIPDebugToSend(currentAccount);
-		}
-		messagesController.voipDebug.push(privateCall.id, privateCall.access_hash, finalState, lastLogFilePath);
-		lastLogFilePath = null;
-
-		if (needSendDebugLog) {
-			messagesController.voipDebug.done(privateCall.id, needSendDebugLog);
-			needSendDebugLog = false;
-		}
 	}
 
 	private void initializeAccountRelatedThings() {

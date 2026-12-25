@@ -151,7 +151,6 @@ public final class Instance {
         public final boolean enableAgc;
         public final boolean enableCallUpgrade;
         public final String logPath;
-        public final String statsLogPath;
         public final int maxApiLayer;
         public final boolean enableSm;
         public final String customParameters;
@@ -167,7 +166,6 @@ public final class Instance {
             boolean enableCallUpgrade,
             boolean enableSm,
             String logPath,
-            String statsLogPath,
             int maxApiLayer,
             String customParameters
         ) {
@@ -180,7 +178,6 @@ public final class Instance {
             this.enableAgc = enableAgc;
             this.enableCallUpgrade = enableCallUpgrade;
             this.logPath = logPath;
-            this.statsLogPath = statsLogPath;
             this.maxApiLayer = maxApiLayer;
             this.enableSm = enableSm;
             this.customParameters = customParameters;
@@ -198,7 +195,6 @@ public final class Instance {
                     ", enableAgc=" + enableAgc +
                     ", enableCallUpgrade=" + enableCallUpgrade +
                     ", logPath='" + logPath + '\'' +
-                    ", statsLogPath='" + statsLogPath + '\'' +
                     ", maxApiLayer=" + maxApiLayer +
                     ", enableSm=" + enableSm +
                     ", customParameters=" + customParameters +
