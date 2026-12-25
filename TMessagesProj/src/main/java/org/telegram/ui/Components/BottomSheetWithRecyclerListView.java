@@ -611,15 +611,8 @@ public abstract class BottomSheetWithRecyclerListView extends BottomSheet {
 
     }
 
-    @Override
-    public boolean isAttachedLightStatusBar() {
-        if (actionBar != null && actionBar.getTag() != null) {
-            return isLightStatusBar();
-        } else if (baseFragment != null) {
-            return baseFragment.isLightStatusBar();
-        }
-        return isLightStatusBar();
-    }
+    // LoogriGram: the isAttachedLightStatusBar() override deleted - BottomSheet is no longer a
+    // BaseFragment.AttachedSheet (see there).
 
     private boolean isLightStatusBar() {
         return ColorUtils.calculateLuminance(Theme.getColor(Theme.key_dialogBackground, resourcesProvider)) > 0.7f;

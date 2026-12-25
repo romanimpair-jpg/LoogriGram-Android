@@ -53,7 +53,6 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
-import androidx.core.graphics.ColorUtils;
 import androidx.core.view.NestedScrollingParent;
 import androidx.core.view.NestedScrollingParentHelper;
 import androidx.core.view.ViewCompat;
@@ -67,21 +66,25 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.UserConfig;
-import org.telegram.messenger.Utilities;
 import org.telegram.messenger.camera.CameraView;
 import org.telegram.messenger.utils.LeakDetector;
 import org.telegram.messenger.utils.WindowVisibilityManager;
 import org.telegram.ui.Components.AnimatedEmojiSpan;
 import org.telegram.ui.Components.AnimationProperties;
 import org.telegram.ui.Components.Bulletin;
-import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.Components.CubicBezierInterpolator;
 import org.telegram.ui.Components.ItemOptions;
 import org.telegram.ui.Components.LayoutHelper;
 
 import java.util.ArrayList;
 
-public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
+// LoogriGram: no longer a BaseFragment.AttachedSheet. Only makeAttached() (deleted once boosts and
+// Stars went) put a BottomSheet into a fragment's sheetsStack; since then every one is its own dialog
+// window, and the interface's methods (getWindowView, isShown, dismiss(tabs), release,
+// isFullyVisible, attachedToParent, onAttachedBackPressed, showDialog, isAttachedLightStatusBar,
+// getNavigationBarColor(color), getBulletinFactory) had no caller here. The interface stays for
+// the article viewer's sheet. setOnDismissListener(Runnable) stays: callers use it directly.
+public class BottomSheet extends Dialog {
     private final static boolean AVOID_SYSTEM_CUTOUT_FULLSCREEN = false;
 
     protected int currentAccount = UserConfig.selectedAccount;
@@ -1487,11 +1490,6 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
         }
     }
 
-    @Override
-    public boolean isAttachedLightStatusBar() {
-        return useLightStatusBar;
-    }
-
     public boolean isFocusable() {
         return focusable;
     }
@@ -1951,16 +1949,6 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
         forceKeyboardOnDismiss = true;
     }
 
-    @Override
-    public View getWindowView() {
-        return container;
-    }
-
-    @Override
-    public boolean isShown() {
-        return !dismissed;
-    }
-
     protected void appendOpenAnimator(boolean opening, ArrayList<Animator> animators) {
 
     }
@@ -2073,50 +2061,10 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
         setShowing(false);
     }
 
-    @Override
-    public void dismiss(boolean tabs) {
-        this.dismiss();
-    }
-
-    @Override
-    public void release() {
-        dismissInternal();
-    }
-
-    @Override
-    public boolean isFullyVisible() {
-        return false;
-    }
-
-    @Override
-    public boolean attachedToParent() {
-        return container != null && container.isAttachedToWindow();
-    }
-
-    @Override
-    public boolean showDialog(Dialog dialog) {
-        return false;
-    }
-
     protected void onContainerViewTranslation() {
 
     }
 
-    @Override
-    public int getNavigationBarColor(int color) {
-        final float t;
-        if (!attachedToParent() || containerView == null) {
-            t = 0;
-        } else if (transitionFromRight) {
-            t = containerView.getAlpha();
-        } else {
-            final float fullHeight = getContainerViewHeight() + keyboardHeight + dp(10) + (scrollNavBar ? Math.max(0, Math.min(AndroidUtilities.navigationBarHeight, getBottomInset())) : 0);
-            t = Utilities.clamp01(1f - containerView.getTranslationY() / fullHeight);
-        }
-        return ColorUtils.blendARGB(color, navBarColor, t);
-    }
-
-    @Override
     public void setOnDismissListener(Runnable onDismiss) {
         if (onDismiss != null) {
             setOnHideListener(d -> onDismiss.run());
@@ -2432,12 +2380,6 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
     // LoogriGram: makeAttached() deleted - unused since boosts went - and with it attachedFragment
     // and the onBackPressed() override, which only dismissed an attached sheet differently.
 
-    @Override
-    public boolean onAttachedBackPressed() {
-        onBackPressed();
-        return true;
-    }
-
     private WindowVisibilityManager windowVisibilityManager;
 
     public WindowVisibilityManager.Controller obtainWindowVisibilityController() {
@@ -2452,9 +2394,4 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
     }
 
     protected void onSwipeStarts() {}
-
-    @Override
-    public BulletinFactory getBulletinFactory() {
-        return BulletinFactory.of(topBulletinContainer, resourcesProvider);
-    }
 }

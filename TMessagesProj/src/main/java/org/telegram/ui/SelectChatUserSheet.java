@@ -702,7 +702,10 @@ public class SelectChatUserSheet extends BottomSheetWithRecyclerListView {
                     if (context != null) {
                         final BaseFragment lastFragment = LaunchActivity.getSafeLastFragment();
                         if (lastFragment == null) return;
-                        showDialog(new LimitReachedBottomSheet(lastFragment, context, LimitReachedBottomSheet.TYPE_TO0_MANY_COMMUNITIES, currentAccount, null));
+                        // LoogriGram: shown through the fragment. The bare call went to
+                        // BottomSheet's AttachedSheet showDialog(), which only returned false,
+                        // so the limit sheet never appeared (upstream too).
+                        lastFragment.showDialog(new LimitReachedBottomSheet(lastFragment, context, LimitReachedBottomSheet.TYPE_TO0_MANY_COMMUNITIES, currentAccount, null));
                     } else {
                         final BaseFragment lastFragment = LaunchActivity.getSafeLastFragment();
                         if (lastFragment == null) return;
