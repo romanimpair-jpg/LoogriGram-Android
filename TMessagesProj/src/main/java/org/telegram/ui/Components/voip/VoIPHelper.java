@@ -20,7 +20,6 @@ import android.view.View;
 import android.view.WindowManager;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import org.telegram.messenger.AccountInstance;
 import org.telegram.messenger.AndroidUtilities;
@@ -35,7 +34,6 @@ import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
-import org.telegram.messenger.SendMessagesHelper;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.voip.Instance;
 import org.telegram.messenger.voip.VoIPService;
@@ -70,8 +68,6 @@ import java.util.Set;
 public class VoIPHelper {
 
 	public static long lastCallTime = 0;
-
-	private static final int VOIP_SUPPORT_ID = 4244000;
 
 	public static void startCall(TLRPC.User user, boolean videoCall, boolean canVideoCall, final Activity activity, TLRPC.UserFull userFull, AccountInstance accountInstance) {
 		if (accountInstance == null ? MessagesController.getInstance(UserConfig.selectedAccount).isFrozen() : accountInstance.getMessagesController().isFrozen()) {
@@ -582,36 +578,16 @@ public class VoIPHelper {
 		commentBox.setVisibility(View.GONE);
 		alertView.addView(commentBox, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 8, 8, 8, 0));
 
-		final boolean[] includeLogs = {true};
-		final CheckBoxCell checkbox = new CheckBoxCell(context, 1);
-		View.OnClickListener checkClickListener = v -> {
-			includeLogs[0] = !includeLogs[0];
-			checkbox.setChecked(includeLogs[0], true);
-		};
-		checkbox.setText(LocaleController.getString(R.string.CallReportIncludeLogs), null, true, false);
-		checkbox.setClipToPadding(false);
-		checkbox.setOnClickListener(checkClickListener);
-		alertView.addView(checkbox, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, -8, 0, -8, 0));
-
-		final TextView logsText = new TextView(context);
-		logsText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-		logsText.setTextColor(Theme.getColor(Theme.key_dialogTextGray3));
-		logsText.setText(LocaleController.getString(R.string.CallReportLogsExplain));
-		logsText.setPadding(AndroidUtilities.dp(8), 0, AndroidUtilities.dp(8), 0);
-		logsText.setOnClickListener(checkClickListener);
-		alertView.addView(logsText);
-
-		checkbox.setVisibility(View.GONE);
-		logsText.setVisibility(View.GONE);
-		if (!log.exists()) {
-			includeLogs[0] = false;
-		}
+		// LoogriGram: no "Include technical information" box. Ticked by default, it
+		// sent the call's log, with the problems ticked, as a document to Telegram's
+		// call support account (VOIP_SUPPORT_ID) after a rating under 4 (the user,
+		// 2026-12-25: logs sent to Telegram are useless to us). The ticked problems
+		// go with the rating's comment, as upstream did with the box unticked.
 
 		final AlertDialog alert = new AlertDialog.Builder(context)
 				.setTitle(LocaleController.getString(R.string.CallMessageReportProblem))
 				.setView(alertView)
 				.setPositiveButton(LocaleController.getString(R.string.Send), (dialog, which) -> {
-					//SendMessagesHelper.getInstance(currentAccount).sendMessage(commentBox.getText().toString(), VOIP_SUPPORT_ID, null, null, true, null, null, null);
 				})
 				.setNegativeButton(LocaleController.getString(R.string.Cancel), null)
 				.setOnDismissListener(dialog -> {
@@ -660,7 +636,7 @@ public class VoIPHelper {
 				} else {
 					req.comment = "";
 				}
-				if (!problemTags.isEmpty() && !includeLogs[0]) {
+				if (!problemTags.isEmpty()) { // LoogriGram: always - see "Include technical information" above
 					req.comment += " " + TextUtils.join(" ", problemTags);
 				}
 				req.peer = new TLRPC.TL_inputPhoneCall();
@@ -672,11 +648,6 @@ public class VoIPHelper {
 						TLRPC.TL_updates updates = (TLRPC.TL_updates) response;
 						MessagesController.getInstance(currentAccount).processUpdates(updates, false);
 					}
-					if (includeLogs[0] && log.exists() && req.rating < 4) {
-						AccountInstance accountInstance = AccountInstance.getInstance(UserConfig.selectedAccount);
-						SendMessagesHelper.prepareSendingDocument(accountInstance, log.getAbsolutePath(), log.getAbsolutePath(), null, TextUtils.join(" ", problemTags), "text/plain", VOIP_SUPPORT_ID, null, null, null, null, true, 0, null, null, false);
-						Toast.makeText(context, LocaleController.getString(R.string.CallReportSent), Toast.LENGTH_LONG).show();
-					}
 				});
 				alert.dismiss();
 			} else {
@@ -686,10 +657,6 @@ public class VoIPHelper {
 				text.setVisibility(View.GONE);
 				alert.setTitle(LocaleController.getString(R.string.CallReportHint));
 				commentBox.setVisibility(View.VISIBLE);
-				if (log.exists()) {
-					checkbox.setVisibility(View.VISIBLE);
-					logsText.setVisibility(View.VISIBLE);
-				}
 				problemsWrap.setVisibility(View.VISIBLE);
 				((TextView) btn).setText(LocaleController.getString(R.string.Send).toUpperCase());
 			}
