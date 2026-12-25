@@ -1962,14 +1962,8 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
         }
     }
 
-    public boolean longClickItem(View item, int position) {
-        if (onItemLongClickListener != null) {
-            return onItemLongClickListener.onItemClick(item, position);
-        } else if (onItemLongClickListenerExtended != null) {
-            return onItemLongClickListenerExtended.onItemClick(item, position, 0, 0);
-        }
-        return false;
-    }
+    // LoogriGram: longClickItem() deleted - only the cover picker's accessibility long click
+    // (gone with its multi-select) called it.
 
     public void setOnItemLongClickListener(OnItemLongClickListener listener) {
         setOnItemLongClickListener(listener, ViewConfiguration.getLongPressTimeout());

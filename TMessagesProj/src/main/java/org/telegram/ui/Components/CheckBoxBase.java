@@ -80,7 +80,8 @@ public class CheckBoxBase {
     private int checkColorKey = Theme.key_checkboxCheck;
     private int backgroundColorKey = Theme.key_chat_serviceBackground;
     private int background2ColorKey = Theme.key_chat_serviceBackground;
-    private int strokeBackgroundKey = Theme.key_dialogBackground;
+    // LoogriGram: strokeBackgroundKey folded to key_dialogBackground - its setter,
+    // setStrokeBackgroundColor(), was called only by the cover picker's check box (deleted).
     private int strokeBackgroundWidth = -1;
     private float customRadius = 0;
     private float customRadiusFactor = 1;
@@ -304,14 +305,6 @@ public class CheckBoxBase {
         invalidate();
     }
 
-    public void setStrokeBackgroundColor(int key) {
-        if (strokeBackgroundKey == key) {
-            return;
-        }
-        strokeBackgroundKey = key;
-        invalidate();
-    }
-
     public void setStrokeBackgroundWidth(int width) {
         if (strokeBackgroundWidth == width) {
             return;
@@ -504,7 +497,7 @@ public class CheckBoxBase {
                 }
 
                 if (backgroundType == 6) {
-                    int color = getThemedColor(strokeBackgroundKey);
+                    int color = getThemedColor(Theme.key_dialogBackground);
                     int alpha = Color.alpha(color);
                     backgroundPaint.setColor(color);
                     backgroundPaint.setAlpha((int) (alpha * progress));
