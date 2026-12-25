@@ -192,12 +192,31 @@ jobs:
           echo "reclaimed $(( (after - before) / 1024 / 1024 )) GB"
           df -h / | tail -1
 
+      # LoogriGram: the same Temurin 17.0.20.1+1, fetched straight from its
+      # GitHub release and checked against a pinned checksum. setup-java's
+      # temurin distribution resolves through api.adoptium.net, offline since
+      # Adoptium's security incident of 2026-12-24 (its bot accounts taken
+      # over, CI secrets leaked). The checksum is the one GitHub computed for
+      # the asset, uploaded 2026-08-21 and never replaced, and the one
+      # adoptium/containers pinned on 2026-09-02 (47683eb1fa) - two sources,
+      # both months before the incident. Moving to another JDK means
+      # checking its checksum the same way.
+      - name: Download JDK 17.
+        run: |
+          set -eu
+          url='https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.20.1%2B1/OpenJDK17U-jdk_x64_linux_hotspot_17.0.20.1_1.tar.gz'
+          sum='3808d1d15e3ec6bd5b84057fb5d84c33d8a1536a258146bcea2e603fc726e08e'
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/jdk17.tar.gz" "$url"
+          echo "$sum  $RUNNER_TEMP/jdk17.tar.gz" | sha256sum -c -
+
       - name: Set up JDK 17.
         uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
-          distribution: temurin
-          # Temurin's 17.0.20.1+1 release, which setup-java names this way.
+          distribution: jdkfile
+          jdkFile: ${{ runner.temp }}/jdk17.tar.gz
+          # Temurin's 17.0.20.1+1 release, under the name setup-java gave it.
           java-version: '17.0.20+101'
+          architecture: x64
 
       - name: Set up Gradle.
         if: inputs.mode != 'prebuilts'

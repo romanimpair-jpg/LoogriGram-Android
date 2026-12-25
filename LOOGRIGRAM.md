@@ -208,7 +208,11 @@ updater below - so a build is outward facing and is asked about every time. A
 **Every dependency is frozen** at what the last good build used, and changes
 only on purpose - never by following upstream or "latest" (the user's rule,
 as on desktop; `2c60b2fb`, 2026-10-04, read from `g55475fe4`'s run
-37110897841): `runs-on: ubuntu-24.04`, Temurin `17.0.20+101`, every action
+37110897841): `runs-on: ubuntu-24.04`, Temurin `17.0.20+101` (since
+2026-12-25 downloaded from its GitHub release and checked against a pinned
+SHA-256, not resolved through api.adoptium.net - offline after Adoptium's
+security incident of 2026-12-24; the checksum and its two pre-incident
+sources are in the workflow's comment), every action
 by commit SHA, NDK 27.2.12479018, CMake 3.22.1, build-tools 36.0.0, Gradle
 8.11.1, no dynamic dependency versions, native sources at submodule commits.
 Changed on purpose since, for security (2026-12-09, see Status): SQLite
