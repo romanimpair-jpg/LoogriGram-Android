@@ -5639,7 +5639,6 @@
     <string name="StoriesTooMuch_one">You can’t post more than **%d story** in **24 hours**.</string>
     <string name="StoriesTooMuch_other">You can’t post more than **%d stories** in **24 hours**.</string>
     <string name="LocationsShowAll">Show All</string>
-    <string name="SearchImagesType">Type to search.</string>
     <string name="Likes_one">%d like</string>
     <string name="Likes_other">%d likes</string>
     <string name="Reposts_one">%d repost</string>

@@ -32,8 +32,8 @@ public class StickerEmptyView extends FrameLayout implements NotificationCenter.
 
     public final static int STICKER_TYPE_NO_CONTACTS = 0;
     public final static int STICKER_TYPE_SEARCH = 1;
-    public final static int STICKER_TYPE_ALBUM = 11;
     // LoogriGram: STICKER_TYPE_PRIVACY deleted - unused since the story viewer went.
+    // STICKER_TYPE_ALBUM too - only the cover picker's web image search (deleted) used it.
     public final static int STICKER_TYPE_DONE = 16;
 
     public LinearLayout linearLayout;

@@ -38,7 +38,6 @@ public class GallerySheet extends BottomSheet {
                 return title;
             }
         };
-        listView.allowSearch(false);
         listView.setOnBackClickListener(() -> {
             dismiss();
         });
