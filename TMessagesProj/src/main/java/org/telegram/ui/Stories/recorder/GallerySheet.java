@@ -15,7 +15,6 @@ import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MediaController;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
-import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLObject;
 import org.telegram.ui.ActionBar.BottomSheet;
@@ -28,25 +27,22 @@ public class GallerySheet extends BottomSheet {
 
     private final GalleryListView listView;
 
-    public GallerySheet(Context context, Theme.ResourcesProvider resourcesProvider, String title, boolean onlyPhotos, float aspectRatio) {
+    // LoogriGram: onlyPhotos dropped - the one caller, the video cover editor, passed true;
+    // GalleryListView lists photos only now and takes the title directly.
+    public GallerySheet(Context context, Theme.ResourcesProvider resourcesProvider, String title, float aspectRatio) {
         super(context, false, resourcesProvider);
 
         fixNavigationBar(0xff1f1f1f);
-        listView = new GalleryListView(UserConfig.selectedAccount, context, new DarkThemeResourceProvider(), null, onlyPhotos, aspectRatio) {
-            @Override
-            public String getTitle() {
-                return title;
-            }
-        };
+        listView = new GalleryListView(context, new DarkThemeResourceProvider(), title, aspectRatio);
         listView.setOnBackClickListener(() -> {
             dismiss();
         });
-        listView.setOnSelectListener((entry, blurredBitmap) -> {
-            if (entry == null || galleryListViewOpening != null) {
+        listView.setOnSelectListener(entry -> {
+            if (galleryListViewOpening != null) {
                 return;
             }
-            if (entry instanceof MediaController.PhotoEntry && onGalleryListener != null) {
-                onGalleryListener.run((MediaController.PhotoEntry) entry);
+            if (onGalleryListener != null) {
+                onGalleryListener.run(entry);
             }
         });
 
@@ -100,7 +96,6 @@ public class GallerySheet extends BottomSheet {
                     return;
                 }
                 listView.setTranslationY(to);
-                listView.ignoreScroll = false;
                 galleryOpenCloseSpringAnimator = null;
                 galleryListViewOpening = null;
                 if (done != null) {
