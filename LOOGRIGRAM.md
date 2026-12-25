@@ -212,7 +212,11 @@ as on desktop; `2c60b2fb`, 2026-10-04, read from `g55475fe4`'s run
 2026-12-25 downloaded from its GitHub release and checked against a pinned
 SHA-256, not resolved through api.adoptium.net - offline after Adoptium's
 security incident of 2026-12-24; the checksum and its two pre-incident
-sources are in the workflow's comment), every action
+sources are in the workflow's comment. Reviewed 2026-12-25: every run back
+to 2026-12-22 that still has logs, the incident window included (compile
+51608071642 at 14:50 UTC), downloaded from github.com/adoptium/temurin17-
+binaries, whose asset has not changed since 2026-08-21 - so every JDK these
+builds used was the genuine one; desktop's CI uses no JDK), every action
 by commit SHA, NDK 27.2.12479018, CMake 3.22.1, build-tools 36.0.0, Gradle
 8.11.1, no dynamic dependency versions, native sources at submodule commits.
 Changed on purpose since, for security (2026-12-09, see Status): SQLite
@@ -1391,8 +1395,8 @@ In rough order of how much is left behind:
    (stdlib only); one icon, Vintage and Aqua gone; Telegram's unused
    wordmark drawable went too (`660b642a`). The pre-API-26 launcher PNGs
    stay - minSdk is 21.
-2. Consider caching the native build (`.cxx`) the way desktop caches `out/`, if
-   22 minutes becomes annoying. Same mtime problem applies.
+2. Caching the native build (`.cxx`) - dropped (the user, 2026-12-25: a
+   22-minute full build is no problem).
 3. **`OAuthSheet` when its picked account logs out** - done 2026-12-10
    (`2242a862d`; desktop `8af963bdfb`): the sheet closes when its account
    logs out, and the phone-number prompt checks the user.
