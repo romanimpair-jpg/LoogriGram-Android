@@ -651,7 +651,10 @@ public:
         peerConnectionDependencies.allocator = std::move(portAllocator);
 
         webrtc::PeerConnectionInterface::RTCConfiguration peerConnectionConfiguration;
-        if (_enableP2P) {
+        // LoogriGram: a proxy makes the call relay-only, as P2P off does;
+        // this engine stored the proxy and never read it, so the call could
+        // still go peer-to-peer, directly (upstream tgcalls 4f025c69).
+        if (_enableP2P && !_proxy) {
             peerConnectionConfiguration.type = webrtc::PeerConnectionInterface::IceTransportsType::kAll;
         } else {
             peerConnectionConfiguration.type = webrtc::PeerConnectionInterface::IceTransportsType::kRelay;

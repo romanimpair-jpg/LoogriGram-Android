@@ -605,7 +605,10 @@ void NativeNetworkingImpl::resetDtlsSrtpTransport() {
         flags |= cricket::PORTALLOCATOR_DISABLE_UDP;
         flags |= cricket::PORTALLOCATOR_DISABLE_STUN;
         uint32_t candidateFilter = _portAllocator->candidate_filter();
-        candidateFilter &= ~(cricket::CF_REFLEXIVE);
+        // LoogriGram: CF_HOST goes too - with it left set, a hostname in the
+        // other side's candidate is looked up by the system resolver
+        // (upstream tgcalls 4f025c69). Reflectors are relay candidates.
+        candidateFilter &= ~(cricket::CF_HOST | cricket::CF_REFLEXIVE);
         _portAllocator->SetCandidateFilter(candidateFilter);
     }
     
@@ -810,12 +813,20 @@ void NativeNetworkingImpl::setRemoteParams(PeerIceParameters const &remoteIcePar
 
 void NativeNetworkingImpl::addCandidates(std::vector<cricket::Candidate> const &candidates) {
     bool standaloneReflectorMode = getCustomParameterBool(_customParameters, "network_standalone_reflectors");
+    // LoogriGram: in a relay-only call (P2P off or a proxy) the other side's
+    // hostname candidates are skipped, so it cannot make us resolve a name;
+    // ".reflector" ones are added without a lookup (upstream tgcalls 4f025c69).
+    bool relayOnly = _proxy || !_enableP2P;
     
     for (const auto &candidate : candidates) {
+        bool isReflector = absl::EndsWith(candidate.address().hostname(), ".reflector");
         if (standaloneReflectorMode) {
-            if (absl::EndsWith(candidate.address().hostname(), ".reflector")) {
+            if (isReflector) {
                 continue;
             }
+        }
+        if (relayOnly && !isReflector && candidate.address().IsUnresolvedIP()) {
+            continue;
         }
         
         _transportChannel->AddRemoteCandidate(candidate);
