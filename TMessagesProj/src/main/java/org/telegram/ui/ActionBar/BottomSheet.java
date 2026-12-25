@@ -128,7 +128,8 @@ public class BottomSheet extends Dialog {
     private int rightInset;
     protected boolean fullWidth;
     protected boolean isFullscreen;
-    private boolean fullHeight;
+    // LoogriGram: fullHeight deleted - never read (not at the base either); a same-named local in
+    // getNavigationBarColor(color), gone with AttachedSheet, hid it from the scanner.
     private int cellType;
     private Integer selectedPos;
     protected SheetBackDrawable backDrawable = new SheetBackDrawable();
