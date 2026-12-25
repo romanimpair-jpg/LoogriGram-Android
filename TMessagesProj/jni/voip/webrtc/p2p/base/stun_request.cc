@@ -57,10 +57,13 @@ void StunRequestManager::Send(StunRequest* request) {
 void StunRequestManager::SendDelayed(StunRequest* request, int delay) {
   RTC_DCHECK_RUN_ON(thread_);
   RTC_DCHECK_EQ(this, request->manager());
-  RTC_DCHECK(!request->AuthenticationRequired() ||
-             request->msg()->integrity() !=
-                 StunMessage::IntegrityStatus::kNotSet)
-      << "Sending request w/o integrity!";
+  // LoogriGram: logged in release builds too, not only checked in debug
+  // ones (WebRTC 7582fe4ba984, 2026-12-07).
+  if (request->AuthenticationRequired() &&
+      request->msg()->integrity() == StunMessage::IntegrityStatus::kNotSet) {
+    // Responses to this request will be discarded, see CheckResponse().
+    RTC_LOG(LS_ERROR) << "Sending request w/o integrity!";
+  }
   auto [iter, was_inserted] =
       requests_.emplace(request->id(), absl::WrapUnique(request));
   RTC_DCHECK(was_inserted);
@@ -110,22 +113,25 @@ bool StunRequestManager::CheckResponse(StunMessage* msg) {
   // Now that we know the request, we can see if the response is
   // integrity-protected or not. Some requests explicitly disables
   // integrity checks using SetAuthenticationRequired.
-  // TODO(chromium:1177125): Remove below!
-  // And we suspect that for some tests, the message integrity is not set in the
-  // request. Complain, and then don't check.
-  bool skip_integrity_checking =
-      (request->msg()->integrity() == StunMessage::IntegrityStatus::kNotSet);
+  // LoogriGram: a request that needs authentication but carries no
+  // MESSAGE-INTEGRITY - adding it failed - gets no response accepted; release
+  // builds took such responses unauthenticated. WebRTC 7582fe4ba984
+  // (2026-12-07), which tg_owt 5a50b01d backports to M159.
+  const bool request_has_integrity =
+      (request->msg()->integrity() != StunMessage::IntegrityStatus::kNotSet);
   if (!request->AuthenticationRequired()) {
     // This is a STUN_BINDING to from stun_port.cc or
     // the initial (unauthenticated) TURN_ALLOCATE_REQUEST.
-  } else if (skip_integrity_checking) {
-    // TODO(chromium:1177125): Remove below!
-    // This indicates lazy test writing (not adding integrity attribute).
-    // Complain, but only in debug mode (while developing).
-    RTC_LOG(LS_ERROR)
-        << "CheckResponse called on a passwordless request. Fix test!";
-    RTC_DCHECK(false)
-        << "CheckResponse called on a passwordless request. Fix test!";
+  } else if (!request_has_integrity) {
+    // The request requires authentication but has no MESSAGE-INTEGRITY, e.g.
+    // because adding it failed. A response to it can't be authenticated, so
+    // it must not be acted upon.
+    RTC_LOG(LS_ERROR) << "Discarding response (type " << msg->type()
+                      << ") to request of type " << request->type()
+                      << " that requires authentication but has no "
+                         "MESSAGE-INTEGRITY, id="
+                      << rtc::hex_encode(msg->transaction_id());
+    return false;
   } else {
     if (msg->integrity() == StunMessage::IntegrityStatus::kNotSet) {
       // Checking status for the first time. Normal.
@@ -154,7 +160,7 @@ bool StunRequestManager::CheckResponse(StunMessage* msg) {
     requests_.erase(iter);
     return false;
   } else if (msg->type() == GetStunSuccessResponseType(request->type())) {
-    if (!msg->IntegrityOk() && !skip_integrity_checking) {
+    if (!msg->IntegrityOk() && request_has_integrity) {
       return false;
     }
     // Erase element from hash before calling callback. This ensures
@@ -273,8 +279,14 @@ void StunRequest::SendInternal() {
   tstamp_ = rtc::TimeMillis();
 
   rtc::ByteBufferWriter buf;
-  msg_->Write(&buf);
-  manager_.SendPacket(buf.Data(), buf.Length(), this);
+  // LoogriGram: a message that fails to serialize is not sent half-written;
+  // the request times out after its usual attempts (WebRTC 7582fe4ba984).
+  if (msg_->Write(&buf)) {
+    manager_.SendPacket(buf.Data(), buf.Length(), this);
+  } else {
+    RTC_LOG(LS_ERROR) << "Failed to serialize STUN request of type "
+                      << type() << ", id=" << rtc::hex_encode(id());
+  }
 
   OnSent();
   SendDelayed(webrtc::TimeDelta::Millis(resend_delay()));

@@ -29,6 +29,7 @@
 #include "modules/video_coding/codecs/vp8/include/vp8.h"
 #include "modules/video_coding/include/video_error_codes.h"
 #include "rtc_base/checks.h"
+#include "rtc_base/logging.h"
 #include "rtc_base/numerics/exp_filter.h"
 #include "rtc_base/time_utils.h"
 #include "system_wrappers/include/metrics.h"
@@ -252,6 +253,18 @@ int LibvpxVp8Decoder::Decode(const EncodedImage& input_image,
   }
   if (vpx_codec_decode(decoder_, buffer, input_image.size(), 0,
                        kDecodeDeadlineRealtime)) {
+    return WEBRTC_VIDEO_CODEC_ERROR;
+  }
+
+  // LoogriGram: a frame libvpx decoded with errors, or one predicted from
+  // such a frame, is refused instead of shown; the error asks for a key
+  // frame. libvpx only failed on malformed key frames. WebRTC ba511622a249,
+  // relanded on M156 as 3987dfb7b9 (2026-10-05).
+  int corrupted = 0;
+  if (vpx_codec_control(decoder_, VP8D_GET_FRAME_CORRUPTED, &corrupted) !=
+          VPX_CODEC_OK ||
+      corrupted != 0) {
+    RTC_LOG(LS_WARNING) << "Rejecting corrupted VP8 frame.";
     return WEBRTC_VIDEO_CODEC_ERROR;
   }
 

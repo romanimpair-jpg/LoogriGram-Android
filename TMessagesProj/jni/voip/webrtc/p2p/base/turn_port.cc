@@ -1136,8 +1136,13 @@ void TurnPort::AddRequestAuthInfo(StunMessage* msg) {
       std::make_unique<StunByteStringAttribute>(STUN_ATTR_REALM, realm_));
   msg->AddAttribute(
       std::make_unique<StunByteStringAttribute>(STUN_ATTR_NONCE, nonce_));
-  const bool success = msg->AddMessageIntegrity(hash());
-  RTC_DCHECK(success);
+  // LoogriGram: a failure is logged in release builds too, and
+  // StunRequestManager then accepts no response to the request
+  // (WebRTC 7582fe4ba984).
+  if (!msg->AddMessageIntegrity(hash())) {
+    RTC_LOG(LS_ERROR) << ToString()
+                      << ": Failed to add MESSAGE-INTEGRITY to TURN request.";
+  }
 }
 
 int TurnPort::Send(const void* data,
