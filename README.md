@@ -62,6 +62,8 @@ One switch in the tab bar, where the Contacts tab used to be.
 - Videos no longer get stuck while converting. On battery with the screen locked, the phone could fall asleep partway through converting a video, which then never sent, and every video sent after it waited behind it until the app was closed. Big videos, which take longest to convert, were hit most. The app now keeps the phone from sleeping until a conversion finishes; the screen still turns off.
 - Some large GIFs no longer get stuck. A GIF bigger than 1280 pixels that Telegram also keeps in lower qualities was labelled "GIF", and its download button spun forever without fetching anything; the official app does the same. It now shows as a video and downloads.
 - Changing a poll answer's attachment opens the attach menu at the kind it is, such as a file or a location, instead of always at Photos.
+- Transferring a channel or group to someone when you're over the communities limit shows that limit; nothing happened before.
+- In the video cover picker, a long press picks the photo like a tap, instead of buzzing an error.
 
 ### Kept on purpose
 
