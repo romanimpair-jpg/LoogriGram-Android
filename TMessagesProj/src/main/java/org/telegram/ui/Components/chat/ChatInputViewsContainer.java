@@ -227,14 +227,6 @@ public class ChatInputViewsContainer extends FrameLayout {
         return inputBubbleHeight;
     }
 
-    public float getInputBubbleTop() {
-        return getInputBubbleBottom() - getInputBubbleHeight();
-    }
-
-    public float getInputBubbleBottom() {
-        return getMeasuredHeight() - maxBottomInset - dp(INPUT_BUBBLE_BOTTOM);
-    }
-
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);

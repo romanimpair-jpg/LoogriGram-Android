@@ -164,7 +164,7 @@ public class ChatSelectionReactionMenuOverlay extends FrameLayout {
         listView.getLocationInWindow(pos);
         float listY = pos[1];
         getLocationInWindow(pos);
-        float offsetY = listY - pos[1] - parentFragment.getPullingDownOffset();
+        float offsetY = listY - pos[1];
 
         for (int i = 0; i < listView.getChildCount(); i++) {
             View ch = listView.getChildAt(i);

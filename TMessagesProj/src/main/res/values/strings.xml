@@ -4631,19 +4631,7 @@
     <string name="RemindDayAt">\'Remind on\' MMM d \'at\' HH:mm</string>
     <string name="RemindDayYearAt">\'Remind on\' MMM d yyyy \'at\' HH:mm</string>
     <string name="BotsMenuTitle">Menu</string>
-    <string name="SwipeToGoNextChannel">Pull up to go to the next unread channel</string>
-    <string name="ReleaseToGoNextChannel">Release to go to the next unread channel</string>
-    <string name="SwipeToGoNextFolder">Pull up to go to the next unread folder</string>
-    <string name="ReleaseToGoNextFolder">Release to go to the next unread folder</string>
-    <string name="SwipeToGoNextArchive">Pull up to go to archived channels</string>
-    <string name="ReleaseToGoNextArchive">Release to go to archived channels</string>
-    <string name="SwipeToGoNextRecommendedChannel">Pull up to go to next channel</string>
-    <string name="ReleaseToGoNextRecommendedChannel">Release to go to next channel</string>
-    <string name="SwipeToGoNextUnreadTopic">Pull up to go to the next unread topic</string>
-    <string name="ReleaseToGoNextUnreadTopic">Release to go to the next unread topic</string>
-    <string name="SwipeToGoNextTopicEnd">No more unread topics in %1$s</string>
 
-    <string name="SwipeToGoNextChannelEnd">You have no unread channels</string>
     <string name="FavoriteStickersShort">Favorites</string>
     <string name="FeaturedStickersShort">Trending</string>
     <string name="RecentStickersShort">Recent</string>

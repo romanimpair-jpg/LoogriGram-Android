@@ -80,7 +80,6 @@ public class CounterView extends View {
         public Paint circlePaint;
         public TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
         public RectF rectF = new RectF();
-        public boolean addServiceGradient;
 
         int currentCount;
         CharSequence currentText;
@@ -117,7 +116,6 @@ public class CounterView extends View {
         private View parent;
 
         public final static int TYPE_DEFAULT = 0;
-        public final static int TYPE_CHAT_PULLING_DOWN = 1;
         public final static int TYPE_CHAT_REACTIONS = 2;
 
         int type = TYPE_DEFAULT;
@@ -159,9 +157,6 @@ public class CounterView extends View {
                     needRestore = true;
                 }
                 canvas.drawRoundRect(rectF, radius * AndroidUtilities.density, radius * AndroidUtilities.density, circlePaint);
-                if (addServiceGradient && Theme.hasGradientService()) {
-                    canvas.drawRoundRect(rectF, radius * AndroidUtilities.density, radius * AndroidUtilities.density, Theme.chat_actionBackgroundGradientDarkenPaint);
-                }
                 if (needRestore) {
                     canvas.restore();
                 }
@@ -309,7 +304,7 @@ public class CounterView extends View {
         }
 
         public void draw(Canvas canvas) {
-            if (type != TYPE_CHAT_PULLING_DOWN && type != TYPE_CHAT_REACTIONS) {
+            if (type != TYPE_CHAT_REACTIONS) {
                 int textColor = getThemedColor(textColorKey);
                 int circleColor = getThemedColor(circleColorKey);
                 if (this.textColor != textColor) {
@@ -366,9 +361,6 @@ public class CounterView extends View {
                     }
                     if (drawBackground && circlePaint != null) {
                         canvas.drawRoundRect(rectF, radius * AndroidUtilities.density, radius * AndroidUtilities.density, circlePaint);
-                        if (addServiceGradient && Theme.hasGradientService()) {
-                            canvas.drawRoundRect(rectF, radius * AndroidUtilities.density, radius * AndroidUtilities.density, Theme.chat_actionBackgroundGradientDarkenPaint);
-                        }
                     }
                     if (needRestore) {
                         canvas.restore();
@@ -410,34 +402,6 @@ public class CounterView extends View {
                 }
             } else {
                 drawInternal(canvas);
-            }
-        }
-
-        public void updateBackgroundRect() {
-            if (countChangeProgress != 1f) {
-                if (animationType == ANIMATION_TYPE_IN || animationType == ANIMATION_TYPE_OUT) {
-                    updateX(countWidth);
-                    float countTop = (lastH - AndroidUtilities.dp(radius * 2)) / 2f;
-                    rectF.set(x, countTop, x + countWidth + AndroidUtilities.dp(11), countTop + AndroidUtilities.dp(23));
-                } else {
-                    float progressHalf = countChangeProgress * 2;
-                    if (progressHalf > 1f) {
-                        progressHalf = 1f;
-                    }
-                    float countTop = (lastH - AndroidUtilities.dp(radius * 2)) / 2f;
-                    float countWidth;
-                    if (this.countWidth == this.countWidthOld) {
-                        countWidth = this.countWidth;
-                    } else {
-                        countWidth = this.countWidth * progressHalf + this.countWidthOld * (1f - progressHalf);
-                    }
-                    updateX(countWidth);
-                    rectF.set(x, countTop, x + countWidth + AndroidUtilities.dp(11), countTop + AndroidUtilities.dp(23));
-                }
-            } else {
-                updateX(countWidth);
-                float countTop = (lastH - AndroidUtilities.dp(radius * 2)) / 2f;
-                rectF.set(x, countTop, x + countWidth + AndroidUtilities.dp(11), countTop + AndroidUtilities.dp(23));
             }
         }
 

@@ -81,7 +81,6 @@ public class AnimatedEmojiDrawable extends Drawable {
     public static final int CACHE_TYPE_COLORABLE = 19;
     public static final int CACHE_TYPE_STANDARD_EMOJI = 20; // taken from RestrictedEmoji, using thumb as regular emojis
     public static final int CACHE_TYPE_ALERT_STANDARD_EMOJI = 21;
-    public static final int CACHE_TYPE_FORUM_TOPIC_PULL_DOWN = 22;
     // LoogriGram: 23 was CACHE_TYPE_MESSAGE_EFFECT_MINI, a message effect's
     // icon by the time.
     public static final int CACHE_TYPE_ALERT_PREVIEW_LARGE_140 = 24;
@@ -519,7 +518,7 @@ public class AnimatedEmojiDrawable extends Drawable {
             sizedp = (int) ((Math.abs(Theme.chat_msgTextPaintEmoji[0].ascent()) + Math.abs(Theme.chat_msgTextPaintEmoji[0].descent())) * 1.15f / AndroidUtilities.density);
         } else if (cacheType == CACHE_TYPE_AVATAR_CONSTRUCTOR_PREVIEW || cacheType == CACHE_TYPE_AVATAR_CONSTRUCTOR_PREVIEW2 || cacheType == CACHE_TYPE_EMOJI_CALL) {
             sizedp = 100;
-        } else if (cacheType == CACHE_TYPE_FORUM_TOPIC_LARGE || cacheType == CACHE_TYPE_FORUM_TOPIC_PULL_DOWN) {
+        } else if (cacheType == CACHE_TYPE_FORUM_TOPIC_LARGE) {
             sizedp = 56;
         } else if (cacheType == CACHE_TYPE_ALERT_PREVIEW_LARGE_50) {
             sizedp = 50;
@@ -629,8 +628,8 @@ public class AnimatedEmojiDrawable extends Drawable {
             thumbDrawable = svgThumb;
         } else if ("application/x-tgsticker".equals(document.mime_type)) {
             String probableCacheKey = (cacheType != 0 ? cacheType + "_" : "") + documentId + "@" + filter;
-            if (SharedConfig.getDevicePerformanceClass() != SharedConfig.PERFORMANCE_CLASS_LOW || ((cacheType == CACHE_TYPE_KEYBOARD || cacheType == CACHE_TYPE_TOGGLEABLE_EDIT) || cacheType == CACHE_TYPE_FORUM_TOPIC_PULL_DOWN || !ImageLoader.getInstance().hasLottieMemCache(probableCacheKey))) {
-                float thumbAlpha = cacheType == CACHE_TYPE_FORUM_TOPIC_PULL_DOWN ? 0.8f : 0.2f;
+            if (SharedConfig.getDevicePerformanceClass() != SharedConfig.PERFORMANCE_CLASS_LOW || ((cacheType == CACHE_TYPE_KEYBOARD || cacheType == CACHE_TYPE_TOGGLEABLE_EDIT) || !ImageLoader.getInstance().hasLottieMemCache(probableCacheKey))) {
+                float thumbAlpha = 0.2f;
                 SvgHelper.SvgDrawable svgThumb = DocumentObject.getSvgThumb(document.thumbs, Theme.key_windowBackgroundWhiteGrayIcon, thumbAlpha);
                 if (svgThumb != null && MessageObject.isAnimatedStickerDocument(document, true)) {
                     svgThumb.overrideWidthAndHeight(512, 512);
@@ -757,7 +756,7 @@ public class AnimatedEmojiDrawable extends Drawable {
     private void updateAutoRepeat(ImageReceiver imageReceiver) {
         if (cacheType == CACHE_TYPE_EMOJI_STATUS || cacheType == CACHE_TYPE_ALERT_EMOJI_STATUS || cacheType == CACHE_TYPE_FORUM_TOPIC) {
             imageReceiver.setAutoRepeatCount(2);
-        } else if (cacheType == CACHE_TYPE_FORUM_TOPIC_LARGE || cacheType == CACHE_TYPE_AVATAR_CONSTRUCTOR_PREVIEW || cacheType == CACHE_TYPE_TAB_STRIP || cacheType == CACHE_TYPE_ALERT_PREVIEW_TAB_STRIP || cacheType == CACHE_TYPE_FORUM_TOPIC_PULL_DOWN) {
+        } else if (cacheType == CACHE_TYPE_FORUM_TOPIC_LARGE || cacheType == CACHE_TYPE_AVATAR_CONSTRUCTOR_PREVIEW || cacheType == CACHE_TYPE_TAB_STRIP || cacheType == CACHE_TYPE_ALERT_PREVIEW_TAB_STRIP) {
             imageReceiver.setAutoRepeatCount(1);
         } else if (cacheType == CACHE_TYPE_EMOJI_CALL) {
             imageReceiver.setAutoRepeatCount(0);

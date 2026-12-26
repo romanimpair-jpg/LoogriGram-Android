@@ -3039,10 +3039,6 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
         }
     }
 
-    public boolean isMultiselect() {
-        return multiSelectionGesture;
-    }
-
     protected int getThemedColor(int key) {
         return Theme.getColor(key, resourcesProvider);
     }

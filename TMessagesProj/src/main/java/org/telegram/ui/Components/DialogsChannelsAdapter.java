@@ -374,16 +374,6 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
         searchMessages(true);
     }
 
-    public ArrayList<TLRPC.Chat> getNextChannels(int position) {
-        ArrayList<TLRPC.Chat> channels = new ArrayList<>();
-        for (int pos = position + 1; pos < getItemCount(); ++pos) {
-            TLRPC.Chat chat = getChat(pos);
-            if (chat == null) continue;
-            channels.add(chat);
-        }
-        return channels;
-    }
-
     public void checkBottom() {
         if (!hasMore || loadingMessages || TextUtils.isEmpty(this.query) || listView == null)
             return;
